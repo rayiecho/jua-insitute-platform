@@ -2,13 +2,15 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { LogoMark } from '@/components/brand/Logo';
 import { SignOutButton } from './SignOutButton';
 
 const NAV = [
-  { href: '/dashboard', label: 'Overview', icon: '🏠' },
-  { href: '/programs', label: 'Programs', icon: '📚' },
-  { href: '/tutor', label: 'Live tutor', icon: '🎓' },
+  { href: '/dashboard', label: 'Overview', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
+  { href: '/dashboard/assignments', label: 'Assignments & feedback', icon: 'M9 12l2 2 4-4M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z' },
+  { href: '/tutor', label: 'Live classes', icon: 'M12 3a4 4 0 0 1 4 4v4a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4zM5 11a7 7 0 0 0 14 0M12 18v3' },
+  { href: '/programs', label: 'Course library', icon: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20' },
 ];
 
 // The learner's home base — a dedicated app shell (dark sidebar + light
@@ -20,6 +22,8 @@ const NAV = [
 // sidebar would eat most of a phone screen otherwise.
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
+  const path = usePathname();
+  const isActive = (href: string) => (href === '/dashboard' ? path === '/dashboard' : path.startsWith(href));
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
@@ -85,9 +89,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               key={item.href}
               href={item.href}
               onClick={() => setOpen(false)}
-              className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-white/70 transition-colors hover:bg-white/5 hover:text-white"
+              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${isActive(item.href) ? 'bg-gold text-ink' : 'text-white/70 hover:bg-white/5 hover:text-white'}`}
             >
-              <span aria-hidden>{item.icon}</span>
+              <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d={item.icon} />
+              </svg>
               {item.label}
             </Link>
           ))}

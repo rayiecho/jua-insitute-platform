@@ -131,54 +131,15 @@ export default async function DashboardPage() {
         })}
       </div>
 
-      <h2 className="mt-10 font-serif text-xl font-semibold text-ink">Assignments & AI feedback</h2>
-
-      {(!submissions || submissions.length === 0) && (
-        <p className="mt-4 text-sm text-ink/60">
-          Nothing submitted yet — assignments show up here as soon as you submit them for grading, with the AI&apos;s
-          feedback.
-        </p>
-      )}
-
-      <div className="mt-4 flex flex-col gap-3">
-        {(submissions ?? []).map((s) => {
-          const a = Array.isArray(s.assignment) ? s.assignment[0] : s.assignment;
-          const node = Array.isArray(a?.node) ? a.node[0] : a?.node;
-          const course = Array.isArray(node?.course) ? node.course[0] : node?.course;
-          const statusLabel =
-            s.grading_status === 'graded'
-              ? `${s.score_achieved ?? 0}/${a?.max_score ?? 100}`
-              : s.grading_status === 'in_progress'
-                ? 'In progress'
-                : s.grading_status ?? 'In progress';
-
-          return (
-            <div key={s.id} className="rounded-lg border border-border bg-card p-5">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-tan">{course?.title}</p>
-                  <p className="mt-0.5 font-medium text-ink">{a?.title ?? 'Assignment'}</p>
-                </div>
-                <span
-                  className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
-                    s.grading_status === 'graded' ? 'bg-gold/20 text-ink' : 'bg-background text-ink/60'
-                  }`}
-                >
-                  {statusLabel}
-                </span>
-              </div>
-              {s.ai_feedback_report && (
-                <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink/70">{s.ai_feedback_report}</p>
-              )}
-              {node?.slug && (
-                <Link href={`/learn/${node.slug}`} className="mt-3 inline-block text-xs font-medium text-tan hover:text-ink">
-                  View lesson →
-                </Link>
-              )}
-            </div>
-          );
-        })}
-      </div>
+      <Link href="/dashboard/assignments" className="mt-10 flex items-center gap-4 rounded-2xl border border-border bg-card p-5 hover:border-gold">
+        <span className="flex-1">
+          <span className="block font-serif text-lg font-semibold text-ink">Assignments &amp; AI feedback</span>
+          <span className="text-sm text-ink/60">
+            {(submissions ?? []).length ? `${(submissions ?? []).length} submitted${avgScorePct != null ? ` · average ${avgScorePct}%` : ''}` : 'Nothing submitted yet'}
+          </span>
+        </span>
+        <span className="text-sm font-semibold text-tan">Open →</span>
+      </Link>
     </DashboardShell>
   );
 }
