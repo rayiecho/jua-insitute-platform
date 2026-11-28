@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isUnlocked } from '@/lib/learn/progress';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { buildGradingScript, runPython } from '@/lib/sandbox';
@@ -44,6 +45,11 @@ export async function POST(request: Request) {
   if (assignmentError || !assignment) {
     return NextResponse.json({ error: 'assignment not found' }, { status: 404 });
   }
+
+  // Same unlock rule as the lesson page: no grading (or completing) a lesson
+  // the learner hasn't reached yet.
+  const open = await isUnlocked(supabase, learnerId, assignment.node_id);
+  if (!open.ok) return NextResponse.json({ error: 'Finish the earlier lessons first.' }, { status: 403 });
 
   // Written assignment — no test suite configured means there's nothing to
   // execute, this is a text submission graded on content alone.

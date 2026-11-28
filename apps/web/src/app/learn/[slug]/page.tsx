@@ -11,19 +11,17 @@ import { LessonViewTracker } from '@/components/programs/LessonViewTracker';
 import { QuizLesson } from '@/components/programs/QuizLesson';
 import { MarkCompleteButton } from '@/components/programs/MarkCompleteButton';
 import { InlineCodeRun } from '@/components/programs/InlineCodeRun';
+import { CheckCircle, LESSON_TYPE_LABEL, LessonTypeIcon, LockIcon } from '@/components/learn/LessonType';
+import { Icon } from '@/components/site/blocks';
 import { parseCanvasFields } from '@/lib/canvasFields';
+import { courseOrder, type FlatNode } from '@/lib/learn/progress';
 import type { Components } from 'react-markdown';
 import type { ReactElement, ReactNode } from 'react';
 
 // Fenced ```python-run blocks in lesson markdown render as a real, editable,
-// runnable snippet (InlineCodeRun) instead of a static code block — "try it
-// yourself" right where a concept is introduced, not just at the week's
-// graded exercise. Any other fence (```python, ```bash, ...) still renders
-// as plain static code exactly as before. `pre` is overridden too, not just
-// `code` — react-markdown always wraps a fenced block's code in <pre>, and
-// InlineCodeRun renders its own <div>-based layout (buttons, textarea,
-// output panel), which is invalid nested inside a <pre> and would also
-// inherit the article's dark <pre> styling meant for real static code.
+// runnable snippet (InlineCodeRun) instead of a static code block. `pre` is
+// overridden too: react-markdown wraps a fenced block's code in <pre>, and
+// InlineCodeRun's <div> layout is invalid inside a <pre>.
 function isPythonRunCode(node: ReactNode): node is ReactElement<{ className?: string; children?: ReactNode }> {
   return (
     typeof node === 'object' &&
@@ -44,21 +42,26 @@ const markdownComponents: Components = {
   },
 };
 
-const LESSON_TYPE_LABEL: Record<string, string> = {
-  video: 'Video',
-  reading: 'Reading',
-  case_study: 'Case study',
-  quiz: 'Quiz',
-  puzzle: 'Exercise',
-};
+/** The page already shows the lesson title, so drop a first heading that just repeats it. */
+function withoutRepeatedTitle(md: string | null, title: string) {
+  const text = md ?? '';
+  const m = text.match(/^\s*#{1,2}\s+(.+?)\s*\n/);
+  const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, '');
+  return m && norm(m[1]) === norm(title) ? text.slice(m[0].length) : text;
+}
 
-// Curriculum content is public read data with no learner-specific access rule,
-// but this project's Supabase instance has RLS on with no policies defined yet
-// (see packages/supabase/README.md) — the anon key can't read anything until
-// policies exist. Using the admin client here is the same pattern already used
-// elsewhere: trusted server-side code bypasses RLS rather than the browser
-// talking to Supabase directly with an anon key that currently can't do
-// anything.
+function readMinutes(text: string | null) {
+  return Math.max(1, Math.round((text ?? '').split(/\s+/).filter(Boolean).length / 200));
+}
+
+// Lesson content is read on the server through the admin client: RLS is on
+// for every table and the public key has no access (migration 0015).
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const { data } = await createAdminClient().from('curriculum_nodes').select('title').eq('slug', slug).maybeSingle();
+  return data ? { title: `${data.title} · Jua Institute` } : {};
+}
+
 export default async function LessonPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const supabase = createAdminClient();
@@ -68,7 +71,6 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
     .select('id, course_id, title, markdown_content, video_url, lesson_type, week_id')
     .eq('slug', slug)
     .maybeSingle();
-
   if (!node) notFound();
 
   const authClient = await createServerSupabaseClient();
@@ -76,165 +78,203 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
     data: { user },
   } = await authClient.auth.getUser();
 
-  const [{ data: course }, { data: weeks }, { data: allNodes }, { data: completions }] = await Promise.all([
+  const [{ data: course }, { weeks, flat }, { data: completions }] = await Promise.all([
     supabase.from('courses').select('slug, title').eq('id', node.course_id).maybeSingle(),
-    supabase
-      .from('course_weeks')
-      .select('id, week_number, title, is_final_assessment')
-      .eq('course_id', node.course_id)
-      .order('week_number', { ascending: true }),
-    supabase
-      .from('curriculum_nodes')
-      .select('id, title, slug, sequence_order, week_id, lesson_type')
-      .eq('course_id', node.course_id),
-    user
-      ? supabase.from('lesson_completions').select('node_id').eq('user_id', user.id)
-      : Promise.resolve({ data: [] as { node_id: string }[] }),
+    courseOrder(supabase, node.course_id),
+    user ? supabase.from('lesson_completions').select('node_id').eq('user_id', user.id) : Promise.resolve({ data: [] as { node_id: string }[] }),
   ]);
 
   const completedIds = new Set((completions ?? []).map((c) => c.node_id));
-
-  // Flatten into course order (week_number, then sequence_order within the
-  // week) so Previous/Next and unlocking both work across week boundaries.
-  const weekOrder = new Map((weeks ?? []).map((w, i) => [w.id, i]));
-  const flat = [...(allNodes ?? [])].sort((a, b) => {
-    const wa = a.week_id ? (weekOrder.get(a.week_id) ?? 999) : 999;
-    const wb = b.week_id ? (weekOrder.get(b.week_id) ?? 999) : 999;
-    if (wa !== wb) return wa - wb;
-    return a.sequence_order - b.sequence_order;
-  });
   const currentIndex = flat.findIndex((n) => n.id === node.id);
   const prevNode = currentIndex > 0 ? flat[currentIndex - 1] : null;
   const nextNode = currentIndex >= 0 && currentIndex < flat.length - 1 ? flat[currentIndex + 1] : null;
-
-  // Locked if any earlier lesson in the course isn't complete yet — can't
-  // skip ahead, matching the Canvas-style sequential structure. Signed-out
-  // visitors just see content unlocked (nothing to gate against yet).
-  const isLocked = user ? flat.slice(0, currentIndex).some((n) => !completedIds.has(n.id)) : false;
+  // Same rule the server enforces when completing (lib/learn/progress.ts).
+  const lockedAt = (i: number) => (user ? flat.slice(0, i).some((n) => !completedIds.has(n.id)) : false);
+  const isLocked = lockedAt(currentIndex);
   const isComplete = completedIds.has(node.id);
+  const courseDone = flat.filter((n) => completedIds.has(n.id)).length;
+  const coursePct = flat.length ? Math.round((courseDone / flat.length) * 100) : 0;
 
-  const currentWeek = (weeks ?? []).find((w) => w.id === node.week_id) ?? null;
+  const currentWeek = weeks.find((w) => w.id === node.week_id) ?? null;
+  const weekLabel = currentWeek ? (currentWeek.is_final_assessment ? 'Final assessment' : `Week ${currentWeek.week_number}`) : null;
   const weekNodes = currentWeek ? flat.filter((n) => n.week_id === currentWeek.id) : [];
+  const doneInWeek = weekNodes.filter((n) => completedIds.has(n.id)).length;
+  const weekPct = weekNodes.length ? Math.round((doneInWeek / weekNodes.length) * 100) : 0;
 
-  const sidebar = (
-    <aside className="shrink-0 md:w-64">
-      {course?.slug && (
-        <Link href={`/programs/${course.slug}`} className="text-sm font-medium text-tan hover:text-ink">
-          ← {course.title}
-        </Link>
-      )}
-      {currentWeek && (
-        <>
-          <p className="mt-5 text-xs font-semibold uppercase tracking-wide text-ink/50">
-            {currentWeek.is_final_assessment ? 'Final' : `Week ${currentWeek.week_number}`}
-          </p>
-          <p className="mt-1 font-serif text-base font-semibold text-ink">{currentWeek.title}</p>
-          {(() => {
-            const doneInWeek = weekNodes.filter((n) => completedIds.has(n.id)).length;
-            const pct = weekNodes.length > 0 ? Math.round((doneInWeek / weekNodes.length) * 100) : 0;
-            return (
-              <div className="mt-3">
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-border">
-                  <div
-                    className="h-full rounded-full bg-gold transition-[width] duration-500 ease-out"
-                    style={{ width: `${pct}%` }}
-                  />
-                </div>
-                <p className="mt-1 text-xs text-ink/40">
-                  {doneInWeek}/{weekNodes.length} lessons this week
-                </p>
-              </div>
-            );
-          })()}
-          <nav className="mt-4 flex flex-col gap-1">
-            {weekNodes.map((n) => {
-              const isCurrent = n.id === node.id;
-              const nIndex = flat.findIndex((f) => f.id === n.id);
-              const nLocked = user ? flat.slice(0, nIndex).some((f) => !completedIds.has(f.id)) : false;
-              const nDone = completedIds.has(n.id);
-              return (
-                <Link
-                  key={n.id}
-                  href={nLocked ? '#' : `/learn/${n.slug}`}
-                  aria-disabled={nLocked}
-                  className={`flex items-center gap-2 rounded px-3 py-2 text-sm ${
-                    isCurrent ? 'bg-gold/10 font-medium text-ink' : nLocked ? 'text-ink/30' : 'text-ink/60 hover:bg-card'
-                  }`}
-                >
-                  <span className="w-4 shrink-0 text-center">{nDone ? '✓' : nLocked ? '🔒' : ''}</span>
-                  {n.title}
-                </Link>
-              );
-            })}
-          </nav>
-        </>
-      )}
+  const outline = (
+    <nav className="space-y-1">
+      {weekNodes.map((n) => {
+        const isCurrent = n.id === node.id;
+        const nLocked = lockedAt(flat.findIndex((f) => f.id === n.id));
+        const nDone = completedIds.has(n.id);
+        const inner = (
+          <span className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm ${isCurrent ? 'bg-ink text-white' : nLocked ? 'text-ink/35' : 'text-ink/75 hover:bg-white'}`}>
+            <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${isCurrent ? 'bg-gold text-ink' : nLocked ? '' : 'bg-white text-amber ring-1 ring-border'}`}>
+              {nDone && !isCurrent ? <CheckCircle className="h-7 w-7" /> : nLocked ? <LockIcon /> : <LessonTypeIcon type={n.lesson_type} />}
+            </span>
+            <span className="leading-snug">{n.title}</span>
+          </span>
+        );
+        return nLocked ? (
+          <span key={n.id} className="block cursor-not-allowed" title="Finish the earlier lessons first">
+            {inner}
+          </span>
+        ) : (
+          <Link key={n.id} href={`/learn/${n.slug}`} className="block">
+            {inner}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+
+  const sidebar = currentWeek && (
+    <aside className="lg:sticky lg:top-24 lg:w-72 lg:shrink-0 lg:self-start">
+      <details className="group rounded-3xl border border-border bg-card" open>
+        <summary className="flex cursor-pointer list-none items-center gap-3 p-5 [&::-webkit-details-marker]:hidden">
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-tan">{weekLabel}</span>
+            <span className="block font-serif text-base font-semibold leading-snug text-ink">{currentWeek.title}</span>
+            <span className="mt-2 flex items-center gap-2">
+              <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-border">
+                <span className="block h-full rounded-full bg-gold" style={{ width: `${weekPct}%` }} />
+              </span>
+              <span className="text-xs text-ink/50">
+                {doneInWeek}/{weekNodes.length}
+              </span>
+            </span>
+          </span>
+          <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-ink/40 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+            <path strokeLinecap="round" strokeLinejoin="round" d="m6 9 6 6 6-6" />
+          </svg>
+        </summary>
+        <div className="px-2 pb-3">{outline}</div>
+        {course?.slug && (
+          <Link href={`/programs/${course.slug}`} className="flex items-center justify-center gap-1.5 border-t border-border px-5 py-3 text-sm font-semibold text-tan hover:text-ink">
+            Full course outline <Icon name="arrow" className="h-4 w-4" />
+          </Link>
+        )}
+      </details>
     </aside>
   );
 
-  const lessonNav = (
-    <div className="mt-10 flex items-center justify-between border-t border-border pt-6">
-      {prevNode ? (
-        <Link href={`/learn/${prevNode.slug}`} className="text-sm font-medium text-ink/70 hover:text-ink">
-          ← {prevNode.title}
-        </Link>
-      ) : (
-        <span />
-      )}
-      {nextNode &&
-        (isComplete ? (
-          <Link
-            href={`/learn/${nextNode.slug}`}
-            className="rounded bg-gold px-5 py-2.5 text-sm font-semibold text-ink"
-          >
-            Next: {nextNode.title} →
+  const courseBar = (
+    <div className="border-b border-border bg-white">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
+        {course?.slug && (
+          <Link href={`/programs/${course.slug}`} className="flex min-w-0 items-center gap-2 text-sm font-semibold text-ink hover:text-amber">
+            <Icon name="arrow" className="h-4 w-4 shrink-0 rotate-180" />
+            <span className="truncate">{course.title}</span>
           </Link>
-        ) : (
-          <span className="text-sm text-ink/40" title="Complete this lesson to unlock the next one">
-            Next: {nextNode.title} 🔒
+        )}
+        <div className="ml-auto flex items-center gap-3">
+          <span className="whitespace-nowrap text-xs text-ink/55">
+            Lesson {currentIndex + 1} of {flat.length}
           </span>
-        ))}
+          {user && (
+            <span className="flex items-center gap-2">
+              <span className="h-2 w-28 overflow-hidden rounded-full bg-border sm:w-40">
+                <span className="block h-full rounded-full bg-gold" style={{ width: `${coursePct}%` }} />
+              </span>
+              <span className="text-xs font-semibold text-ink">{coursePct}%</span>
+            </span>
+          )}
+        </div>
+      </div>
     </div>
   );
 
-  if (isLocked) {
-    return (
-      <>
-        <SiteHeader />
-        <main className="flex w-full flex-col gap-6 px-4 py-8 sm:px-6 md:flex-row md:gap-10 md:px-8 md:py-10">
+  const navCard = (n: FlatNode, dir: 'prev' | 'next') => {
+    const nextLocked = dir === 'next' && Boolean(user) && !isComplete;
+    const body = (
+      <span
+        className={`flex h-full items-center gap-3 rounded-2xl border p-4 ${nextLocked ? 'border-dashed border-border text-ink/40' : 'border-border bg-white hover:border-gold'} ${dir === 'next' ? 'flex-row-reverse text-right' : ''}`}
+      >
+        <Icon name="arrow" className={`h-5 w-5 shrink-0 ${dir === 'prev' ? 'rotate-180' : ''}`} />
+        <span className="min-w-0">
+          <span className="block text-xs font-semibold uppercase tracking-wide text-ink/45">
+            {dir === 'prev' ? 'Previous' : nextLocked ? 'Next · finish this lesson first' : 'Next'}
+          </span>
+          <span className={`block truncate font-medium ${nextLocked ? '' : 'text-ink'}`}>{n.title}</span>
+        </span>
+      </span>
+    );
+    return nextLocked ? (
+      <span className="block cursor-not-allowed">{body}</span>
+    ) : (
+      <Link href={`/learn/${n.slug}`} className="block">
+        {body}
+      </Link>
+    );
+  };
+
+  const lessonNav = (
+    <div className="mt-12 grid gap-3 border-t border-border pt-8 sm:grid-cols-2">
+      <div>{prevNode && navCard(prevNode, 'prev')}</div>
+      <div>{nextNode && navCard(nextNode, 'next')}</div>
+    </div>
+  );
+
+  const lessonHeader = (minutes: number | null) => (
+    <header className="mb-8">
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-gold/15 px-3 py-1 font-semibold text-ink">
+          <LessonTypeIcon type={node.lesson_type} className="h-4 w-4 text-amber" />
+          {LESSON_TYPE_LABEL[node.lesson_type] ?? 'Lesson'}
+        </span>
+        {weekLabel && <span className="text-ink/50">{weekLabel}</span>}
+        {minutes && <span className="text-ink/50">· about {minutes} min</span>}
+        {isComplete && (
+          <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
+            · <CheckCircle className="h-4 w-4" /> Completed
+          </span>
+        )}
+      </div>
+      <h1 className="mt-4 font-serif text-3xl font-semibold leading-tight text-ink sm:text-[2.6rem]">{node.title}</h1>
+    </header>
+  );
+
+  const shell = (content: ReactNode, wide = false) => (
+    <>
+      <SiteHeader />
+      <LessonViewTracker courseId={node.course_id} nodeId={node.id} />
+      {courseBar}
+      <main className="flex-1 bg-[#fdfbf7]">
+        <div className={`mx-auto flex flex-col gap-8 px-4 py-8 sm:px-6 lg:flex-row lg:gap-12 lg:px-8 lg:py-12 ${wide ? 'max-w-[110rem]' : 'max-w-7xl'}`}>
           {sidebar}
-          <div className="min-w-0 flex-1">
-            <div className="rounded-2xl border border-border bg-card px-8 py-14 text-center">
-              <p className="font-serif text-xl font-semibold text-ink">🔒 Locked</p>
-              <p className="mt-2 text-sm text-ink/60">
-                Complete the earlier lessons in this program first — pick up where you left off from the sidebar.
-              </p>
-            </div>
-          </div>
-        </main>
-      </>
+          <div className="min-w-0 flex-1">{content}</div>
+        </div>
+      </main>
+    </>
+  );
+
+  if (isLocked) {
+    const firstOpen = flat.find((n) => !completedIds.has(n.id));
+    return shell(
+      <div className="mx-auto max-w-xl rounded-[2rem] border border-border bg-white px-8 py-16 text-center">
+        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-card text-amber">
+          <LockIcon className="h-8 w-8" />
+        </span>
+        <h1 className="mt-5 font-serif text-2xl font-semibold text-ink">This lesson opens soon</h1>
+        <p className="mt-2 text-ink/65">Finish the lessons before it first, so each step is learned before the next.</p>
+        {firstOpen && (
+          <Link href={`/learn/${firstOpen.slug}`} className="mt-6 inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 font-semibold text-ink hover:bg-amber hover:text-white">
+            Go to: {firstOpen.title} <Icon name="arrow" className="h-4 w-4" />
+          </Link>
+        )}
+      </div>,
     );
   }
 
   if (node.lesson_type === 'quiz') {
-    const { data: questions } = await supabase
-      .from('quiz_questions')
-      .select('id, question, options, correct_index, explanation')
-      .eq('node_id', node.id)
-      .order('sequence_order', { ascending: true });
-
-    return (
-      <>
-        <SiteHeader />
-        <LessonViewTracker courseId={node.course_id} nodeId={node.id} />
-        <main className="flex w-full flex-col gap-6 px-4 py-8 sm:px-6 md:flex-row md:gap-10 md:px-8 md:py-10">
-          {sidebar}
-          <div className="min-w-0 flex-1">
-            <QuizLesson title={node.title} questions={questions ?? []} nodeId={node.id} alreadyDone={isComplete} />
-            {lessonNav}
-          </div>
-        </main>
-      </>
+    // The answer key is NOT sent to the browser: answers are checked on the server (/api/quiz/*).
+    const { data: questions } = await supabase.from('quiz_questions').select('id, question, options').eq('node_id', node.id).order('sequence_order', { ascending: true });
+    return shell(
+      <div className="mx-auto max-w-3xl">
+        {lessonHeader(null)}
+        <QuizLesson questions={questions ?? []} nodeId={node.id} alreadyDone={isComplete} signedIn={Boolean(user)} nextHref={nextNode ? `/learn/${nextNode.slug}` : null} />
+        {lessonNav}
+      </div>,
     );
   }
 
@@ -245,72 +285,64 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
     .limit(1)
     .maybeSingle();
 
-  const typeLabel = LESSON_TYPE_LABEL[node.lesson_type] ?? null;
-
   const article = (
-    <article
-      style={{ animation: 'lesson-fade-in 0.4s ease-out' }}
-      className="max-w-3xl space-y-4 leading-relaxed text-ink [&_a]:font-medium [&_a]:text-tan [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:text-ink [&_code]:rounded [&_code]:bg-card [&_code]:px-1 [&_code]:py-0.5 [&_h1]:font-serif [&_h1]:text-2xl [&_h1]:font-semibold [&_h2]:font-serif [&_h2]:mt-6 [&_h2]:text-xl [&_h2]:font-semibold [&_pre]:overflow-x-auto [&_pre]:rounded [&_pre]:bg-ink [&_pre]:p-4 [&_pre]:text-background [&_pre_code]:bg-transparent [&_pre_code]:p-0"
-    >
-      {typeLabel && (
-        <span className="inline-block rounded-full bg-gold/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-gold-dark">
-          {typeLabel}
-        </span>
+    <article style={{ animation: 'lesson-fade-in 0.4s ease-out' }} className="lesson-prose">
+      {node.video_url && (
+        <div className="mb-8 overflow-hidden rounded-3xl shadow-sm">
+          <LessonVideo url={node.video_url} />
+        </div>
       )}
-      {node.video_url && <LessonVideo url={node.video_url} />}
-      <ReactMarkdown components={markdownComponents}>{node.markdown_content}</ReactMarkdown>
+      <ReactMarkdown components={markdownComponents}>{withoutRepeatedTitle(node.markdown_content, node.title)}</ReactMarkdown>
       {assignment && (
-        <>
-          <hr className="border-border" />
-          <h2 className="font-serif text-xl font-semibold">{assignment.title}</h2>
+        <section className="mt-10 rounded-3xl border border-gold/50 bg-white p-6 sm:p-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-tan">Your task</p>
+          <h2 className="!mt-2">{assignment.title}</h2>
           <ReactMarkdown>{parseCanvasFields(assignment.instructions_markdown)?.cleanedInstructions ?? assignment.instructions_markdown}</ReactMarkdown>
-        </>
-      )}
-      {/* Assignment-backed lessons complete via grading (see /api/grade), not
-          this button — the assignment panel already provides that signal. */}
-      {!assignment && <MarkCompleteButton nodeId={node.id} alreadyDone={isComplete} />}
-      {/* Assignment lessons get their own LessonHelpChat inside
-          AssignmentPanel, scoped to the submission — this one covers every
-          other lesson type (readings, videos, quizzes) so help is genuinely
-          always available, not just after a failed grade. */}
-      {!assignment && (
-        <LessonHelpChat context={{ lessonTitle: node.title, lessonContent: node.markdown_content }} />
+        </section>
       )}
     </article>
   );
 
-  return (
-    <>
-      <SiteHeader />
-      <LessonViewTracker courseId={node.course_id} nodeId={node.id} />
-      {assignment ? (
-        <main className="flex w-full flex-col gap-6 px-4 py-8 sm:px-6 md:flex-row md:gap-10 md:px-8 md:py-10">
-          {sidebar}
-          <div className="grid min-w-0 flex-1 grid-cols-1 gap-8 xl:grid-cols-2">
-            <div>
-              {article}
-              {lessonNav}
-            </div>
-            <div className="xl:sticky xl:top-10 xl:h-[calc(100vh-5rem)]">
-              <AssignmentPanel
-                assignmentId={assignment.id}
-                starterCode={assignment.starter_code ?? ''}
-                isCodeAssignment={Boolean(assignment.unit_test_suite_code)}
-                lessonTitle={node.title}
-                instructions={assignment.instructions_markdown}
-              />
-            </div>
-          </div>
-        </main>
+  if (assignment) {
+    return shell(
+      <div className="grid gap-10 2xl:grid-cols-2">
+        <div className="min-w-0">
+          {lessonHeader(readMinutes(node.markdown_content))}
+          {article}
+          {lessonNav}
+        </div>
+        <div className="2xl:sticky 2xl:top-24 2xl:h-[calc(100vh-7rem)]">
+          <AssignmentPanel
+            assignmentId={assignment.id}
+            starterCode={assignment.starter_code ?? ''}
+            isCodeAssignment={Boolean(assignment.unit_test_suite_code)}
+            lessonTitle={node.title}
+            instructions={assignment.instructions_markdown}
+          />
+        </div>
+      </div>,
+      true,
+    );
+  }
+
+  return shell(
+    <div className="mx-auto max-w-3xl">
+      {lessonHeader(readMinutes(node.markdown_content))}
+      {article}
+      {user ? (
+        <MarkCompleteButton nodeId={node.id} alreadyDone={isComplete} nextHref={nextNode ? `/learn/${nextNode.slug}` : null} />
       ) : (
-        <main className="flex w-full flex-col gap-6 px-4 py-8 sm:px-6 md:flex-row md:gap-10 md:px-8 md:py-10">
-          {sidebar}
-          <div className="min-w-0 flex-1">
-            {article}
-            {lessonNav}
-          </div>
-        </main>
+        <div className="mt-10 rounded-3xl border border-border bg-white p-6 text-center">
+          <p className="font-semibold text-ink">Sign in to save your progress and unlock the next lesson.</p>
+          <Link href="/login" className="mt-3 inline-flex rounded-full bg-gold px-6 py-2.5 font-semibold text-ink">
+            Sign in
+          </Link>
+        </div>
       )}
-    </>
+      <div className="mt-8">
+        <LessonHelpChat context={{ lessonTitle: node.title, lessonContent: node.markdown_content }} />
+      </div>
+      {lessonNav}
+    </div>,
   );
 }
