@@ -7,17 +7,18 @@
  */
 
 export const CONFIRM = {
+  // Confirmed by Regan on 2026-11-28.
   vision: {
-    show: false,
+    show: true,
     text: 'A rural Africa where the village you are born in no longer decides what you can learn.',
   },
-  email: { show: false, value: 'r.ayiecho@alustudent.com' },
-  phone: { show: false, value: '+250 792 891 256', whatsapp: '250792891256' },
+  email: { show: true, value: 'r.ayiecho@alustudent.com' },
+  phone: { show: true, value: '+250 792 891 256', whatsapp: '250792891256' },
   hubHours: { show: false, value: '' },
   /** Exact map pin for the Ogwedhi hub. Until confirmed, the map shows the Muhoroni area without a pin. */
   hubPin: { show: false, lat: -0.158, lng: 35.198 },
-  voiceTutorPrice: { show: false, value: 'about $2 a month' },
-  campus: { show: false, text: 'A permanent Jua campus is being explored.' },
+  voiceTutorPrice: { show: true, value: 'about $2 a month' },
+  campus: { show: true, text: 'A permanent Jua campus is being explored.' },
   ageRange: { show: false, value: '' },
   sponsorshipAmounts: { show: false, value: '' },
   socials: { show: false, links: [] as { label: string; href: string }[] },
