@@ -1,6 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { assertAdminPage } from '@/lib/auth/guards';
-import { PageHeader, TableShell } from '@/components/admin/ui';
+import { EmptyState, PageHeader, TableShell } from '@/components/admin/ui';
+import { InquiryStatus } from '@/components/admin/InquiryStatus';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,15 +13,20 @@ export default async function AdminInquiriesPage() {
   await assertAdminPage();
 
   const supabase = createAdminClient();
-  const { data, error } = await supabase.from('inquiries').select('*').order('created_at', { ascending: false }).limit(300);
+  const { data: rows, error } = await supabase.from('inquiries').select('*').order('created_at', { ascending: false }).limit(300);
+  // New messages first, then the rest, newest first within each.
+  const order: Record<string, number> = { new: 0, contacted: 1, closed: 2 };
+  const data = [...(rows ?? [])].sort((a, b) => (order[a.status] ?? 0) - (order[b.status] ?? 0));
 
   return (
     <div className="w-full max-w-6xl">
-      <PageHeader title="Website messages" />
+      <PageHeader title="Website messages" description="Everything sent through the website's forms: Get involved, hub requests and Contact. Set the status as you follow up." />
       {error ? (
         <p className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           The messages table is not set up yet. Run <code>packages/supabase/migrations/0014_inquiries.sql</code> in the Supabase SQL editor.
         </p>
+      ) : data.length === 0 ? (
+        <EmptyState title="No messages yet" text="Messages from the website's forms will appear here." />
       ) : (
         <TableShell>
           <thead className="bg-card text-left">
@@ -30,10 +36,11 @@ export default async function AdminInquiriesPage() {
               <th className="px-4 py-2">From</th>
               <th className="px-4 py-2">Reach them</th>
               <th className="px-4 py-2">Message</th>
+              <th className="px-4 py-2">Status</th>
             </tr>
           </thead>
           <tbody>
-            {(data ?? []).map((m) => (
+            {data.map((m) => (
               <tr key={m.id} className="border-t border-border align-top">
                 <td className="whitespace-nowrap px-4 py-3 text-xs text-ink/55">{new Date(m.created_at).toLocaleString('en-GB', { timeZone: 'Africa/Nairobi' })}</td>
                 <td className="px-4 py-3">
@@ -60,15 +67,12 @@ export default async function AdminInquiriesPage() {
                   )}
                 </td>
                 <td className="max-w-md px-4 py-3 text-sm whitespace-pre-wrap text-ink/80">{m.message ?? '—'}</td>
-              </tr>
-            ))}
-            {(data ?? []).length === 0 && (
-              <tr>
-                <td className="px-4 py-6 text-center text-ink/60" colSpan={5}>
-                  No messages yet.
+                <td className="px-4 py-3">
+                  <InquiryStatus id={m.id} status={m.status} />
                 </td>
               </tr>
-            )}
+            ))}
+
           </tbody>
         </TableShell>
       )}

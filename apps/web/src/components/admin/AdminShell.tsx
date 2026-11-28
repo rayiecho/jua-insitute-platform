@@ -3,151 +3,144 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LogoMark } from '@/components/brand/Logo';
+import { Logo } from '@/components/brand/Logo';
+import { Icon } from '@/components/site/blocks';
 import { AdminSignOutButton } from './AdminSignOutButton';
 
-const NAV_GROUPS: { label: string | null; items: { href: string; label: string }[] }[] = [
-  { label: null, items: [{ href: '/admin', label: 'Overview' }] },
+type Item = { href: string; label: string; icon: string };
+const NAV_GROUPS: { label: string | null; items: Item[] }[] = [
+  { label: null, items: [{ href: '/admin', label: 'Overview', icon: 'grid' }] },
   {
     label: 'People',
     items: [
-      { href: '/admin/users', label: 'Users' },
-      { href: '/admin/enrollments', label: 'Enrollments' },
-      { href: '/admin/applications', label: 'Applications' },
-      { href: '/admin/waitlist', label: 'Waitlist' },
-      { href: '/admin/inquiries', label: 'Website messages' },
+      { href: '/admin/users', label: 'Learners', icon: 'users' },
+      { href: '/admin/enrollments', label: 'Enrolments', icon: 'book' },
+      { href: '/admin/applications', label: 'Applications', icon: 'inbox' },
+      { href: '/admin/waitlist', label: 'Waitlist', icon: 'clock' },
+      { href: '/admin/inquiries', label: 'Website messages', icon: 'mail' },
     ],
   },
   {
     label: 'Learning',
     items: [
-      { href: '/admin/classes', label: 'Classes' },
-      { href: '/admin/submissions', label: 'Submissions' },
-      { href: '/admin/quizzes', label: 'Quizzes' },
-      { href: '/admin/videos', label: 'Videos' },
+      { href: '/admin/classes', label: 'Live classes', icon: 'tutor' },
+      { href: '/admin/submissions', label: 'Submissions', icon: 'check' },
+      { href: '/admin/quizzes', label: 'Quizzes', icon: 'compass' },
+      { href: '/admin/videos', label: 'Videos', icon: 'play' },
     ],
   },
   {
     label: 'Insights',
     items: [
-      { href: '/admin/analytics', label: 'Analytics' },
-      { href: '/admin/costs', label: 'Costs' },
+      { href: '/admin/analytics', label: 'Visitors', icon: 'chart' },
+      { href: '/admin/costs', label: 'AI & class costs', icon: 'coins' },
     ],
   },
 ];
+const ALL = NAV_GROUPS.flatMap((g) => g.items);
 
-const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
+const isActive = (path: string, href: string) => (href === '/admin' ? path === '/admin' : path === href || path.startsWith(`${href}/`));
 
-function currentTitle(pathname: string) {
-  // Longest-prefix match so a detail route like /admin/classes/abc123
-  // still resolves to its section's label ("Classes") instead of falling
-  // through to a generic default.
-  const match = [...ALL_ITEMS]
-    .sort((a, b) => b.href.length - a.href.length)
-    .find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
-  return match?.label ?? 'Admin';
+/** Extra icons used only in admin (the rest come from the site's Icon set). */
+function NavIcon({ name }: { name: string }) {
+  const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  const extra: Record<string, React.ReactNode> = {
+    grid: <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" {...p} />,
+    book: <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 5v16M8 7h7" {...p} />,
+    inbox: <path d="M3 13h5l1.5 3h5L16 13h5M5 5h14l2 8v6H3v-6z" {...p} />,
+    play: (
+      <>
+        <rect x="3" y="5" width="18" height="14" rx="2" {...p} />
+        <path d="m10 9 5 3-5 3z" {...p} />
+      </>
+    ),
+    chart: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" {...p} />,
+    coins: (
+      <>
+        <ellipse cx="12" cy="6" rx="7" ry="3" {...p} />
+        <path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" {...p} />
+      </>
+    ),
+  };
+  if (extra[name]) return <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" aria-hidden>{extra[name]}</svg>;
+  return <Icon name={name} className="h-[18px] w-[18px]" />;
 }
 
-export function AdminShell({ email, children }: { email: string; children: React.ReactNode }) {
+export function AdminShell({ email, counts = {}, children }: { email: string; counts?: Record<string, number>; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const current = [...ALL].sort((a, b) => b.href.length - a.href.length).find((i) => isActive(pathname, i.href));
+
+  const nav = (
+    <nav className="mt-8 flex flex-1 flex-col gap-6">
+      {NAV_GROUPS.map((group) => (
+        <div key={group.label ?? 'top'}>
+          {group.label && <p className="mb-2 px-3 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-white/35">{group.label}</p>}
+          <div className="flex flex-col gap-0.5">
+            {group.items.map((item) => {
+              const active = isActive(pathname, item.href);
+              const n = counts[item.href] ?? 0;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                    active ? 'bg-gold text-ink' : 'text-white/70 hover:bg-white/[0.06] hover:text-white'
+                  }`}
+                >
+                  <NavIcon name={item.icon} />
+                  <span className="flex-1">{item.label}</span>
+                  {n > 0 && (
+                    <span className={`min-w-6 rounded-full px-1.5 py-0.5 text-center text-[0.7rem] font-bold ${active ? 'bg-ink text-gold' : 'bg-gold text-ink'}`}>{n}</span>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </nav>
+  );
 
   return (
-    <div className="flex min-h-screen flex-col md:flex-row">
-      {/* Mobile top bar */}
-      <div className="flex items-center justify-between bg-ink px-4 py-3 md:hidden">
-        <Link href="/admin" className="flex items-center gap-2">
-          <LogoMark className="h-6 w-6" />
-          <span className="font-serif text-sm font-semibold text-white">Jua Institute</span>
-        </Link>
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Open menu"
-          className="flex h-9 w-9 items-center justify-center rounded border border-white/20 text-white"
-        >
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
-            <path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16" />
-          </svg>
-        </button>
-      </div>
-
-      {open && (
-        <div className="fixed inset-0 z-40 bg-black/40 md:hidden" onClick={() => setOpen(false)} aria-hidden />
-      )}
-
+    <div className="flex min-h-screen bg-[#f6f2ea]">
+      {open && <div className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={() => setOpen(false)} aria-hidden />}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 -translate-x-full flex-col overflow-y-auto bg-ink px-4 py-6 transition-transform duration-200 md:static md:z-auto md:translate-x-0 ${
-          open ? 'translate-x-0' : ''
-        }`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col overflow-y-auto bg-ink px-4 py-6 transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`}
       >
-        <div className="hidden items-center gap-2 px-2 md:flex">
-          <Link href="/admin" className="flex items-center gap-2">
-            <LogoMark className="h-7 w-7" />
-            <span className="font-serif text-base font-semibold text-white">Jua Institute</span>
+        <div className="flex items-center justify-between px-2">
+          <Link href="/admin" onClick={() => setOpen(false)}>
+            <Logo light />
           </Link>
-        </div>
-        <div className="flex items-center justify-between px-2 md:hidden">
-          <span className="font-serif text-base font-semibold text-white">Menu</span>
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            aria-label="Close menu"
-            className="flex h-8 w-8 items-center justify-center rounded border border-white/20 text-white"
-          >
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
+          <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="rounded-lg p-1.5 text-white/70 lg:hidden">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
               <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>
         </div>
-
-        <span className="mt-2 w-fit rounded-full bg-white/10 px-2.5 py-0.5 text-[0.65rem] font-medium uppercase tracking-wide text-gold">
-          Admin Panel
-        </span>
-
-        <nav className="mt-8 flex flex-1 flex-col gap-5">
-          {NAV_GROUPS.map((group) => (
-            <div key={group.label ?? 'top'}>
-              {group.label && (
-                <p className="mb-1.5 px-3 text-[0.65rem] font-semibold uppercase tracking-wide text-white/40">
-                  {group.label}
-                </p>
-              )}
-              <div className="flex flex-col gap-1">
-                {group.items.map((item) => {
-                  const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setOpen(false)}
-                      className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                        active ? 'bg-white/10 text-white' : 'text-white/70 hover:bg-white/5 hover:text-white'
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </nav>
-
-        <div className="mt-auto space-y-2 pt-6">
-          <Link href="/" className="block px-3 text-xs font-medium text-white/50 hover:text-white/80">
-            ← Back to Jua Institute
+        <span className="ml-2 mt-3 w-fit rounded-full border border-gold/40 px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-gold">Admin</span>
+        {nav}
+        <div className="mt-8 space-y-1 border-t border-white/10 pt-5">
+          <Link href="/" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/60 hover:bg-white/[0.06] hover:text-white">
+            <Icon name="arrow" className="h-[18px] w-[18px] rotate-180" /> View the website
           </Link>
           <AdminSignOutButton />
         </div>
       </aside>
 
-      <div className="flex flex-1 flex-col">
-        <div className="hidden items-center justify-between border-b border-border bg-background px-6 py-4 md:flex">
-          <h1 className="font-serif text-lg font-semibold text-ink">{currentTitle(pathname)}</h1>
-          <span className="text-sm text-ink/60">{email}</span>
-        </div>
-        <main className="flex-1 bg-background px-4 py-8 sm:px-6 md:px-8 md:py-10">{children}</main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-border bg-white/90 px-4 py-3 backdrop-blur sm:px-8">
+          <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" className="rounded-xl border border-border p-2 text-ink lg:hidden">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
+              <path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+          <h1 className="flex-1 truncate font-serif text-lg font-semibold text-ink">{current?.label ?? 'Admin'}</h1>
+          <span className="hidden text-sm text-ink/55 sm:block">{email}</span>
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink font-serif text-sm font-semibold text-gold">{(email[0] ?? 'A').toUpperCase()}</span>
+        </header>
+        <main className="flex-1 px-4 py-8 sm:px-8 lg:py-10">{children}</main>
       </div>
     </div>
   );

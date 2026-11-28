@@ -6,6 +6,7 @@ import { AuthHashHandler } from "@/components/auth/AuthHashHandler";
 import { AuthErrorBanner } from "@/components/auth/AuthErrorBanner";
 import { ChatWidget } from "@/components/assistant/ChatWidget";
 import { PageTracker } from "@/components/analytics/PageTracker";
+import { PublicOnly } from "@/components/layout/PublicOnly";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -45,8 +46,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AuthHashHandler />
         <PageTracker />
         {children}
-        <SiteFooter />
-        <ChatWidget />
+        <PublicOnly>
+          <SiteFooter />
+          <ChatWidget />
+        </PublicOnly>
       </body>
     </html>
   );

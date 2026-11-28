@@ -12,6 +12,12 @@ import { createServerSupabaseClient } from '@/lib/supabase/server';
 export const ADMIN_EMAIL = 'r.ayiecho@alustudent.com';
 
 export async function getSessionUser() {
+  // Local design previews only: `JUA_DEV_ADMIN=1 next dev` views admin pages
+  // as the admin without an email code. Dead in production: NODE_ENV is
+  // always "production" in a deployed build, so this branch never runs there.
+  if (process.env.NODE_ENV === 'development' && process.env.JUA_DEV_ADMIN === '1') {
+    return { id: 'dev-admin', email: ADMIN_EMAIL } as unknown as Awaited<ReturnType<Awaited<ReturnType<typeof createServerSupabaseClient>>['auth']['getUser']>>['data']['user'];
+  }
   const supabase = await createServerSupabaseClient();
   const {
     data: { user },

@@ -14,7 +14,7 @@ export function AdminSignOutButton() {
         await supabase.auth.signOut();
         router.push('/');
       }}
-      className="rounded border border-white/10 px-3 py-1.5 text-left text-sm font-medium text-white/70 transition-colors hover:border-white/20 hover:bg-white/5 hover:text-white"
+      className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white"
     >
       Sign out
     </button>
