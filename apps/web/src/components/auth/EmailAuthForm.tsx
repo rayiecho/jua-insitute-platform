@@ -160,7 +160,7 @@ export function EmailAuthForm({
           disabled={submitting || !email.trim() || (mode === 'enroll' && (!firstName.trim() || !lastName.trim()))}
           className="rounded bg-gold px-3 py-2 font-semibold text-ink disabled:opacity-50"
         >
-          {submitting ? 'Sending…' : mode === 'enroll' ? 'Verify email & continue' : 'Send sign-in link'}
+          {submitting ? 'Sending…' : mode === 'enroll' ? 'Verify email & continue' : 'Send me a sign-in code'}
         </button>
       </form>
       {error && <p className="text-sm text-red-600">{error}</p>}

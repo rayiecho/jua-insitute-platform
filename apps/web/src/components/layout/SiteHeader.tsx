@@ -30,7 +30,7 @@ export function SiteHeader() {
               {l.label}
             </Link>
           ))}
-          <Link href="/dashboard" className="ml-3 rounded-full bg-ink px-4 py-2 font-semibold text-white hover:bg-ink/90">
+          <Link href="/login" className="ml-3 rounded-full bg-ink px-4 py-2 font-semibold text-white hover:bg-ink/90">
             Learner login
           </Link>
         </nav>
@@ -60,7 +60,7 @@ export function SiteHeader() {
               {l.label}
             </Link>
           ))}
-          <Link href="/dashboard" onClick={() => setOpen(false)} className="mt-2 rounded-xl bg-ink px-4 py-3 text-center font-semibold text-white">
+          <Link href="/login" onClick={() => setOpen(false)} className="mt-2 rounded-xl bg-ink px-4 py-3 text-center font-semibold text-white">
             Learner login
           </Link>
         </nav>

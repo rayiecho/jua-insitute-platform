@@ -12,7 +12,7 @@ export default async function DashboardPage() {
     data: { user },
   } = await authClient.auth.getUser();
 
-  if (!user) redirect('/programs');
+  if (!user) redirect('/login');
 
   const admin = createAdminClient();
 

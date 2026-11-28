@@ -19,7 +19,7 @@ export function SiteFooter() {
           ))}
         </nav>
         <div className="text-sm text-white/70 space-y-2">
-          <Link href="/dashboard" className="inline-block rounded-full border border-white/25 px-4 py-2 font-semibold text-white hover:bg-white/10">
+          <Link href="/login" className="inline-block rounded-full border border-white/25 px-4 py-2 font-semibold text-white hover:bg-white/10">
             Learner login
           </Link>
           {CONFIRM.email.show && (

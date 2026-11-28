@@ -1,0 +1,43 @@
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { EmailAuthForm } from '@/components/auth/EmailAuthForm';
+import { LogoMark } from '@/components/brand/Logo';
+import { SiteHeader } from '@/components/layout/SiteHeader';
+import { Rays } from '@/components/site/blocks';
+
+export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Learner login · Jua Institute' };
+
+/** The learners' way in. Already signed in? Straight to the dashboard. */
+export default async function LoginPage() {
+  const supabase = await createServerSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (user) redirect('/dashboard');
+
+  return (
+    <>
+      <SiteHeader />
+      <main className="relative flex flex-1 items-center justify-center overflow-hidden bg-card px-4 py-16">
+        <Rays className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 opacity-20" />
+        <Rays className="pointer-events-none absolute -bottom-32 -right-24 h-96 w-96 opacity-15" color="#C97A2B" />
+        <div className="relative w-full max-w-md rounded-[2rem] border border-border bg-white p-8 shadow-sm sm:p-10">
+          <LogoMark className="mx-auto h-16 w-16" />
+          <h1 className="mt-5 text-center font-serif text-3xl font-semibold text-ink">Welcome back</h1>
+          <p className="mt-2 text-center text-ink/65">Sign in with your email. We will send you a short code.</p>
+          <div className="mt-8">
+            <EmailAuthForm mode="signin" next="/dashboard" />
+          </div>
+          <p className="mt-8 border-t border-border pt-6 text-center text-sm text-ink/60">
+            New to Jua?{' '}
+            <Link href="/programs" className="font-semibold text-tan hover:text-ink">
+              Choose a course to start
+            </Link>
+          </p>
+        </div>
+      </main>
+    </>
+  );
+}
