@@ -4,6 +4,7 @@ import { Reveal } from '@/components/layout/Reveal';
 import { SunriseScene } from '@/components/site/SunriseScene';
 import { ButtonLink, CtaBand, Eyebrow, Icon, SectionTitle } from '@/components/site/blocks';
 import { NUMBERS, PROBLEMS, SITE, STEPS } from '@/content/site';
+import { FounderName, FounderPhoto } from '@/components/site/Founder';
 
 export const metadata = {
   title: 'Jua Institute · Learning that reaches every village',
@@ -115,9 +116,12 @@ export default function Home() {
                 In my village, 20 shillings buys about 250 MB of data. It&rsquo;s gone in minutes. So we built Jua: learning that comes to the village.
               </blockquote>
               <figcaption className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                <span>
-                  <span className="block font-semibold text-ink">Regan Ayiecho</span>
-                  <span className="text-sm text-ink/60">Founder</span>
+                <span className="flex items-center gap-3">
+                  <FounderPhoto />
+                  <span>
+                    <FounderName className="block font-semibold text-ink" />
+                    <span className="text-sm text-ink/60">Founder</span>
+                  </span>
                 </span>
                 <Link href="/about" className="inline-flex items-center gap-2 font-semibold text-tan hover:text-ink">
                   Read our story <Icon name="arrow" className="h-4 w-4" />

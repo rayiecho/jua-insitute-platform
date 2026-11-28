@@ -2,7 +2,8 @@ import Image from 'next/image';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { Reveal } from '@/components/layout/Reveal';
 import { ButtonLink, CtaBand, Eyebrow, Icon, PageHero, SectionTitle } from '@/components/site/blocks';
-import { BELIEFS, CONFIRM } from '@/content/site';
+import { BELIEFS, CONFIRM, SITE } from '@/content/site';
+import { FounderName, FounderPhoto } from '@/components/site/Founder';
 
 export const metadata = {
   title: 'Our story · Jua Institute',
@@ -40,10 +41,13 @@ export default function AboutPage() {
               </Reveal>
             </div>
             <Reveal delay={240}>
-              <p className="mt-8 border-l-4 border-gold pl-4">
-                <span className="block font-semibold text-ink">Regan Ayiecho</span>
-                <span className="text-ink/60">Founder</span>
-              </p>
+              <div className="mt-8 flex items-center gap-4 border-l-4 border-gold pl-4">
+                <FounderPhoto className="h-14 w-14" />
+                <p>
+                  <FounderName className="block font-semibold text-ink" />
+                  <span className="text-ink/60">Founder</span>
+                </p>
+              </div>
             </Reveal>
           </div>
           <Reveal delay={100}>
@@ -102,11 +106,19 @@ export default function AboutPage() {
             <SectionTitle eyebrow="Team" title="The people behind Jua." />
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               <Reveal>
-                <div className="h-full rounded-3xl border border-border bg-white p-7">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-ink font-serif text-2xl font-semibold text-gold">RA</div>
-                  <h3 className="mt-5 font-serif text-xl font-semibold text-ink">Regan Ayiecho</h3>
-                  <p className="font-medium text-tan">Founder</p>
-                  <p className="mt-2 text-ink/70">Software engineering student at African Leadership University, Kigali.</p>
+                <div className="h-full overflow-hidden rounded-3xl border border-border bg-white">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={SITE.founder.photo} alt={SITE.founder.name} className="aspect-[4/3] w-full object-cover" style={{ objectPosition: '58% 28%' }} />
+                  <div className="p-7">
+                    <h3 className="font-serif text-xl font-semibold text-ink">
+                      <FounderName />
+                    </h3>
+                    <p className="font-medium text-tan">Founder</p>
+                    <p className="mt-2 text-ink/70">Software engineering student at African Leadership University, Kigali.</p>
+                    <a href={SITE.founder.url} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-tan hover:text-ink">
+                      Visit Regan&rsquo;s website <Icon name="arrow" className="h-4 w-4" />
+                    </a>
+                  </div>
                 </div>
               </Reveal>
               {CONFIRM.team.show &&

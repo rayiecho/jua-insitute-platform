@@ -29,6 +29,7 @@ export const CONFIRM = {
 
 export const SITE = {
   name: 'Jua Institute',
+  founder: { name: 'Regan Ayiecho', url: 'https://rayiecho.github.io/', photo: '/team/regan-ayiecho.jpg' },
   tagline: 'Learning that reaches every village.',
   description:
     'Jua Institute brings AI-tutored learning to rural Kenya. No trip to town, no internet bundle, no laptop of your own.',
