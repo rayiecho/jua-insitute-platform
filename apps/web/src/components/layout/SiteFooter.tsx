@@ -1,37 +1,58 @@
 import Link from 'next/link';
-import { LogoMark } from '@/components/brand/Logo';
-import { WaveDivider } from './WaveDivider';
+import { Logo } from '@/components/brand/Logo';
+import { CONFIRM, NAV, SITE } from '@/content/site';
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border bg-card">
-      <WaveDivider />
-      <div className="flex flex-col gap-6 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:pl-8 sm:pr-6">
-        <div className="flex items-center gap-2">
-          <LogoMark className="h-6 w-6" />
-          <span className="font-serif text-sm font-semibold text-ink">Jua Institute</span>
+    <footer className="bg-ink text-white">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr] lg:px-8">
+        <div>
+          <Logo light />
+          <p className="mt-4 max-w-xs font-serif text-xl leading-snug text-white/90">{SITE.tagline}</p>
+          <p className="mt-3 text-sm text-white/55">{SITE.hub.shortLocation}</p>
         </div>
-        <nav className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink/60">
-          <Link href="/" className="hover:text-ink">
-            Home
-          </Link>
-          <Link href="/programs" className="hover:text-ink">
-            Programs
-          </Link>
-          <Link href="/dashboard" className="hover:text-ink">
-            Dashboard
-          </Link>
-          <Link href="/tutor" className="hover:text-ink">
-            Talk to your tutor
-          </Link>
-          <Link href="/terms" className="hover:text-ink">
-            Terms
-          </Link>
-          <Link href="/privacy" className="hover:text-ink">
-            Privacy
-          </Link>
+        <nav className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm text-white/70 content-start">
+          {NAV.map((l) => (
+            <Link key={l.href} href={l.href} className="hover:text-white">
+              {l.label}
+            </Link>
+          ))}
         </nav>
-        <p className="text-xs text-ink/40">© {new Date().getFullYear()} Jua Institute</p>
+        <div className="text-sm text-white/70 space-y-2">
+          <Link href="/dashboard" className="inline-block rounded-full border border-white/25 px-4 py-2 font-semibold text-white hover:bg-white/10">
+            Learner login
+          </Link>
+          {CONFIRM.email.show && (
+            <p>
+              <a href={`mailto:${CONFIRM.email.value}`} className="hover:text-white">
+                {CONFIRM.email.value}
+              </a>
+            </p>
+          )}
+          {CONFIRM.phone.show && <p>{CONFIRM.phone.value}</p>}
+          {CONFIRM.socials.show && (
+            <div className="flex gap-3">
+              {CONFIRM.socials.links.map((s) => (
+                <a key={s.href} href={s.href} target="_blank" rel="noreferrer" className="hover:text-white">
+                  {s.label}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-white/45 sm:px-6 lg:px-8">
+          <span>© {new Date().getFullYear()} Jua Institute</span>
+          <span className="flex gap-5">
+            <Link href="/terms" className="hover:text-white">
+              Terms
+            </Link>
+            <Link href="/privacy" className="hover:text-white">
+              Privacy
+            </Link>
+          </span>
+        </div>
       </div>
     </footer>
   );

@@ -5,11 +5,16 @@
    variant. Simpler is correct here. */
 :root {
   --background: #ffffff;
-  --color-ink: #141414;
-  --color-brand: #c8862b;
-  --color-brand-dark: #a66c1e;
-  --color-card: #faf6ef;
-  --color-border: #e8ddc9;
+  /* Brand (Website Content Brief, 2026-11-28): warm gold primary, deep
+     charcoal for text and dark backgrounds, burnt amber for accents/hover. */
+  --color-ink: #17140f;
+  --color-brand: #e8a93c;
+  --color-brand-dark: #c97a2b;
+  /* Text-safe amber for small links on white (4.5:1 contrast); the raw
+     burnt amber is for fills, borders and large type only. */
+  --color-amber-text: #9a5a1c;
+  --color-card: #fbf6ec;
+  --color-border: #eadcc3;
 }
 
 @theme inline {
@@ -18,7 +23,8 @@
   --color-ink: var(--color-ink);
   --color-gold: var(--color-brand);
   --color-gold-dark: var(--color-brand-dark);
-  --color-tan: var(--color-brand-dark);
+  --color-tan: var(--color-amber-text);
+  --color-amber: var(--color-brand-dark);
   --color-card: var(--color-card);
   --color-border: var(--color-border);
   --font-sans: var(--font-geist-sans);
@@ -54,7 +60,7 @@ a {
     background-color 120ms ease-out,
     box-shadow 120ms ease-out;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: rgba(200, 134, 43, 0.25);
+  -webkit-tap-highlight-color: rgba(232, 169, 60, 0.25);
 }
 button:not(:disabled):hover,
 a:hover {
@@ -123,4 +129,20 @@ button:not(:disabled) {
     opacity: 0;
     transform: translateY(-140px) scale(1.1);
   }
+}
+
+/* Hero sunrise: the rays breathe slowly and the hub window glows, a calm
+   sign of life rather than motion that competes with the headline. */
+@keyframes jua-rays-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.04); opacity: 1; }
+}
+@keyframes jua-window-glow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.78; }
+}
+.jua-rays { animation: jua-rays-breathe 6s ease-in-out infinite; }
+.jua-window { animation: jua-window-glow 3.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .jua-rays, .jua-window { animation: none; }
 }

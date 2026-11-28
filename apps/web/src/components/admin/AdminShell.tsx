@@ -15,6 +15,7 @@ const NAV_GROUPS: { label: string | null; items: { href: string; label: string }
       { href: '/admin/enrollments', label: 'Enrollments' },
       { href: '/admin/applications', label: 'Applications' },
       { href: '/admin/waitlist', label: 'Waitlist' },
+      { href: '/admin/inquiries', label: 'Website messages' },
     ],
   },
   {

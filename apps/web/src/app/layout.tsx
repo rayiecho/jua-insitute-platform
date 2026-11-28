@@ -24,8 +24,14 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "Jua Institute",
-  description: "Practical, project-based programs — taught live by an AI tutor that remembers you.",
+  title: "Jua Institute · Learning that reaches every village",
+  description:
+    "Jua Institute brings AI-tutored learning to rural Kenya. No trip to town, no internet bundle, no laptop of your own.",
+  openGraph: {
+    title: "Jua Institute · Learning that reaches every village",
+    description: "AI-tutored learning that comes to the village. Our first hub is open in Ogwedhi, Kisumu County.",
+    images: ["/brand/jua-logo.jpg"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

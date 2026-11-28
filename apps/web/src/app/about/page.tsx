@@ -1,0 +1,149 @@
+import Image from 'next/image';
+import { SiteHeader } from '@/components/layout/SiteHeader';
+import { Reveal } from '@/components/layout/Reveal';
+import { ButtonLink, CtaBand, Eyebrow, Icon, PageHero, SectionTitle } from '@/components/site/blocks';
+import { BELIEFS, CONFIRM } from '@/content/site';
+
+export const metadata = {
+  title: 'Our story · Jua Institute',
+  description: 'Why Jua exists: learning that comes to the village. No trip to town, no internet bundle, no heavy device.',
+};
+
+export default function AboutPage() {
+  return (
+    <>
+      <SiteHeader />
+      <main className="flex-1">
+        <PageHero eyebrow="Our story" title="Learning that comes to the village." />
+
+        {/* Why Jua exists */}
+        <section className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.4fr_1fr] lg:px-8">
+          <div>
+            <Reveal>
+              <Eyebrow>Why Jua exists</Eyebrow>
+            </Reveal>
+            <div className="mt-6 space-y-6 font-serif text-xl leading-relaxed text-ink sm:text-2xl">
+              <Reveal delay={60}>
+                <p>
+                  In my village, 20 shillings buys about 250 MB of data. It&rsquo;s gone in minutes. For many young people that&rsquo;s a day&rsquo;s earnings, spent on a
+                  few minutes online.
+                </p>
+              </Reveal>
+              <Reveal delay={120}>
+                <p>
+                  I grew up there. Today, as a university student, I have a laptop and internet every day. My friends and neighbours back home have neither. The few digital
+                  hubs that exist are in town, and they expect you to bring your own laptop.
+                </p>
+              </Reveal>
+              <Reveal delay={180}>
+                <p className="text-amber">So we built Jua: learning that comes to the village. No trip to town, no internet bundle, no heavy device.</p>
+              </Reveal>
+            </div>
+            <Reveal delay={240}>
+              <p className="mt-8 border-l-4 border-gold pl-4">
+                <span className="block font-semibold text-ink">Regan Ayiecho</span>
+                <span className="text-ink/60">Founder</span>
+              </p>
+            </Reveal>
+          </div>
+          <Reveal delay={100}>
+            <div className="sticky top-24 rounded-[2rem] bg-card p-8">
+              <Image src="/brand/jua-logo.jpg" alt="Jua Institute logo" width={600} height={600} className="mx-auto w-56 rounded-2xl mix-blend-multiply" />
+              <p className="mt-4 text-center text-ink/70">
+                <span className="font-semibold text-ink">&ldquo;Jua&rdquo; means &ldquo;sun&rdquo; in Swahili.</span> Like the sun, learning should reach everyone, wherever they
+                live.
+              </p>
+            </div>
+          </Reveal>
+        </section>
+
+        {/* Mission and vision */}
+        <section className="bg-ink text-white">
+          <div className={`mx-auto grid max-w-7xl gap-6 px-4 py-20 sm:px-6 lg:px-8 ${CONFIRM.vision.show ? 'md:grid-cols-2' : ''}`}>
+            <Reveal>
+              <div className="h-full rounded-3xl border border-white/10 bg-white/[0.04] p-8 sm:p-10">
+                <Eyebrow light>Our mission</Eyebrow>
+                <p className="mt-4 font-serif text-2xl leading-snug sm:text-3xl">
+                  To give every young person in rural Africa access to quality learning and digital skills, close to home and at a price families can afford.
+                </p>
+              </div>
+            </Reveal>
+            {CONFIRM.vision.show && (
+              <Reveal delay={100}>
+                <div className="h-full rounded-3xl border border-white/10 bg-white/[0.04] p-8 sm:p-10">
+                  <Eyebrow light>Our vision</Eyebrow>
+                  <p className="mt-4 font-serif text-2xl leading-snug sm:text-3xl">{CONFIRM.vision.text}</p>
+                </div>
+              </Reveal>
+            )}
+          </div>
+        </section>
+
+        {/* What we believe */}
+        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+          <SectionTitle eyebrow="What we believe" title="Four ideas we build on." />
+          <div className="mt-10 grid gap-4 sm:grid-cols-2">
+            {BELIEFS.map((b, i) => (
+              <Reveal key={b} delay={i * 80}>
+                <div className="flex h-full gap-4 rounded-3xl border border-border bg-white p-6">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold/20 text-amber">
+                    <Icon name="check" className="h-5 w-5" />
+                  </span>
+                  <p className="text-lg font-medium leading-snug text-ink">{b}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        {/* Team */}
+        <section className="border-t border-border bg-card">
+          <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+            <SectionTitle eyebrow="Team" title="The people behind Jua." />
+            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <Reveal>
+                <div className="h-full rounded-3xl border border-border bg-white p-7">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-ink font-serif text-2xl font-semibold text-gold">RA</div>
+                  <h3 className="mt-5 font-serif text-xl font-semibold text-ink">Regan Ayiecho</h3>
+                  <p className="font-medium text-tan">Founder</p>
+                  <p className="mt-2 text-ink/70">Software engineering student at African Leadership University, Kigali.</p>
+                </div>
+              </Reveal>
+              {CONFIRM.team.show &&
+                CONFIRM.team.members.map((m, i) => (
+                  <Reveal key={m.name} delay={(i + 1) * 80}>
+                    <div className="h-full rounded-3xl border border-border bg-white p-7">
+                      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-ink font-serif text-2xl font-semibold text-gold">
+                        {m.name
+                          .split(' ')
+                          .map((w) => w[0])
+                          .join('')
+                          .slice(0, 2)}
+                      </div>
+                      <h3 className="mt-5 font-serif text-xl font-semibold text-ink">{m.name}</h3>
+                      <p className="font-medium text-tan">{m.role}</p>
+                    </div>
+                  </Reveal>
+                ))}
+            </div>
+          </div>
+        </section>
+
+        <CtaBand
+          title="Want Jua in your school or community?"
+          text="We are opening more village hubs. Tell us where, or help us build the next one."
+          actions={
+            <>
+              <ButtonLink href="/get-involved" tone="dark">
+                Get involved
+              </ButtonLink>
+              <ButtonLink href="/hubs#request" tone="outline">
+                Request a hub
+              </ButtonLink>
+            </>
+          }
+        />
+      </main>
+    </>
+  );
+}
