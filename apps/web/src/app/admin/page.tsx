@@ -1,8 +1,11 @@
 import Link from 'next/link';
+import { assertAdminPage } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { Card, PageHeader, Badge } from '@/components/admin/ui';
 
 export default async function AdminOverviewPage() {
+  await assertAdminPage();
+
   const supabase = createAdminClient();
 
   const [users, enrollments, waitlist, submissions, courses] = await Promise.all([

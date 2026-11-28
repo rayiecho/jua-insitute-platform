@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
+import { ADMIN_EMAIL } from '@/lib/auth/guards';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
-const ADMIN_EMAIL = 'r.ayiecho@alustudent.com';
 
 export async function POST(request: Request) {
   const supabase = await createServerSupabaseClient();

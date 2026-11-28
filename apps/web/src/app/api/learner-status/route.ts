@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { getSessionUser } from '@/lib/auth/guards';
 
 // Classes are scheduled cohort sessions now, not "join anytime" — a learner
 // can only actually join within a window around their assigned class's
@@ -23,7 +24,11 @@ export async function POST(request: Request) {
   if (!learner) {
     return NextResponse.json({ status: 'not_found' });
   }
-  if (!learner.email_verified) {
+  // Only reveal someone's classes to a browser that has proved it is them:
+  // otherwise anyone could look up any learner by email. Not verified on this
+  // browser yet = the lobby sends a code and asks for it (status not_verified).
+  const sessionUser = await getSessionUser();
+  if (!learner.email_verified || !sessionUser || sessionUser.email?.toLowerCase() !== email.trim().toLowerCase()) {
     return NextResponse.json({ status: 'not_verified' });
   }
 

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { runPython } from '@/lib/sandbox';
+import { rateLimited } from '@/lib/auth/guards';
 
 // Powers the inline "try it" runnable snippets embedded directly in reading
 // lessons (see components/tutor/InlineCodeRun.tsx and the ```python-run
@@ -19,6 +20,9 @@ export async function POST(request: Request) {
   // small program, not just a few illustrative lines.
   if (code.length > 20000) {
     return NextResponse.json({ error: 'Code is too long to run' }, { status: 400 });
+  }
+  if (rateLimited(request, 'run-snippet', 60, 10 * 60_000)) {
+    return NextResponse.json({ error: 'Too many runs at once. Wait a minute and try again.' }, { status: 429 });
   }
 
   try {

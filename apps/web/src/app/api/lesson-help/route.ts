@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { rateLimited, requireUser } from '@/lib/auth/guards';
 
 // Contextual, Socratic help scoped to the specific lesson/assignment a
 // learner is stuck on — separate from the site-wide ChatWidget (which
@@ -22,6 +23,15 @@ export async function POST(request: Request) {
 
   if (!Array.isArray(messages) || messages.length === 0) {
     return NextResponse.json({ error: 'messages is required' }, { status: 400 });
+  }
+  // Paid AI: signed-in learners only, with sane limits on size and pace.
+  const { denied } = await requireUser();
+  if (denied) return denied;
+  if (rateLimited(request, 'lesson-help', 40, 10 * 60_000)) {
+    return NextResponse.json({ error: 'Too many questions at once. Take a short break and try again.' }, { status: 429 });
+  }
+  if (messages.length > 30 || JSON.stringify(body).length > 60_000) {
+    return NextResponse.json({ error: 'This conversation is too long. Start a new one.' }, { status: 400 });
   }
 
   const apiKey = process.env.GROQ_API_KEY;

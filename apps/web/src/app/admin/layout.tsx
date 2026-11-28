@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ADMIN_EMAIL } from '@/lib/auth/guards';
 import { Logo } from '@/components/brand/Logo';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { EmailAuthForm } from '@/components/auth/EmailAuthForm';
@@ -6,11 +7,6 @@ import { AdminShell } from '@/components/admin/AdminShell';
 
 export const dynamic = 'force-dynamic';
 
-// Real access control: only this email can reach /admin, verified through
-// the same magic-link flow every other sign-in uses — there's no separate
-// "admin mode" that skips verification, admin access still requires a
-// verified session, it's just also checked against this one address.
-const ADMIN_EMAIL = 'r.ayiecho@alustudent.com';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createServerSupabaseClient();

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
+import { ADMIN_EMAIL } from '@/lib/auth/guards';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
-const ADMIN_EMAIL = 'r.ayiecho@alustudent.com';
 
 // Proxies to the video-worker service on Railway (apps/video/server.mjs) —
 // real rendering (headless Chromium + ffmpeg, multi-minute CPU work) can't

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { requireAdmin } from '@/lib/auth/guards';
 import { checkAgentMinutesBudget } from '@/lib/livekitBudget';
 
 const CAT_OFFSET_HOURS = 2; // matches /admin/classes and /admin/analytics
@@ -15,6 +16,9 @@ function catInputToUtcIso(value: string): string {
 // Plain HTML form POST (see /admin/classes) — no client JS needed for the
 // admin scheduling flow. Redirects back to the list on success.
 export async function POST(request: Request) {
+  const { denied } = await requireAdmin();
+  if (denied) return denied;
+
   const formData = await request.formData();
   const courseId = formData.get('courseId')?.toString();
   const weekNumberRaw = formData.get('weekNumber')?.toString();

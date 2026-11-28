@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
+import { ADMIN_EMAIL } from '@/lib/auth/guards';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 
-const ADMIN_EMAIL = 'r.ayiecho@alustudent.com';
 
 // Reads job status straight from Supabase (the video-worker service writes
 // there directly) rather than proxying to Railway for every poll — decouples

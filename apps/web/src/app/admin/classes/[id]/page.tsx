@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { assertAdminPage } from '@/lib/auth/guards';
 import { notFound } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { TableShell } from '@/components/admin/ui';
@@ -17,6 +18,8 @@ export default async function AdminClassDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ error?: string }>;
 }) {
+  await assertAdminPage();
+
   const { id } = await params;
   const { error } = await searchParams;
   const admin = createAdminClient();

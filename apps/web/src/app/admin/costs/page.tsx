@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin';
+import { assertAdminPage } from '@/lib/auth/guards';
 import { PageHeader, TableShell } from '@/components/admin/ui';
 
 export const dynamic = 'force-dynamic';
@@ -24,6 +25,8 @@ interface UsageRow {
 }
 
 export default async function CostsPage() {
+  await assertAdminPage();
+
   const supabase = createAdminClient();
 
   const { data } = await supabase

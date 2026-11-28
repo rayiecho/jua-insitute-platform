@@ -1,8 +1,11 @@
 import { createAdminClient } from '@/lib/supabase/admin';
+import { assertAdminPage } from '@/lib/auth/guards';
 import { VideoAdminTable, type CourseGroup } from '@/components/admin/VideoAdminTable';
 import { PageHeader } from '@/components/admin/ui';
 
 export default async function AdminVideosPage() {
+  await assertAdminPage();
+
   const supabase = createAdminClient();
 
   const [{ data: courses }, { data: weeks }, { data: nodes }, { data: activeJobs }] = await Promise.all([

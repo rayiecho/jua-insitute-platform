@@ -1,7 +1,10 @@
 import { createAdminClient } from '@/lib/supabase/admin';
+import { assertAdminPage } from '@/lib/auth/guards';
 import { PageHeader, TableShell } from '@/components/admin/ui';
 
 export default async function AdminWaitlistPage() {
+  await assertAdminPage();
+
   const supabase = createAdminClient();
 
   const { data: signups } = await supabase

@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin';
+import { assertAdminPage } from '@/lib/auth/guards';
 import { PageHeader, TableShell } from '@/components/admin/ui';
 
 export const dynamic = 'force-dynamic';
@@ -8,6 +9,8 @@ const TOPIC: Record<string, string> = { partner: 'Partner', sponsor: 'Sponsor', 
 
 /** Every message sent through the public website's forms. */
 export default async function AdminInquiriesPage() {
+  await assertAdminPage();
+
   const supabase = createAdminClient();
   const { data, error } = await supabase.from('inquiries').select('*').order('created_at', { ascending: false }).limit(300);
 

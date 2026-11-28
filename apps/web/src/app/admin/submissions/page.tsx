@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin';
+import { assertAdminPage } from '@/lib/auth/guards';
 import { PageHeader, TableShell } from '@/components/admin/ui';
 
 const STATUS_STYLE: Record<string, string> = {
@@ -8,6 +9,8 @@ const STATUS_STYLE: Record<string, string> = {
 };
 
 export default async function AdminSubmissionsPage() {
+  await assertAdminPage();
+
   const supabase = createAdminClient();
 
   const { data: submissions } = await supabase

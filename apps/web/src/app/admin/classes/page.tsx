@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { assertAdminPage } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getMonthlyLiveKitUsage } from '@/lib/livekitBudget';
 import { PageHeader, Card, TableShell } from '@/components/admin/ui';
@@ -15,6 +16,8 @@ export default async function AdminClassesPage({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
+  await assertAdminPage();
+
   const { error } = await searchParams;
   const admin = createAdminClient();
   const usage = await getMonthlyLiveKitUsage(admin);

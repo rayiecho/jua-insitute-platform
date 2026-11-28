@@ -1,8 +1,11 @@
 import { createAdminClient } from '@/lib/supabase/admin';
+import { assertAdminPage } from '@/lib/auth/guards';
 import { DeleteQuizQuestionButton } from '@/components/admin/DeleteQuizQuestionButton';
 import { PageHeader, Card } from '@/components/admin/ui';
 
 export default async function AdminQuizzesPage() {
+  await assertAdminPage();
+
   const supabase = createAdminClient();
 
   const { data: questions } = await supabase

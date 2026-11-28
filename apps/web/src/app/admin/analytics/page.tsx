@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin';
+import { assertAdminPage } from '@/lib/auth/guards';
 import { PageHeader, StatCard, TableShell } from '@/components/admin/ui';
 
 // CAT = Central Africa Time, UTC+2, no DST — the timezone this admin
@@ -40,6 +41,8 @@ export default async function AdminAnalyticsPage({
 }: {
   searchParams: Promise<{ from?: string; to?: string }>;
 }) {
+  await assertAdminPage();
+
   const params = await searchParams;
   const admin = createAdminClient();
 

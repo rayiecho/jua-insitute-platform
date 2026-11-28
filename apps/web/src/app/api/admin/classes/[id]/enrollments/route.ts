@@ -1,10 +1,14 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { requireAdmin } from '@/lib/auth/guards';
 import { checkWebrtcMinutesBudget } from '@/lib/livekitBudget';
 
 // Plain HTML form POST from /admin/classes/[id] — adds the checked learners
 // to this scheduled class session.
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { denied } = await requireAdmin();
+  if (denied) return denied;
+
   const { id } = await params;
   const formData = await request.formData();
   const userIds = formData.getAll('userIds').map((v) => v.toString());

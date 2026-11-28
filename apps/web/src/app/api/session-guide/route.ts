@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { isAdmin, requireUser } from '@/lib/auth/guards';
 
 // Backs the live-class "session guide" panel — mirrors
 // apps/agent/src/continuity.ts's resolution logic (computed fresh from the
@@ -11,11 +12,12 @@ import { createAdminClient } from '@/lib/supabase/admin';
 // over here. Now also surfaces the whole WEEK's outline (not just one
 // lesson), matching what the live session actually teaches.
 export async function GET(request: Request) {
+  // A learner sees only their own progress; the admin may look at anyone's.
+  const { user, denied } = await requireUser();
+  if (denied) return denied;
   const { searchParams } = new URL(request.url);
-  const learnerId = searchParams.get('learnerId');
-  if (!learnerId) {
-    return NextResponse.json({ error: 'learnerId is required' }, { status: 400 });
-  }
+  const asked = searchParams.get('learnerId');
+  const learnerId = asked && isAdmin(user.email) ? asked : user.id;
 
   const supabase = createAdminClient();
 

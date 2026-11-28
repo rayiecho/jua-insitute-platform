@@ -1,6 +1,7 @@
 import { AccessToken, AgentDispatchClient, RoomServiceClient } from 'livekit-server-sdk';
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { getSessionUser } from '@/lib/auth/guards';
 
 const AGENT_NAME = 'ai-tutor'; // must match ServerOptions.agentName in apps/agent/src/index.ts
 
@@ -33,6 +34,14 @@ export async function POST(request: Request) {
   };
   if (!firstName?.trim() || !email?.trim()) {
     return NextResponse.json({ error: 'firstName and email are required' }, { status: 400 });
+  }
+
+  // A live class costs real money per minute: only mint a token for the
+  // learner this browser has verified (an email code or Google), never for
+  // an email someone merely typed.
+  const sessionUser = await getSessionUser();
+  if (!sessionUser || sessionUser.email?.toLowerCase() !== email.trim().toLowerCase()) {
+    return NextResponse.json({ error: 'not_verified' }, { status: 403 });
   }
 
   const admin = createAdminClient();
