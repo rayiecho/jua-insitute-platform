@@ -57,7 +57,7 @@ export async function provisionAndVerify(
 
   const { data: application } = await admin
     .from('enrollment_applications')
-    .select('id, first_name, last_name, course_id, education_level, commitment_hours, interests')
+    .select('id, first_name, last_name, course_id, education_level, commitment_hours, interests, recommended_week_id')
     .eq('email', user.email)
     .eq('status', 'pending')
     .order('created_at', { ascending: false })
@@ -99,22 +99,66 @@ export async function provisionAndVerify(
   if (application) {
     await admin.from('enrollment_applications').update({ status: 'verified' }).eq('id', application.id);
 
-    const { data: enrollment } = await admin
-      .from('enrollments')
-      .upsert({ user_id: user.id, course_id: application.course_id }, { onConflict: 'user_id,course_id' })
-      .select('id')
-      .single();
+    // A placement quiz (see /assess, /api/enroll-application) may have
+    // already determined this learner can skip ahead of Week 1. Resolve the
+    // recommended week's first node instead of the course's first node when
+    // one was recorded; otherwise this is unchanged from the direct-apply
+    // flow (no quiz taken -> start at the very beginning).
+    let startNode: { id: string; slug: string; sequence_order: number } | null = null;
 
-    if (enrollment) {
-      const { data: firstNode } = await admin
+    if (application.recommended_week_id) {
+      const { data: node } = await admin
         .from('curriculum_nodes')
-        .select('slug')
+        .select('id, slug, sequence_order')
+        .eq('week_id', application.recommended_week_id)
+        .order('sequence_order', { ascending: true })
+        .limit(1)
+        .maybeSingle();
+      startNode = node ?? null;
+    }
+
+    if (!startNode) {
+      const { data: node } = await admin
+        .from('curriculum_nodes')
+        .select('id, slug, sequence_order')
         .eq('course_id', application.course_id)
         .order('sequence_order', { ascending: true })
         .limit(1)
         .maybeSingle();
+      startNode = node ?? null;
+    }
 
-      if (firstNode) redirectTo = `/learn/${firstNode.slug}`;
+    const { data: enrollment } = await admin
+      .from('enrollments')
+      .upsert(
+        { user_id: user.id, course_id: application.course_id, last_viewed_node_id: startNode?.id ?? null },
+        { onConflict: 'user_id,course_id' },
+      )
+      .select('id')
+      .single();
+
+    if (enrollment && startNode) {
+      redirectTo = `/learn/${startNode.slug}`;
+
+      // Placement into a later week means the earlier lessons were already
+      // demonstrated via the diagnostic quiz, not skipped — mark them done
+      // the same way completing them normally would, so the dashboard,
+      // progress bar, and sequential-unlock check in /learn/[slug] all see a
+      // consistent picture.
+      if (application.recommended_week_id) {
+        const { data: priorNodes } = await admin
+          .from('curriculum_nodes')
+          .select('id')
+          .eq('course_id', application.course_id)
+          .lt('sequence_order', startNode.sequence_order);
+
+        if (priorNodes && priorNodes.length > 0) {
+          await admin.from('lesson_completions').upsert(
+            priorNodes.map((n) => ({ user_id: user.id, node_id: n.id })),
+            { onConflict: 'user_id,node_id', ignoreDuplicates: true },
+          );
+        }
+      }
     }
   }
 

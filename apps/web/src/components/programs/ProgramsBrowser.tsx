@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { ProgramCard, type Program } from './ProgramCard';
 
 // A real catalog page — a grid of programs the way Canvas/any course
@@ -20,6 +21,9 @@ export function ProgramsBrowser({
           Real curriculum, a live AI tutor twice a week, and an always-available guide the rest of the time — pick a
           program and start today.
         </p>
+        <Link href="/assess" className="mt-3 inline-block text-sm font-medium text-tan hover:text-ink">
+          Not sure where to start? Take the 2-minute placement quiz →
+        </Link>
       </div>
 
       {programs.length === 0 ? (
