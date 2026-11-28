@@ -43,7 +43,8 @@ export async function POST(request: Request) {
     .select(
       'class_session:class_sessions(id, scheduled_start, duration_minutes, status, course:courses(title))',
     )
-    .eq('user_id', learner.id);
+    .eq('user_id', learner.id)
+    .eq('status', 'approved');
 
   const upcoming = (assignments ?? [])
     .map((a) => (Array.isArray(a.class_session) ? a.class_session[0] : a.class_session))

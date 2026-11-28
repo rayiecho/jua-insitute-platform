@@ -25,7 +25,7 @@ export default async function AdminOverviewPage() {
   const since14 = new Date(Date.now() - 14 * 86400_000).toISOString();
   const since7 = new Date(Date.now() - 7 * 86400_000).toISOString();
 
-  const [users, enrollments, courses, nodes, completions14, views14, messages, applications, classes, failedVideos, recentUsers, cost30] = await Promise.all([
+  const [users, enrollments, courses, nodes, completions14, views14, messages, applications, classes, failedVideos, recentUsers, cost30, seatRequests] = await Promise.all([
     db.from('platform_users').select('id, created_at'),
     db.from('enrollments').select('user_id, course_id'),
     db.from('courses').select('id, title, status').order('created_at'),
@@ -38,6 +38,7 @@ export default async function AdminOverviewPage() {
     db.from('video_jobs').select('id', { count: 'exact', head: true }).eq('status', 'failed'),
     db.from('platform_users').select('first_name, last_name, created_at').order('created_at', { ascending: false }).limit(5),
     db.from('session_usage_log').select('estimated_cost_usd').gte('created_at', new Date(Date.now() - 30 * 86400_000).toISOString()),
+    db.from('class_session_enrollments').select('class_session_id, requested_at, learner:platform_users(first_name, last_name), session:class_sessions(scheduled_start, course:courses(title))').eq('status', 'requested').limit(10),
   ]);
 
   const enrolledLearners = new Set((enrollments.data ?? []).map((e) => e.user_id)).size;
@@ -81,6 +82,19 @@ export default async function AdminOverviewPage() {
         tag: 'Application',
         text: `${a.first_name} ${a.last_name} applied${c?.title ? ` to ${c.title}` : ''}, email not verified yet`,
         when: a.created_at,
+      };
+    }),
+    ...(seatRequests.data ?? []).map((r, i) => {
+      const l = Array.isArray(r.learner) ? r.learner[0] : r.learner;
+      const s = Array.isArray(r.session) ? r.session[0] : r.session;
+      const c = s ? (Array.isArray(s.course) ? s.course[0] : s.course) : null;
+      return {
+        key: `s${i}${r.class_session_id}`,
+        href: `/admin/classes/${r.class_session_id}`,
+        tone: 'amber' as const,
+        tag: 'Live class',
+        text: `${l?.first_name ?? 'A learner'} ${l?.last_name ?? ''} asked for a seat${c?.title ? ` in ${c.title}` : ''}`,
+        when: r.requested_at ?? new Date().toISOString(),
       };
     }),
   ].sort((x, y) => (x.when < y.when ? 1 : -1));

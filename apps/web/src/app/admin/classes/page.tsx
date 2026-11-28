@@ -26,7 +26,7 @@ export default async function AdminClassesPage({
     admin.from('courses').select('id, title').eq('status', 'live').order('title'),
     admin
       .from('class_sessions')
-      .select('id, scheduled_start, duration_minutes, status, course:courses(title), week:course_weeks(week_number, title)')
+      .select('id, scheduled_start, duration_minutes, status, capacity, booking_mode, course:courses(title), week:course_weeks(week_number, title)')
       .order('scheduled_start', { ascending: false })
       .limit(50),
   ]);
@@ -34,18 +34,20 @@ export default async function AdminClassesPage({
   const sessionIds = (sessions ?? []).map((s) => s.id);
   const { data: enrollmentCounts } =
     sessionIds.length > 0
-      ? await admin.from('class_session_enrollments').select('class_session_id').in('class_session_id', sessionIds)
-      : { data: [] as { class_session_id: string }[] };
+      ? await admin.from('class_session_enrollments').select('class_session_id, status').in('class_session_id', sessionIds)
+      : { data: [] as { class_session_id: string; status: string }[] };
   const countByClass = new Map<string, number>();
+  const requestsByClass = new Map<string, number>();
   for (const row of enrollmentCounts ?? []) {
-    countByClass.set(row.class_session_id, (countByClass.get(row.class_session_id) ?? 0) + 1);
+    if (row.status === 'approved') countByClass.set(row.class_session_id, (countByClass.get(row.class_session_id) ?? 0) + 1);
+    if (row.status === 'requested') requestsByClass.set(row.class_session_id, (requestsByClass.get(row.class_session_id) ?? 0) + 1);
   }
 
   return (
     <div className="w-full max-w-4xl">
       <PageHeader
-        title="Scheduled live classes"
-        description="Cohort classes — multiple learners join the same room at a fixed time. Times below are CAT (UTC+2)."
+        title="Live classes"
+        description="Publish class times; learners see them on their Live classes page and book or request a seat. Times are CAT (UTC+2)."
       />
 
       {error && (
@@ -104,8 +106,20 @@ export default async function AdminClassesPage({
             className="w-24 rounded border border-border bg-card px-3 py-2 text-sm text-ink"
           />
         </div>
+        <div>
+          <label className="mb-1 block text-xs font-medium text-ink/60">Seats</label>
+          <input type="number" name="capacity" defaultValue={6} min={1} max={30} className="w-20 rounded border border-border bg-card px-3 py-2 text-sm text-ink" />
+        </div>
+        <div>
+          <label className="mb-1 block text-xs font-medium text-ink/60">How learners get a seat</label>
+          <select name="bookingMode" defaultValue="request" className="rounded border border-border bg-card px-3 py-2 text-sm text-ink">
+            <option value="request">They request, I approve</option>
+            <option value="instant">They book instantly</option>
+            <option value="assigned">Only learners I add</option>
+          </select>
+        </div>
         <button type="submit" className="rounded bg-gold px-4 py-2 text-sm font-semibold text-ink">
-          Schedule
+          Publish class
         </button>
       </form>
 
@@ -117,7 +131,8 @@ export default async function AdminClassesPage({
             <th className="px-4 py-2">When (CAT)</th>
             <th className="px-4 py-2">Program</th>
             <th className="px-4 py-2">Week</th>
-            <th className="px-4 py-2">Learners</th>
+            <th className="px-4 py-2">Seats</th>
+            <th className="px-4 py-2">Requests</th>
             <th className="px-4 py-2">Status</th>
             <th className="px-4 py-2" />
           </tr>
@@ -131,7 +146,17 @@ export default async function AdminClassesPage({
                   <td className="px-4 py-2 text-ink">{formatCat(s.scheduled_start)}</td>
                   <td className="px-4 py-2 text-ink/70">{course?.title ?? '—'}</td>
                   <td className="px-4 py-2 text-ink/70">{week ? `Week ${week.week_number}` : '—'}</td>
-                  <td className="px-4 py-2 text-ink/70">{countByClass.get(s.id) ?? 0}</td>
+                  <td className="px-4 py-2 text-ink/70">
+                    {countByClass.get(s.id) ?? 0}/{s.capacity ?? 6}
+                    <span className="block text-xs text-ink/45">{s.booking_mode === 'instant' ? 'Instant booking' : s.booking_mode === 'assigned' ? 'Admin adds' : 'On request'}</span>
+                  </td>
+                  <td className="px-4 py-2">
+                    {(requestsByClass.get(s.id) ?? 0) > 0 ? (
+                      <span className="rounded-full bg-gold px-2.5 py-0.5 text-xs font-bold text-ink">{requestsByClass.get(s.id)} waiting</span>
+                    ) : (
+                      <span className="text-ink/40">—</span>
+                    )}
+                  </td>
                   <td className="px-4 py-2 text-ink/70">{s.status}</td>
                   <td className="px-4 py-2">
                     <Link href={`/admin/classes/${s.id}`} className="text-xs font-medium text-tan hover:text-ink">
@@ -143,7 +168,7 @@ export default async function AdminClassesPage({
             })}
             {(!sessions || sessions.length === 0) && (
               <tr>
-                <td className="px-4 py-6 text-center text-ink/60" colSpan={6}>
+                <td className="px-4 py-6 text-center text-ink/60" colSpan={7}>
                   No classes scheduled yet.
                 </td>
               </tr>

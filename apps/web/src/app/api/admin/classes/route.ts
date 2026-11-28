@@ -24,6 +24,9 @@ export async function POST(request: Request) {
   const weekNumberRaw = formData.get('weekNumber')?.toString();
   const scheduledStartRaw = formData.get('scheduledStart')?.toString();
   const durationMinutesRaw = formData.get('durationMinutes')?.toString();
+  const capacity = Math.max(1, Math.min(30, Number(formData.get('capacity') ?? 6) || 6));
+  const bookingModeRaw = formData.get('bookingMode')?.toString();
+  const bookingMode = bookingModeRaw === 'instant' || bookingModeRaw === 'assigned' ? bookingModeRaw : 'request';
 
   if (!courseId || !scheduledStartRaw) {
     return NextResponse.json({ error: 'courseId and scheduledStart are required' }, { status: 400 });
@@ -66,6 +69,8 @@ export async function POST(request: Request) {
     week_id: weekId,
     scheduled_start: catInputToUtcIso(scheduledStartRaw),
     duration_minutes: durationMinutes,
+    capacity,
+    booking_mode: bookingMode,
   });
 
   return NextResponse.redirect(new URL('/admin/classes', request.url), { status: 303 });

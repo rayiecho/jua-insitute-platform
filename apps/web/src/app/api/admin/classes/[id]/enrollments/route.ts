@@ -41,7 +41,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     }
 
     await admin.from('class_session_enrollments').insert(
-      userIds.map((userId) => ({ class_session_id: id, user_id: userId })),
+      userIds.map((userId) => ({ class_session_id: id, user_id: userId, status: 'approved', decided_at: new Date().toISOString() })),
     );
   }
 

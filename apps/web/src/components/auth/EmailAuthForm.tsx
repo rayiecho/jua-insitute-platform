@@ -64,7 +64,7 @@ export function EmailAuthForm({
       const supabase = createBrowserSupabaseClient();
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: window.location.origin },
+        options: { redirectTo: `${window.location.origin}/auth/callback` },
       });
       if (oauthError) throw oauthError;
       // On success the SDK redirects the browser itself — nothing else to do here.

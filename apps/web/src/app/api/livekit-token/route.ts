@@ -71,7 +71,8 @@ export async function POST(request: Request) {
   const { data: assignments } = await admin
     .from('class_session_enrollments')
     .select('class_session:class_sessions(id, course_id, scheduled_start, duration_minutes, status)')
-    .eq('user_id', learner.id);
+    .eq('user_id', learner.id)
+    .eq('status', 'approved');
 
   const joinable = (assignments ?? [])
     .map((a) => (Array.isArray(a.class_session) ? a.class_session[0] : a.class_session))

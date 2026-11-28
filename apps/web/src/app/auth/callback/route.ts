@@ -1,30 +1,47 @@
 import { NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { provisionAndVerify } from '@/lib/auth/provision';
 
-// Defensive fallback for a PKCE-style `?code=` redirect, if one ever shows
-// up (e.g. Google OAuth on a future Supabase config change) — the confirmed
-// live case for this project is the implicit flow, handled client-side in
-// components/auth/AuthHashHandler.tsx, which is what everything actually
-// hits today.
+const NEXT_COOKIE = 'auth_next';
+
+/**
+ * Where Google sign-in returns (EmailAuthForm asks Supabase for
+ * `${origin}/auth/callback`). The code is exchanged here, on the server, so
+ * the login cookie is set before the learner is sent anywhere. Any failure
+ * goes back to /login WITH the reason shown, never silently.
+ *
+ * If Supabase ignores the requested address (it is not in the project's
+ * allowed Redirect URLs) the learner lands on the site root instead, and
+ * components/auth/AuthHashHandler.tsx completes the sign-in there.
+ */
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
-  const code = searchParams.get('code');
+  const fail = (msg: string) => NextResponse.redirect(`${origin}/login?authError=${encodeURIComponent(msg)}`);
 
-  if (!code) {
-    return NextResponse.redirect(`${origin}/?authError=missing_code`);
-  }
+  const oauthError = searchParams.get('error_description') ?? searchParams.get('error');
+  if (oauthError) return fail(`Google sign-in was not completed: ${oauthError}`);
+
+  const code = searchParams.get('code');
+  if (!code) return fail('Google sign-in did not return a code. Please try again.');
 
   const supabase = await createServerSupabaseClient();
   const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-
   if (error || !data.user) {
-    return NextResponse.redirect(`${origin}/?authError=verification_failed`);
+    console.error('oauth exchange failed', error?.message);
+    return fail(`Sign-in could not be completed: ${error?.message ?? 'no user returned'}`);
   }
 
-  const admin = createAdminClient();
-  const { redirectTo } = await provisionAndVerify(admin, data.user);
+  const { redirectTo, error: provisionError } = await provisionAndVerify(createAdminClient(), data.user);
+  if (provisionError) {
+    console.error('provision failed', provisionError);
+    return fail(`Signed in, but your learner profile could not be set up: ${provisionError}`);
+  }
 
-  return NextResponse.redirect(`${origin}${redirectTo ?? '/dashboard'}`);
+  const store = await cookies();
+  const next = decodeURIComponent(store.get(NEXT_COOKIE)?.value ?? '');
+  store.delete(NEXT_COOKIE);
+  const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '';
+  return NextResponse.redirect(`${origin}${redirectTo ?? (safeNext || '/dashboard')}`);
 }

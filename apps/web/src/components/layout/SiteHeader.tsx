@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo } from '@/components/brand/Logo';
@@ -11,6 +12,16 @@ import { NAV } from '@/content/site';
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const path = usePathname();
+  // Signed-in learners get "My learning" instead of "Learner login".
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    const supabase = createBrowserSupabaseClient();
+    supabase.auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(Boolean(session)));
+    return () => sub.subscription.unsubscribe();
+  }, []);
+  const learnHref = signedIn ? '/dashboard' : '/login';
+  const learnLabel = signedIn ? 'My learning' : 'Learner login';
   const active = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 
   return (
@@ -30,8 +41,8 @@ export function SiteHeader() {
               {l.label}
             </Link>
           ))}
-          <Link href="/login" className="ml-3 rounded-full bg-ink px-4 py-2 font-semibold text-white hover:bg-ink/90">
-            Learner login
+          <Link href={learnHref} className="ml-3 rounded-full bg-ink px-4 py-2 font-semibold text-white hover:bg-ink/90">
+            {learnLabel}
           </Link>
         </nav>
 
@@ -60,8 +71,8 @@ export function SiteHeader() {
               {l.label}
             </Link>
           ))}
-          <Link href="/login" onClick={() => setOpen(false)} className="mt-2 rounded-xl bg-ink px-4 py-3 text-center font-semibold text-white">
-            Learner login
+          <Link href={learnHref} onClick={() => setOpen(false)} className="mt-2 rounded-xl bg-ink px-4 py-3 text-center font-semibold text-white">
+            {learnLabel}
           </Link>
         </nav>
       )}

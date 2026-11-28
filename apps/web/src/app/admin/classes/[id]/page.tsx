@@ -37,12 +37,14 @@ export default async function AdminClassDetailPage({
   const [{ data: assigned }, { data: enrolledInCourse }] = await Promise.all([
     admin
       .from('class_session_enrollments')
-      .select('user_id, joined_at, learner:platform_users(first_name, last_name, email)')
+      .select('user_id, joined_at, status, requested_at, learner:platform_users(first_name, last_name, email)')
       .eq('class_session_id', id),
     admin.from('enrollments').select('user_id, learner:platform_users(id, first_name, last_name, email)').eq('course_id', session.course_id),
   ]);
 
-  const assignedIds = new Set((assigned ?? []).map((a) => a.user_id));
+  const requests = (assigned ?? []).filter((a) => a.status === 'requested');
+  const others = (assigned ?? []).filter((a) => a.status !== 'requested');
+  const assignedIds = new Set((assigned ?? []).filter((a) => a.status === 'approved' || a.status === 'requested').map((a) => a.user_id));
   const candidates = (enrolledInCourse ?? [])
     .map((e) => (Array.isArray(e.learner) ? e.learner[0] : e.learner))
     .filter((l): l is { id: string; first_name: string; last_name: string; email: string } => !!l && !assignedIds.has(l.id));
@@ -63,11 +65,37 @@ export default async function AdminClassDetailPage({
         <div className="mt-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>
       )}
 
-      <h2 className="mt-8 font-serif text-lg font-semibold text-ink">Assigned learners ({assigned?.length ?? 0})</h2>
+      {requests.length > 0 && (
+        <section className="mt-8 rounded-2xl border border-gold/60 bg-gold/10 p-5">
+          <h2 className="font-serif text-lg font-semibold text-ink">Seat requests ({requests.length})</h2>
+          <ul className="mt-3 divide-y divide-gold/30">
+            {requests.map((r) => {
+              const l = Array.isArray(r.learner) ? r.learner[0] : r.learner;
+              return (
+                <li key={r.user_id} className="flex flex-wrap items-center gap-3 py-3">
+                  <span className="flex-1">
+                    <span className="block font-semibold text-ink">
+                      {l?.first_name} {l?.last_name}
+                    </span>
+                    <span className="text-sm text-ink/60">{l?.email}</span>
+                  </span>
+                  <form action={`/api/admin/classes/${id}/decide`} method="post" className="flex gap-2">
+                    <input type="hidden" name="userId" value={r.user_id} />
+                    <button name="decision" value="approved" className="rounded-full bg-ink px-4 py-1.5 text-sm font-semibold text-white">Approve</button>
+                    <button name="decision" value="declined" className="rounded-full border border-ink/20 px-4 py-1.5 text-sm font-semibold text-ink">Decline</button>
+                  </form>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      <h2 className="mt-8 font-serif text-lg font-semibold text-ink">Learners in this class ({others.filter((a) => a.status === 'approved').length})</h2>
       <div className="mt-3">
       <TableShell>
         <tbody>
-            {(assigned ?? []).map((a) => {
+            {others.map((a) => {
               const learner = Array.isArray(a.learner) ? a.learner[0] : a.learner;
               return (
                 <tr key={a.user_id} className="border-t border-border first:border-t-0">
@@ -75,7 +103,7 @@ export default async function AdminClassDetailPage({
                     {learner?.first_name} {learner?.last_name}
                   </td>
                   <td className="px-4 py-2 text-ink/60">{learner?.email}</td>
-                  <td className="px-4 py-2 text-ink/40">{a.joined_at ? 'Joined' : 'Not joined yet'}</td>
+                  <td className="px-4 py-2 text-ink/50">{a.status === 'approved' ? (a.joined_at ? 'Joined' : 'Booked') : a.status === 'declined' ? 'Declined' : 'Cancelled'}</td>
                   <td className="px-4 py-2 text-right">
                     <form action={`/api/admin/classes/${id}/enrollments/remove`} method="post">
                       <input type="hidden" name="userId" value={a.user_id} />
@@ -87,7 +115,7 @@ export default async function AdminClassDetailPage({
                 </tr>
               );
             })}
-            {(!assigned || assigned.length === 0) && (
+            {others.length === 0 && (
               <tr>
                 <td className="px-4 py-4 text-center text-ink/50" colSpan={4}>
                   No learners assigned yet.
