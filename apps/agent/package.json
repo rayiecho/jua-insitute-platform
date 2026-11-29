@@ -19,11 +19,12 @@
     "@livekit/rtc-node": "^0.13.33",
     "@supabase/supabase-js": "^2.45.0",
     "dotenv": "^17.4.2",
-    "livekit-server-sdk": "^2.9.0"
+    "livekit-server-sdk": "^2.9.0",
+    "zod": "^4.4.3",
+    "tsx": "^4.19.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
-    "tsx": "^4.19.0",
     "typescript": "^5.5.0"
   }
 }

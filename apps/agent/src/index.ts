@@ -315,5 +315,9 @@ cli.runApp(
   new ServerOptions({
     agent: fileURLToPath(import.meta.url),
     agentName: 'ai-tutor',
+    // Each class runs in its own child process, which loads the VAD model and
+    // compiles TypeScript on start. 10s (the default) is too short on slower
+    // machines and on cold-started hosts, so the job was dropped silently.
+    initializeProcessTimeout: 60 * 1000,
   }),
 );
