@@ -83,16 +83,16 @@ record: words_per_minute_and_accuracy
 
 :::quiz
 - q: Which key makes a space between words?
-  options: [Enter, Space bar, Shift]
-  answer: Space bar
+  options: ["Enter", "Space bar", "Shift"]
+  answer: "Space bar"
   why: The space bar is the long key at the bottom of the keyboard.
 - q: How do you type a capital letter, like "J"?
-  options: [Press J twice, Hold Shift and press J, Press Enter then J]
-  answer: Hold Shift and press J
+  options: ["Press J twice", "Hold Shift and press J", "Press Enter then J"]
+  answer: "Hold Shift and press J"
   why: Holding Shift makes letters capital.
 - q: You typed "Ogwedhy" by mistake. Which key removes the last letter?
-  options: [Backspace, Space bar, Enter]
-  answer: Backspace
+  options: ["Backspace", "Space bar", "Enter"]
+  answer: "Backspace"
   why: Backspace deletes the letter just before the cursor.
 :::
 

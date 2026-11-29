@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo } from '@/components/brand/Logo';
 import { NAV } from '@/content/site';
+import { isAdminEmail } from '@/lib/auth/admin-email';
 
 // One header for the whole site: the public pages from the content brief,
 // plus a clear way in for learners (the learning app lives behind "Learner login").
@@ -14,14 +15,20 @@ export function SiteHeader() {
   const path = usePathname();
   // Signed-in learners get "My learning" instead of "Learner login".
   const [signedIn, setSignedIn] = useState(false);
+  const [staff, setStaff] = useState(false);
   useEffect(() => {
     const supabase = createBrowserSupabaseClient();
-    supabase.auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(Boolean(session)));
+    const apply = (session: { user?: { email?: string } } | null) => {
+      setSignedIn(Boolean(session));
+      setStaff(isAdminEmail(session?.user?.email));
+    };
+    supabase.auth.getSession().then(({ data }) => apply(data.session));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => apply(session));
     return () => sub.subscription.unsubscribe();
   }, []);
-  const learnHref = signedIn ? '/dashboard' : '/login';
-  const learnLabel = signedIn ? 'My learning' : 'Learner login';
+  // Staff see a way to the staff area; learners see their learning.
+  const learnHref = staff ? '/admin' : signedIn ? '/dashboard' : '/login';
+  const learnLabel = staff ? 'Staff area' : signedIn ? 'My learning' : 'Learner login';
   const active = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 
   return (

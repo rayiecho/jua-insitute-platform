@@ -1,0 +1,37 @@
+import { redirect } from 'next/navigation';
+import { getSessionUser, isAdmin } from '@/lib/auth/guards';
+import { AdminShell } from '@/components/admin/AdminShell';
+import { createAdminClient } from '@/lib/supabase/admin';
+
+export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Admin · Jua Institute' };
+
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const user = await getSessionUser();
+
+  // Staff have their own sign-in page; nobody else ever sees the admin area.
+  if (!user || !isAdmin(user.email)) redirect('/admin/login');
+
+  // Small counts shown next to the menu items that need attention.
+  const admin = createAdminClient();
+  const [messages, applications, failedVideos, seatRequests] = await Promise.all([
+    admin.from('inquiries').select('id', { count: 'exact', head: true }).eq('status', 'new'),
+    admin.from('enrollment_applications').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+    admin.from('video_jobs').select('id', { count: 'exact', head: true }).eq('status', 'failed'),
+    admin.from('class_session_enrollments').select('id', { count: 'exact', head: true }).eq('status', 'requested'),
+  ]);
+
+  return (
+    <AdminShell
+      email={user!.email ?? ''}
+      counts={{
+        '/admin/inquiries': messages.count ?? 0,
+        '/admin/applications': applications.count ?? 0,
+        '/admin/videos': failedVideos.count ?? 0,
+        '/admin/classes': seatRequests.count ?? 0,
+      }}
+    >
+      {children}
+    </AdminShell>
+  );
+}

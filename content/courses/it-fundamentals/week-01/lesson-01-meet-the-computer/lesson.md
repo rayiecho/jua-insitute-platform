@@ -82,16 +82,16 @@ labels: [Monitor, System unit, Keyboard, Mouse]
 
 :::quiz
 - q: Which part shows you words and pictures?
-  options: [Keyboard, Monitor, Mouse]
-  answer: Monitor
+  options: ["Keyboard", "Monitor", "Mouse"]
+  answer: "Monitor"
   why: The monitor is the screen you look at.
 - q: Which part is the "brain" that does the thinking?
-  options: [System unit, Mouse, Keyboard]
-  answer: System unit
+  options: ["System unit", "Mouse", "Keyboard"]
+  answer: "System unit"
   why: The system unit holds the parts that run programs and store your work.
 - q: What is the safe way to turn off the computer?
-  options: [Pull out the plug, Start, then Power, then Shut down, Turn off the monitor only]
-  answer: Start, then Power, then Shut down
+  options: ["Pull out the plug", "Start, then Power, then Shut down", "Turn off the monitor only"]
+  answer: "Start, then Power, then Shut down"
   why: Shutting down properly closes everything safely and protects your work.
 :::
 

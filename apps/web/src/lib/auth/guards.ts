@@ -8,8 +8,8 @@ import { createServerSupabaseClient } from '@/lib/supabase/server';
  * because the service role bypasses the database's own row-level security.
  */
 
-/** The only account with admin access (also used by the /admin layout). */
-export const ADMIN_EMAIL = 'r.ayiecho@alustudent.com';
+import { ADMIN_EMAIL, isAdminEmail } from './admin-email';
+export { ADMIN_EMAIL };
 
 export async function getSessionUser() {
   // Local design previews only: `JUA_DEV_ADMIN=1 next dev` views admin pages
@@ -25,7 +25,7 @@ export async function getSessionUser() {
   return user;
 }
 
-export const isAdmin = (email: string | null | undefined) => (email ?? '').toLowerCase() === ADMIN_EMAIL;
+export const isAdmin = isAdminEmail;
 
 /** Signed-in learner (or admin). Returns the user, or a 401 response to send back. */
 export async function requireUser() {

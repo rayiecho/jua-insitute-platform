@@ -75,16 +75,16 @@ record: time_and_accuracy
 
 :::quiz
 - q: How do you open a folder?
-  options: [Click once, Double-click, Right-click]
-  answer: Double-click
+  options: ["Click once", "Double-click", "Right-click"]
+  answer: "Double-click"
   why: Double-clicking means pressing the left button twice quickly. It opens things.
 - q: What does right-click do?
-  options: [Shows more options, Turns off the computer, Deletes everything]
-  answer: Shows more options
+  options: ["Shows more options", "Turns off the computer", "Deletes everything"]
+  answer: "Shows more options"
   why: Right-click opens a small menu with extra choices.
 - q: To drag something, you...
-  options: [Hold the left button, move the mouse, then let go, Click the right button twice, Shake the mouse]
-  answer: Hold the left button, move the mouse, then let go
+  options: ["Hold the left button, move the mouse, then let go", "Click the right button twice", "Shake the mouse"]
+  answer: "Hold the left button, move the mouse, then let go"
   why: Dragging moves an item from one place to another.
 :::
 

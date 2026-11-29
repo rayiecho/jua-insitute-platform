@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { isAdmin } from '@/lib/auth/guards';
 import { EmailAuthForm } from '@/components/auth/EmailAuthForm';
 import { LogoMark } from '@/components/brand/Logo';
 import { SiteHeader } from '@/components/layout/SiteHeader';
@@ -15,7 +16,8 @@ export default async function LoginPage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (user) redirect('/dashboard');
+  // The staff account belongs in the staff area, not the learner dashboard.
+  if (user) redirect(isAdmin(user.email) ? '/admin' : '/dashboard');
 
   return (
     <>
