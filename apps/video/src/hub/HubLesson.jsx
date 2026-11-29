@@ -148,10 +148,21 @@ function Outro() {
 
 export const OUTRO_FRAMES = 75;
 
-export function HubLesson({ scenes, lessonTitle, lessonLabel, courseLabel }) {
+export function HubLesson({ scenes, lessonTitle, lessonLabel, courseLabel, music = 'hub-music/warm.wav' }) {
   let from = 0;
+  const contentEnd = scenes.reduce((n, s) => n + s.durationInFrames, 0);
+  const titleEnd = scenes[0]?.durationInFrames ?? 0;
+  // Music sits under the voice: fuller on the opening and closing, quiet while the narrator teaches.
+  const musicVolume = (f) => {
+    const under = 0.05;
+    const full = 0.2;
+    if (f < titleEnd) return interpolate(f, [0, 20, titleEnd - 25, titleEnd], [0, full, full * 0.6, under], clamp);
+    if (f > contentEnd - 20) return interpolate(f, [contentEnd - 20, contentEnd + 10, contentEnd + OUTRO_FRAMES - 15, contentEnd + OUTRO_FRAMES], [under, full, full, 0], clamp);
+    return under;
+  };
   return (
     <AbsoluteFill style={{ background: C.cream }}>
+      {music && <Audio src={staticFile(music)} loop volume={musicVolume} />}
       {scenes.map((scene, i) => {
         const start = from;
         from += scene.durationInFrames;

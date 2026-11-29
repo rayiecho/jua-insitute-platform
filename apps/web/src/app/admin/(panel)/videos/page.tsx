@@ -2,6 +2,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { VideoAdminTable, type CourseGroup } from '@/components/admin/VideoAdminTable';
 import { PageHeader } from '@/components/admin/ui';
+import { HubVideoPanel, type HubVideoRow } from '@/components/admin/HubVideoPanel';
 
 export default async function AdminVideosPage() {
   await assertAdminPage();
@@ -35,6 +36,31 @@ export default async function AdminVideosPage() {
   ]);
 
   const weeksById = new Map((weeks ?? []).map((w) => [w.id, w]));
+
+  // Hub lessons (loaded from content/courses/**). Before migration 0017 there are none.
+  const { data: hubNodes } = await supabase
+    .from('curriculum_nodes')
+    .select('id, external_id, title, slug, week_id, content_status, video_url, sequence_order')
+    .not('external_id', 'is', null)
+    .order('sequence_order', { ascending: true });
+  const hubIds = (hubNodes ?? []).map((n) => n.id);
+  const { data: hubJobs } = hubIds.length
+    ? await supabase.from('video_jobs').select('id, node_id, status, error, created_at').eq('kind', 'generate').in('node_id', hubIds).order('created_at', { ascending: false })
+    : { data: [] };
+  const latestJob = new Map<string, { id: string; status: string; error: string | null }>();
+  for (const j of hubJobs ?? []) if (!latestJob.has(j.node_id)) latestJob.set(j.node_id, { id: j.id, status: j.status, error: j.error });
+  const hubRows: HubVideoRow[] = (hubNodes ?? [])
+    .map((n) => ({
+      id: n.id,
+      externalId: n.external_id as string,
+      title: n.title,
+      slug: n.slug,
+      week: n.week_id ? (weeksById.get(n.week_id)?.week_number ?? null) : null,
+      status: n.content_status ?? 'live',
+      videoUrl: n.video_url,
+      job: latestJob.get(n.id) ?? null,
+    }))
+    .sort((a, b) => (a.week ?? 99) - (b.week ?? 99));
 
   // One active job per (node, kind) — created_at DESC means the first one
   // seen per key is the most recent.
@@ -93,8 +119,9 @@ export default async function AdminVideosPage() {
     <div className="w-full max-w-6xl">
       <PageHeader
         title="Lesson Videos"
-        description="Generate narrated lesson videos and post them to YouTube. Rendering runs through AfriVid Studio's API and continues server-side even if you close this tab — this page just polls for completion."
+        description="Generate narrated lesson videos. Hub lesson videos are built from each lesson's video script on GitHub's machines and keep going even if you close this tab."
       />
+      {hubRows.length > 0 && <HubVideoPanel rows={hubRows} />}
       <VideoAdminTable groups={groups} />
     </div>
   );

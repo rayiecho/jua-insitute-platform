@@ -93,6 +93,11 @@ export async function makeVideo(arg, { outDir = path.join(ROOT, 'out', 'hub'), l
     courseLabel: 'IT Fundamentals',
   };
 
+  if (!fs.existsSync(path.join(ROOT, 'public', 'hub-music', 'warm.wav'))) {
+    log('Making the background music…');
+    await import('./make-music.mjs');
+  }
+
   log('Bundling…');
   const serveUrl = await bundle({ entryPoint: path.join(ROOT, 'src', 'index.jsx'), publicDir: path.join(ROOT, 'public') });
   const composition = await selectComposition({ serveUrl, id: 'HubLesson', inputProps: props });

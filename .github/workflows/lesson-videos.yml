@@ -1,0 +1,54 @@
+# Builds hub lesson videos on GitHub's machines (free minutes), started by the admin
+# "Generate" buttons (apps/web /api/admin/videos/hub). See apps/video/scripts/hub/publish.mjs.
+#
+# Needs three repository secrets (Settings → Secrets and variables → Actions):
+#   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, DEEPGRAM_API_KEY
+name: Lesson videos
+
+on:
+  workflow_dispatch:
+    inputs:
+      lesson:
+        description: 'Optional: one lesson id to build directly (leave empty to process the queue)'
+        required: false
+        default: ''
+
+# One run at a time; a run keeps going until the queue is empty.
+concurrency:
+  group: lesson-videos
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: apps/video
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/video/package-lock.json
+
+      # Narration is cached by its words, so unchanged scenes are not re-voiced (no extra cost).
+      - name: Restore narration cache
+        uses: actions/cache@v4
+        with:
+          path: apps/video/public/hub-audio
+          key: hub-audio-${{ github.run_id }}
+          restore-keys: hub-audio-
+
+      - run: npm ci
+
+      - name: Build and publish videos
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DEEPGRAM_API_KEY: ${{ secrets.DEEPGRAM_API_KEY }}
+          # Passed as a variable, never pasted into the command, so the input cannot run code.
+          LESSON: ${{ inputs.lesson }}
+        run: node scripts/hub/publish.mjs $LESSON
