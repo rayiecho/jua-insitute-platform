@@ -15,6 +15,10 @@ import { CheckCircle, LESSON_TYPE_LABEL, LessonTypeIcon, LockIcon } from '@/comp
 import { Icon } from '@/components/site/blocks';
 import { parseCanvasFields } from '@/lib/canvasFields';
 import { courseOrder, type FlatNode } from '@/lib/learn/progress';
+import { isAdmin } from '@/lib/auth/guards';
+import { publicBlocks, type Block, type GlossaryEntry } from '@/lib/learn/blocks';
+import { KeyWords, LessonBlocks } from '@/components/lesson/LessonBlocks';
+import { LessonStatusBar } from '@/components/lesson/LessonStatusBar';
 import type { Components } from 'react-markdown';
 import type { ReactElement, ReactNode } from 'react';
 
@@ -68,7 +72,8 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
 
   const { data: node } = await supabase
     .from('curriculum_nodes')
-    .select('id, course_id, title, markdown_content, video_url, lesson_type, week_id')
+    // '*' so this page keeps working before and after migration 0017 adds the hub-lesson columns.
+    .select('*')
     .eq('slug', slug)
     .maybeSingle();
   if (!node) notFound();
@@ -77,10 +82,13 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   const {
     data: { user },
   } = await authClient.auth.getUser();
+  const staff = isAdmin(user?.email);
+  // A lesson still in review is visible to staff only.
+  if (node.content_status === 'draft' && !staff) notFound();
 
   const [{ data: course }, { weeks, flat }, { data: completions }] = await Promise.all([
     supabase.from('courses').select('slug, title').eq('id', node.course_id).maybeSingle(),
-    courseOrder(supabase, node.course_id),
+    courseOrder(supabase, node.course_id, { includeDrafts: staff }),
     user ? supabase.from('lesson_completions').select('node_id').eq('user_id', user.id) : Promise.resolve({ data: [] as { node_id: string }[] }),
   ]);
 
@@ -262,6 +270,52 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
             Go to: {firstOpen.title} <Icon name="arrow" className="h-4 w-4" />
           </Link>
         )}
+      </div>,
+    );
+  }
+
+  // Hub lessons (content/courses/**, loaded by scripts/load-content.mjs): rendered block by block.
+  if (Array.isArray(node.blocks) && node.blocks.length) {
+    const blocks = node.blocks as Block[];
+    const hasQuiz = blocks.some((b) => b.type === 'quiz');
+    const nextHref = nextNode ? `/learn/${nextNode.slug}` : null;
+    return shell(
+      <div className="mx-auto max-w-3xl">
+        {staff && node.content_status && <LessonStatusBar nodeId={node.id} status={node.content_status} />}
+        {lessonHeader(node.duration_min ?? readMinutes(node.markdown_content))}
+        {node.goal && (
+          <div className="-mt-3 mb-8 rounded-3xl bg-card p-5 sm:p-6">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-tan">Today&apos;s goal</p>
+            <p className="mt-1 font-serif text-xl leading-snug text-ink">{node.goal}</p>
+            <KeyWords glossary={(node.glossary ?? []) as GlossaryEntry[]} />
+          </div>
+        )}
+        <LessonBlocks
+          blocks={publicBlocks(blocks)}
+          glossary={(node.glossary ?? []) as GlossaryEntry[]}
+          nodeId={node.id}
+          video={{ url: node.video_url ?? null, captions: node.captions_url ?? null, poster: node.poster_url ?? null }}
+          staff={staff}
+          signedIn={Boolean(user)}
+          alreadyDone={isComplete}
+          nextHref={nextHref}
+          isAssessment={node.lesson_type === 'quiz'}
+        />
+        {!hasQuiz &&
+          (user ? (
+            <MarkCompleteButton nodeId={node.id} alreadyDone={isComplete} nextHref={nextHref} />
+          ) : (
+            <div className="mt-10 rounded-3xl border border-border bg-white p-6 text-center">
+              <p className="font-semibold text-ink">Sign in to save your progress and unlock the next lesson.</p>
+              <Link href="/login" className="mt-3 inline-flex rounded-full bg-gold px-6 py-2.5 font-semibold text-ink">
+                Sign in
+              </Link>
+            </div>
+          ))}
+        <div className="mt-8">
+          <LessonHelpChat context={{ lessonTitle: node.title, lessonContent: node.markdown_content }} />
+        </div>
+        {lessonNav}
       </div>,
     );
   }

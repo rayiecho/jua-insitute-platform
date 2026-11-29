@@ -17,12 +17,14 @@ export async function POST(request: Request) {
 
   const admin = createAdminClient();
   const [{ data: node }, { data: assignment }] = await Promise.all([
-    admin.from('curriculum_nodes').select('id, lesson_type').eq('id', nodeId).maybeSingle(),
+    admin.from('curriculum_nodes').select('*').eq('id', nodeId).maybeSingle(),
     admin.from('course_assignments').select('id').eq('node_id', nodeId).limit(1).maybeSingle(),
   ]);
   if (!node) return NextResponse.json({ error: 'Lesson not found' }, { status: 404 });
   if (assignment) return NextResponse.json({ error: 'This lesson completes when your work is graded.' }, { status: 409 });
   if (node.lesson_type === 'quiz') return NextResponse.json({ error: 'Pass the quiz to complete this lesson.' }, { status: 409 });
+  // Hub lessons with a quiz block complete by passing that quiz (/api/lesson-quiz).
+  if (Array.isArray(node.blocks) && node.blocks.some((x: { type: string }) => x.type === 'quiz')) return NextResponse.json({ error: 'Pass the quiz to complete this lesson.' }, { status: 409 });
 
   const open = await isUnlocked(admin, user.id, nodeId);
   if (!open.ok) return NextResponse.json({ error: 'Finish the earlier lessons first.' }, { status: 403 });

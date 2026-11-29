@@ -1,0 +1,37 @@
+'use client';
+
+import type { Block } from '@/lib/learn/blocks';
+import { LabelTheParts } from './try/LabelTheParts';
+import { MousePractice } from './try/MousePractice';
+import { TypingTrainer } from './try/TypingTrainer';
+import { FileExplorerSim } from './try/FileExplorerSim';
+import { BrowserSim } from './try/BrowserSim';
+import { SpotTheScam } from './try/SpotTheScam';
+import { PracticeFrame } from './try/shared';
+
+/** Picks the practice exercise a :::try block names (docs/LESSON_CONTENT_SPEC.md section 4). */
+export function TryBlock({ block }: { block: Extract<Block, { type: 'try' }> }) {
+  // Each simulator reads its own fields from the lesson file.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const b = block as any;
+  switch (block.sim) {
+    case 'label-the-parts':
+      return <LabelTheParts instructions={b.instructions} labels={b.labels ?? ['Monitor', 'System unit', 'Keyboard', 'Mouse']} />;
+    case 'mouse-practice':
+      return <MousePractice instructions={b.instructions} levels={b.levels ?? []} />;
+    case 'typing-trainer':
+      return <TypingTrainer instructions={b.instructions} levels={b.levels ?? []} then={b.then} />;
+    case 'file-explorer-sim':
+      return <FileExplorerSim instructions={b.instructions} mode={b.mode} start={b.start} tasks={b.tasks} />;
+    case 'browser-sim':
+      return <BrowserSim instructions={b.instructions} start={b.start} tasks={b.tasks} pages={b.pages} searches={b.searches} />;
+    case 'spot-the-scam':
+      return <SpotTheScam instructions={b.instructions} messages={b.messages} />;
+    default:
+      return (
+        <PracticeFrame title="Practice" instructions={b.instructions}>
+          <p className="text-ink/65">This practice is being built. Ask your facilitator to show you on a hub computer.</p>
+        </PracticeFrame>
+      );
+  }
+}

@@ -10,14 +10,23 @@ export const QUIZ_PASS_MARK = 0.7;
 
 export type FlatNode = { id: string; title: string; slug: string; sequence_order: number; week_id: string | null; lesson_type: string };
 
-/** Every lesson of a course in learning order: week by week, then by sequence. */
-export async function courseOrder(admin: SupabaseClient, courseId: string) {
-  const [{ data: weeks }, { data: nodes }] = await Promise.all([
+const NODE_FIELDS = 'id, title, slug, sequence_order, week_id, lesson_type';
+
+/**
+ * Every lesson of a course in learning order: week by week, then by sequence.
+ * Draft lessons (written but not yet reviewed) are left out unless `includeDrafts`
+ * (staff previews), so learners never see or wait on them.
+ */
+export async function courseOrder(admin: SupabaseClient, courseId: string, opts: { includeDrafts?: boolean } = {}) {
+  const [{ data: weeks }, nodesResult] = await Promise.all([
     admin.from('course_weeks').select('id, week_number, title, summary, is_final_assessment').eq('course_id', courseId).order('week_number', { ascending: true }),
-    admin.from('curriculum_nodes').select('id, title, slug, sequence_order, week_id, lesson_type').eq('course_id', courseId),
+    admin.from('curriculum_nodes').select(`${NODE_FIELDS}, content_status`).eq('course_id', courseId),
   ]);
+  // Before migration 0017 there is no content_status column: every lesson is live.
+  const nodes = nodesResult.error ? (await admin.from('curriculum_nodes').select(NODE_FIELDS).eq('course_id', courseId)).data : nodesResult.data;
+  const visible = ((nodes ?? []) as (FlatNode & { content_status?: string })[]).filter((n) => opts.includeDrafts || n.content_status !== 'draft');
   const weekIndex = new Map((weeks ?? []).map((w, i) => [w.id, i]));
-  const flat = [...((nodes ?? []) as FlatNode[])].sort((a, b) => {
+  const flat = [...visible].sort((a, b) => {
     const wa = a.week_id ? (weekIndex.get(a.week_id) ?? 999) : 999;
     const wb = b.week_id ? (weekIndex.get(b.week_id) ?? 999) : 999;
     return wa !== wb ? wa - wb : a.sequence_order - b.sequence_order;

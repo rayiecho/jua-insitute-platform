@@ -1,0 +1,35 @@
+/**
+ * Hub lesson blocks, as loaded from content/courses/** by scripts/load-content.mjs
+ * (format: docs/LESSON_CONTENT_SPEC.md). Stored in curriculum_nodes.blocks.
+ */
+
+export type Media = { url?: string; diagram?: string; missing?: boolean };
+
+export type QuizQuestion = { q: string; options: string[]; answer?: string; why?: string };
+
+export type Block =
+  | { type: 'video'; script?: string; transcript?: string[] }
+  | { type: 'text' | 'tip' | 'warning' | 'code'; text: string }
+  | ({ type: 'illustration'; src: string; alt: string; note?: string } & Media)
+  | { type: 'try'; sim: string; instructions?: string; imageMedia?: Media; [k: string]: unknown }
+  | { type: 'quiz'; questions: QuizQuestion[] };
+
+export type GlossaryEntry = { en: string; sw: string };
+
+/** What the browser may see: quiz answers and explanations stay on the server. */
+export function publicBlocks(blocks: Block[]): Block[] {
+  return blocks.map((b) =>
+    b.type === 'quiz' ? { type: 'quiz', questions: b.questions.map((q) => ({ q: q.q, options: q.options.map(String) })) } : b,
+  );
+}
+
+/** Only scored questions count (answer "none" is a survey question, e.g. "Have you used a computer?"). */
+export function gradeQuiz(questions: QuizQuestion[], chosen: (string | null)[]) {
+  const results = questions.map((q, i) => {
+    const scored = q.answer !== 'none';
+    const correct = scored ? String(chosen[i]) === String(q.answer) : null;
+    return { q: q.q, chosen: chosen[i] ?? null, correct, answer: scored ? String(q.answer) : null, why: q.why ?? null };
+  });
+  const scoredResults = results.filter((r) => r.correct !== null);
+  return { results, score: scoredResults.filter((r) => r.correct).length, total: scoredResults.length };
+}

@@ -1,0 +1,19 @@
+# How the IT Fundamentals hub lessons load into the app (scripts/load-content.mjs).
+# They replace the first weeks of the existing course "IT Fundamentals to IT Professional".
+target_course: it-program
+slug_prefix: itf
+weeks:
+  0:
+    into_week: 1          # the starting test opens week 1
+  1:
+    title: Meet the computer
+    summary: The parts of a computer, turning it on and off safely, and first steps with the mouse and keyboard.
+  2:
+    title: Using the computer
+    summary: The desktop, windows and apps, keeping work in files and folders, and saving before the power goes.
+  3:
+    title: The internet
+    summary: What the internet is, finding information with a browser, and staying safe from scams.
+  4:
+    title: Communicating
+    summary: Your own email address, writing and sending emails, and the week 4 check-up test.
