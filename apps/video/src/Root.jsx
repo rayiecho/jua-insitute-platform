@@ -3,6 +3,10 @@ import { Composition } from 'remotion';
 import { loadFont } from '@remotion/google-fonts/Fraunces';
 import scenes from '../scenes.json';
 import { LessonVideo } from './LessonVideo';
+import { loadFont as loadInter } from '@remotion/google-fonts/Inter';
+import { HubLesson, OUTRO_FRAMES } from './hub/HubLesson';
+
+loadInter('normal', { weights: ['500', '600', '700', '800'], subsets: ['latin'] });
 
 const { fontFamily: fraunces } = loadFont('normal', { weights: ['600', '700'], subsets: ['latin'] });
 
@@ -16,6 +20,20 @@ const DEFAULT_DURATION_FRAMES = scenes.length * FPS * 6;
 
 export const RemotionRoot = () => {
   return (
+    <>
+    {/* Hub lessons (each lesson video-script.md), built by scripts/hub/make-video.mjs. */}
+    <Composition
+      id="HubLesson"
+      component={HubLesson}
+      fps={FPS}
+      width={1280}
+      height={720}
+      durationInFrames={FPS * 10}
+      defaultProps={{ scenes: [], lessonTitle: '', lessonLabel: '', courseLabel: '' }}
+      calculateMetadata={({ props }) => ({
+        durationInFrames: Math.max(FPS, props.scenes.reduce((n, s) => n + s.durationInFrames, 0) + OUTRO_FRAMES),
+      })}
+    />
     <Composition
       id="LessonVideo"
       component={LessonVideo}
@@ -28,5 +46,6 @@ export const RemotionRoot = () => {
         fraunces,
       }}
     />
+    </>
   );
 };
