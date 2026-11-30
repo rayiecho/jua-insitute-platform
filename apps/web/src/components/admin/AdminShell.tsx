@@ -23,6 +23,7 @@ const NAV_GROUPS: { label: string | null; items: Item[] }[] = [
   {
     label: 'Learning',
     items: [
+      { href: '/admin/lessons', label: 'Lessons', icon: 'layers' },
       { href: '/admin/classes', label: 'Live classes', icon: 'tutor' },
       { href: '/admin/submissions', label: 'Submissions', icon: 'check' },
       { href: '/admin/quizzes', label: 'Quizzes', icon: 'compass' },
@@ -47,6 +48,7 @@ function NavIcon({ name }: { name: string }) {
   const extra: Record<string, React.ReactNode> = {
     grid: <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" {...p} />,
     book: <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 5v16M8 7h7" {...p} />,
+    layers: <path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5" {...p} />,
     inbox: <path d="M3 13h5l1.5 3h5L16 13h5M5 5h14l2 8v6H3v-6z" {...p} />,
     play: (
       <>
