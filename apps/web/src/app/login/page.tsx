@@ -11,13 +11,16 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Learner login · Jua Institute' };
 
 /** The learners' way in. Already signed in? Straight to the dashboard. */
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  // Where to go after signing in, e.g. the lesson someone tried to open. Only paths on this site.
+  const asked = (await searchParams).next ?? '';
+  const next = asked.startsWith('/') && !asked.startsWith('//') ? asked : '/dashboard';
   const supabase = await createServerSupabaseClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   // The staff account belongs in the staff area, not the learner dashboard.
-  if (user) redirect(isAdmin(user.email) ? '/admin' : '/dashboard');
+  if (user) redirect(isAdmin(user.email) ? '/admin' : next);
 
   return (
     <>
@@ -30,7 +33,7 @@ export default async function LoginPage() {
           <h1 className="mt-5 text-center font-serif text-3xl font-semibold text-ink">Welcome back</h1>
           <p className="mt-2 text-center text-ink/65">Sign in with your email. We will send you a short code.</p>
           <div className="mt-8">
-            <EmailAuthForm mode="signin" next="/dashboard" />
+            <EmailAuthForm mode="signin" next={next} />
           </div>
           <p className="mt-8 border-t border-border pt-6 text-center text-sm text-ink/60">
             New to Jua?{' '}

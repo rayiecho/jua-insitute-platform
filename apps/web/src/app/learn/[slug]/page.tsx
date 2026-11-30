@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import ReactMarkdown from 'react-markdown';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
@@ -84,6 +84,8 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   } = await authClient.auth.getUser();
   // Same check as the admin area (also honours the local staff preview).
   const staff = isAdmin(user?.email) || isAdmin((await getSessionUser())?.email);
+  // Lessons are for signed-in learners: progress, quizzes and the tutor all need to know who you are.
+  if (!user && !staff) redirect(`/login?next=${encodeURIComponent(`/learn/${slug}`)}`);
   // A lesson still in review is visible to staff only.
   if (node.content_status === 'draft' && !staff) notFound();
 

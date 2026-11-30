@@ -1,22 +1,13 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-const NEXT_COOKIE = 'auth_next';
-
 // Keeps the auth session cookie refreshed on every request — Server
 // Components can't write cookies themselves (Next.js restriction), so
 // without this, sessions would silently expire instead of auto-refreshing.
 //
-// Also handles a PKCE-style `?code=` redirect, if one ever shows up — kept
-// as a defensive fallback even though a live test (2026-08-18) showed this
-// project's Supabase auth actually uses the *implicit* flow (session
-// tokens arrive as a URL fragment, #access_token=..., which servers can
-// never see — browsers strip fragments before the HTTP request goes out).
-// That real case is handled client-side instead, in
-// components/auth/AuthHashHandler.tsx (mounted globally in the root
-// layout), which is the only place capable of reading window.location.hash.
-// Both paths read/clear the same `auth_next` cookie so `next` survives
-// regardless of which flow actually fires.
+// Google sign-in returns to /auth/callback, which exchanges the code and
+// reports any failure. A token that arrives as a URL fragment (#access_token=)
+// is handled in the browser by components/auth/AuthHashHandler.tsx.
 export async function updateSession(request: NextRequest) {
   const response = NextResponse.next({ request });
 
@@ -38,18 +29,16 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
+  // A sign-in code that lands on the home page (Supabase falls back to the Site URL when
+  // the requested return address is not allowed) is handed to /auth/callback, which signs
+  // in properly and shows any error. Codes on every other path belong to their own route
+  // (/auth/callback itself, the YouTube connect callback, ...) and must be left alone:
+  // using them here consumed Google's code and sent people silently back to the start.
   const code = request.nextUrl.searchParams.get('code');
-  if (code) {
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    const next = request.cookies.get(NEXT_COOKIE)?.value || '/';
-
-    const redirectUrl = new URL(error ? '/' : next, request.url);
-    const redirectResponse = NextResponse.redirect(redirectUrl);
-    for (const setCookieValue of response.headers.getSetCookie()) {
-      redirectResponse.headers.append('Set-Cookie', setCookieValue);
-    }
-    redirectResponse.cookies.delete(NEXT_COOKIE);
-    return redirectResponse;
+  if (code && request.nextUrl.pathname === '/') {
+    const target = new URL('/auth/callback', request.url);
+    target.search = request.nextUrl.search;
+    return NextResponse.redirect(target);
   }
 
   // Must call getUser() (not just getSession()) — this is what actually
