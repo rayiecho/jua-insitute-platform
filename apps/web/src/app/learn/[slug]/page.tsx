@@ -15,7 +15,7 @@ import { CheckCircle, LESSON_TYPE_LABEL, LessonTypeIcon, LockIcon } from '@/comp
 import { Icon } from '@/components/site/blocks';
 import { parseCanvasFields } from '@/lib/canvasFields';
 import { courseOrder, type FlatNode } from '@/lib/learn/progress';
-import { isAdmin } from '@/lib/auth/guards';
+import { getSessionUser, isAdmin } from '@/lib/auth/guards';
 import { publicBlocks, type Block, type GlossaryEntry } from '@/lib/learn/blocks';
 import { KeyWords, LessonBlocks } from '@/components/lesson/LessonBlocks';
 import { LessonStatusBar } from '@/components/lesson/LessonStatusBar';
@@ -82,7 +82,8 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   const {
     data: { user },
   } = await authClient.auth.getUser();
-  const staff = isAdmin(user?.email);
+  // Same check as the admin area (also honours the local staff preview).
+  const staff = isAdmin(user?.email) || isAdmin((await getSessionUser())?.email);
   // A lesson still in review is visible to staff only.
   if (node.content_status === 'draft' && !staff) notFound();
 
