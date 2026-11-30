@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -36,6 +36,34 @@ export function LessonQuiz({
   const [result, setResult] = useState<{ score: number; total: number; passed: boolean; completed: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const q = questions[i];
+
+  // Progress is kept on this device, so a refresh, a closed tab or a power cut
+  // continues from the same question instead of starting again.
+  const saveKey = `jua-quiz:${nodeId}:${blockIndex}`;
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(saveKey) ?? 'null');
+      if (saved && Array.isArray(saved.choices) && saved.i < questions.length) {
+        setI(saved.i);
+        setChoices(saved.choices);
+        setChoice(saved.choice ?? null);
+        setFeedback(saved.feedback ?? null);
+      }
+    } catch {
+      /* nothing saved, or storage blocked: start fresh */
+    }
+    setRestored(true);
+  }, [saveKey, questions.length]);
+  useEffect(() => {
+    if (!restored) return;
+    try {
+      if (result) localStorage.removeItem(saveKey);
+      else localStorage.setItem(saveKey, JSON.stringify({ i, choices, choice, feedback }));
+    } catch {
+      /* storage full or blocked: progress just isn't kept */
+    }
+  }, [restored, saveKey, i, choices, choice, feedback, result]);
 
   async function call(body: object) {
     const res = await fetch('/api/lesson-quiz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nodeId, blockIndex, ...body }) });
