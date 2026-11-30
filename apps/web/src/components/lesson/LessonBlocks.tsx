@@ -9,6 +9,7 @@ import { Diagram } from './diagrams';
 import { VideoBlock } from './VideoBlock';
 import { LessonQuiz } from './LessonQuiz';
 import { TryBlock } from './TryBlock';
+import { ResultsBlock } from './ResultsBlock';
 
 function Md({ text, glossary }: { text: string; glossary: GlossaryEntry[] }) {
   return (
@@ -91,6 +92,7 @@ export function LessonBlocks({
   alreadyDone,
   nextHref,
   isAssessment,
+  userId = null,
 }: {
   blocks: Block[];
   glossary: GlossaryEntry[];
@@ -101,6 +103,7 @@ export function LessonBlocks({
   alreadyDone: boolean;
   nextHref: string | null;
   isAssessment: boolean;
+  userId?: string | null;
 }) {
   let quizIndex = -1;
   return (
@@ -117,7 +120,7 @@ export function LessonBlocks({
           case 'illustration':
             return <Picture key={i} block={b} staff={staff} />;
           case 'try':
-            return <TryBlock key={i} block={b} />;
+            return <TryBlock key={i} block={b} nodeId={nodeId} />;
           case 'quiz':
             quizIndex = i;
             return (
@@ -132,6 +135,8 @@ export function LessonBlocks({
                 isAssessment={isAssessment}
               />
             );
+          case 'results':
+            return <ResultsBlock key={i} nodeId={nodeId} userId={userId} compareWith={b.compare_with} messageTemplate={b.message_template} />;
           case 'code':
             return (
               <pre key={i}>

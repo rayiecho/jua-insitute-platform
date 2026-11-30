@@ -12,8 +12,9 @@ export const CONFIRM = {
     show: true,
     text: 'A rural Africa where the village you are born in no longer decides what you can learn.',
   },
-  email: { show: true, value: 'r.ayiecho@alustudent.com' },
-  phone: { show: true, value: '+250 792 891 256', whatsapp: '250792891256' },
+  // The institute's own inbox (Cloudflare Email Routing forwards it to staff). No personal contacts on the site.
+  email: { show: true, value: 'info@juainstitute.tech' },
+  phone: { show: false, value: '', whatsapp: '' },
   hubHours: { show: false, value: '' },
   /** Exact map pin for the Ogwedhi hub. Until confirmed, the map shows the Muhoroni area without a pin. */
   hubPin: { show: false, lat: -0.158, lng: 35.198 },

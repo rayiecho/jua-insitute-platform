@@ -303,6 +303,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
           alreadyDone={isComplete}
           nextHref={nextHref}
           isAssessment={node.lesson_type === 'quiz'}
+          userId={user?.id ?? null}
         />
         {!hasQuiz &&
           (user ? (

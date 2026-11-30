@@ -25,8 +25,8 @@ const DRAFTS = args.has('--include-drafts');
 
 // Pictures drawn in code by the lesson page (components/lesson/diagrams.tsx).
 export const DIAGRAMS = new Set(['parts-of-a-computer', 'keyboard-main-keys', 'window-buttons', 'browser-parts', 'search-results']);
-const BLOCK_TYPES = new Set(['video', 'text', 'illustration', 'tip', 'warning', 'try', 'code', 'quiz', 'tutor']);
-const TRY_TYPES = new Set(['label-the-parts', 'mouse-practice', 'typing-trainer', 'file-explorer-sim', 'browser-sim', 'spot-the-scam', 'email-sim']);
+const BLOCK_TYPES = new Set(['video', 'text', 'illustration', 'tip', 'warning', 'try', 'code', 'quiz', 'tutor', 'results']);
+const TRY_TYPES = new Set(['label-the-parts', 'mouse-practice', 'typing-trainer', 'file-explorer-sim', 'browser-sim', 'spot-the-scam', 'email-sim', 'project']);
 
 // Picture and video blocks are plain "name: value" lines whose values are free sentences
 // (they may contain colons), so they are read line by line rather than as YAML.
@@ -71,7 +71,7 @@ function parseLesson(file, prefix) {
     const where = `${rel} (:::${type} #${blocks.length + 1})`;
     let data;
     try {
-      data = ['try', 'quiz'].includes(type) ? YAML.parse(text) : ['video', 'illustration'].includes(type) ? keyLines(text) : { text };
+      data = ['try', 'quiz', 'results'].includes(type) ? YAML.parse(text) : ['video', 'illustration'].includes(type) ? keyLines(text) : { text };
     } catch (e) {
       problems.push(`${where}: not valid YAML: ${e.message.split('\n')[0]}`);
       continue;

@@ -7,7 +7,13 @@ type Level = { name: string; text: string };
 type SaveTask = { folder: string; file_name: string };
 
 /** Type the line shown; letters turn green or red as you go. Scores words per minute and accuracy. */
-export function TypingTrainer({ instructions, levels, then }: { instructions?: string; levels: Level[]; then?: { save_task?: SaveTask } }) {
+/** Sends a practice result to be kept (signed-in learners only; failures are ignored). */
+export function savePractice(nodeId: string | undefined, sim: string, data: Record<string, number>) {
+  if (!nodeId || nodeId === 'preview') return;
+  fetch('/api/practice-result', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nodeId, sim, data }) }).catch(() => {});
+}
+
+export function TypingTrainer({ instructions, levels, then, nodeId }: { instructions?: string; levels: Level[]; then?: { save_task?: SaveTask }; nodeId?: string }) {
   const [li, setLi] = useState(0);
   const [typed, setTyped] = useState('');
   const [errors, setErrors] = useState(0);
@@ -36,7 +42,10 @@ export function TypingTrainer({ instructions, levels, then }: { instructions?: s
       const minutes = Math.max((Date.now() - (start ?? Date.now())) / 60000, 1 / 60);
       const words = level.text.length / 5;
       const accuracy = Math.max(0, Math.round(((level.text.length - errors) / level.text.length) * 100));
-      setScores((s) => [...s, { name: level.name, wpm: Math.round(words / minutes), accuracy }]);
+      const score = { name: level.name, wpm: Math.round(words / minutes), accuracy };
+      setScores((s) => [...s, score]);
+      // The last level is the real measure (full sentences): kept for the week 4 check-up results.
+      if (li === levels.length - 1) savePractice(nodeId, 'typing-trainer', { wpm: score.wpm, accuracy: score.accuracy });
       setTimeout(() => {
         setLi((i) => i + 1);
         setTyped('');

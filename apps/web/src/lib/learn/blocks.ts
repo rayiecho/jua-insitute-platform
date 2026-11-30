@@ -12,7 +12,8 @@ export type Block =
   | { type: 'text' | 'tip' | 'warning' | 'code'; text: string }
   | ({ type: 'illustration'; src: string; alt: string; note?: string } & Media)
   | { type: 'try'; sim: string; instructions?: string; imageMedia?: Media; [k: string]: unknown }
-  | { type: 'quiz'; questions: QuizQuestion[] };
+  | { type: 'quiz'; questions: QuizQuestion[] }
+  | { type: 'results'; compare_with: string; message_template?: string };
 
 export type GlossaryEntry = { en: string; sw: string };
 
