@@ -42,7 +42,8 @@ export async function POST(request: Request) {
 
   const { results, score, total } = gradeQuiz(block.questions, body.choices);
   const isTest = node.lesson_type === 'quiz';
-  const passed = total === 0 || score / total >= QUIZ_PASS_MARK;
+  // 70%, rounded down to whole questions, so a 3-question lesson quiz passes with 2 right.
+  const passed = total === 0 || score >= Math.floor(total * QUIZ_PASS_MARK);
 
   const { error: saveError } = await admin.from('lesson_quiz_attempts').insert({
     user_id: user.id,
