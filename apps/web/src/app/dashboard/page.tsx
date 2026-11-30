@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { DashboardShell } from '@/components/dashboard/DashboardShell';
+import { courseOrder } from '@/lib/learn/progress';
+import { isAdmin } from '@/lib/auth/guards';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,10 +29,11 @@ export default async function DashboardPage() {
 
   const courseIds = (enrollments ?? []).map((e) => e.course_id);
 
-  const [{ data: allNodes }, { data: completions }, { data: submissions }] = await Promise.all([
-    courseIds.length > 0
-      ? admin.from('curriculum_nodes').select('id, course_id, slug, sequence_order, week_id').in('course_id', courseIds)
-      : Promise.resolve({ data: [] as { id: string; course_id: string; slug: string; sequence_order: number; week_id: string | null }[] }),
+  // Each course in true learning order (week by week), drafts left out for learners:
+  // the same order the lesson pages and the unlock rules use.
+  const staff = isAdmin(user.email);
+  const orders = await Promise.all(courseIds.map((id) => courseOrder(admin, id, { includeDrafts: staff })));
+  const [{ data: completions }, { data: submissions }] = await Promise.all([
     admin.from('lesson_completions').select('node_id').eq('user_id', user.id),
     admin
       .from('student_assignments_progress')
@@ -42,12 +45,7 @@ export default async function DashboardPage() {
   ]);
 
   const completedIds = new Set((completions ?? []).map((c) => c.node_id));
-  const nodesByCourse = new Map<string, typeof allNodes>();
-  for (const node of allNodes ?? []) {
-    const list = nodesByCourse.get(node.course_id) ?? [];
-    list.push(node);
-    nodesByCourse.set(node.course_id, list);
-  }
+  const nodesByCourse = new Map(courseIds.map((id, i) => [id, orders[i].flat]));
 
   const gradedSubmissions = (submissions ?? []).filter((s) => s.grading_status === 'graded' && s.score_achieved != null);
   const avgScorePct =
@@ -99,7 +97,8 @@ export default async function DashboardPage() {
           const doneCount = courseNodes.filter((n) => completedIds.has(n.id)).length;
           const total = courseNodes.length;
           const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
-          const continueNode = courseNodes.find((n) => n.id === enrollment.last_viewed_node_id) ?? courseNodes[0];
+          // Continue = the first lesson not yet finished (or the last one, once all are done).
+          const continueNode = courseNodes.find((n) => !completedIds.has(n.id)) ?? courseNodes.at(-1);
 
           return (
             <div
