@@ -26,9 +26,9 @@ Image: Three simple generic icons: a chat bubble, a mobile money phone, a thumbs
 Narration: You already use the internet on your phone. Sending messages, using mobile money, watching videos: all of these need the internet.
 
 ## Scene 5: Websites
-On screen: "A website has an address, like jua.institute"
-Image: A house with an address sign next to a browser showing jua.institute
-Narration: A website is a set of pages on the internet. Every website has an address, just like a home has an address. Our example is jua.institute.
+On screen: "A website has an address, like juainstitute.tech"
+Image: A house with an address sign next to a browser showing juainstitute.tech
+Narration: A website is a set of pages on the internet. Every website has an address, just like a home has an address. Our example is juainstitute dot tech.
 
 ## Scene 6: The browser
 On screen: "A browser opens websites: Chrome, Edge"
@@ -48,4 +48,4 @@ Narration: Some words or pictures are links. When your pointer becomes a small h
 ## Scene 9: Your turn
 On screen: "Your turn: open your first website!"
 Image: Preview of the browser activity
-Narration: Now it's your turn. Open the browser, type jua.institute, click a link, and come back. Welcome to the internet!
+Narration: Now it's your turn. Open the browser, type juainstitute dot tech, click a link, and come back. Welcome to the internet!

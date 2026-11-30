@@ -146,7 +146,7 @@ export function BrowserParts({ className = '' }: { className?: string }) {
       <text x="100" y="124" fontSize="24" fill={INK}>←</text>
       <text x="134" y="124" fontSize="24" fill="#b8ad9a">→</text>
       <rect x="180" y="102" width="520" height="32" rx="16" fill="#f6f1e8" stroke={LINE} />
-      <text x="200" y="124" fontSize="15" fill={INK} fontFamily="system-ui, sans-serif">jua.institute</text>
+      <text x="200" y="124" fontSize="15" fill={INK} fontFamily="system-ui, sans-serif">juainstitute.tech</text>
       <rect x="90" y="160" width="300" height="18" rx="9" fill="#e8dcc6" />
       <rect x="90" y="190" width="560" height="10" rx="5" fill="#f0e7d8" />
       <rect x="90" y="210" width="520" height="10" rx="5" fill="#f0e7d8" />

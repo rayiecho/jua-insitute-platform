@@ -29,7 +29,7 @@ The **internet** is millions of computers and phones around the world, joined to
 
 They connect through cables under the ground and the sea, phone towers and satellites. When you send an M-Pesa message or a WhatsApp photo, it travels across the internet in seconds.
 
-A **website** is a set of pages on the internet, made by a person, a business or the government. Every website has an **address**, like a postal address. For example: **jua.institute**.
+A **website** is a set of pages on the internet, made by a person, a business or the government. Every website has an **address**, like a postal address. For example: **juainstitute.tech**.
 
 To visit a website, you use an app called a **browser**, such as **Chrome** or **Edge**.
 :::
@@ -69,21 +69,21 @@ tasks:
     text: "Double-click the browser icon to open it."
     check: browser_open
   - id: type-address
-    text: "Click the address bar, type jua.institute and press Enter."
-    address: "jua.institute"
-    check: page_loaded:jua.institute
+    text: "Click the address bar, type juainstitute.tech and press Enter."
+    address: "juainstitute.tech"
+    check: page_loaded:juainstitute.tech
   - id: click-link
     text: "On the Jua page, click the link called Our hub."
-    check: page_loaded:jua.institute/hub
+    check: page_loaded:juainstitute.tech/hub
   - id: go-back
     text: "Click the Back button to return to the first page."
-    check: page_loaded:jua.institute
+    check: page_loaded:juainstitute.tech
 pages:
-  - address: "jua.institute"
+  - address: "juainstitute.tech"
     title: "Jua Institute"
     text: "Learning that reaches every village. Click a link below to learn more."
     links: ["Our hub", "Programs"]
-  - address: "jua.institute/hub"
+  - address: "juainstitute.tech/hub"
     title: "Our hub in Ogwedhi"
     text: "Our first hub has computers and an AI tutor. Learners come every day."
     links: []
