@@ -3,9 +3,18 @@ import { assertAdminPage } from '@/lib/auth/guards';
 import { VideoAdminTable, type CourseGroup } from '@/components/admin/VideoAdminTable';
 import { PageHeader } from '@/components/admin/ui';
 import { HubVideoPanel, type HubVideoRow } from '@/components/admin/HubVideoPanel';
+import { getConnection, youtubeConfigured } from '@/lib/youtube';
 
-export default async function AdminVideosPage() {
+const YOUTUBE_NOTICE: Record<string, string> = {
+  connected: 'YouTube is connected. You can now post lesson videos with one click.',
+  cancelled: 'YouTube was not connected: permission was not given on the Google page.',
+  'not-configured': 'YouTube needs its Google keys first (YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET in Cloudflare).',
+  failed: 'Connecting YouTube did not work.',
+};
+
+export default async function AdminVideosPage({ searchParams }: { searchParams: Promise<{ youtube?: string; reason?: string }> }) {
   await assertAdminPage();
+  const sp = await searchParams;
 
   const supabase = createAdminClient();
 
@@ -40,7 +49,7 @@ export default async function AdminVideosPage() {
   // Hub lessons (loaded from content/courses/**). Before migration 0017 there are none.
   const { data: hubNodes } = await supabase
     .from('curriculum_nodes')
-    .select('id, external_id, title, slug, week_id, content_status, video_url, sequence_order')
+    .select('id, external_id, title, slug, week_id, content_status, video_url, youtube_url, sequence_order')
     .not('external_id', 'is', null)
     .order('sequence_order', { ascending: true });
   const hubIds = (hubNodes ?? []).map((n) => n.id);
@@ -58,6 +67,7 @@ export default async function AdminVideosPage() {
       week: n.week_id ? (weeksById.get(n.week_id)?.week_number ?? null) : null,
       status: n.content_status ?? 'live',
       videoUrl: n.video_url,
+      youtubeUrl: n.youtube_url ?? null,
       job: latestJob.get(n.id) ?? null,
     }))
     .sort((a, b) => (a.week ?? 99) - (b.week ?? 99));
@@ -121,7 +131,16 @@ export default async function AdminVideosPage() {
         title="Lesson Videos"
         description="Generate narrated lesson videos. Hub lesson videos are built from each lesson's video script on GitHub's machines and keep going even if you close this tab."
       />
-      {hubRows.length > 0 && <HubVideoPanel rows={hubRows} />}
+      {hubRows.length > 0 && (
+        <HubVideoPanel
+          rows={hubRows}
+          youtube={{
+            configured: youtubeConfigured(),
+            channel: (await getConnection(supabase))?.channel_title ?? null,
+            notice: sp.youtube ? `${YOUTUBE_NOTICE[sp.youtube] ?? ''}${sp.reason ? ` ${sp.reason}` : ''}` : null,
+          }}
+        />
+      )}
       <VideoAdminTable groups={groups} />
     </div>
   );
