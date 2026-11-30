@@ -36,14 +36,17 @@ export async function courseOrder(admin: SupabaseClient, courseId: string, opts:
 
 /** Is this lesson open for this learner (all earlier lessons complete)? */
 export async function isUnlocked(admin: SupabaseClient, userId: string, nodeId: string) {
-  const { data: node } = await admin.from('curriculum_nodes').select('id, course_id').eq('id', nodeId).maybeSingle();
+  const { data: node } = await admin.from('curriculum_nodes').select('*').eq('id', nodeId).maybeSingle();
   if (!node) return { ok: false as const, reason: 'not_found' };
+  // A draft is only reachable by staff testing it; judge it in the order staff see (drafts included).
+  const isDraft = node.content_status === 'draft';
   const [{ flat }, { data: done }] = await Promise.all([
-    courseOrder(admin, node.course_id),
+    courseOrder(admin, node.course_id, { includeDrafts: isDraft }),
     admin.from('lesson_completions').select('node_id').eq('user_id', userId),
   ]);
   const completed = new Set((done ?? []).map((d) => d.node_id));
   const i = flat.findIndex((n) => n.id === nodeId);
+  if (i < 0) return { ok: false as const, reason: 'not_found' };
   const blocked = flat.slice(0, i).some((n) => !completed.has(n.id));
   return blocked ? ({ ok: false as const, reason: 'locked' } as const) : ({ ok: true as const, courseId: node.course_id } as const);
 }
