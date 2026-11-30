@@ -39,11 +39,12 @@ async function upload(file, name, type) {
 
 async function buildAndAttach(externalId, log) {
   const out = await makeVideo(externalId, { log });
-  const [video, captions, poster] = await Promise.all([
-    upload(out.mp4, `${externalId}.mp4`, 'video/mp4'),
-    upload(out.vtt, `${externalId}.vtt`, 'text/vtt'),
-    upload(out.jpg, `${externalId}.jpg`, 'image/jpeg'),
-  ]);
+  const [video, poster] = await Promise.all([upload(out.mp4, `${externalId}.mp4`, 'video/mp4'), upload(out.jpg, `${externalId}.jpg`, 'image/jpeg')]);
+  // The bucket must allow text/vtt for captions; without it the video still goes up (captions are burned in too).
+  const captions = await upload(out.vtt, `${externalId}.vtt`, 'text/vtt').catch((e) => {
+    log(`  captions file not uploaded (${e.message.includes('mime') ? 'the bucket does not allow text/vtt yet' : e.message})`);
+    return null;
+  });
   await api('PATCH', `/rest/v1/curriculum_nodes?external_id=eq.${encodeURIComponent(externalId)}`, { video_url: video, captions_url: captions, poster_url: poster }, { Prefer: 'return=minimal' });
   log(`Attached to lesson ${externalId}: ${video}`);
   return video;
