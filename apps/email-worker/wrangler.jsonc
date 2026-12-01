@@ -1,0 +1,12 @@
+{
+  // Receives mail sent to info@juainstitute.tech (Cloudflare Email Routing rule: "Send to a Worker"),
+  // forwards it to the staff Gmail, and saves a copy for the admin Inbox page.
+  // Secrets (set with `wrangler secret put`, never in this file): FORWARD_TO, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
+  "name": "jua-email-inbox",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "account_id": "362b67f9cbc69a8c2a6181138152cb3c",
+  "workers_dev": false,
+  "observability": { "enabled": true }
+}

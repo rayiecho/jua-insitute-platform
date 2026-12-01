@@ -14,12 +14,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   // Small counts shown next to the menu items that need attention.
   const admin = createAdminClient();
-  const [messages, applications, failedVideos, seatRequests, drafts] = await Promise.all([
+  const [messages, applications, failedVideos, seatRequests, drafts, unreadEmails] = await Promise.all([
     admin.from('inquiries').select('id', { count: 'exact', head: true }).eq('status', 'new'),
     admin.from('enrollment_applications').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
     admin.from('video_jobs').select('id', { count: 'exact', head: true }).eq('status', 'failed'),
     admin.from('class_session_enrollments').select('id', { count: 'exact', head: true }).eq('status', 'requested'),
     admin.from('curriculum_nodes').select('id', { count: 'exact', head: true }).eq('content_status', 'draft'),
+    admin.from('inbox_emails').select('id', { count: 'exact', head: true }).eq('status', 'new'),
   ]);
 
   return (
@@ -31,6 +32,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         '/admin/videos': failedVideos.count ?? 0,
         '/admin/classes': seatRequests.count ?? 0,
         '/admin/lessons': drafts.count ?? 0,
+        '/admin/inbox': unreadEmails.count ?? 0,
       }}
     >
       {children}

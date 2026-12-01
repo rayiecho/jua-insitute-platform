@@ -17,6 +17,7 @@ const NAV_GROUPS: { label: string | null; items: Item[] }[] = [
       { href: '/admin/enrollments', label: 'Enrolments', icon: 'book' },
       { href: '/admin/applications', label: 'Applications', icon: 'inbox' },
       { href: '/admin/waitlist', label: 'Waitlist', icon: 'clock' },
+      { href: '/admin/inbox', label: 'Inbox (info@)', icon: 'mail' },
       { href: '/admin/inquiries', label: 'Website messages', icon: 'mail' },
     ],
   },

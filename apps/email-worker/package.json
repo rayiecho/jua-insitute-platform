@@ -1,0 +1,11 @@
+{
+  "name": "jua-email-inbox",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "postal-mime": "^2.4.1"
+  }
+}
