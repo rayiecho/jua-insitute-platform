@@ -61,7 +61,7 @@ tasks:
     check: "no_spelling_errors"
   - id: "why-you"
     text: "Add a paragraph with at least two of your skills, for example customer care and using a computer."
-    check: "paragraph_count>=4"
+    check: "paragraph_count>=5"
   - id: "thanks"
     text: "Add a line thanking them and giving your phone number."
     check: "contains:Thank you"

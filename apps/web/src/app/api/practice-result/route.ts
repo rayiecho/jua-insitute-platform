@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireUser, rateLimited } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 
-const SIMS = new Set(['typing-trainer', 'project', 'mouse-practice']);
+const SIMS = new Set(['typing-trainer', 'project', 'mouse-practice', 'workspace']);
 
 /** Saves a practice result (e.g. typing speed) for the signed-in learner. Used by the week 4 check-up results. */
 export async function POST(request: Request) {

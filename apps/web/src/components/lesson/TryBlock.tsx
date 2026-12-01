@@ -10,12 +10,19 @@ import { SpotTheScam } from './try/SpotTheScam';
 import { EmailSim } from './try/EmailSim';
 import { ProjectSim } from './try/ProjectSim';
 import { PracticeFrame } from './try/shared';
+import { WorkspaceSim } from './try/workspace/WorkspaceSim';
+
+const WORKSPACE = new Set(['drive-sim', 'docs-sim', 'sheets-sim', 'slides-sim', 'calendar-sim', 'forms-sim']);
 
 /** Picks the practice exercise a :::try block names (docs/LESSON_CONTENT_SPEC.md section 4). */
 export function TryBlock({ block, nodeId }: { block: Extract<Block, { type: 'try' }>; nodeId?: string }) {
   // Each simulator reads its own fields from the lesson file.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const b = block as any;
+  // Google Workspace practice (and Gmail inbox / Workspace projects): one shared practice account.
+  if (WORKSPACE.has(block.sim) || (block.sim === 'email-sim' && b.mode === 'inbox') || (block.sim === 'project' && (b.steps ?? []).some((s: { uses?: string }) => s.uses))) {
+    return <WorkspaceSim block={b} nodeId={nodeId} />;
+  }
   switch (block.sim) {
     case 'label-the-parts':
       return <LabelTheParts instructions={b.instructions} labels={b.labels ?? ['Monitor', 'System unit', 'Keyboard', 'Mouse']} />;
