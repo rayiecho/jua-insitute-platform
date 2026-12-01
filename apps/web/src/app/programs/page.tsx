@@ -17,8 +17,8 @@ export const metadata = {
 
 const LIVE_SLUG = 'it-program';
 const NEXT_SLUG = 'google-workspace';
-/** Week cover pictures (week 3 has none yet). */
-const WEEK_COVER: Record<number, string> = { 1: '/programs/it/week-01.webp', 2: '/programs/it/week-02.webp', 4: '/programs/it/week-04.webp' };
+/** Week cover pictures. */
+const WEEK_COVER: Record<number, string> = { 1: '/programs/it/week-01.webp', 2: '/programs/it/week-02.webp', 3: '/programs/it/week-03.webp', 4: '/programs/it/week-04.webp' };
 
 export default async function ProgramsPage() {
   const supabase = createAdminClient();

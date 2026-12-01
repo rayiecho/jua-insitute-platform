@@ -26,7 +26,9 @@ const DRAFTS = args.has('--include-drafts');
 // Pictures drawn in code by the lesson page (components/lesson/diagrams.tsx).
 export const DIAGRAMS = new Set(['parts-of-a-computer', 'keyboard-main-keys', 'window-buttons', 'browser-parts', 'search-results']);
 const BLOCK_TYPES = new Set(['video', 'text', 'illustration', 'tip', 'warning', 'try', 'code', 'quiz', 'tutor', 'results']);
-const TRY_TYPES = new Set(['label-the-parts', 'mouse-practice', 'typing-trainer', 'file-explorer-sim', 'browser-sim', 'spot-the-scam', 'email-sim', 'project']);
+// Google Workspace simulators (drive/docs/sheets/slides/calendar/forms) load now; until each is built,
+// the lesson shows "This practice is being built".
+const TRY_TYPES = new Set(['label-the-parts', 'mouse-practice', 'typing-trainer', 'file-explorer-sim', 'browser-sim', 'spot-the-scam', 'email-sim', 'project', 'drive-sim', 'docs-sim', 'sheets-sim', 'slides-sim', 'calendar-sim', 'forms-sim']);
 
 // Picture and video blocks are plain "name: value" lines whose values are free sentences
 // (they may contain colons), so they are read line by line rather than as YAML.
@@ -208,8 +210,17 @@ async function load(course) {
   const { cfg } = course;
   const [target] = await db('GET', `courses?select=id,title&slug=eq.${cfg.target_course}`);
   if (!target) throw new Error(`Course "${cfg.target_course}" not found`);
-  const weeks = await db('GET', `course_weeks?select=id,week_number,title&course_id=eq.${target.id}&order=week_number`);
+  const weeks = await db('GET', `course_weeks?select=id,week_number,title,is_final_assessment&course_id=eq.${target.id}&order=week_number`);
   const weekByNumber = new Map(weeks.map((w) => [w.week_number, w]));
+  const isFinal = (title) => /capstone|final project/i.test(title ?? '');
+  // Weeks the course file names but the database does not have yet are created.
+  for (const [no, w] of Object.entries(cfg.weeks ?? {})) {
+    const n = Number(no);
+    if (!w?.title || weekByNumber.has(n)) continue;
+    const [created] = await db('POST', 'course_weeks', { course_id: target.id, week_number: n, title: w.title, summary: w.summary ?? '', is_final_assessment: isFinal(w.title) }, 'return=representation');
+    weekByNumber.set(n, created);
+    console.log(`  week ${n} created: ${w.title}`);
+  }
 
   const chosen = course.lessons.filter((l) => DRAFTS || ['reviewed', 'live'].includes(l.meta.status));
   const skipped = course.lessons.length - chosen.length;
@@ -224,7 +235,7 @@ async function load(course) {
     filledWeeks.add(weekNo);
     const wcfg = cfg.weeks?.[weekNo];
     if (wcfg?.title && (week.title !== wcfg.title)) {
-      await db('PATCH', `course_weeks?id=eq.${week.id}`, { title: wcfg.title, summary: wcfg.summary ?? '' }, 'return=minimal');
+      await db('PATCH', `course_weeks?id=eq.${week.id}`, { title: wcfg.title, summary: wcfg.summary ?? '', is_final_assessment: isFinal(wcfg.title) }, 'return=minimal');
       week.title = wcfg.title;
       console.log(`  week ${weekNo} renamed: ${wcfg.title}`);
     }
@@ -254,15 +265,16 @@ async function load(course) {
     console.log(`  ✓ ${l.meta.id}  ${l.meta.title}  [${l.meta.status}]`);
   }
 
-  // Remove the older lessons in the weeks the hub lessons now fill.
+  // Archive the older lessons in the weeks the hub lessons now fill: out of the weeks and hidden,
+  // but kept, so learners' old submissions and completions are not lost.
   for (const weekNo of filledWeeks) {
     const week = weekByNumber.get(weekNo);
     const old = await db('GET', `curriculum_nodes?select=id,slug&week_id=eq.${week.id}&external_id=is.null`);
     if (!old.length) continue;
     const ids = old.map((o) => o.id).join(',');
     await db('PATCH', `enrollments?last_viewed_node_id=in.(${ids})`, { last_viewed_node_id: null }, 'return=minimal');
-    await db('DELETE', `curriculum_nodes?id=in.(${ids})`, null, 'return=minimal');
-    console.log(`  week ${weekNo}: replaced ${old.length} older lesson(s): ${old.map((o) => o.slug).join(', ')}`);
+    await db('PATCH', `curriculum_nodes?id=in.(${ids})`, { week_id: null, content_status: 'draft' }, 'return=minimal');
+    console.log(`  week ${weekNo}: archived ${old.length} older lesson(s): ${old.map((o) => o.slug).join(', ')}`);
   }
 }
 
