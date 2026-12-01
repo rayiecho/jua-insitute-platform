@@ -125,12 +125,40 @@ function practiceFor(lessonDir, low) {
   if (sim === 'email-sim') return { kind: 'email', param: /create|account/.test(low) ? 'form' : 'message' };
   if (sim === 'typing-trainer') return { kind: 'practice', param: 'typing' };
   if (sim === 'label-the-parts') return { kind: 'parts', highlight: [] };
+  if (sim === 'project') return { kind: 'text' };
   return { kind: 'practice', param: /typ/.test(low) ? 'typing' : 'balloons' };
 }
 
-export function resolveVisual(scene, index, total, lessonDir) {
+const GWS_APPS = { drive: 'drive', docs: 'docs', sheets: 'sheets', slides: 'slides', forms: 'forms', calendar: 'calendar', gmail: 'gmail' };
+const SIM_APP = { 'drive-sim': 'drive', 'docs-sim': 'docs', 'sheets-sim': 'sheets', 'slides-sim': 'slides', 'forms-sim': 'forms', 'calendar-sim': 'calendar', 'email-sim': 'gmail' };
+
+export function resolveVisual(scene, index, total, lessonDir, lessonData = null) {
   const img = scene.image || '';
   const low = `${img} ${scene.onScreen} ${scene.title}`.toLowerCase();
+  // Google Workspace: "Sheets: …", "Drive: …" scenes act out the steps on a drawn app.
+  const app = /^(Drive|Docs|Sheets|Slides|Forms|Calendar|Gmail):\s*/i.exec(img);
+  if (app && index > 0) {
+    // "Drive: New, Google Slides, Blank presentation…" opens that app: show it there.
+    const opens = /Google (Docs|Sheets|Slides|Forms)/i.exec(img)?.[1]?.toLowerCase();
+    return { kind: 'gws', app: opens ?? GWS_APPS[app[1].toLowerCase()], text: img.slice(app[0].length).trim(), data: lessonData?.start ?? {} };
+  }
+  // Account pages, the browser and the share box are all part of the Drive scenes.
+  const other = /^(Browser|Google page|Drive share box|The pointer clicks the profile)[:\s]/i.exec(img);
+  if (other && index > 0) {
+    const toApp = /\bCalendar\b/.test(img) ? 'calendar' : 'drive';
+    const share = /share box/i.test(other[1]) ? 'Share, ' : '';
+    return { kind: 'gws', app: toApp, text: share + img.replace(/^[^:]*:\s*/, ''), data: lessonData?.start ?? {} };
+  }
+  const icons = /^(?:(?:two|three|four|five|six|seven)\s+(?:tool\s+)?)?icons?(?: appear one by one)?(?: in a row)?:?\s*(.*)$/i.exec(img);
+  if (icons && index > 0) {
+    const list = icons[1] ? icons[1] : 'Gmail, Drive, Docs, Sheets, Slides, Calendar, Forms';
+    return { kind: 'cards', items: list.replace(/\b(a|an|the)\b\s*/gi, '').split(/,\s*|\s+and\s+/).map((s) => s.trim().replace(/^./, (c) => c.toUpperCase())).filter(Boolean).slice(0, 7) };
+  }
+  if (lessonData?.sim === 'project' && index === total - 1 && /preview|practice|checklist/i.test(img)) {
+    return { kind: 'steps', text: (lessonData.steps ?? []).map((s) => s.id.replace(/^./, (c) => c.toUpperCase())).join(' → ') };
+  }
+  if (/^Icons?:/i.test(img) && index > 0) return { kind: 'cards', items: img.replace(/^Icons?:\s*/i, '').replace(/\b(a|an|the)\b\s*/gi, '').split(/,\s*|\s+and\s+/).map((s) => s.trim().replace(/^./, (c) => c.toUpperCase())).filter(Boolean).slice(0, 5) };
+  if (index === total - 1 && /your turn|preview of the/i.test(low) && SIM_APP[lessonData?.sim]) return { kind: 'gws', app: SIM_APP[lessonData.sim], text: '', data: lessonData?.start ?? {}, practice: true };
 
   if (scene.visual) {
     const [kind, param = ''] = scene.visual.split(':').map((s) => s.trim());
@@ -171,4 +199,15 @@ export function resolveVisual(scene, index, total, lessonDir) {
   if (/monitor|system unit/.test(low)) return { kind: 'parts', highlight: partsHighlight(low) };
   if (/→|->|\bthen\b/.test(scene.onScreen)) return { kind: 'steps' };
   return { kind: 'text' };
+}
+
+/** Workspace scenes in one lesson build on each other: each starts with what the earlier ones did. */
+export function carryWorkspace(visuals) {
+  const prior = {};
+  for (const v of visuals) {
+    if (v?.kind !== 'gws') continue;
+    if (v.practice) continue; // "Your turn" shows the practice's starting data
+    v.prior = prior[v.app] ?? '';
+    if (!/crossed out|with a tick/i.test(v.text)) prior[v.app] = v.prior ? `${v.prior}, ${v.text}` : v.text;
+  }
 }

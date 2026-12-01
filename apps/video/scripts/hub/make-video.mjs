@@ -9,9 +9,10 @@ import { bundle } from '@remotion/bundler';
 import { renderMedia, renderStill, selectComposition } from '@remotion/renderer';
 import { getEnvVar } from '../env.mjs';
 import { parseVideoScript } from './parse-script.mjs';
-import { resolveVisual } from './visuals.mjs';
+import { resolveVisual, carryWorkspace } from './visuals.mjs';
 import { narrate } from './narrate.mjs';
 import { alignToScript, spoken } from './align.mjs';
+import YAML from 'yaml';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const REPO = path.resolve(ROOT, '..', '..');
@@ -26,7 +27,7 @@ function frontmatter(file) {
   const out = {};
   for (const line of (m?.[1] ?? '').split('\n')) {
     const kv = line.match(/^([a-z_]+):\s*(.+)$/i);
-    if (kv) out[kv[1]] = kv[2].trim();
+    if (kv) out[kv[1]] = kv[2].trim().replace(/^"(.*)"$/, '$1');
   }
   return out;
 }
@@ -54,6 +55,20 @@ const vttTime = (s) => {
   return `${p(Math.floor(ms / 3600000))}:${p(Math.floor(ms / 60000) % 60)}:${p(Math.floor(ms / 1000) % 60)}.${p(ms % 1000, 3)}`;
 };
 
+/** The lesson's first practice block (type, mode, start data), so Workspace scenes show the same data. */
+export function lessonPracticeData(dir) {
+  try {
+    const md = fs.readFileSync(path.join(dir, 'lesson.md'), 'utf8').replace(/\r\n/g, '\n');
+    const m = md.match(/:::try\n([\s\S]*?)\n:::/);
+    if (!m) return null;
+    const b = YAML.parse(m[1]);
+    return { sim: b.type, mode: b.mode, start: b.start ?? {}, steps: b.steps };
+  } catch {
+    return null;
+  }
+}
+const COURSE_LABEL = { 'it-fundamentals': 'IT Fundamentals', 'google-workspace': 'Google Workspace' };
+
 export async function makeVideo(arg, { outDir = path.join(ROOT, 'out', 'hub'), log = console.log } = {}) {
   const dir = findLessonDir(arg);
   const lesson = frontmatter(path.join(dir, 'lesson.md'));
@@ -66,11 +81,12 @@ export async function makeVideo(arg, { outDir = path.join(ROOT, 'out', 'hub'), l
   const assetDir = path.join(ROOT, 'public', 'hub-assets', id);
   fs.mkdirSync(assetDir, { recursive: true });
 
+  const practice = lessonPracticeData(dir);
   const scenes = [];
   for (const [i, s] of raw.entries()) {
     log(`  voice ${i + 1}/${raw.length}: ${s.title}`);
     const n = await narrate(spoken(s.narration), audioDir, key);
-    let visual = resolveVisual(s, i, raw.length, dir);
+    let visual = resolveVisual(s, i, raw.length, dir, practice);
     if (visual.kind === 'image') {
       const name = path.basename(visual.src);
       fs.copyFileSync(visual.src, path.join(assetDir, name));
@@ -87,11 +103,12 @@ export async function makeVideo(arg, { outDir = path.join(ROOT, 'out', 'hub'), l
     });
   }
 
+  carryWorkspace(scenes.map((sc) => sc.visual));
   const props = {
     scenes,
     lessonTitle: String(lesson.title).replace(/^["'](.*)["']$/, '$1'),
     lessonLabel: lesson.week ? `Week ${lesson.week} · Lesson ${lesson.order}` : 'Lesson',
-    courseLabel: 'IT Fundamentals',
+    courseLabel: COURSE_LABEL[path.basename(path.resolve(dir, '..', '..'))] ?? 'Jua Institute',
   };
 
   if (!fs.existsSync(path.join(ROOT, 'public', 'hub-music', 'warm.wav'))) {

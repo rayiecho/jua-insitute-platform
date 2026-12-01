@@ -5,6 +5,7 @@ import React from 'react';
 import { Img, interpolate, staticFile } from 'remotion';
 import { C, clamp, ease, pulse, usePop, useT, Sun, Pointer, Monitor, MouseShape, Folder, Burst } from './kit';
 import { PracticalVisual, PRACTICAL_KINDS } from './scenes';
+import { GwsScene } from './gws';
 
 const Stage = ({ children }) => (
   <svg width="1280" height="420" viewBox="0 0 1280 420" style={{ overflow: 'visible' }}>
@@ -506,6 +507,8 @@ export function Visual({ visual, D, at, onScreen }) {
       return <TipVisual />;
     case 'practice':
       return <PracticeVisual param={visual.param} />;
+    case 'gws':
+      return <GwsScene visual={visual} D={D} />;
     case 'image':
       return <ImageVisual src={visual.src} />;
     default:

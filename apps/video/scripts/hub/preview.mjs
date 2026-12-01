@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { bundle } from '@remotion/bundler';
 import { renderStill, selectComposition } from '@remotion/renderer';
 import { parseVideoScript } from './parse-script.mjs';
-import { resolveVisual } from './visuals.mjs';
-import { findLessonDir } from './make-video.mjs';
+import { resolveVisual, carryWorkspace } from './visuals.mjs';
+import { findLessonDir, lessonPracticeData } from './make-video.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const FPS = 30;
@@ -30,9 +30,10 @@ for (const arg of args) {
   const scenes = raw.map((s, i) => {
     const words = s.narration.split(/\s+/).map((w, k) => ({ w, s: k * 0.36, e: k * 0.36 + 0.3 }));
     const dur = words.length * 0.36 + 1.2;
-    return { title: s.title, onScreen: s.onScreen, narration: s.narration, audio: `hub-audio/${audio}`, words, visual: resolveVisual(s, i, raw.length, dir), durationInFrames: Math.ceil(dur * FPS) };
+    return { title: s.title, onScreen: s.onScreen, narration: s.narration, audio: `hub-audio/${audio}`, words, visual: resolveVisual(s, i, raw.length, dir, lessonPracticeData(dir)), durationInFrames: Math.ceil(dur * FPS) };
   });
   for (const sc of scenes) if (sc.visual.kind === 'image') sc.visual = { kind: 'text' };
+  carryWorkspace(scenes.map((sc) => sc.visual));
   const props = { scenes, lessonTitle: path.basename(dir), lessonLabel: 'Preview', courseLabel: 'IT Fundamentals', music: null };
   const composition = await selectComposition({ serveUrl, id: 'HubLesson', inputProps: props });
   let from = 0;
