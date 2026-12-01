@@ -2,7 +2,7 @@
 // its own narration, a headline that builds word by word, and captions that light up
 // each word as it is spoken. All timing comes from the props the generator measured.
 import React from 'react';
-import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { C, clamp, usePop, useT, Sun } from './kit';
 import { Visual } from './visuals';
 import { captionLines } from './captions.mjs';
@@ -133,6 +133,40 @@ function TitleScene({ scene, lessonLabel, courseLabel }) {
   );
 }
 
+/** Title card with the lesson's illustration: title on the left, the picture slowly drifting on the right. */
+function PictureTitle({ scene, lessonLabel, courseLabel }) {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = frame / fps;
+  const dur = scene.durationInFrames;
+  const opacity = interpolate(frame, [dur - FADE, dur], [1, 0], clamp);
+  const eyebrow = usePop(0.2);
+  const title = usePop(0.45, 15);
+  const pic = usePop(0.1, 18);
+  const long = scene.lessonTitle.length > 28;
+  return (
+    <AbsoluteFill style={{ background: C.ink, opacity, overflow: 'hidden' }}>
+      <div style={{ position: 'absolute', left: -140, bottom: -260, opacity: 0.9 }}>
+        <Sun size={460} />
+      </div>
+      <div style={{ position: 'absolute', left: 70, top: 150, width: 500 }}>
+        <div style={{ opacity: eyebrow, fontFamily: 'Inter', fontSize: 20, fontWeight: 700, color: C.gold, letterSpacing: 3, textTransform: 'uppercase', lineHeight: 1.4 }}>
+          {courseLabel}
+          <br />
+          {lessonLabel}
+        </div>
+        <div style={{ opacity: title, transform: `translateY(${(1 - title) * 26}px)`, fontFamily: 'Fraunces', fontWeight: 700, fontSize: long ? 54 : 66, lineHeight: 1.08, color: C.white, marginTop: 16 }}>
+          {scene.lessonTitle}
+        </div>
+      </div>
+      <div style={{ position: 'absolute', right: 60, top: 110, width: 620, height: 350, borderRadius: 28, overflow: 'hidden', border: `6px solid ${C.gold}`, boxShadow: '0 30px 70px rgba(0,0,0,0.45)', opacity: pic, transform: `translateX(${(1 - pic) * 60}px) rotate(${(1 - pic) * 3}deg)` }}>
+        <Img src={staticFile(scene.visual.src)} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.04 + t * 0.012}) translateX(${-t * 3}px)` }} />
+      </div>
+      <Captions words={scene.words} />
+    </AbsoluteFill>
+  );
+}
+
 function Outro() {
   const v = usePop(0.1);
   return (
@@ -169,7 +203,11 @@ export function HubLesson({ scenes, lessonTitle, lessonLabel, courseLabel, music
         return (
           <Sequence key={i} from={start} durationInFrames={scene.durationInFrames}>
             {i === 0 ? (
-              <TitleScene scene={{ ...scene, lessonTitle }} lessonLabel={lessonLabel} courseLabel={courseLabel} />
+              scene.visual?.src ? (
+                <PictureTitle scene={{ ...scene, lessonTitle }} lessonLabel={lessonLabel} courseLabel={courseLabel} />
+              ) : (
+                <TitleScene scene={{ ...scene, lessonTitle }} lessonLabel={lessonLabel} courseLabel={courseLabel} />
+              )
             ) : (
               <SceneFrame scene={scene} index={i} total={scenes.length} lessonLabel={lessonLabel} />
             )}

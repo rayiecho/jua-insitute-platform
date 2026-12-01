@@ -22,6 +22,13 @@ const atFrac = Number(take('--at', '0.7'));
 fs.mkdirSync(outDir, { recursive: true });
 
 const audio = fs.readdirSync(path.join(ROOT, 'public', 'hub-audio')).find((f) => f.endsWith('.mp3'));
+// Pictures must be in public/ before bundling.
+for (const arg of args) {
+  const imgs = path.join(findLessonDir(arg), 'images');
+  if (!fs.existsSync(imgs)) continue;
+  fs.mkdirSync(path.join(ROOT, 'public', 'hub-assets', 'preview'), { recursive: true });
+  for (const f of fs.readdirSync(imgs)) fs.copyFileSync(path.join(imgs, f), path.join(ROOT, 'public', 'hub-assets', 'preview', f));
+}
 const serveUrl = await bundle({ entryPoint: path.join(ROOT, 'src', 'index.jsx'), publicDir: path.join(ROOT, 'public') });
 
 for (const arg of args) {
@@ -32,7 +39,10 @@ for (const arg of args) {
     const dur = words.length * 0.36 + 1.2;
     return { title: s.title, onScreen: s.onScreen, narration: s.narration, audio: `hub-audio/${audio}`, words, visual: resolveVisual(s, i, raw.length, dir, lessonPracticeData(dir)), durationInFrames: Math.ceil(dur * FPS) };
   });
-  for (const sc of scenes) if (sc.visual.kind === 'image') sc.visual = { kind: 'text' };
+  for (const sc of scenes) {
+    if (!sc.visual.src) continue;
+    sc.visual = { ...sc.visual, src: `hub-assets/preview/${path.basename(sc.visual.src)}` };
+  }
   carryWorkspace(scenes.map((sc) => sc.visual));
   const props = { scenes, lessonTitle: path.basename(dir), lessonLabel: 'Preview', courseLabel: 'IT Fundamentals', music: null };
   const composition = await selectComposition({ serveUrl, id: 'HubLesson', inputProps: props });
@@ -40,7 +50,7 @@ for (const arg of args) {
   for (const [i, sc] of scenes.entries()) {
     const frame = from + Math.round(sc.durationInFrames * atFrac);
     from += sc.durationInFrames;
-    if (i === 0) continue;
+    if (i === 0 && !sc.visual.src) continue;
     const file = path.join(outDir, `${path.basename(dir).slice(0, 9)}-s${i + 1}-${sc.visual.kind}${sc.visual.param ? `-${String(sc.visual.param).replace(/[^a-z0-9-]+/gi, '_').slice(0, 20)}` : ''}.jpg`);
     await renderStill({ serveUrl, composition, inputProps: props, frame, output: file, imageFormat: 'jpeg', jpegQuality: 70, scale: 0.5 });
     console.log(path.basename(file));

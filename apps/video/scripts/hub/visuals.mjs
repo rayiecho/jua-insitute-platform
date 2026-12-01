@@ -164,7 +164,12 @@ export function resolveVisual(scene, index, total, lessonDir, lessonData = null)
     const [kind, param = ''] = scene.visual.split(':').map((s) => s.trim());
     return { kind, param };
   }
-  if (index === 0) return { kind: 'title' };
+  // A named picture ("folders-cabinet.webp" or "The duka-stock picture"): the title card shows it,
+  // and other scenes show it when nothing more specific fits.
+  const picName = /([a-z0-9][a-z0-9-]*)\.(?:webp|png|jpe?g)/i.exec(img)?.[1] ?? /\bThe ([a-z0-9]+(?:-[a-z0-9]+)+) picture\b/i.exec(img)?.[1];
+  const picFile = picName ? hasImage(lessonDir, picName) : null;
+  if (index === 0) return picFile ? { kind: 'title', src: picFile } : { kind: 'title' };
+  if (picFile && /^The [a-z0-9-]+ picture\b/i.test(img)) return { kind: 'image', src: picFile };
   if (index === total - 1 && /your turn|practi[cs]e|game/.test(low)) return practiceFor(lessonDir, low);
   const drawn = practical(scene, low, img, lessonDir);
   if (drawn) return drawn;

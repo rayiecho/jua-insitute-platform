@@ -87,7 +87,7 @@ export async function makeVideo(arg, { outDir = path.join(ROOT, 'out', 'hub'), l
     log(`  voice ${i + 1}/${raw.length}: ${s.title}`);
     const n = await narrate(spoken(s.narration), audioDir, key);
     let visual = resolveVisual(s, i, raw.length, dir, practice);
-    if (visual.kind === 'image') {
+    if (visual.src && (visual.kind === 'image' || visual.kind === 'title')) {
       const name = path.basename(visual.src);
       fs.copyFileSync(visual.src, path.join(assetDir, name));
       visual = { ...visual, src: `hub-assets/${id}/${name}` };
