@@ -22,6 +22,11 @@ export function SiteFooter() {
           <Link href="/login" className="inline-block rounded-full border border-white/25 px-4 py-2 font-semibold text-white hover:bg-white/10">
             Learner login
           </Link>
+          <p>
+            <Link href="/about#intro-video" className="font-semibold text-gold hover:text-white">
+              ▶ Watch our intro video
+            </Link>
+          </p>
           {CONFIRM.email.show && (
             <p>
               <a href={`mailto:${CONFIRM.email.value}`} className="hover:text-white">

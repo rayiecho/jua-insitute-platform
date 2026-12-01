@@ -5,6 +5,8 @@ import { SunriseScene } from '@/components/site/SunriseScene';
 import { ButtonLink, CtaBand, Eyebrow, Icon, SectionTitle } from '@/components/site/blocks';
 import { NUMBERS, PROBLEMS, SITE, STEPS } from '@/content/site';
 import { FounderName, FounderPhoto } from '@/components/site/Founder';
+import { createAdminClient } from '@/lib/supabase/admin';
+import intro from '@/content/intro-video.json';
 
 export const metadata = {
   title: 'Jua Institute · Learning that reaches every village',
@@ -14,7 +16,31 @@ export const metadata = {
 const PROBLEM_ICONS = ['laptop', 'signal', 'road'];
 const STEP_ICONS = ['walk', 'login', 'tutor', 'grow'];
 
-export default function Home() {
+// The next live class times change daily; refresh the page data every 5 minutes.
+export const revalidate = 300;
+
+const nairobi = (iso: string, o: Intl.DateTimeFormatOptions) => new Date(iso).toLocaleString('en-GB', { ...o, timeZone: 'Africa/Nairobi' });
+
+/** The next few published live class times in open courses (none is fine: the section still explains how it works). */
+async function nextClasses() {
+  try {
+    const { data } = await createAdminClient()
+      .from('class_sessions')
+      .select('id, scheduled_start, duration_minutes, course:courses!inner(title, status)')
+      .eq('status', 'scheduled')
+      .eq('course.status', 'live')
+      .gte('scheduled_start', new Date().toISOString())
+      .order('scheduled_start', { ascending: true })
+      .limit(3);
+    return (data ?? []).map((c) => ({ id: c.id, start: c.scheduled_start as string, minutes: c.duration_minutes as number, course: (Array.isArray(c.course) ? c.course[0] : c.course)?.title as string }));
+  } catch {
+    return [];
+  }
+}
+
+export default async function Home() {
+  const classes = await nextClasses();
+  const hasIntro = intro.chapters.length > 0;
   return (
     <>
       <SiteHeader />
@@ -39,9 +65,15 @@ export default function Home() {
               <Reveal delay={240}>
                 <div className="mt-9 flex flex-wrap gap-3">
                   <ButtonLink href="/get-involved">Partner with us</ButtonLink>
-                  <ButtonLink href="#how-it-works" tone="outline-light">
-                    See how it works
-                  </ButtonLink>
+                  {hasIntro ? (
+                    <ButtonLink href="/about#intro-video" tone="outline-light">
+                      ▶ Watch the intro ({Math.round(intro.seconds / 60)} min)
+                    </ButtonLink>
+                  ) : (
+                    <ButtonLink href="#how-it-works" tone="outline-light">
+                      See how it works
+                    </ButtonLink>
+                  )}
                 </div>
               </Reveal>
             </div>
@@ -61,6 +93,65 @@ export default function Home() {
               </Reveal>
             ))}
           </dl>
+        </section>
+
+        {/* New here? The live class, explained for first-timers */}
+        <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="overflow-hidden rounded-[2rem] border border-gold/60 bg-white lg:grid lg:grid-cols-[1.25fr_1fr]">
+              <div className="p-8 sm:p-12">
+                <span className="inline-flex items-center gap-2 rounded-full bg-gold/20 px-3 py-1 text-sm font-semibold text-ink">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-amber" /> New here? Start with a live class
+                </span>
+                <h2 className="mt-5 font-serif text-3xl font-semibold leading-tight text-ink sm:text-4xl">Learn live with the Jua AI tutor. It talks with you.</h2>
+                <p className="mt-3 text-lg text-ink/70">A live class is a short lesson where the AI tutor teaches by voice and answers your questions, as many times as you need. It is free.</p>
+                <ol className="mt-7 space-y-4">
+                  {[
+                    ['Make your free account', 'Sign in with Google or your email. At the hub, a facilitator helps you.'],
+                    ['Choose a class time', 'Open Live classes and book a seat at a time that suits you.'],
+                    ['Join and talk', 'At class time, press Join. Listen, ask questions and practise.'],
+                  ].map(([title, text], i) => (
+                    <li key={title} className="flex gap-4">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink font-semibold text-gold">{i + 1}</span>
+                      <span>
+                        <span className="block font-semibold text-ink">{title}</span>
+                        <span className="text-ink/65">{text}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <ButtonLink href="/login?next=/tutor" tone="dark">
+                    Book a live class <Icon name="arrow" className="h-4 w-4" />
+                  </ButtonLink>
+                  <ButtonLink href="/programs" tone="outline">
+                    See the course
+                  </ButtonLink>
+                </div>
+              </div>
+              <div className="flex flex-col justify-center gap-3 bg-ink p-8 text-white sm:p-12">
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">Next live classes · Kenya time</p>
+                {classes.length ? (
+                  classes.map((c) => (
+                    <div key={c.id} className="flex items-center gap-4 rounded-2xl bg-white/[0.06] p-4">
+                      <span className="w-14 shrink-0 text-center">
+                        <span className="block text-xs font-semibold uppercase text-gold">{nairobi(c.start, { month: 'short' })}</span>
+                        <span className="block font-serif text-3xl font-semibold leading-none">{nairobi(c.start, { day: 'numeric' })}</span>
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-semibold">{nairobi(c.start, { weekday: 'long', hour: '2-digit', minute: '2-digit' })}</span>
+                        <span className="block truncate text-sm text-white/60">
+                          {c.course} · {c.minutes} min
+                        </span>
+                      </span>
+                    </div>
+                  ))
+                ) : (
+                  <p className="rounded-2xl bg-white/[0.06] p-5 text-white/75">New class times appear here as soon as they are set. Make your account now, and you can book the moment they open.</p>
+                )}
+              </div>
+            </div>
+          </Reveal>
         </section>
 
         {/* The problem */}

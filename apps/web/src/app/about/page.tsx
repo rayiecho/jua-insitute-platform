@@ -4,6 +4,8 @@ import { Reveal } from '@/components/layout/Reveal';
 import { ButtonLink, CtaBand, Eyebrow, Icon, PageHero, SectionTitle } from '@/components/site/blocks';
 import { BELIEFS, CONFIRM, SITE } from '@/content/site';
 import { FounderName, FounderPhoto } from '@/components/site/Founder';
+import { IntroVideo, type IntroVideoData } from '@/components/site/IntroVideo';
+import intro from '@/content/intro-video.json';
 
 export const metadata = {
   title: 'Our story · Jua Institute',
@@ -16,6 +18,19 @@ export default function AboutPage() {
       <SiteHeader />
       <main className="flex-1">
         <PageHero eyebrow="Our story" title="Learning that comes to the village." />
+
+        {/* The intro video: what Jua is, what you get, the founder and the vision */}
+        {(intro as IntroVideoData).chapters.length > 0 && (
+          <section id="intro-video" className="scroll-mt-24 border-b border-border bg-card">
+            <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+              <Reveal>
+                <Eyebrow>Watch · Jua in {Math.round((intro as IntroVideoData).seconds / 60)} minutes</Eyebrow>
+                <h2 className="mb-8 mt-3 max-w-3xl font-serif text-3xl font-semibold leading-tight text-ink sm:text-4xl">What Jua is, what you get, and where we are going.</h2>
+              </Reveal>
+              <IntroVideo data={intro as IntroVideoData} />
+            </div>
+          </section>
+        )}
 
         {/* Why Jua exists */}
         <section className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.4fr_1fr] lg:px-8">
@@ -77,6 +92,9 @@ export default function AboutPage() {
                 <div className="h-full rounded-3xl border border-white/10 bg-white/[0.04] p-8 sm:p-10">
                   <Eyebrow light>Our vision</Eyebrow>
                   <p className="mt-4 font-serif text-2xl leading-snug sm:text-3xl">{CONFIRM.vision.text}</p>
+                  <p className="mt-6 inline-flex items-center gap-3 rounded-2xl bg-gold px-5 py-3 font-semibold text-ink">
+                    <span className="font-serif text-2xl">1,000</span> underserved villages across Africa by 2040
+                  </p>
                 </div>
               </Reveal>
             )}

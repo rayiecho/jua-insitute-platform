@@ -229,6 +229,7 @@ async function load(course) {
       console.log(`  week ${weekNo} renamed: ${wcfg.title}`);
     }
 
+    if (!approved) approved = new Map((await db('GET', 'curriculum_nodes?select=external_id,content_status&external_id=not.is.null')).map((r) => [r.external_id, r.content_status]));
     copyMedia(l, cfg);
     const folder = path.basename(l.dir).replace(/^lesson-\d+-/, '');
     const tutor = l.blocks.filter((b) => b.type === 'tutor').map((b) => b.text).join('\n\n');
@@ -242,7 +243,8 @@ async function load(course) {
       lesson_type: l.meta.type === 'assessment' ? 'quiz' : 'video',
       goal: l.meta.goal,
       duration_min: l.meta.duration_min ?? null,
-      content_status: l.meta.status,
+      // An approval given in admin (reviewed/live) is never undone by reloading a file that says draft.
+      content_status: l.meta.status === 'draft' && ['reviewed', 'live'].includes(approved.get(l.meta.id)) ? approved.get(l.meta.id) : l.meta.status,
       blocks: l.blocks.filter((b) => b.type !== 'tutor'),
       glossary: l.meta.glossary ?? [],
       tutor_notes: tutor || null,
@@ -264,6 +266,7 @@ async function load(course) {
   }
 }
 
+let approved = null; // external_id → current status in the database
 const courses = collect();
 for (const c of courses) console.log(`${c.name}: ${c.lessons.length} lesson file(s) → ${c.cfg.target_course}`);
 for (const w of warnings) console.log(`  note: ${w}`);

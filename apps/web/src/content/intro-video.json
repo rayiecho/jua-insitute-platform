@@ -1,0 +1,48 @@
+{
+  "video": "https://hlxlbinjuoeaeaouydia.supabase.co/storage/v1/object/public/lesson-videos/site/jua-intro.mp4?v=1796139950783",
+  "captions": "https://hlxlbinjuoeaeaouydia.supabase.co/storage/v1/object/public/lesson-videos/site/jua-intro.vtt?v=1796139950783",
+  "poster": "https://hlxlbinjuoeaeaouydia.supabase.co/storage/v1/object/public/lesson-videos/site/jua-intro.jpg?v=1796139950783",
+  "seconds": 137,
+  "chapters": [
+    {
+      "title": "Welcome",
+      "start": 0
+    },
+    {
+      "title": "Why Jua exists",
+      "start": 10.3
+    },
+    {
+      "title": "Our first hub",
+      "start": 23.1
+    },
+    {
+      "title": "What you get",
+      "start": 40.3
+    },
+    {
+      "title": "IT Fundamentals",
+      "start": 58.8
+    },
+    {
+      "title": "Live classes",
+      "start": 73.9
+    },
+    {
+      "title": "Why join",
+      "start": 83.6
+    },
+    {
+      "title": "Our founder",
+      "start": 96.5
+    },
+    {
+      "title": "Our vision",
+      "start": 110.7
+    },
+    {
+      "title": "Join us",
+      "start": 123.6
+    }
+  ]
+}

@@ -11,6 +11,7 @@ import { getEnvVar } from '../env.mjs';
 import { parseVideoScript } from './parse-script.mjs';
 import { resolveVisual } from './visuals.mjs';
 import { narrate } from './narrate.mjs';
+import { alignToScript, spoken } from './align.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const REPO = path.resolve(ROOT, '..', '..');
@@ -68,7 +69,7 @@ export async function makeVideo(arg, { outDir = path.join(ROOT, 'out', 'hub'), l
   const scenes = [];
   for (const [i, s] of raw.entries()) {
     log(`  voice ${i + 1}/${raw.length}: ${s.title}`);
-    const n = await narrate(s.narration, audioDir, key);
+    const n = await narrate(spoken(s.narration), audioDir, key);
     let visual = resolveVisual(s, i, raw.length, dir);
     if (visual.kind === 'image') {
       const name = path.basename(visual.src);
@@ -80,7 +81,7 @@ export async function makeVideo(arg, { outDir = path.join(ROOT, 'out', 'hub'), l
       onScreen: s.onScreen,
       narration: s.narration,
       audio: `hub-audio/${n.file}`,
-      words: n.words,
+      words: alignToScript(n.words, s.narration),
       visual,
       durationInFrames: Math.ceil((LEAD + n.duration + TAIL) * FPS),
     });

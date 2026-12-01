@@ -1,5 +1,7 @@
 import React from 'react';
 import { Composition } from 'remotion';
+import { HubPicture } from './hub/pictures';
+import { JuaIntro, INTRO_OUTRO } from './intro/JuaIntro';
 import { loadFont } from '@remotion/google-fonts/Fraunces';
 import scenes from '../scenes.json';
 import { LessonVideo } from './LessonVideo';
@@ -34,6 +36,19 @@ export const RemotionRoot = () => {
         durationInFrames: Math.max(FPS, props.scenes.reduce((n, s) => n + s.durationInFrames, 0) + OUTRO_FRAMES),
       })}
     />
+    {/* The Jua intro video for the About page (scripts/intro/make-intro.mjs). */}
+    <Composition
+      id="JuaIntro"
+      component={JuaIntro}
+      fps={FPS}
+      width={1280}
+      height={720}
+      durationInFrames={FPS * 10}
+      defaultProps={{ scenes: [] }}
+      calculateMetadata={({ props }) => ({ durationInFrames: Math.max(FPS, props.scenes.reduce((n, s) => n + s.durationInFrames, 0) + INTRO_OUTRO) })}
+    />
+    {/* Still lesson pictures (scripts/hub/make-pictures.mjs). */}
+    <Composition id="HubPicture" component={HubPicture} fps={FPS} width={1280} height={720} durationInFrames={1} defaultProps={{ name: 'desktop-labelled' }} />
     <Composition
       id="LessonVideo"
       component={LessonVideo}
