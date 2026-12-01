@@ -98,7 +98,7 @@ function SceneFrame({ scene, index, total, lessonLabel }) {
       <Background />
       <Corner lessonLabel={lessonLabel} index={index} total={total} />
       <Headline text={scene.onScreen || scene.title} />
-      <div style={{ position: 'absolute', top: scene.onScreen.length > 60 ? 190 : 165, left: 0, right: 0, transform: `translateY(${lift}px)` }}>
+      <div style={{ position: 'absolute', top: (scene.onScreen || scene.title).length > 44 ? 196 : 165, left: 0, right: 0, transform: `translateY(${lift}px)` }}>
         <Visual visual={scene.visual} D={D} at={at} onScreen={scene.onScreen} />
       </div>
       <Captions words={scene.words} />

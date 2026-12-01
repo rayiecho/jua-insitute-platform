@@ -163,6 +163,19 @@ export function Icon({ name, className = 'h-6 w-6' }: { name: string; className?
       </>
     ),
     arrow: <path d="M5 12h14M13 6l6 6-6 6" {...p} />,
+    play: (
+      <>
+        <rect x="3" y="5" width="18" height="14" rx="2.5" {...p} />
+        <path d="m10 9 5 3-5 3z" {...p} />
+      </>
+    ),
+    grid: <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" {...p} />,
+    globe: (
+      <>
+        <circle cx="12" cy="12" r="9" {...p} />
+        <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" {...p} />
+      </>
+    ),
     check: <path d="m5 12 5 5L20 7" {...p} />,
   };
   return (

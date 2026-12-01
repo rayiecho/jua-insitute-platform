@@ -37,8 +37,8 @@ function contact(t: InboxThread) {
   return { name: out.to_address, email: out.to_address };
 }
 
-function Composer({ canSend, onSent, replyToId, newEmail }: { canSend: boolean; onSent: () => void; replyToId?: string; newEmail?: boolean }) {
-  const [to, setTo] = useState('');
+function Composer({ canSend, onSent, replyToId, newEmail, initialTo = '' }: { canSend: boolean; onSent: () => void; replyToId?: string; newEmail?: boolean; initialTo?: string }) {
+  const [to, setTo] = useState(initialTo);
   const [subject, setSubject] = useState('');
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -90,10 +90,10 @@ function Composer({ canSend, onSent, replyToId, newEmail }: { canSend: boolean; 
 }
 
 /** Conversations with info@: open one to read it all and reply from info@. */
-export function InboxList({ threads, canSend, empty }: { threads: InboxThread[]; canSend: boolean; empty: React.ReactNode }) {
+export function InboxList({ threads, canSend, empty, prefillTo = '' }: { threads: InboxThread[]; canSend: boolean; empty: React.ReactNode; prefillTo?: string }) {
   const router = useRouter();
   const [open, setOpen] = useState<string | null>(null);
-  const [composing, setComposing] = useState(false);
+  const [composing, setComposing] = useState(Boolean(prefillTo));
   const [status, setStatus] = useState<Record<string, string>>({});
 
   async function mark(id: string, next: string) {
@@ -112,7 +112,7 @@ export function InboxList({ threads, canSend, empty }: { threads: InboxThread[];
       {composing && (
         <div className="rounded-3xl border border-border bg-white p-5">
           <h2 className="mb-3 font-serif text-lg font-semibold text-ink">New email from info@</h2>
-          <Composer canSend={canSend} newEmail onSent={() => router.refresh()} />
+          <Composer canSend={canSend} newEmail initialTo={prefillTo} onSent={() => router.refresh()} />
         </div>
       )}
       {!threads.length ? (

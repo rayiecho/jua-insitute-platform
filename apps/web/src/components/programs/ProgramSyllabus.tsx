@@ -62,6 +62,9 @@ export function ProgramSyllabus({
               <span className="min-w-0 flex-1">
                 <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-tan">{week.is_final_assessment ? 'Final assessment' : `Week ${week.week_number}`}</span>
                 <span className="block font-serif text-lg font-semibold leading-snug text-ink">{week.title}</span>
+                {weekNodes.length === 0 && !week.is_final_assessment && (
+                  <span className="mt-1.5 inline-block rounded-full bg-ink/5 px-2.5 py-0.5 text-xs font-semibold text-ink/50">Being written</span>
+                )}
                 {weekNodes.length > 0 && (
                   <span className="mt-2 flex items-center gap-2">
                     <span className="h-1.5 w-28 overflow-hidden rounded-full bg-border">
@@ -121,7 +124,7 @@ export function ProgramSyllabus({
                     })}
                   </ol>
                 ) : (
-                  <p className="px-6 pb-5 text-sm italic text-ink/45">Content coming soon.</p>
+                  <p className="px-6 pb-5 text-sm italic text-ink/45">These lessons are being written and will open as learners reach this week.</p>
                 )}
               </div>
             )}

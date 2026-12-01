@@ -4,6 +4,7 @@
 import React from 'react';
 import { Img, interpolate, staticFile } from 'remotion';
 import { C, clamp, ease, pulse, usePop, useT, Sun, Pointer, Monitor, MouseShape, Folder, Burst } from './kit';
+import { PracticalVisual, PRACTICAL_KINDS } from './scenes';
 
 const Stage = ({ children }) => (
   <svg width="1280" height="420" viewBox="0 0 1280 420" style={{ overflow: 'visible' }}>
@@ -500,7 +501,7 @@ export function Visual({ visual, D, at, onScreen }) {
     case 'window':
       return <WindowVisual D={D} at={at} />;
     case 'steps':
-      return <StepsVisual onScreen={onScreen} />;
+      return <StepsVisual onScreen={visual.text ?? onScreen} />;
     case 'tip':
       return <TipVisual />;
     case 'practice':
@@ -508,6 +509,6 @@ export function Visual({ visual, D, at, onScreen }) {
     case 'image':
       return <ImageVisual src={visual.src} />;
     default:
-      return <TextVisual />;
+      return PRACTICAL_KINDS.includes(visual.kind) ? <PracticalVisual visual={visual} D={D} at={at} onScreen={onScreen} /> : <TextVisual />;
   }
 }

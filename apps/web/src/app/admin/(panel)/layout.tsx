@@ -17,9 +17,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const [messages, applications, failedVideos, seatRequests, drafts, unreadEmails] = await Promise.all([
     admin.from('inquiries').select('id', { count: 'exact', head: true }).eq('status', 'new'),
     admin.from('enrollment_applications').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-    admin.from('video_jobs').select('id', { count: 'exact', head: true }).eq('status', 'failed'),
+    // Only failures still unsolved: the lesson has no video yet and is shown to learners.
+    admin.from('video_jobs').select('id, node:curriculum_nodes!inner(id)', { count: 'exact', head: true }).eq('status', 'failed').is('node.video_url', null).neq('node.content_status', 'draft').not('node.external_id', 'is', null),
     admin.from('class_session_enrollments').select('id', { count: 'exact', head: true }).eq('status', 'requested'),
-    admin.from('curriculum_nodes').select('id', { count: 'exact', head: true }).eq('content_status', 'draft'),
+    admin.from('curriculum_nodes').select('id', { count: 'exact', head: true }).eq('content_status', 'draft').not('external_id', 'is', null),
     admin.from('inbox_emails').select('id', { count: 'exact', head: true }).eq('status', 'new'),
   ]);
 

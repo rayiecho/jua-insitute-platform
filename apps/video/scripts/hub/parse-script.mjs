@@ -22,7 +22,7 @@ export function parseVideoScript(file) {
       const m = rest.join('\n').match(new RegExp(`^${name}:\\s*([\\s\\S]*?)(?=\\n[A-Z][A-Za-z ]+:|$)`, 'm'));
       return m ? m[1].trim() : '';
     };
-    const unquote = (s) => s.replace(/^"(.*)"$/s, '$1').replace(/^"([^"]*)"\s*\+.*$/s, '$1');
+    const unquote = (s) => s.replace(/^"(.*)"$/s, '$1').replace(/^"([^"]*)"\s*\+.*$/s, '$1').replace(/\\"/g, '"');
     scenes.push({
       n: Number(hm[1]),
       title: hm[2].trim(),

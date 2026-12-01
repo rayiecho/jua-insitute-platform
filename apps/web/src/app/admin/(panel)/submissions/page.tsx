@@ -1,69 +1,111 @@
+import Link from 'next/link';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { assertAdminPage } from '@/lib/auth/guards';
-import { PageHeader, TableShell } from '@/components/admin/ui';
+import { EmptyState, PageHeader } from '@/components/admin/ui';
 
-const STATUS_STYLE: Record<string, string> = {
-  in_progress: 'text-ink/50',
-  needs_revision: 'text-red-600',
-  graded: 'text-gold-dark',
+export const dynamic = 'force-dynamic';
+
+const STATUS: Record<string, { label: string; tone: string }> = {
+  needs_revision: { label: 'Needs another try', tone: 'bg-red-50 text-red-800' },
+  in_progress: { label: 'Working on it', tone: 'bg-ink/5 text-ink/60' },
+  graded: { label: 'Marked', tone: 'bg-emerald-50 text-emerald-800' },
 };
+const TABS = [
+  { key: 'all', label: 'All' },
+  { key: 'needs_revision', label: 'Needs another try' },
+  { key: 'in_progress', label: 'Working on it' },
+  { key: 'graded', label: 'Marked' },
+];
 
-export default async function AdminSubmissionsPage() {
+type Sub = {
+  id: string;
+  grading_status: string;
+  score_achieved: number | null;
+  updated_at: string;
+  ai_feedback_report: string | null;
+  learner: { id: string; first_name: string; last_name: string; email: string } | null;
+  assignment: { title: string; max_score: number; node: { title: string; course: { title: string } | null } | null } | null;
+};
+const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null));
+
+/** Assignment work from learners: what needs attention first, each linked to the learner's full progress. */
+export default async function AdminSubmissionsPage({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
   await assertAdminPage();
-
-  const supabase = createAdminClient();
-
-  const { data: submissions } = await supabase
+  const show = (await searchParams).show ?? 'all';
+  const { data } = await createAdminClient()
     .from('student_assignments_progress')
     .select(
-      'id, grading_status, score_achieved, updated_at, learner:platform_users(first_name, last_name, email), assignment:course_assignments(title, max_score)',
+      'id, grading_status, score_achieved, updated_at, ai_feedback_report, learner:platform_users(id, first_name, last_name, email), assignment:course_assignments(title, max_score, node:curriculum_nodes(title, course:courses(title)))',
     )
     .order('updated_at', { ascending: false })
-    .limit(200);
+    .limit(300);
+
+  const subs: Sub[] = (data ?? []).map((s) => {
+    const a = one(s.assignment as unknown as Sub['assignment'] | Sub['assignment'][]);
+    const node = a ? one(a.node as unknown as NonNullable<Sub['assignment']>['node'] | NonNullable<Sub['assignment']>['node'][]) : null;
+    return {
+      ...s,
+      learner: one(s.learner as unknown as Sub['learner'] | Sub['learner'][]),
+      assignment: a ? { ...a, node: node ? { ...node, course: one(node.course as unknown as { title: string } | { title: string }[]) } : null } : null,
+    } as Sub;
+  });
+  const order: Record<string, number> = { needs_revision: 0, in_progress: 1, graded: 2 };
+  const list = (show === 'all' ? subs : subs.filter((s) => s.grading_status === show)).sort((a, b) => (order[a.grading_status] ?? 3) - (order[b.grading_status] ?? 3) || b.updated_at.localeCompare(a.updated_at));
+  const count = (k: string) => (k === 'all' ? subs.length : subs.filter((s) => s.grading_status === k).length);
 
   return (
-    <div className="w-full max-w-5xl">
-      <PageHeader title="Submissions" description="Most recent 200 assignment submissions, across all programs." />
-
-      <TableShell>
-        <thead className="bg-card text-left">
-          <tr>
-            <th className="px-4 py-2">Learner</th>
-            <th className="px-4 py-2">Assignment</th>
-            <th className="px-4 py-2">Status</th>
-            <th className="px-4 py-2">Score</th>
-            <th className="px-4 py-2">Updated</th>
-          </tr>
-        </thead>
-        <tbody>
-            {(submissions ?? []).map((s) => {
-              const learner = Array.isArray(s.learner) ? s.learner[0] : s.learner;
-              const assignment = Array.isArray(s.assignment) ? s.assignment[0] : s.assignment;
-              return (
-                <tr key={s.id} className="border-t border-border">
-                  <td className="px-4 py-2 text-ink">
-                    {learner ? `${learner.first_name} ${learner.last_name}` : '—'}
-                  </td>
-                  <td className="px-4 py-2 text-ink/70">{assignment?.title ?? '—'}</td>
-                  <td className={`px-4 py-2 font-medium ${STATUS_STYLE[s.grading_status] ?? ''}`}>
-                    {s.grading_status}
-                  </td>
-                  <td className="px-4 py-2 text-ink/70">
-                    {s.score_achieved !== null ? `${s.score_achieved}/${assignment?.max_score ?? '?'}` : '—'}
-                  </td>
-                  <td className="px-4 py-2 text-xs text-ink/50">{new Date(s.updated_at).toLocaleString()}</td>
-                </tr>
-              );
-            })}
-            {(!submissions || submissions.length === 0) && (
-              <tr>
-                <td className="px-4 py-6 text-center text-ink/60" colSpan={5}>
-                  No submissions yet.
-                </td>
-              </tr>
-            )}
-          </tbody>
-      </TableShell>
+    <div className="w-full max-w-6xl">
+      <PageHeader title="Submissions" description="Assignment work from learners, with what needs another try first. Click a learner to see all their progress." />
+      <div className="mb-4 flex flex-wrap gap-2">
+        {TABS.map((t) => (
+          <Link key={t.key} href={t.key === 'all' ? '/admin/submissions' : `/admin/submissions?show=${t.key}`} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${show === t.key ? 'bg-ink text-white' : 'bg-white text-ink/70 ring-1 ring-border hover:text-ink'}`}>
+            {t.label} <span className="opacity-60">{count(t.key)}</span>
+          </Link>
+        ))}
+      </div>
+      {!list.length ? (
+        <EmptyState title="Nothing here" text="Submissions appear when learners work on assignments." />
+      ) : (
+        <ul className="space-y-3">
+          {list.map((s) => {
+            const st = STATUS[s.grading_status] ?? { label: s.grading_status, tone: 'bg-ink/5 text-ink/60' };
+            const max = s.assignment?.max_score ?? 100;
+            const pct = s.score_achieved != null ? Math.round((s.score_achieved / max) * 100) : null;
+            return (
+              <li key={s.id} className="rounded-2xl border border-border bg-white p-4 sm:p-5">
+                <div className="flex flex-wrap items-start gap-4">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-ink">{s.assignment?.title ?? 'Assignment'}</p>
+                    <p className="text-xs text-ink/55">
+                      {[s.assignment?.node?.course?.title, s.assignment?.node?.title].filter(Boolean).join(' · ')}
+                    </p>
+                    {s.learner && (
+                      <Link href={`/admin/users/${s.learner.id}`} className="mt-1 inline-block text-sm font-medium text-tan hover:text-ink">
+                        {`${s.learner.first_name} ${s.learner.last_name}`.trim() || s.learner.email} →
+                      </Link>
+                    )}
+                  </div>
+                  <div className="w-40 text-right">
+                    <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${st.tone}`}>{st.label}</span>
+                    {pct != null && (
+                      <div className="mt-2">
+                        <b className="text-ink">
+                          {s.score_achieved}/{max}
+                        </b>
+                        <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-border">
+                          <span className={`block h-full rounded-full ${pct >= 70 ? 'bg-emerald-600' : pct >= 40 ? 'bg-gold' : 'bg-red-500'}`} style={{ width: `${pct}%` }} />
+                        </span>
+                      </div>
+                    )}
+                    <span className="mt-1 block text-xs text-ink/45">{new Date(s.updated_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                  </div>
+                </div>
+                {s.ai_feedback_report && <p className="mt-3 line-clamp-2 rounded-xl bg-card px-3 py-2 text-sm text-ink/70">{s.ai_feedback_report}</p>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

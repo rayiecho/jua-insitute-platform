@@ -16,8 +16,8 @@ import { makeVideo } from './make-video.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const webEnv = path.join(ROOT, '..', 'web', '.env.local');
-const URL_ = process.env.SUPABASE_URL ?? getEnvVar('NEXT_PUBLIC_SUPABASE_URL', webEnv);
-const KEY = getEnvVar('SUPABASE_SERVICE_ROLE_KEY', webEnv);
+const URL_ = (process.env.SUPABASE_URL ?? getEnvVar('NEXT_PUBLIC_SUPABASE_URL', webEnv) ?? '').trim().replace(/\/+$/, '');
+const KEY = (getEnvVar('SUPABASE_SERVICE_ROLE_KEY', webEnv) ?? '').trim();
 const BUCKET = 'lesson-videos';
 
 async function api(method, p, body, headers = {}) {

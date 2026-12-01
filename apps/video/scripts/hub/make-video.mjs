@@ -88,7 +88,7 @@ export async function makeVideo(arg, { outDir = path.join(ROOT, 'out', 'hub'), l
 
   const props = {
     scenes,
-    lessonTitle: lesson.title,
+    lessonTitle: String(lesson.title).replace(/^["'](.*)["']$/, '$1'),
     lessonLabel: lesson.week ? `Week ${lesson.week} · Lesson ${lesson.order}` : 'Lesson',
     courseLabel: 'IT Fundamentals',
   };
@@ -105,20 +105,30 @@ export async function makeVideo(arg, { outDir = path.join(ROOT, 'out', 'hub'), l
   const mp4 = path.join(outDir, `${id}.mp4`);
   log(`Rendering ${Math.round(composition.durationInFrames / FPS)} s of video…`);
   let last = -1;
-  await renderMedia({
-    serveUrl,
-    composition,
-    inputProps: props,
-    codec: 'h264',
-    crf: 28,
-    x264Preset: 'veryfast',
-    audioBitrate: '96k',
-    outputLocation: mp4,
-    onProgress: ({ progress }) => {
-      const pct = Math.floor(progress * 10) * 10;
-      if (pct !== last) log(`  ${(last = pct)}%`);
-    },
-  });
+  const render = (concurrency) =>
+    renderMedia({
+      serveUrl,
+      composition,
+      inputProps: props,
+      codec: 'h264',
+      crf: 28,
+      x264Preset: 'veryfast',
+      audioBitrate: '96k',
+      outputLocation: mp4,
+      ...(concurrency ? { concurrency } : {}),
+      onProgress: ({ progress }) => {
+        const pct = Math.floor(progress * 10) * 10;
+        if (pct !== last) log(`  ${(last = pct)}%`);
+      },
+    });
+  try {
+    await render();
+  } catch (e) {
+    // The headless browser sometimes dies under memory pressure ("Target closed"): try once more, gently.
+    log(`  render failed (${e.message.split('\n')[0]}); retrying with one browser tab…`);
+    last = -1;
+    await render(1);
+  }
 
   // Poster: the first content scene, once its picture has animated in.
   const posterFrame = scenes[0].durationInFrames + Math.round(2.5 * FPS);

@@ -8,9 +8,10 @@ import { emailConfigured } from '@/lib/email/send';
 export const dynamic = 'force-dynamic';
 
 /** Conversations with info@juainstitute.tech: what people sent, and what Jua replied. */
-export default async function AdminInboxPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
+export default async function AdminInboxPage({ searchParams }: { searchParams: Promise<{ view?: string; to?: string }> }) {
   await assertAdminPage();
-  const archived = (await searchParams).view === 'archived';
+  const sp = await searchParams;
+  const archived = sp.view === 'archived';
 
   const supabase = createAdminClient();
   const { data, error } = await supabase.from('inbox_emails').select('*').order('created_at', { ascending: true }).limit(1500);
@@ -65,7 +66,7 @@ export default async function AdminInboxPage({ searchParams }: { searchParams: P
           The inbox table is not set up yet. Run <code>packages/supabase/migrations/0020_inbox_emails.sql</code> in the Supabase SQL editor.
         </p>
       ) : (
-        <InboxList threads={threads} canSend={emailConfigured()} empty={<EmptyState title={archived ? 'Nothing archived' : 'No emails yet'} text={archived ? undefined : 'Emails sent to info@juainstitute.tech will appear here.'} />} />
+        <InboxList threads={threads} canSend={emailConfigured()} prefillTo={sp.to?.slice(0, 200) ?? ''} empty={<EmptyState title={archived ? 'Nothing archived' : 'No emails yet'} text={archived ? undefined : 'Emails sent to info@juainstitute.tech will appear here.'} />} />
       )}
     </div>
   );
