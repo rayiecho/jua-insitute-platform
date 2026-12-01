@@ -69,9 +69,10 @@ export const STEPS = [
 ];
 
 export const NUMBERS = [
-  { value: '20–40', label: 'learners a day' },
+  { value: '50+', label: 'learners at the hub' },
+  { value: '10+', label: 'learners online' },
+  { value: '2+', label: 'communities impacted' },
   { value: '4', label: 'computers at our first hub' },
-  { value: '15', label: 'minute learning sessions' },
   { value: '1', label: 'village hub, and growing' },
 ];
 

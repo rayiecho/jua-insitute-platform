@@ -85,7 +85,7 @@ export default async function Home() {
 
         {/* Numbers strip */}
         <section className="border-b border-border bg-card">
-          <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-y-8 px-4 py-10 sm:px-6 lg:grid-cols-4 lg:px-8">
+          <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-y-8 px-4 py-10 sm:grid-cols-3 sm:px-6 lg:grid-cols-5 lg:px-8">
             {NUMBERS.map((n, i) => (
               <Reveal key={n.label} delay={i * 80} className="text-center lg:border-l lg:border-border lg:first:border-l-0">
                 <dt className="font-serif text-4xl font-semibold text-ink sm:text-5xl">{n.value}</dt>
