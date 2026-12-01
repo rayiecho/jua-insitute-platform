@@ -35,6 +35,26 @@ function htmlToText(html: string) {
     .trim();
 }
 
+const baseSubject = (s: string) => s.replace(/^\s*((re|fw|fwd|aw|sv)\s*:\s*)+/i, '').trim().toLowerCase();
+
+/** Which conversation an incoming email belongs to: by its reply headers, else by subject + sender. */
+async function findThread(env: Env, ids: string[], from: string, subject: string): Promise<string | null> {
+  const db = (q: string) =>
+    fetch(`${env.SUPABASE_URL}/rest/v1/inbox_emails?${q}`, {
+      headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` },
+    }).then((r) => (r.ok ? (r.json() as Promise<{ thread_id: string | null; subject: string | null }[]>) : []));
+  if (ids.length) {
+    const list = ids.map((i) => `"${i.replace(/"/g, '')}"`).join(',');
+    const rows = await db(`select=thread_id,subject&or=${encodeURIComponent(`(message_id.in.(${list}),alt_message_id.in.(${list}))`)}&limit=1`);
+    if (rows[0]?.thread_id) return rows[0].thread_id;
+  }
+  const want = baseSubject(subject);
+  if (!want) return null;
+  const since = new Date(Date.now() - 90 * 86400_000).toISOString();
+  const rows = await db(`select=thread_id,subject&direction=eq.out&to_address=eq.${encodeURIComponent(from)}&created_at=gte.${since}&order=created_at.desc&limit=20`);
+  return rows.find((r) => r.thread_id && baseSubject(r.subject ?? '') === want)?.thread_id ?? null;
+}
+
 export default {
   async email(message: InboundEmail, env: Env) {
     // Read the raw message once: forwarding and parsing both need it.
@@ -53,9 +73,18 @@ export default {
     try {
       const mail = await PostalMime.parse(raw);
       const text = (mail.text?.trim() || (mail.html ? htmlToText(mail.html) : '')).slice(0, MAX_BODY);
+      const from = (mail.from?.address || message.from).toLowerCase();
+      const refIds = [mail.inReplyTo, mail.references].filter(Boolean).join(' ').match(/<[^<>\s]+>/g) ?? [];
+      const id = crypto.randomUUID();
+      const threadId = (await findThread(env, refIds, from, mail.subject ?? '').catch(() => null)) ?? id;
       const row = {
+        id,
+        thread_id: threadId,
+        direction: 'in',
+        in_reply_to: mail.inReplyTo ?? null,
+        references_header: mail.references ?? null,
         message_id: mail.messageId ?? null,
-        from_address: (mail.from?.address || message.from).toLowerCase(),
+        from_address: from,
         from_name: mail.from?.name || null,
         to_address: message.to.toLowerCase(),
         reply_to: mail.replyTo?.[0]?.address ?? null,
@@ -65,16 +94,23 @@ export default {
         forwarded,
         size: message.rawSize,
       };
-      const res = await fetch(`${env.SUPABASE_URL}/rest/v1/inbox_emails?on_conflict=message_id`, {
-        method: 'POST',
-        headers: {
-          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-          'Content-Type': 'application/json',
-          Prefer: 'resolution=ignore-duplicates,return=minimal',
-        },
-        body: JSON.stringify(row),
-      });
+      const save = (r: object) =>
+        fetch(`${env.SUPABASE_URL}/rest/v1/inbox_emails?on_conflict=message_id`, {
+          method: 'POST',
+          headers: {
+            apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+            Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=ignore-duplicates,return=minimal',
+          },
+          body: JSON.stringify(r),
+        });
+      let res = await save(row);
+      if (res.status === 400) {
+        // Before migration 0021 the threading columns do not exist yet: save without them.
+        const { thread_id: _t, direction: _d, in_reply_to: _i, references_header: _r, ...basic } = row;
+        res = await save(basic);
+      }
       if (!res.ok) console.error('save failed', res.status, await res.text());
     } catch (e) {
       console.error('parse/save failed', e);
