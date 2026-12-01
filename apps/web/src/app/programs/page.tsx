@@ -4,7 +4,6 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { Reveal } from '@/components/layout/Reveal';
-import { WaitlistForm } from '@/components/programs/WaitlistForm';
 import { ButtonLink, CtaBand, Icon, PageHero, SectionTitle } from '@/components/site/blocks';
 import { SITE } from '@/content/site';
 import { courseOrder } from '@/lib/learn/progress';
@@ -12,13 +11,42 @@ import { courseOrder } from '@/lib/learn/progress';
 export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Programs · Jua Institute',
-  description: 'IT Fundamentals: from never touching a computer to real IT support skills, at a Jua hub with an AI tutor. Google Workspace is coming next.',
+  description: 'Two courses, one path: IT Fundamentals takes you from never touching a computer to confident use; Google Workspace takes you on to Docs, Sheets, Slides and more for work, school and business.',
 };
 
-const LIVE_SLUG = 'it-program';
-const NEXT_SLUG = 'google-workspace';
-/** Week cover pictures. */
-const WEEK_COVER: Record<number, string> = { 1: '/programs/it/week-01.webp', 2: '/programs/it/week-02.webp', 3: '/programs/it/week-03.webp', 4: '/programs/it/week-04.webp' };
+/** The learning path, in order. */
+const PATH = [
+  {
+    slug: 'it-program',
+    anchor: 'it-fundamentals',
+    step: 'Step 1 · Start here',
+    cover: '/programs/it/cover.webp',
+    coverAlt: 'Learners of all ages at a Jua hub, working on computers while a facilitator helps',
+    weekCovers: { 1: '/programs/it/week-01.webp', 2: '/programs/it/week-02.webp', 3: '/programs/it/week-03.webp', 4: '/programs/it/week-04.webp' } as Record<number, string>,
+    later: 'towards IT support',
+  },
+  {
+    slug: 'google-workspace',
+    anchor: 'google-workspace',
+    step: 'Step 2 · Next',
+    cover: '/programs/gws/cover.webp',
+    coverAlt: 'A young woman writing her CV at a Jua hub computer while a facilitator smiles beside her',
+    weekCovers: {} as Record<number, string>,
+    later: '',
+  },
+];
+
+/** A colour and app letter for each Workspace week, from its title. */
+function weekApp(title: string) {
+  const t = title.toLowerCase();
+  if (/drive|account/.test(t)) return { c: '#1a73e8', l: 'Drive' };
+  if (/doc|cv/.test(t)) return { c: '#4285f4', l: 'Docs' };
+  if (/slide/.test(t)) return { c: '#f4b400', l: 'Slides' };
+  if (/gmail|calendar/.test(t)) return { c: '#d93025', l: 'Gmail' };
+  if (/form/.test(t)) return { c: '#7248b9', l: 'Forms' };
+  if (/capstone|project/.test(t)) return { c: '#C97A2B', l: 'Project' };
+  return { c: '#0f9d58', l: 'Sheets' };
+}
 
 export default async function ProgramsPage() {
   const supabase = createAdminClient();
@@ -27,27 +55,37 @@ export default async function ProgramsPage() {
     data: { user },
   } = await authClient.auth.getUser();
 
-  const { data: courses } = await supabase.from('courses').select('id, slug, title, tagline, description, status').in('slug', [LIVE_SLUG, NEXT_SLUG]);
-  const live = courses?.find((c) => c.slug === LIVE_SLUG && c.status === 'live');
-  const next = courses?.find((c) => c.slug === NEXT_SLUG);
-
-  const [order, { data: blocksRows }, { data: enrollment }, nextWeeks] = await Promise.all([
-    live ? courseOrder(supabase, live.id) : Promise.resolve({ weeks: [], flat: [] }),
-    live ? supabase.from('curriculum_nodes').select('blocks, video_url').eq('course_id', live.id).not('external_id', 'is', null).neq('content_status', 'draft') : Promise.resolve({ data: [] }),
-    user && live ? supabase.from('enrollments').select('id').eq('user_id', user.id).eq('course_id', live.id).maybeSingle() : Promise.resolve({ data: null }),
-    next ? supabase.from('course_weeks').select('id', { count: 'exact', head: true }).eq('course_id', next.id).eq('is_final_assessment', false) : Promise.resolve({ count: 0 }),
-  ]);
-
-  const { weeks, flat } = order;
-  const teachingWeeks = weeks.filter((w) => !w.is_final_assessment);
-  const byWeek = new Map<string, typeof flat>();
-  for (const n of flat) if (n.week_id) byWeek.set(n.week_id, [...(byWeek.get(n.week_id) ?? []), n]);
-  const openWeeks = teachingWeeks.filter((w) => (byWeek.get(w.id) ?? []).length > 0);
-  const comingWeeks = weeks.filter((w) => !(byWeek.get(w.id) ?? []).length);
-  const rows = (blocksRows ?? []) as { blocks: { type: string }[] | null; video_url: string | null }[];
-  const practice = rows.reduce((n, r) => n + (r.blocks ?? []).filter((b) => b.type === 'try').length, 0);
-  const videos = rows.filter((r) => r.video_url).length;
-  const startHref = live ? `/programs/${live.slug}` : '/contact';
+  const { data: rows } = await supabase.from('courses').select('id, slug, title, tagline, description, status').in('slug', PATH.map((p) => p.slug));
+  const courses = await Promise.all(
+    PATH.map(async (p) => {
+      const c = rows?.find((r) => r.slug === p.slug && r.status === 'live');
+      if (!c) return null;
+      const [order, { data: blocks }, { data: enrollment }] = await Promise.all([
+        courseOrder(supabase, c.id),
+        supabase.from('curriculum_nodes').select('blocks, video_url').eq('course_id', c.id).not('external_id', 'is', null).neq('content_status', 'draft'),
+        user ? supabase.from('enrollments').select('id').eq('user_id', user.id).eq('course_id', c.id).maybeSingle() : Promise.resolve({ data: null }),
+      ]);
+      const byWeek = new Map<string, typeof order.flat>();
+      for (const n of order.flat) if (n.week_id) byWeek.set(n.week_id, [...(byWeek.get(n.week_id) ?? []), n]);
+      const teaching = order.weeks.filter((w) => !w.is_final_assessment);
+      const list = (blocks ?? []) as { blocks: { type: string }[] | null; video_url: string | null }[];
+      return {
+        ...p,
+        course: c,
+        weeks: order.weeks,
+        byWeek,
+        openWeeks: order.weeks.filter((w) => (byWeek.get(w.id) ?? []).length),
+        comingWeeks: order.weeks.filter((w) => !(byWeek.get(w.id) ?? []).length),
+        teachingCount: teaching.length,
+        hasFinal: order.weeks.some((w) => w.is_final_assessment),
+        lessons: order.flat.length,
+        practice: list.reduce((n, r) => n + (r.blocks ?? []).filter((b) => b.type === 'try').length, 0),
+        videos: list.filter((r) => r.video_url).length,
+        enrolled: Boolean(enrollment),
+      };
+    }),
+  );
+  const live = courses.filter((c): c is NonNullable<typeof c> => Boolean(c));
 
   return (
     <>
@@ -55,53 +93,59 @@ export default async function ProgramsPage() {
       <main className="flex-1">
         <PageHero
           eyebrow="Programs"
-          title="Start with IT Fundamentals."
-          intro="Our first course takes someone who has never touched a computer to confident, everyday use, and on towards real IT support skills. Google Workspace comes next."
+          title="Two courses. One path from your first click to real work."
+          intro="Start with IT Fundamentals, even if you have never touched a computer. Then go on to Google Workspace: the documents, spreadsheets and tools used in offices, schools, shops and groups every day."
         />
 
-        {live && (
-          <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-            <Reveal>
-              <article className="overflow-hidden rounded-[2rem] border border-gold/60 bg-white shadow-sm lg:grid lg:grid-cols-[1.15fr_1fr]">
-                <div className="p-8 sm:p-12">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-2 rounded-full bg-gold/20 px-3 py-1 text-sm font-semibold text-ink">
+        {/* The path: step 1 → step 2 */}
+        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+          <div className="grid gap-6 lg:grid-cols-2">
+            {live.map((c, i) => (
+              <Reveal key={c.slug} delay={i * 100}>
+                <article className={`relative flex h-full flex-col overflow-hidden rounded-[2rem] border bg-white shadow-sm ${i === 0 ? 'border-gold/70' : 'border-border'}`}>
+                  <div className="relative aspect-[16/9] bg-card">
+                    <Image src={c.cover} alt={c.coverAlt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" priority={i === 0} />
+                    <span className={`absolute left-5 top-5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] ${i === 0 ? 'bg-gold text-ink' : 'bg-ink text-gold'}`}>{c.step}</span>
+                  </div>
+                  <div className="flex flex-1 flex-col p-7 sm:p-9">
+                    <span className="inline-flex w-fit items-center gap-2 rounded-full bg-gold/20 px-3 py-1 text-sm font-semibold text-ink">
                       <span className="h-2 w-2 animate-pulse rounded-full bg-amber" /> Open now
                     </span>
-                    <span className="rounded-full bg-ink/5 px-3 py-1 text-sm font-semibold text-ink/60">Beginner · no experience needed</span>
+                    <h2 className="mt-4 font-serif text-3xl font-semibold leading-tight text-ink">{c.course.title}</h2>
+                    {c.course.tagline && <p className="mt-2 text-lg text-ink/75">{c.course.tagline}</p>}
+                    <p className="mt-3 leading-relaxed text-ink/65">{c.course.description}</p>
+                    <ul className="mt-5 flex flex-wrap gap-2 text-sm">
+                      {[
+                        `${c.teachingCount} weeks${c.hasFinal ? ' + final project' : ''}`,
+                        c.comingWeeks.length ? `${c.openWeeks.length} weeks open now (${c.lessons} lessons)` : `${c.lessons} lessons`,
+                        ...(c.practice ? [`${c.practice} hands-on practices`] : []),
+                        ...(c.videos ? [`${c.videos} lesson videos`] : []),
+                      ].map((x) => (
+                        <li key={x} className="rounded-full bg-card px-3 py-1.5 text-ink/80 ring-1 ring-border">
+                          {x}
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mt-auto flex flex-wrap items-center gap-4 pt-7">
+                      <ButtonLink href={`/programs/${c.slug}`} tone={i === 0 ? 'dark' : 'gold'}>
+                        {c.enrolled ? 'Continue learning' : i === 0 ? 'Start here' : 'See the course'} <Icon name="arrow" className="h-4 w-4" />
+                      </ButtonLink>
+                      <a href={`#${c.anchor}`} className="font-semibold text-tan hover:text-ink">
+                        Week by week ↓
+                      </a>
+                    </div>
                   </div>
-                  <h2 className="mt-5 font-serif text-3xl font-semibold leading-tight text-ink sm:text-4xl">{live.title}</h2>
-                  {live.tagline && <p className="mt-3 text-xl text-ink/80">{live.tagline}</p>}
-                  <p className="mt-4 leading-relaxed text-ink/70">{live.description}</p>
-                  <ul className="mt-6 flex flex-wrap gap-2 text-sm">
-                    {[
-                      `${teachingWeeks.length} weeks + final project`,
-                      `${openWeeks.length} weeks open now (${flat.length} lessons)`,
-                      ...(practice ? [`${practice} hands-on practice exercises`] : []),
-                      ...(videos ? [`${videos} lesson videos`] : []),
-                      'Free while we test',
-                    ].map((c) => (
-                      <li key={c} className="rounded-full bg-card px-3 py-1.5 text-ink/80 ring-1 ring-border">
-                        {c}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-8 flex flex-wrap items-center gap-4">
-                    <ButtonLink href={startHref} tone="dark">
-                      {enrollment ? 'Continue learning' : 'See the course and start'} <Icon name="arrow" className="h-4 w-4" />
-                    </ButtonLink>
-                    <a href="#weeks" className="font-semibold text-tan hover:text-ink">
-                      Week by week ↓
-                    </a>
-                  </div>
-                </div>
-                <div className="relative min-h-[260px] bg-white">
-                  <Image src="/programs/it/cover.webp" alt="Learners of all ages at a Jua hub, working on computers while a facilitator helps" fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-contain object-bottom p-4" priority />
-                </div>
-              </article>
-            </Reveal>
-          </section>
-        )}
+                  {i === 0 && live.length > 1 && (
+                    <span aria-hidden className="absolute -right-5 top-1/3 z-10 hidden h-10 w-10 items-center justify-center rounded-full bg-gold text-xl font-bold text-ink shadow lg:flex">
+                      →
+                    </span>
+                  )}
+                </article>
+              </Reveal>
+            ))}
+          </div>
+          <p className="mt-6 text-center text-sm text-ink/60">Both courses are free while we test. Learners who already use a computer well can start with Google Workspace.</p>
+        </section>
 
         {/* How a lesson works */}
         <section className="border-y border-border bg-card">
@@ -110,9 +154,9 @@ export default async function ProgramsPage() {
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 ['pin', 'At the hub', `Short ${SITE.hub.sessionMinutes}-minute sessions on our computers, in your own village, with a facilitator nearby.`],
-                ['play', 'Watch and read', 'Every lesson has a short narrated video, simple words, pictures and a Swahili meaning for new words.'],
-                ['grow', 'Practise for real', 'Hands-on exercises inside each lesson: label the computer, catch the falling balloons with the mouse, spot the scam, send a real-looking email.'],
-                ['check', 'See your growth', 'A starting test on day one and a check-up in week 4 show exactly how far you have come, including your typing speed.'],
+                ['play', 'Watch and read', 'Every lesson has a short narrated video that shows each click, simple words, pictures and a Swahili meaning for new words.'],
+                ['grow', 'Practise for real', 'Hands-on practice inside each lesson: spot the scam, send an email, make a folder in Drive, add up the duka stock in Sheets, build a presentation.'],
+                ['check', 'See your growth', 'A starting test and a check-up show how far you have come, and your typing speed grows week by week.'],
               ].map(([icon, title, text], i) => (
                 <Reveal key={title} delay={i * 70}>
                   <div className="h-full rounded-3xl bg-white p-6 ring-1 ring-border">
@@ -129,99 +173,75 @@ export default async function ProgramsPage() {
           </div>
         </section>
 
-        {/* Week by week */}
-        {live && (
-          <section id="weeks" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-            <SectionTitle eyebrow="IT Fundamentals" title="Week by week" intro="The first four weeks are open now. Each lesson opens once the one before it is done." />
-            <div className="mt-10 grid gap-6 md:grid-cols-2">
-              {openWeeks.map((w, i) => {
-                const lessons = byWeek.get(w.id) ?? [];
-                const cover = WEEK_COVER[w.week_number];
-                return (
-                  <Reveal key={w.id} delay={(i % 2) * 80}>
-                    <article className="flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-border bg-white">
-                      <div className="relative h-40 bg-gradient-to-br from-gold/30 via-card to-white">
+        {/* Week by week, for each course */}
+        {live.map((c, ci) => (
+          <section key={c.slug} id={c.anchor} className={`scroll-mt-24 ${ci % 2 ? 'border-y border-border bg-card/60' : ''}`}>
+            <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+              <SectionTitle eyebrow={c.step} title={`${c.course.title}, week by week`} intro={c.comingWeeks.length ? 'The first weeks are open now. Each lesson opens once the one before it is done.' : 'Each lesson opens once the one before it is done.'} />
+              <div className={`mt-10 grid gap-5 ${Object.keys(c.weekCovers).length ? 'md:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3'}`}>
+                {c.openWeeks.map((w, i) => {
+                  const lessons = c.byWeek.get(w.id) ?? [];
+                  const cover = c.weekCovers[w.week_number];
+                  const app = weekApp(w.title);
+                  return (
+                    <Reveal key={w.id} delay={(i % 3) * 70}>
+                      <article className="flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-border bg-white">
                         {cover ? (
-                          <Image src={cover} alt="" fill sizes="(min-width: 768px) 40vw, 100vw" className="object-cover" />
+                          <div className="relative h-40">
+                            <Image src={cover} alt="" fill sizes="(min-width: 768px) 40vw, 100vw" className="object-cover" />
+                            <span className="absolute left-5 top-5 rounded-full bg-ink px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-gold">Week {w.week_number}</span>
+                          </div>
                         ) : (
-                          <Icon name="globe" className="absolute bottom-5 right-6 h-16 w-16 text-amber/40" />
+                          <div className="flex items-center gap-3 px-6 pt-6">
+                            <span className="flex h-11 w-11 items-center justify-center rounded-xl text-sm font-bold text-white" style={{ background: w.is_final_assessment ? '#17140F' : app.c }}>
+                              {w.is_final_assessment ? '★' : w.week_number}
+                            </span>
+                            <span className="text-xs font-bold uppercase tracking-[0.14em] text-tan">{w.is_final_assessment ? 'Final project' : `Week ${w.week_number} · ${app.l}`}</span>
+                          </div>
                         )}
-                        <span className="absolute left-5 top-5 rounded-full bg-ink px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-gold">Week {w.week_number}</span>
-                      </div>
-                      <div className="flex flex-1 flex-col p-6">
-                        <h3 className="font-serif text-2xl font-semibold text-ink">{w.title}</h3>
-                        {w.summary && <p className="mt-2 text-sm leading-relaxed text-ink/65">{w.summary}</p>}
-                        <ol className="mt-4 space-y-2">
-                          {lessons.map((l) => (
-                            <li key={l.id} className="flex items-start gap-2.5 text-sm text-ink/85">
-                              <Icon name={l.lesson_type === 'quiz' ? 'check' : 'arrow'} className="mt-0.5 h-4 w-4 shrink-0 text-amber" />
-                              {l.title}
-                            </li>
-                          ))}
-                        </ol>
-                      </div>
-                    </article>
-                  </Reveal>
-                );
-              })}
-            </div>
-
-            {comingWeeks.length > 0 && (
-              <Reveal>
-                <div className="mt-10 rounded-[1.75rem] border border-dashed border-border bg-card/60 p-6 sm:p-8">
-                  <div className="flex flex-wrap items-baseline justify-between gap-3">
-                    <h3 className="font-serif text-2xl font-semibold text-ink">
-                      Weeks {comingWeeks[0].week_number} to {comingWeeks.at(-1)!.week_number}: towards IT support
-                    </h3>
-                    <span className="rounded-full bg-ink/5 px-3 py-1 text-xs font-semibold text-ink/60">Being written · open as learners reach them</span>
-                  </div>
-                  <ol className="mt-5 grid gap-x-8 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                    {comingWeeks.map((w) => (
-                      <li key={w.id} className="flex gap-3 text-sm text-ink/75">
-                        <span className="w-7 shrink-0 font-serif font-semibold text-tan">{w.is_final_assessment ? '★' : w.week_number}</span>
-                        {w.title}
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              </Reveal>
-            )}
-            <div className="mt-8">
-              <ButtonLink href={startHref}>{enrollment ? 'Continue learning' : 'Start week 1'}</ButtonLink>
-            </div>
-          </section>
-        )}
-
-        {/* Coming next */}
-        {next && (
-          <section className="border-t border-border bg-card">
-            <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-              <Reveal>
-                <article className="grid gap-8 rounded-[2rem] border border-border bg-white p-8 sm:p-10 lg:grid-cols-[1.4fr_1fr] lg:items-center">
-                  <div>
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-ink text-gold">
-                        <Icon name="grid" className="h-5 w-5" />
-                      </span>
-                      <span className="rounded-full bg-ink/5 px-3 py-1 text-sm font-semibold text-ink/60">Coming next</span>
+                        <div className="flex flex-1 flex-col p-6 pt-4">
+                          <h3 className="font-serif text-xl font-semibold text-ink">{w.title}</h3>
+                          {w.summary && <p className="mt-1.5 text-sm leading-relaxed text-ink/65">{w.summary}</p>}
+                          <ol className="mt-4 space-y-1.5">
+                            {lessons.map((l) => (
+                              <li key={l.id} className="flex items-start gap-2.5 text-sm text-ink/85">
+                                <Icon name={l.lesson_type === 'quiz' ? 'check' : 'arrow'} className="mt-0.5 h-4 w-4 shrink-0 text-amber" />
+                                {l.title}
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+                      </article>
+                    </Reveal>
+                  );
+                })}
+              </div>
+              {c.comingWeeks.length > 0 && (
+                <Reveal>
+                  <div className="mt-8 rounded-[1.5rem] border border-dashed border-border bg-card/60 p-6 sm:p-8">
+                    <div className="flex flex-wrap items-baseline justify-between gap-3">
+                      <h3 className="font-serif text-2xl font-semibold text-ink">
+                        Weeks {c.comingWeeks[0].week_number} to {c.comingWeeks.at(-1)!.week_number}{c.later ? `: ${c.later}` : ''}
+                      </h3>
+                      <span className="rounded-full bg-ink/5 px-3 py-1 text-xs font-semibold text-ink/60">Being written · open as learners reach them</span>
                     </div>
-                    <h2 className="mt-5 font-serif text-3xl font-semibold text-ink">{next.title}</h2>
-                    {next.tagline && <p className="mt-2 text-lg text-ink/75">{next.tagline}</p>}
-                    <p className="mt-3 leading-relaxed text-ink/65">
-                      For learners who finish IT Fundamentals: Gmail, Docs, Sheets, Drive and Slides for school, work and small business
-                      {nextWeeks.count ? `, over about ${nextWeeks.count} weeks` : ''}.
-                    </p>
+                    <ol className="mt-5 grid gap-x-8 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                      {c.comingWeeks.map((w) => (
+                        <li key={w.id} className="flex gap-3 text-sm text-ink/75">
+                          <span className="w-7 shrink-0 font-serif font-semibold text-tan">{w.is_final_assessment ? '★' : w.week_number}</span>
+                          {w.title}
+                        </li>
+                      ))}
+                    </ol>
                   </div>
-                  <div className="rounded-3xl bg-card p-6">
-                    <p className="font-semibold text-ink">Tell me when it opens</p>
-                    <p className="mb-3 mt-1 text-sm text-ink/60">Leave your email and we will write to you once, when it starts.</p>
-                    <WaitlistForm courseId={next.id} />
-                  </div>
-                </article>
-              </Reveal>
+                </Reveal>
+              )}
+              <div className="mt-8">
+                <ButtonLink href={`/programs/${c.slug}`}>{c.enrolled ? 'Continue learning' : `Start ${c.course.title}`}</ButtonLink>
+              </div>
             </div>
           </section>
-        )}
+        ))}
 
         <CtaBand
           title="Want Jua in your school or community?"
@@ -237,7 +257,7 @@ export default async function ProgramsPage() {
             </>
           }
         />
-        {!live && (
+        {!live.length && (
           <p className="pb-10 text-center text-ink/60">
             Our courses are being updated. <Link href="/contact">Contact us</Link> to hear when they open.
           </p>
