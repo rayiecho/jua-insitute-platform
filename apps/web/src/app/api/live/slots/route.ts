@@ -14,7 +14,8 @@ export async function GET() {
   ]);
   return NextResponse.json({
     learner: learner ? { id: learner.id, firstName: learner.first_name, lastName: learner.last_name, email: learner.email } : null,
-    enrolled: data.enrolledCourseIds.length > 0,
+    // Show the class times to anyone who can book one, enrolled yet or not.
+    enrolled: data.enrolledCourseIds.length > 0 || data.slots.length > 0,
     slots: data.slots,
     now: Date.now(),
   });

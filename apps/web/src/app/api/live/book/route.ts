@@ -4,9 +4,9 @@ import { requireUser } from '@/lib/auth/guards';
 import { slotsForLearner } from '@/lib/live/slots';
 
 /**
- * Book (instant classes) or request (approval classes) a seat. Only for
- * classes in a course the learner is enrolled in, with a free seat, that
- * has not ended. A declined or cancelled learner may ask again.
+ * Book (instant classes) or request (approval classes) a seat in an open course's class with a
+ * free seat that has not ended. Booking also enrols the learner in that course (the tutor then
+ * knows where they are). A declined or cancelled learner may ask again.
  */
 export async function POST(request: Request) {
   const { user, denied } = await requireUser();
@@ -30,5 +30,6 @@ export async function POST(request: Request) {
       { onConflict: 'class_session_id,user_id' },
     );
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  await admin.from('enrollments').upsert({ user_id: user.id, course_id: slot.course_id }, { onConflict: 'user_id,course_id', ignoreDuplicates: true });
   return NextResponse.json({ ok: true, status });
 }

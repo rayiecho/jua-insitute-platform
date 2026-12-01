@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Fraunces } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { AuthHashHandler } from "@/components/auth/AuthHashHandler";
@@ -8,20 +8,29 @@ import { ChatWidget } from "@/components/assistant/ChatWidget";
 import { PageTracker } from "@/components/analytics/PageTracker";
 import { NotInAdmin, PublicOnly } from "@/components/layout/PublicOnly";
 
-const geistSans = Geist({
+// Fonts ship with the site (src/app/fonts, SIL Open Font License) instead of being fetched
+// from Google at build time, which made deploys fail when that download hiccupped.
+const geistSans = localFont({
+  src: "./fonts/geist-latin-wght-normal.woff2",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  weight: "100 900",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "./fonts/geist-mono-latin-wght-normal.woff2",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: "100 900",
+  display: "swap",
 });
 
-const fraunces = Fraunces({
+const fraunces = localFont({
+  src: [
+    { path: "./fonts/fraunces-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/fraunces-latin-600-normal.woff2", weight: "600", style: "normal" },
+  ],
   variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["500", "600"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {

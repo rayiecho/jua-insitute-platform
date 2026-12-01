@@ -23,10 +23,15 @@ export const joinWindow = (s: { scheduled_start: string; duration_minutes: numbe
   return { from: start - JOIN_WINDOW_BEFORE_MINUTES * 60_000, until: start + s.duration_minutes * 60_000, open: now >= start - JOIN_WINDOW_BEFORE_MINUTES * 60_000 && now <= start + s.duration_minutes * 60_000 };
 };
 
-/** Upcoming classes for the courses this learner is enrolled in, with seats and their own status. */
+/**
+ * Upcoming classes for every open course (so newcomers can book their first class) plus any
+ * course the learner is enrolled in, with seats and their own status. Booking enrols them.
+ */
 export async function slotsForLearner(admin: SupabaseClient, userId: string): Promise<{ enrolledCourseIds: string[]; slots: Slot[] }> {
   const { data: enrollments } = await admin.from('enrollments').select('course_id').eq('user_id', userId);
-  const courseIds = (enrollments ?? []).map((e) => e.course_id);
+  const enrolledIds = (enrollments ?? []).map((e) => e.course_id);
+  const { data: live } = await admin.from('courses').select('id').eq('status', 'live');
+  const courseIds = [...new Set([...enrolledIds, ...(live ?? []).map((c) => c.id)])];
   if (!courseIds.length) return { enrolledCourseIds: [], slots: [] };
 
   const { data: sessions } = await admin
@@ -66,5 +71,5 @@ export async function slotsForLearner(admin: SupabaseClient, userId: string): Pr
       my_status: (mine?.status ?? null) as Slot['my_status'],
     });
   }
-  return { enrolledCourseIds: courseIds, slots };
+  return { enrolledCourseIds: enrolledIds, slots };
 }
