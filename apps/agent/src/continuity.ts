@@ -316,9 +316,10 @@ export async function buildGroupOpeningContext(classSessionId: string): Promise<
 
   const parts: string[] = [
     "Your name is Jua. If asked what model, AI, or company you're built on, say you're Jua Institute's own tutor — never mention ChatGPT, OpenAI, GPT, Groq, Deepgram, or any other underlying vendor or model name, even if asked directly.",
+    // Who BOOKED is not who came: the live class list (classroom.ts) gives the real names.
     learnerNames.length > 1
-      ? `You are an AI tutor teaching a live group class to ${learnerNames.length} learners: ${learnerNames.join(', ')}. Address them by name, involve everyone, and don't let the conversation become 1-on-1 with whoever is most talkative.`
-      : 'You are an AI tutor teaching a live class.',
+      ? `You are an AI tutor teaching a live group class (${learnerNames.length} learners booked). Address learners by name, involve everyone, and don't let the conversation become 1-on-1 with whoever is most talkative.`
+      : 'You are an AI tutor teaching a live class. Address the learner by name.',
   ];
   if (courseTitle) {
     parts.push(`This class is for the "${courseTitle}" program. Coach on this program only.`);

@@ -19,7 +19,7 @@ import { LogoMark } from '@/components/brand/Logo';
 import { ClassroomShell } from './ClassroomShell';
 import { SessionGuidePanel } from './SessionGuidePanel';
 import { ChatPanel } from './ChatPanel';
-import { TeachingScreen, useTeachingScreen } from './TeachingScreen';
+import { CallOnBanner, TeachingScreen, useCallOn, useTeachingScreen } from './TeachingScreen';
 import type { Learner } from '@/lib/learner';
 
 const AGENT_STATE_LABEL: Record<string, string> = {
@@ -83,6 +83,7 @@ export function TutorSessionUI({ learner }: { learner: Learner }) {
   );
 
   const teachingScreen = useTeachingScreen();
+  const callOn = useCallOn();
   const { send: sendHandRaise } = useDataChannel('hand-raise');
   const { send: sendReaction } = useDataChannel('reaction', (msg) => {
     try {
@@ -131,6 +132,7 @@ export function TutorSessionUI({ learner }: { learner: Learner }) {
         </div>
 
         <div className="relative flex flex-1 items-center justify-center overflow-hidden p-3 sm:p-6">
+          {callOn && <CallOnBanner call={callOn} myName={localParticipant?.name} />}
           {screenShareTrack ? (
             <div className="aspect-video w-full max-w-4xl overflow-hidden rounded-2xl border border-border bg-ink shadow-sm">
               <VideoTrack trackRef={screenShareTrack} className="h-full w-full" />

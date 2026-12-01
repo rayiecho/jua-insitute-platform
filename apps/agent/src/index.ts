@@ -24,6 +24,8 @@ import { logSessionUsage } from './cost-tracking.js';
 import { HandRaiseListener, publishPreparedVideo } from './room-interactions.js';
 import { createTeachingScreenTools } from './teaching-screen.js';
 import { ChatListener } from './chat-listener.js';
+import { Classroom, loadCoursePictures } from './classroom.js';
+import { supabase } from './supabase.js';
 import { SimliAvatarSession } from './simli-avatar.js';
 
 // Live classes are capped at 45 minutes — deliberately shorter than
@@ -192,6 +194,20 @@ export default defineAgent({
     const compaction = new CompactionManager(session, ctx.room.name ?? 'unknown-room', groqLlm); // Section 4.3
     const handRaise = new HandRaiseListener(ctx.room, session); // live-class raise-hand
     const chatListener = new ChatListener(ctx.room, session); // live-class typed chat
+    // Who is really in the room, quizzes, call-outs and the course's pictures (classroom.ts).
+    // Never let a lookup problem stop the class: without pictures it still runs.
+    let pictures: Awaited<ReturnType<typeof loadCoursePictures>> = [];
+    try {
+      const classCourse = classSessionId
+        ? (await supabase.from('class_sessions').select('course_id, week_id').eq('id', classSessionId).maybeSingle()).data
+        : courseId
+          ? { course_id: courseId, week_id: null }
+          : (await supabase.from('enrollments').select('course_id').eq('user_id', learnerId).order('last_viewed_at', { ascending: false, nullsFirst: false }).limit(1).maybeSingle()).data;
+      pictures = await loadCoursePictures(classCourse?.course_id, (classCourse as { week_id?: string | null } | null)?.week_id ?? null);
+    } catch (err) {
+      console.error('[classroom] could not load course pictures', err);
+    }
+    const classroom = new Classroom(ctx.room, session, pictures);
     let classTimers: ReturnType<typeof setTimeout>[] = [];
 
     // Section 4.2 — interruption must be a server-side event, not client-triggered, so it
@@ -207,6 +223,7 @@ export default defineAgent({
       compaction.dispose();
       handRaise.dispose();
       chatListener.dispose();
+      classroom.dispose();
       classTimers.forEach(clearTimeout);
       void logSessionUsage(session, ctx.room.name ?? 'unknown-room', sessionStartedAt);
     });
@@ -264,10 +281,12 @@ export default defineAgent({
 
     await session.start({
       agent: voice.Agent.create({
-        instructions: opening.systemPrompt,
+        instructions: `${opening.systemPrompt}
+
+${classroom.briefing()}`,
         tools: isProgrammingCourse
-          ? { endClass: endClassTool, showCode, showSlide }
-          : { endClass: endClassTool, showSlide },
+          ? { endClass: endClassTool, showCode, showSlide, ...classroom.tools() }
+          : { endClass: endClassTool, showSlide, ...classroom.tools() },
       }),
       room: ctx.room,
       // RoomIO's default (closeOnDisconnect: true) tears down the whole
@@ -307,7 +326,16 @@ export default defineAgent({
 
     if (opening.preparedVideo) publishPreparedVideo(ctx.room, opening.preparedVideo);
 
-    await session.generateReply({ instructions: opening.openingLine });
+    // The real class list, now that the tutor is in the room, then an opening that greets
+    // every learner by name.
+    const present = classroom.names();
+    await classroom.announceRoster();
+    classroom.markStarted();
+    await session.generateReply({
+      instructions: present.length
+        ? `${opening.openingLine} Greet each learner in the room by name (${present.join(', ')}), and within the first minute ask one of them by name a simple, friendly question to get them talking.`
+        : opening.openingLine,
+    });
   },
 });
 
