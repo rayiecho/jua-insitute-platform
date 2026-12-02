@@ -8,6 +8,8 @@ export type HubVideoRow = {
   id: string;
   externalId: string;
   courseId: string;
+  /** Tests have no video. */
+  isTest: boolean;
   title: string;
   slug: string;
   week: number | null;
@@ -26,7 +28,7 @@ export function HubVideoPanel({ rows, courses, youtube }: { rows: HubVideoRow[];
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const missing = rows.filter((r) => !r.videoUrl).length;
+  const missing = rows.filter((r) => !r.videoUrl && !r.isTest).length;
   const inFlight = rows.some((r) => r.job && ['queued', 'running'].includes(r.job.status));
 
   // While anything is building, refresh every 20 seconds to show progress.
@@ -110,7 +112,7 @@ export function HubVideoPanel({ rows, courses, youtube }: { rows: HubVideoRow[];
       <div className="flex gap-1.5 overflow-x-auto border-b border-border bg-card/60 px-5 py-3" role="tablist" aria-label="Courses">
         {courses.map((c) => {
           const list = rows.filter((r) => r.courseId === c.id);
-          const none = list.filter((r) => !r.videoUrl).length;
+          const none = list.filter((r) => !r.videoUrl && !r.isTest).length;
           const on = c.id === courseId;
           return (
             <button key={c.id} type="button" role="tab" aria-selected={on} onClick={() => setCourseId(c.id)} className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold ${on ? 'bg-ink text-white' : 'bg-white text-ink/70 ring-1 ring-border hover:text-ink'}`}>
@@ -143,7 +145,7 @@ export function HubVideoPanel({ rows, courses, youtube }: { rows: HubVideoRow[];
                   ▶ Watch
                 </a>
               ) : (
-                <span className="rounded-full bg-ink/5 px-3 py-1.5 text-xs font-semibold text-ink/55">No video</span>
+                <span className="rounded-full bg-ink/5 px-3 py-1.5 text-xs font-semibold text-ink/55">{r.isTest ? 'Test: no video' : 'No video'}</span>
               )}
               {(posted[r.id] ?? r.youtubeUrl) ? (
                 <a href={posted[r.id] ?? r.youtubeUrl!} target="_blank" rel="noreferrer" className="rounded-full bg-[#fdecea] px-3 py-1.5 text-xs font-semibold text-[#a3261f]">
@@ -157,9 +159,9 @@ export function HubVideoPanel({ rows, courses, youtube }: { rows: HubVideoRow[];
                   </button>
                 )
               )}
-              <button type="button" disabled={Boolean(active) || busy !== null} onClick={() => generate({ nodeIds: [r.id] }, r.id)} className="rounded-full border border-border px-4 py-1.5 text-sm font-semibold text-ink hover:border-gold disabled:opacity-40">
+              {!r.isTest && <button type="button" disabled={Boolean(active) || busy !== null} onClick={() => generate({ nodeIds: [r.id] }, r.id)} className="rounded-full border border-border px-4 py-1.5 text-sm font-semibold text-ink hover:border-gold disabled:opacity-40">
                 {busy === r.id ? 'Starting…' : r.videoUrl ? 'Re-generate' : 'Generate'}
-              </button>
+              </button>}
             </div>
           );
         })}

@@ -49,7 +49,7 @@ export default async function AdminVideosPage({ searchParams }: { searchParams: 
   // Hub lessons (loaded from content/courses/**). Before migration 0017 there are none.
   const { data: hubNodes } = await supabase
     .from('curriculum_nodes')
-    .select('id, external_id, title, slug, course_id, week_id, content_status, video_url, youtube_url, sequence_order')
+    .select('id, external_id, title, slug, course_id, week_id, lesson_type, content_status, video_url, youtube_url, sequence_order')
     .not('external_id', 'is', null)
     .order('sequence_order', { ascending: true });
   const hubIds = (hubNodes ?? []).map((n) => n.id);
@@ -63,6 +63,7 @@ export default async function AdminVideosPage({ searchParams }: { searchParams: 
       id: n.id,
       externalId: n.external_id as string,
       courseId: n.course_id as string,
+      isTest: n.lesson_type === 'quiz',
       title: n.title,
       slug: n.slug,
       week: n.week_id ? (weeksById.get(n.week_id)?.week_number ?? null) : null,
