@@ -68,6 +68,17 @@ export function lessonPracticeData(dir) {
   }
 }
 const COURSE_LABEL = { 'it-fundamentals': 'IT Fundamentals', 'google-workspace': 'Google Workspace' };
+/** The course name shown in a video: course.yml's course.title, else the known names. */
+function courseLabel(dir) {
+  const folder = path.resolve(dir, '..', '..');
+  try {
+    const cfg = YAML.parse(fs.readFileSync(path.join(folder, 'course.yml'), 'utf8'));
+    if (cfg?.course?.title) return cfg.course.title;
+  } catch {
+    // no course.yml
+  }
+  return COURSE_LABEL[path.basename(folder)] ?? 'Jua Institute';
+}
 
 export async function makeVideo(arg, { outDir = path.join(ROOT, 'out', 'hub'), log = console.log } = {}) {
   const dir = findLessonDir(arg);
@@ -114,7 +125,7 @@ export async function makeVideo(arg, { outDir = path.join(ROOT, 'out', 'hub'), l
     scenes,
     lessonTitle: String(lesson.title).replace(/^["'](.*)["']$/, '$1'),
     lessonLabel: lesson.week ? `Week ${lesson.week} · Lesson ${lesson.order}` : 'Lesson',
-    courseLabel: COURSE_LABEL[path.basename(path.resolve(dir, '..', '..'))] ?? 'Jua Institute',
+    courseLabel: courseLabel(dir),
   };
 
   if (!fs.existsSync(path.join(ROOT, 'public', 'hub-music', 'warm.wav'))) {

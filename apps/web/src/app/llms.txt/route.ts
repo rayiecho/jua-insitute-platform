@@ -2,6 +2,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { BELIEFS, CONFIRM, FAQS, NUMBERS, SITE, STEPS } from '@/content/site';
 import { PHASE1, PHASE2, kes } from '@/content/support';
 import { PUBLIC_PAGES, SITE_URL } from '@/lib/seo';
+import { orderCourses } from '@/content/courses';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,8 +14,7 @@ export async function GET() {
   const admin = createAdminClient();
   const { data: courses } = await admin.from('courses').select('id, slug, title, tagline, description').eq('status', 'live');
   const blocks: string[] = [];
-  const order = ['it-program', 'google-workspace'];
-  for (const c of [...(courses ?? [])].sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug))) {
+  for (const c of orderCourses(courses ?? [])) {
     const { data: weeks } = await admin.from('course_weeks').select('week_number, title, summary').eq('course_id', c.id).order('week_number');
     blocks.push(
       [

@@ -143,7 +143,8 @@ function plainText(lesson) {
 function collect() {
   const courses = [];
   for (const c of fs.readdirSync(CONTENT, { withFileTypes: true })) {
-    if (!c.isDirectory()) continue;
+    // Folders starting with _ (like _template) are examples, never loaded.
+    if (!c.isDirectory() || c.name.startsWith('_')) continue;
     const cfgFile = path.join(CONTENT, c.name, 'course.yml');
     if (!fs.existsSync(cfgFile)) { warnings.push(`content/courses/${c.name}: no course.yml, skipped`); continue; }
     const cfg = YAML.parse(fs.readFileSync(cfgFile, 'utf8'));
@@ -208,8 +209,14 @@ function copyMedia(l, cfg) {
 
 async function load(course) {
   const { cfg } = course;
-  const [target] = await db('GET', `courses?select=id,title&slug=eq.${cfg.target_course}`);
-  if (!target) throw new Error(`Course "${cfg.target_course}" not found`);
+  let [target] = await db('GET', `courses?select=id,title&slug=eq.${cfg.target_course}`);
+  // A new course: created from the course: block of course.yml, hidden until staff make it live.
+  if (!target) {
+    const c = cfg.course;
+    if (!c?.title || !c?.description) throw new Error(`Course "${cfg.target_course}" not found, and course.yml has no course: block (title, description) to create it`);
+    [target] = await db('POST', 'courses', { slug: cfg.target_course, title: c.title, tagline: c.tagline ?? null, description: c.description, difficulty_level: c.difficulty ?? 'Beginner', status: 'hidden' });
+    console.log(`  created course "${c.title}" (${cfg.target_course}), hidden until you make it live`);
+  }
   const weeks = await db('GET', `course_weeks?select=id,week_number,title,is_final_assessment&course_id=eq.${target.id}&order=week_number`);
   const weekByNumber = new Map(weeks.map((w) => [w.week_number, w]));
   const isFinal = (title) => /capstone|final project/i.test(title ?? '');

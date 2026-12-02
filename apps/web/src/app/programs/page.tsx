@@ -8,34 +8,13 @@ import { ButtonLink, CtaBand, Icon, PageHero, SectionTitle } from '@/components/
 import { SITE } from '@/content/site';
 import { courseOrder } from '@/lib/learn/progress';
 import { JsonLd, courseJsonLd } from '@/lib/seo';
+import { courseLook, orderCourses } from '@/content/courses';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Programs: IT Fundamentals and Google Workspace courses',
   description: 'Two courses, one path: IT Fundamentals takes you from never touching a computer to confident use; Google Workspace takes you on to Docs, Sheets, Slides and more for work, school and business.',
 };
-
-/** The learning path, in order. */
-const PATH = [
-  {
-    slug: 'it-program',
-    anchor: 'it-fundamentals',
-    step: 'Step 1 · Start here',
-    cover: '/programs/it/cover.webp',
-    coverAlt: 'Learners of all ages at a Jua hub, working on computers while a facilitator helps',
-    weekCovers: { 1: '/programs/it/week-01.webp', 2: '/programs/it/week-02.webp', 3: '/programs/it/week-03.webp', 4: '/programs/it/week-04.webp', 5: '/programs/it/week-05.webp', 6: '/programs/it/week-06.webp' } as Record<number, string>,
-    later: '',
-  },
-  {
-    slug: 'google-workspace',
-    anchor: 'google-workspace',
-    step: 'Step 2 · Next',
-    cover: '/programs/gws/cover.webp',
-    coverAlt: 'A young woman writing her CV at a Jua hub computer while a facilitator smiles beside her',
-    weekCovers: {} as Record<number, string>,
-    later: '',
-  },
-];
 
 /** A colour and app letter for each Workspace week, from its title. */
 function weekApp(title: string) {
@@ -56,11 +35,12 @@ export default async function ProgramsPage() {
     data: { user },
   } = await authClient.auth.getUser();
 
-  const { data: rows } = await supabase.from('courses').select('id, slug, title, tagline, description, status').in('slug', PATH.map((p) => p.slug));
+  // Every live course, in path order (src/content/courses.ts); a new course appears once it is live.
+  const { data: rows } = await supabase.from('courses').select('id, slug, title, tagline, description, status').eq('status', 'live');
   const courses = await Promise.all(
-    PATH.map(async (p) => {
-      const c = rows?.find((r) => r.slug === p.slug && r.status === 'live');
-      if (!c) return null;
+    orderCourses(rows ?? []).map(async (c, idx) => {
+      if (!c.slug) return null;
+      const p = courseLook(c.slug, idx);
       const [order, { data: blocks }, { data: enrollment }] = await Promise.all([
         courseOrder(supabase, c.id),
         supabase.from('curriculum_nodes').select('blocks, video_url').eq('course_id', c.id).not('external_id', 'is', null).neq('content_status', 'draft'),
@@ -97,7 +77,7 @@ export default async function ProgramsPage() {
         ))}
         <PageHero
           eyebrow="Programs"
-          title="Two courses. One path from your first click to real work."
+          title={`${["No", "One", "Two", "Three", "Four", "Five", "Six"][live.length] ?? live.length} course${live.length === 1 ? "" : "s"}. One path from your first click to real work.`}
           intro="Start with IT Fundamentals, even if you have never touched a computer. Then go on to Google Workspace: the documents, spreadsheets and tools used in offices, schools, shops and groups every day."
         />
 
@@ -108,7 +88,13 @@ export default async function ProgramsPage() {
               <Reveal key={c.slug} delay={i * 100}>
                 <article className={`relative flex h-full flex-col overflow-hidden rounded-[2rem] border bg-white shadow-sm ${i === 0 ? 'border-gold/70' : 'border-border'}`}>
                   <div className="relative aspect-[16/9] bg-card">
-                    <Image src={c.cover} alt={c.coverAlt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" priority={i === 0} />
+                    {c.cover ? (
+                      <Image src={c.cover} alt={c.coverAlt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" priority={i === 0} />
+                    ) : (
+                      <div className="absolute inset-0 flex items-end bg-gradient-to-br from-ink via-ink to-amber p-7">
+                        <span className="font-serif text-4xl font-semibold leading-tight text-white">{c.course.title}</span>
+                      </div>
+                    )}
                     <span className={`absolute left-5 top-5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] ${i === 0 ? 'bg-gold text-ink' : 'bg-ink text-gold'}`}>{c.step}</span>
                   </div>
                   <div className="flex flex-1 flex-col p-7 sm:p-9">

@@ -25,6 +25,7 @@ const NAV_GROUPS: { label: string | null; items: Item[] }[] = [
   {
     label: 'Learning',
     items: [
+      { href: '/admin/courses', label: 'Courses', icon: 'book' },
       { href: '/admin/lessons', label: 'Lessons', icon: 'layers' },
       { href: '/admin/classes', label: 'Live classes', icon: 'tutor' },
       { href: '/admin/submissions', label: 'Submissions', icon: 'check' },
