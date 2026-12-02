@@ -28,7 +28,7 @@ export const DIAGRAMS = new Set(['parts-of-a-computer', 'keyboard-main-keys', 'w
 const BLOCK_TYPES = new Set(['video', 'text', 'illustration', 'tip', 'warning', 'try', 'code', 'quiz', 'tutor', 'results', 'share']);
 // Google Workspace simulators (drive/docs/sheets/slides/calendar/forms) load now; until each is built,
 // the lesson shows "This practice is being built".
-const TRY_TYPES = new Set(['label-the-parts', 'mouse-practice', 'typing-trainer', 'file-explorer-sim', 'browser-sim', 'spot-the-scam', 'email-sim', 'project', 'drive-sim', 'docs-sim', 'sheets-sim', 'slides-sim', 'calendar-sim', 'forms-sim', 'phone-security-sim', 'pc-fix-sim']);
+const TRY_TYPES = new Set(['label-the-parts', 'mouse-practice', 'typing-trainer', 'file-explorer-sim', 'browser-sim', 'spot-the-scam', 'email-sim', 'project', 'drive-sim', 'docs-sim', 'sheets-sim', 'slides-sim', 'calendar-sim', 'forms-sim', 'phone-security-sim', 'pc-fix-sim', 'phone-sim', 'money-sim']);
 
 // Picture and video blocks are plain "name: value" lines whose values are free sentences
 // (they may contain colons), so they are read line by line rather than as YAML.

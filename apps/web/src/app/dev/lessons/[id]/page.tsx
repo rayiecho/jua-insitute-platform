@@ -11,9 +11,10 @@ export const dynamic = 'force-dynamic';
  * Development only (`node scripts/load-content.mjs --dump` writes .dev-lessons.json);
  * in a deployed build this page does not exist.
  */
-export default async function DevLessonPreview({ params }: { params: Promise<{ id: string }> }) {
+export default async function DevLessonPreview({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ country?: string }> }) {
   if (process.env.NODE_ENV !== 'development') notFound();
   const { id } = await params;
+  const country = (await searchParams).country === 'RW' ? 'RW' : 'KE';
   const file = path.join(process.cwd(), '.dev-lessons.json');
   if (!fs.existsSync(file)) notFound();
   const lessons = JSON.parse(fs.readFileSync(file, 'utf8')) as { id: string; title: string; goal: string; glossary: GlossaryEntry[]; blocks: Block[] }[];
@@ -39,6 +40,7 @@ export default async function DevLessonPreview({ params }: { params: Promise<{ i
           alreadyDone={false}
           nextHref={null}
           isAssessment={l.id.includes('start')}
+          country={country}
         />
       </div>
     </main>

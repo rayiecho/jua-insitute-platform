@@ -11,17 +11,27 @@ import { EmailSim } from './try/EmailSim';
 import { ProjectSim } from './try/ProjectSim';
 import { PhoneSecuritySim } from './try/PhoneSecuritySim';
 import { PcFixSim } from './try/PcFixSim';
+import { PhoneSim } from './try/mobile/PhoneSim';
+import { MoneySim } from './try/mobile/MoneySim';
+import { MobileProject } from './try/mobile/MobileProject';
 import { PracticeFrame } from './try/shared';
 import { WorkspaceSim } from './try/workspace/WorkspaceSim';
 
 const WORKSPACE = new Set(['drive-sim', 'docs-sim', 'sheets-sim', 'slides-sim', 'calendar-sim', 'forms-sim']);
 
 /** Picks the practice exercise a :::try block names (docs/LESSON_CONTENT_SPEC.md section 4). */
-export function TryBlock({ block, nodeId }: { block: Extract<Block, { type: 'try' }>; nodeId?: string }) {
+export function TryBlock({ block, nodeId, country = 'KE' }: { block: Extract<Block, { type: 'try' }>; nodeId?: string; country?: 'KE' | 'RW' }) {
   // Each simulator reads its own fields from the lesson file.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const b = block as any;
   // Google Workspace practice (and Gmail inbox / Workspace projects): one shared practice account.
+  // Phones, money and safety: the practice phone, the mobile money menu, and their project.
+  const MOBILE = ['phone-sim', 'money-sim', 'spot-the-scam'];
+  if (block.sim === 'project' && (b.steps ?? []).some((s: { uses?: string }) => MOBILE.includes(s.uses ?? ''))) {
+    return <MobileProject instructions={b.instructions} steps={b.steps} success={b.success} nodeId={nodeId} country={country} />;
+  }
+  if (block.sim === 'phone-sim') return <PhoneSim mode={b.mode} start={b.start} tasks={b.tasks ?? []} country={country} instructions={b.instructions} success={b.success} />;
+  if (block.sim === 'money-sim') return <MoneySim mode={b.mode} start={b.start} tasks={b.tasks ?? []} messages={b.messages} country={country} instructions={b.instructions} success={b.success} />;
   if (WORKSPACE.has(block.sim) || (block.sim === 'email-sim' && b.mode === 'inbox') || (block.sim === 'project' && (b.steps ?? []).some((s: { uses?: string }) => s.uses))) {
     return <WorkspaceSim block={b} nodeId={nodeId} />;
   }

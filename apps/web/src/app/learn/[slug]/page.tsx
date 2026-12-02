@@ -19,6 +19,7 @@ import { getSessionUser, isAdmin } from '@/lib/auth/guards';
 import { publicBlocks, type Block, type GlossaryEntry } from '@/lib/learn/blocks';
 import { KeyWords, LessonBlocks } from '@/components/lesson/LessonBlocks';
 import { LessonStatusBar } from '@/components/lesson/LessonStatusBar';
+import { learnerCountry } from '@/lib/learn/country';
 import type { Components } from 'react-markdown';
 import type { ReactElement, ReactNode } from 'react';
 
@@ -304,6 +305,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
           nextHref={nextHref}
           isAssessment={node.lesson_type === 'quiz'}
           userId={user?.id ?? null}
+          country={await learnerCountry(user?.id ?? null, node.course_id)}
         />
         {!hasQuiz &&
           (user ? (

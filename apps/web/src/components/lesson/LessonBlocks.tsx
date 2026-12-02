@@ -97,6 +97,7 @@ export function LessonBlocks({
   nextHref,
   isAssessment,
   userId = null,
+  country = 'KE',
 }: {
   blocks: Block[];
   glossary: GlossaryEntry[];
@@ -108,6 +109,7 @@ export function LessonBlocks({
   nextHref: string | null;
   isAssessment: boolean;
   userId?: string | null;
+  country?: 'KE' | 'RW';
 }) {
   let quizIndex = -1;
   return (
@@ -124,7 +126,7 @@ export function LessonBlocks({
           case 'illustration':
             return <Picture key={i} block={b} staff={staff} />;
           case 'try':
-            return <TryBlock key={i} block={b} nodeId={nodeId} />;
+            return <TryBlock key={i} block={b} nodeId={nodeId} country={country} />;
           case 'quiz':
             quizIndex = i;
             return (

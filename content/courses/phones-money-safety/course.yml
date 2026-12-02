@@ -1,0 +1,33 @@
+target_course: phones-money-safety
+slug_prefix: pms
+# The course itself (created hidden by the loader; make it live in admin → Courses).
+course:
+  title: "Phones, Money and Safety Online"
+  tagline: "Use your phone with confidence, use mobile money well, and stay safe from scams."
+  description: "For anyone with a smartphone. In seven weeks you get to know your phone, keep it running well and install apps safely, use WhatsApp, photos and data wisely, send, receive and pay with mobile money (M-Pesa in Kenya, MTN MoMo or Airtel Money in Rwanda), keep money records for your home and business, save with your chama, spot scams, fake jobs and fake loans, and protect your accounts with strong PINs and two-step verification. Every lesson has practice on a pretend phone, so no real money moves."
+  difficulty: "Beginner"
+last_week: 7
+weeks:
+  0:
+    into_week: 1
+  1:
+    title: "Your smartphone"
+    summary: "Know your phone, keep it running well, and install apps safely."
+  2:
+    title: "Messages and calls"
+    summary: "Use WhatsApp well, share photos and documents, and save data."
+  3:
+    title: "Mobile money basics"
+    summary: "Send, receive and pay safely, use agents, and keep records of your money."
+  4:
+    title: "Mobile money for business"
+    summary: "Accept payments, track daily sales, and save with your chama on mobile money."
+  5:
+    title: "Scams and fraud"
+    summary: "Spot mobile money scams, fake jobs, prizes and loans, and know what to do if you're scammed."
+  6:
+    title: "Protecting your accounts"
+    summary: "Use strong PINs and passwords, turn on two-step verification, and protect your privacy."
+  7:
+    title: "Project and check-up"
+    summary: "Make your phone and money safe, then see how much you've grown."
