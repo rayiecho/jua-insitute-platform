@@ -32,7 +32,7 @@ export function Eyebrow({ children, light = false }: { children: ReactNode; ligh
 }
 
 /** The dark band at the top of every inner page, with the brand's rays. */
-export function PageHero({ eyebrow, title, intro }: { eyebrow: string; title: ReactNode; intro?: ReactNode }) {
+export function PageHero({ eyebrow, title, intro, children }: { eyebrow: string; title: ReactNode; intro?: ReactNode; children?: ReactNode }) {
   return (
     <section className="relative overflow-hidden bg-ink text-white">
       <Rays className="pointer-events-none absolute -right-24 -top-24 h-[420px] w-[420px] opacity-[0.16]" />
@@ -40,6 +40,7 @@ export function PageHero({ eyebrow, title, intro }: { eyebrow: string; title: Re
         <Eyebrow light>{eyebrow}</Eyebrow>
         <h1 className="mt-4 max-w-3xl font-serif text-4xl font-semibold leading-[1.08] sm:text-5xl">{title}</h1>
         {intro && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/75">{intro}</p>}
+        {children}
       </div>
     </section>
   );

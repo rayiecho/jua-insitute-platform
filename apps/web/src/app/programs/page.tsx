@@ -12,7 +12,7 @@ import { courseLook, orderCourses } from '@/content/courses';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
-  title: 'Programs: IT Fundamentals and Google Workspace courses',
+  title: 'Programs: free courses in computers, work tools, websites, phones, AI and English',
   description: 'Six courses, one path: start with IT Fundamentals, then Google Workspace or Web Basics, with everyday courses on phones, mobile money and safety, AI for everyday life, and English Level 1.',
 };
 
@@ -78,8 +78,34 @@ export default async function ProgramsPage() {
         <PageHero
           eyebrow="Programs"
           title={`${["No", "One", "Two", "Three", "Four", "Five", "Six"][live.length] ?? live.length} course${live.length === 1 ? "" : "s"}. One path from your first click to real work.`}
-          intro="Start with IT Fundamentals, even if you have never touched a computer. Then go further: Google Workspace for the tools used in offices, schools and shops, or Web Basics to build websites. Alongside, learn everyday skills: your phone, mobile money and staying safe, AI for everyday life, and English."
-        />
+          intro="Start with IT Fundamentals, even if you have never touched a computer. Then go further for work, or learn everyday skills alongside. Pick a course to see what you will learn."
+        >
+          {/* Every course at a glance; each jumps to its full outline below. */}
+          <nav aria-label="Our courses" className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {live.map((c) => (
+              <a
+                key={c.slug}
+                href={`#${c.anchor}`}
+                className="group flex items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-4 transition hover:-translate-y-0.5 hover:border-gold/60 hover:bg-white/[0.1]"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold text-ink">
+                  <Icon name={c.icon} className="h-6 w-6" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-gold">{c.step}</span>
+                  <span className="mt-0.5 block font-serif text-lg font-semibold leading-snug text-white">{c.course.title}</span>
+                  {c.short && <span className="mt-1 hidden text-sm sm:block leading-snug text-white/65">{c.short}</span>}
+                  <span className="mt-2 block text-xs text-white/50">
+                    {c.weeks.length} weeks · {c.lessons} lessons{c.enrolled ? ' · You are enrolled' : ''}
+                  </span>
+                </span>
+                <span className="mt-1 text-white/40 transition group-hover:translate-x-0.5 group-hover:text-gold" aria-hidden>
+                  →
+                </span>
+              </a>
+            ))}
+          </nav>
+        </PageHero>
 
         {/* The path: step 1 → step 2 */}
         <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
