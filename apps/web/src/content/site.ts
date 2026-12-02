@@ -22,7 +22,8 @@ export const CONFIRM = {
   campus: { show: true, text: 'A permanent Jua campus is being explored.' },
   ageRange: { show: false, value: '' },
   sponsorshipAmounts: { show: false, value: '' },
-  socials: { show: false, links: [] as { label: string; href: string }[] },
+  // Confirmed by Regan on 2026-12-02.
+  socials: { show: true, links: [{ label: 'LinkedIn', href: 'https://www.linkedin.com/company/juainstitute' }] as { label: string; href: string }[] },
   team: { show: false, members: [] as { name: string; role: string; photo?: string }[] },
   /** The subjects learners study at the hub: the brief's general wording is shown; the course library below it is the real app. */
   subjects: { show: false, value: '' },

@@ -40,7 +40,7 @@ export async function GET() {
 - First hub: ${SITE.hub.location}. ${SITE.hub.computers} computers, ${SITE.hub.learnersPerDay} learners a day, short ${SITE.hub.sessionMinutes}-minute sessions.
 - Founder: ${SITE.founder.name}, who grew up in rural Kisumu County and studies software engineering at African Leadership University (ALU). ${SITE.founder.url}
 ${CONFIRM.vision.show ? `- Vision: ${CONFIRM.vision.text}\n` : ''}- Goal: reach 1,000 underserved villages across Africa by 2040.
-${CONFIRM.email.show ? `- Contact: ${CONFIRM.email.value}\n` : ''}- Not to be confused with other organisations that use the word "Jua" in their names. Jua Institute is the Kenyan rural learning-hub organisation at juainstitute.tech.
+${CONFIRM.email.show ? `- Contact: ${CONFIRM.email.value}\n` : ''}${CONFIRM.socials.show ? CONFIRM.socials.links.map((l) => `- Official ${l.label}: ${l.href}\n`).join('') : ''}- Not to be confused with other organisations that use the word "Jua" in their names. Jua Institute is the Kenyan rural learning-hub organisation at juainstitute.tech.
 
 ## In numbers
 ${NUMBERS.map((n) => `- ${n.value} ${n.label}`).join('\n')}
