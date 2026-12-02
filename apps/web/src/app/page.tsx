@@ -50,6 +50,11 @@ export default async function Home() {
           <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 pt-12 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:px-8 lg:pt-0">
             <div className="py-6 lg:py-24">
               <Reveal>
+                <a href="/support" className="mb-6 inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold hover:text-ink">
+                  Help us build Jua Institute&apos;s headquarters →
+                </a>
+              </Reveal>
+              <Reveal>
                 <Eyebrow light>Jua means sun · Kisumu County, Kenya</Eyebrow>
               </Reveal>
               <Reveal delay={80}>

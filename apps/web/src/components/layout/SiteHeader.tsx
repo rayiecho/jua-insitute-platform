@@ -48,7 +48,11 @@ export function SiteHeader() {
               {l.label}
             </Link>
           ))}
-          <Link href={learnHref} className="ml-3 rounded-full bg-ink px-4 py-2 font-semibold text-white hover:bg-ink/90">
+          <Link href="/support" className={`ml-2 rounded-full px-4 py-2 font-semibold ${active('/support') ? 'bg-amber text-white' : 'bg-gold text-ink hover:bg-amber hover:text-white'}`}>
+            <span className="xl:hidden">Build Jua&apos;s HQ</span>
+            <span className="hidden xl:inline">Build Jua&apos;s Headquarters</span>
+          </Link>
+          <Link href={learnHref} className="ml-2 rounded-full bg-ink px-4 py-2 font-semibold text-white hover:bg-ink/90">
             {learnLabel}
           </Link>
         </nav>
@@ -68,6 +72,9 @@ export function SiteHeader() {
 
       {open && (
         <nav className="flex flex-col gap-1 border-t border-border bg-white px-4 py-3 text-base font-medium lg:hidden">
+          <Link href="/support" onClick={() => setOpen(false)} className="mb-1 rounded-xl bg-gold px-4 py-3 font-semibold text-ink">
+            Build Jua&apos;s Headquarters →
+          </Link>
           {NAV.map((l) => (
             <Link
               key={l.href}

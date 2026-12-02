@@ -37,6 +37,7 @@ const NAV_GROUPS: { label: string | null; items: Item[] }[] = [
     items: [
       { href: '/admin/analytics', label: 'Visitors', icon: 'chart' },
       { href: '/admin/costs', label: 'Finance', icon: 'coins' },
+      { href: '/admin/fundraising', label: 'Headquarters fund', icon: 'coins' },
     ],
   },
 ];
