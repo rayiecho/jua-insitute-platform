@@ -17,12 +17,14 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => ({}))) as { nodeIds?: string[]; missing?: boolean };
   const admin = createAdminClient();
 
-  let query = admin.from('curriculum_nodes').select('id, video_url').not('external_id', 'is', null);
+  let query = admin.from('curriculum_nodes').select('id, video_url, blocks').not('external_id', 'is', null);
   if (body.nodeIds?.length) query = query.in('id', body.nodeIds);
   else if (!body.missing) return NextResponse.json({ error: 'nodeIds or missing is required' }, { status: 400 });
   const { data: nodes, error } = await query;
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  const targets = (nodes ?? []).filter((n) => !body.missing || !n.video_url);
+  // Only lessons that have a video (a starting test, for example, has none).
+  const hasVideo = (b: unknown) => Array.isArray(b) && b.some((x) => (x as { type?: string })?.type === 'video');
+  const targets = (nodes ?? []).filter((n) => hasVideo(n.blocks) && (!body.missing || !n.video_url));
   if (!targets.length) return NextResponse.json({ jobs: [], message: 'Every lesson already has a video.' });
 
   // Don't queue a lesson twice.

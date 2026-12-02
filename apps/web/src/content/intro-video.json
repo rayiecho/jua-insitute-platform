@@ -1,8 +1,8 @@
 {
-  "video": "https://hlxlbinjuoeaeaouydia.supabase.co/storage/v1/object/public/lesson-videos/site/jua-intro.mp4?v=1796139950783",
-  "captions": "https://hlxlbinjuoeaeaouydia.supabase.co/storage/v1/object/public/lesson-videos/site/jua-intro.vtt?v=1796139950783",
-  "poster": "https://hlxlbinjuoeaeaouydia.supabase.co/storage/v1/object/public/lesson-videos/site/jua-intro.jpg?v=1796139950783",
-  "seconds": 137,
+  "video": "https://hlxlbinjuoeaeaouydia.supabase.co/storage/v1/object/public/lesson-videos/site/jua-intro.mp4?v=1796213032424",
+  "captions": "https://hlxlbinjuoeaeaouydia.supabase.co/storage/v1/object/public/lesson-videos/site/jua-intro.vtt?v=1796213032424",
+  "poster": "https://hlxlbinjuoeaeaouydia.supabase.co/storage/v1/object/public/lesson-videos/site/jua-intro.jpg?v=1796213032424",
+  "seconds": 140,
   "chapters": [
     {
       "title": "Welcome",
@@ -18,31 +18,31 @@
     },
     {
       "title": "What you get",
-      "start": 40.3
+      "start": 39.5
     },
     {
       "title": "IT Fundamentals",
-      "start": 58.8
+      "start": 58
     },
     {
       "title": "Live classes",
-      "start": 73.9
+      "start": 76.4
     },
     {
       "title": "Why join",
-      "start": 83.6
+      "start": 86.1
     },
     {
       "title": "Our founder",
-      "start": 96.5
+      "start": 99
     },
     {
       "title": "Our vision",
-      "start": 110.7
+      "start": 113.3
     },
     {
       "title": "Join us",
-      "start": 123.6
+      "start": 126.3
     }
   ]
 }
