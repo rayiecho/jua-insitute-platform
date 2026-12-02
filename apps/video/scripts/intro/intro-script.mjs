@@ -22,7 +22,7 @@ export const INTRO = [
     headline: 'Learning that comes to the village',
     kind: 'hub',
     narration:
-      'So we built Jua: learning that comes to the village. Our first hub is in Ogwedhi, in Muhoroni, Kisumu County. You walk in, sit at one of our computers, and learn in short fifteen-minute sessions. It is free while we test.',
+      'So we built Jua: learning that comes to the village. Our first hub is in Ogwedhi, in Muhoroni, Kisumu County. You walk in, sit at one of our computers, and learn in short fifteen-minute sessions, at your own pace.',
   },
   {
     id: 'get',
@@ -42,9 +42,18 @@ export const INTRO = [
     id: 'course',
     chapter: 'IT Fundamentals',
     headline: 'Start with IT Fundamentals',
-    kind: 'course',
+    kind: 'path',
+    weeks: [
+      ['computer', 'Week 1', 'Meet the computer', /touching|computer/i],
+      ['folder', 'Week 2', 'Type and save your work', /typing|saving/i],
+      ['globe', 'Week 3', 'The internet, safely', /internet|search/i],
+      ['mail', 'Week 4', 'Your first emails', /email/i],
+      ['shield', 'Week 5', 'Safe and private', /phone|safe/i],
+      ['cap', 'Week 6', 'Fix it, and your certificate', /fix|problems/i],
+    ],
+    next: 'Then: Google Workspace',
     narration:
-      'Our first course is IT Fundamentals. In four weeks, you go from never touching a computer to typing, saving your work, searching the internet safely, and sending your first email. Google Workspace comes next.',
+      'Our first course is IT Fundamentals. In six weeks, you go from never touching a computer to typing and saving your work, searching the internet safely, and sending emails. You learn to keep your phone safe, and to fix problems yourself. Google Workspace comes next.',
   },
   {
     id: 'live',
@@ -72,7 +81,7 @@ export const INTRO = [
     headline: 'Meet our founder',
     kind: 'founder',
     narration:
-      'Jua was started by Regan Ayiecho. Regan grew up in the village, and today studies software engineering at the African Leadership University in Kigali. Regan saw that friends back home had the talent, but not the tools.',
+      'Jua was started by Regan Ayiecho. Regan grew up in the village, and went on to study software engineering at the African Leadership University in Kigali. Regan saw that friends back home had the talent, but not the tools.',
   },
   {
     id: 'vision',

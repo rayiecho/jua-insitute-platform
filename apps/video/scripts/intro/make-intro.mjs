@@ -29,6 +29,8 @@ for (const s of INTRO) {
     headline: s.headline,
     kind: s.kind,
     items: s.items?.map(([icon, label, re]) => [icon, label, { source: re.source, flags: re.flags }]),
+    weeks: s.weeks?.map(([icon, wk, label, re]) => [icon, wk, label, { source: re.source, flags: re.flags }]),
+    next: s.next,
     audio: `hub-audio/${n.file}`,
     words: alignToScript(n.words, s.narration),
     durationInFrames: Math.ceil((LEAD + n.duration + TAIL) * FPS),

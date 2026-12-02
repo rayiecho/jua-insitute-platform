@@ -25,10 +25,10 @@ const DRAFTS = args.has('--include-drafts');
 
 // Pictures drawn in code by the lesson page (components/lesson/diagrams.tsx).
 export const DIAGRAMS = new Set(['parts-of-a-computer', 'keyboard-main-keys', 'window-buttons', 'browser-parts', 'search-results']);
-const BLOCK_TYPES = new Set(['video', 'text', 'illustration', 'tip', 'warning', 'try', 'code', 'quiz', 'tutor', 'results']);
+const BLOCK_TYPES = new Set(['video', 'text', 'illustration', 'tip', 'warning', 'try', 'code', 'quiz', 'tutor', 'results', 'share']);
 // Google Workspace simulators (drive/docs/sheets/slides/calendar/forms) load now; until each is built,
 // the lesson shows "This practice is being built".
-const TRY_TYPES = new Set(['label-the-parts', 'mouse-practice', 'typing-trainer', 'file-explorer-sim', 'browser-sim', 'spot-the-scam', 'email-sim', 'project', 'drive-sim', 'docs-sim', 'sheets-sim', 'slides-sim', 'calendar-sim', 'forms-sim']);
+const TRY_TYPES = new Set(['label-the-parts', 'mouse-practice', 'typing-trainer', 'file-explorer-sim', 'browser-sim', 'spot-the-scam', 'email-sim', 'project', 'drive-sim', 'docs-sim', 'sheets-sim', 'slides-sim', 'calendar-sim', 'forms-sim', 'phone-security-sim', 'pc-fix-sim']);
 
 // Picture and video blocks are plain "name: value" lines whose values are free sentences
 // (they may contain colons), so they are read line by line rather than as YAML.
@@ -275,6 +275,24 @@ async function load(course) {
     await db('PATCH', `enrollments?last_viewed_node_id=in.(${ids})`, { last_viewed_node_id: null }, 'return=minimal');
     await db('PATCH', `curriculum_nodes?id=in.(${ids})`, { week_id: null, content_status: 'draft' }, 'return=minimal');
     console.log(`  week ${weekNo}: archived ${old.length} older lesson(s): ${old.map((o) => o.slug).join(', ')}`);
+  }
+
+  // `last_week: N` ends the course there: later weeks (old placeholders) are removed. Their lessons
+  // are archived like above, not deleted, so old submissions and completions are kept.
+  if (cfg.last_week) {
+    for (const week of weeks.filter((w) => w.week_number > Number(cfg.last_week))) {
+      const old = await db('GET', `curriculum_nodes?select=id,slug&week_id=eq.${week.id}`);
+      if (old.length) {
+        const ids = old.map((o) => o.id).join(',');
+        await db('PATCH', `enrollments?last_viewed_node_id=in.(${ids})`, { last_viewed_node_id: null }, 'return=minimal');
+        await db('PATCH', `curriculum_nodes?id=in.(${ids})`, { week_id: null, content_status: 'draft' }, 'return=minimal');
+      }
+      // Nothing may still point at the week: live classes and placement results lose the link.
+      await db('PATCH', `class_sessions?week_id=eq.${week.id}`, { week_id: null }, 'return=minimal');
+      await db('PATCH', `enrollment_applications?recommended_week_id=eq.${week.id}`, { recommended_week_id: null }, 'return=minimal');
+      await db('DELETE', `course_weeks?id=eq.${week.id}`, null, 'return=minimal');
+      console.log(`  week ${week.week_number} (${week.title}): removed${old.length ? `, ${old.length} placeholder lesson(s) archived` : ''}`);
+    }
   }
 }
 

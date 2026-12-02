@@ -5,6 +5,7 @@ import React from 'react';
 import { Img, interpolate, staticFile } from 'remotion';
 import { C, clamp, ease, pulse, usePop, useT, Sun, Pointer, Monitor, MouseShape, Folder, Burst } from './kit';
 import { PracticalVisual, PRACTICAL_KINDS } from './scenes';
+import { ShotVisual } from './shots';
 import { GwsScene } from './gws';
 
 const Stage = ({ children }) => (
@@ -511,6 +512,14 @@ export function Visual({ visual, D, at, onScreen }) {
       return <GwsScene visual={visual} D={D} />;
     case 'image':
       return <ImageVisual src={visual.src} />;
+    case 'shot':
+      return (
+        <div style={{ height: 420, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ position: 'relative', width: 746, height: 420, borderRadius: 24, overflow: 'hidden', background: C.cream, boxShadow: '0 24px 60px rgba(23,20,15,0.22)', border: `6px solid ${C.white}` }}>
+            <ShotVisual name={visual.name} focus={visual.focus ?? []} D={D} />
+          </div>
+        </div>
+      );
     default:
       return PRACTICAL_KINDS.includes(visual.kind) ? <PracticalVisual visual={visual} D={D} at={at} onScreen={onScreen} /> : <TextVisual />;
   }

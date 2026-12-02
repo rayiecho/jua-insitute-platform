@@ -2,7 +2,7 @@
 id: itf-w00-start
 course: it-fundamentals
 week: 0
-order: 0
+order: -1
 title: Starting test
 goal: Show us what you already know, so we can measure how much you grow.
 duration_min: 10
@@ -13,7 +13,7 @@ type: assessment
 :::text
 Welcome to Jua Institute! Before your first lesson, answer these 10 short questions.
 
-It is fine if you do not know the answers. This is not an exam. It helps us see how much you learn in the next 4 weeks.
+It is fine if you do not know the answers. This is not an exam. It helps us see how much you learn in this course. After the test, you will meet your course in a short welcome video.
 :::
 
 :::tip

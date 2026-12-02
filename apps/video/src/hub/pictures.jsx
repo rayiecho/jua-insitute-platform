@@ -5,6 +5,7 @@ import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import { C, Pointer } from './kit';
 import { AppIcon, F, Item, Label, Screen, Taskbar, Win, BLUE } from './ui';
+import { SHOTS, ShotPicture } from './shots';
 
 function Num({ x, y, n }) {
   return (
@@ -241,6 +242,7 @@ export const PICTURES = {
 };
 
 export function HubPicture({ name }) {
+  if (SHOTS[name]) return <ShotPicture name={name} />;
   const P = PICTURES[name];
   return P ? <P /> : <AbsoluteFill style={{ background: C.cream }} />;
 }

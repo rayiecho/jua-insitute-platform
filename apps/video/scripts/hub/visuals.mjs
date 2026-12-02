@@ -117,8 +117,25 @@ function practical(scene, low, img, lessonDir) {
   return null;
 }
 
+/** The first practice block's task checks, e.g. ["frozen_app_closed", …]. */
+function practiceChecks(lessonDir) {
+  try {
+    const block = fs.readFileSync(path.join(lessonDir, 'lesson.md'), 'utf8').split(':::try')[1]?.split(/\n:::/)[0] ?? '';
+    return [...block.matchAll(/check:\s*(\w+)/g)].map((m) => m[1]);
+  } catch {
+    return [];
+  }
+}
+
 function practiceFor(lessonDir, low) {
   const { sim, mode } = lessonPractice(lessonDir);
+  // Weeks 5 and 6: the "Your turn" scene shows the drawn screen of the first task.
+  if (sim === 'phone-security-sim') return { kind: 'shot', name: practiceChecks(lessonDir).some((c) => /last_seen|profile_photo|groups/.test(c)) ? 'whatsapp-privacy' : 'phone-screen-lock', focus: [] };
+  if (sim === 'pc-fix-sim') {
+    const first = practiceChecks(lessonDir)[0] ?? '';
+    const name = { updates_installed: 'windows-update', usb_scanned: 'scan-flash-disk', fake_popup_closed: 'fake-virus-warning', frozen_app_closed: 'task-manager', internet_fixed: 'quick-settings', sound_fixed: 'quick-settings', backup_copied: 'copy-to-flash', usb_ejected: 'eject-safely' }[first] ?? 'task-manager';
+    return { kind: 'shot', name, focus: [] };
+  }
   if (sim === 'spot-the-scam') return { kind: 'phone', param: 'practice' };
   if (sim === 'file-explorer-sim') return mode === 'desktop' || /apps|hide|close/.test(low) ? { kind: 'desktop', param: 'switch' } : { kind: 'files', param: 'move' };
   if (sim === 'browser-sim') return { kind: 'browser', param: /search|choose/.test(low) ? 'search' : 'open' };
@@ -161,6 +178,11 @@ export function resolveVisual(scene, index, total, lessonDir, lessonData = null)
   if (index === total - 1 && /your turn|preview of the/i.test(low) && SIM_APP[lessonData?.sim]) return { kind: 'gws', app: SIM_APP[lessonData.sim], text: '', data: lessonData?.start ?? {}, practice: true };
 
   if (scene.visual) {
+    // "shot:task-manager:1,2": a drawn screen whose numbered parts appear as the narrator speaks.
+    if (/^shot:/.test(scene.visual)) {
+      const [, name, focus = ''] = scene.visual.split(':').map((s) => s.trim());
+      return { kind: 'shot', name, focus: focus.split(',').filter((x) => x !== '').map(Number) };
+    }
     const [kind, param = ''] = scene.visual.split(':').map((s) => s.trim());
     return { kind, param };
   }

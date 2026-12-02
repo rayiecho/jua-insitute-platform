@@ -80,7 +80,7 @@ function Chapter({ n, total, label, dark }) {
 // ---------------------------------------------------------------- pictures
 const Center = ({ children, top = 190 }) => <div style={{ position: 'absolute', top, left: 0, right: 0, height: 400, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{children}</div>;
 
-function OpenScene() {
+function OpenScene({ title = 'Jua Institute', tagline = 'Learning that reaches every village.', welcome = false }) {
   const t = useT();
   const rise = interpolate(t, [0, 2.4], [300, 0], { ...clamp, easing: (x) => 1 - Math.pow(1 - x, 3) });
   const word = usePop(1.2, 15);
@@ -91,8 +91,9 @@ function OpenScene() {
         <Sun size={600} />
       </div>
       <div style={{ position: 'absolute', top: 110, left: 0, right: 0, textAlign: 'center' }}>
-        <div style={{ opacity: word, transform: `scale(${0.92 + word * 0.08})`, fontFamily: 'Fraunces', fontWeight: 700, fontSize: 104, color: C.white }}>Jua Institute</div>
-        <div style={{ opacity: tag, fontFamily: F, fontSize: 30, color: C.gold, marginTop: 6 }}>Learning that reaches every village.</div>
+        {welcome && <div style={{ opacity: word, fontFamily: F, fontSize: 26, fontWeight: 700, letterSpacing: 4, textTransform: 'uppercase', color: C.gold, marginBottom: 8 }}>Welcome to</div>}
+        <div style={{ opacity: word, transform: `scale(${0.92 + word * 0.08})`, fontFamily: 'Fraunces', fontWeight: 700, fontSize: title.length > 16 ? 86 : 104, color: C.white }}>{title}</div>
+        <div style={{ opacity: tag, fontFamily: F, fontSize: 30, color: welcome ? C.white : C.gold, marginTop: 6 }}>{tagline}</div>
       </div>
     </AbsoluteFill>
   );
@@ -132,7 +133,7 @@ function HubScene({ at }) {
     ['Ogwedhi, Muhoroni, Kisumu County', /ogwedhi/i],
     ['15-minute sessions', /fifteen|sessions/i],
     ['Our computers, close to home', /computers/i],
-    ['Free while we test', /free/i],
+    ['Learn at your own pace', /pace|sessions/i],
   ];
   return (
     <Center top={180}>
@@ -170,6 +171,14 @@ function PlayIcon() {
     </svg>
   );
 }
+function LiveIcon() {
+  return (
+    <svg width={80} height={80} viewBox="0 0 60 60">
+      <circle cx="30" cy="30" r="7" fill={C.ink} />
+      <path d="M19 19 a15 15 0 0 0 0 22 M41 19 a15 15 0 0 1 0 22 M12 12 a25 25 0 0 0 0 36 M48 12 a25 25 0 0 1 0 36" stroke={C.ink} strokeWidth="4" strokeLinecap="round" fill="none" />
+    </svg>
+  );
+}
 function CardsScene({ items, at, D }) {
   const t = useT();
   return (
@@ -181,7 +190,7 @@ function CardsScene({ items, at, D }) {
           return (
             <div key={label} style={{ width: 250, height: 280, opacity: 0.2 + 0.8 * v, transform: `translateY(${(1 - v) * 26}px) scale(${0.94 + 0.06 * v})`, background: v > 0.6 ? C.white : 'rgba(255,255,255,0.6)', border: `5px solid ${v > 0.6 ? C.gold : C.line}`, borderRadius: 30, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22, padding: 20 }}>
               <div style={{ width: 120, height: 120, borderRadius: 60, background: v > 0.6 ? C.gold : C.line, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                {icon === 'grow' ? <GrowIcon /> : icon === 'play' ? <PlayIcon /> : <IdeaIcon kind={icon} s={80} />}
+                {icon === 'grow' ? <GrowIcon /> : icon === 'play' ? <PlayIcon /> : icon === 'live' ? <LiveIcon /> : <IdeaIcon kind={icon} s={80} />}
               </div>
               <div style={{ fontFamily: F, fontSize: 27, fontWeight: 800, color: C.ink, textAlign: 'center', lineHeight: 1.15 }}>{label}</div>
             </div>
@@ -192,36 +201,80 @@ function CardsScene({ items, at, D }) {
   );
 }
 
-function CourseScene({ at, D }) {
+/** The course, week by week: each week lights up as the narrator reaches it. */
+function CourseScene({ weeks, next: nextLabel, at, D }) {
   const t = useT();
-  const weeks = [
-    ['computer', 'Week 1', 'Meet the computer', /touching|computer/i],
-    ['keyboard', 'Week 2', 'Type and save your work', /typing|saving/i],
-    ['globe', 'Week 3', 'Search the internet safely', /internet|search/i],
-    ['mail', 'Week 4', 'Send your first email', /email/i],
-  ];
-  const next = interpolate(t, [at(/workspace|next/i, D * 0.8) - 0.2, at(/workspace|next/i, D * 0.8) + 0.4], [0, 1], clamp);
+  const n = weeks.length;
+  const wide = n <= 4;
+  const rows = wide ? [weeks] : [weeks.slice(0, Math.ceil(n / 2)), weeks.slice(Math.ceil(n / 2))];
+  const tNext = at(/workspace|next/i, D * 0.85);
+  const next = nextLabel ? interpolate(t, [tNext - 0.2, tNext + 0.4], [0, 1], clamp) : 0;
+  let k = 0;
   return (
-    <Center>
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 26 }}>
-        <div style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
-          {weeks.map(([icon, wk, title, re], i) => {
-            const v = interpolate(t, [at(re, 1 + i) - 0.2, at(re, 1 + i) + 0.3], [0, 1], clamp);
-            return (
-              <React.Fragment key={wk}>
-                <div style={{ width: 230, opacity: 0.25 + 0.75 * v, background: C.white, border: `4px solid ${v > 0.6 ? C.gold : C.line}`, borderRadius: 26, padding: '22px 16px', textAlign: 'center', transform: `translateY(${(1 - v) * 20}px)` }}>
-                  <div style={{ display: 'flex', justifyContent: 'center' }}>
-                    <IdeaIcon kind={icon} s={70} />
+    <Center top={wide ? 190 : 160}>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: wide ? 26 : 16 }}>
+        {rows.map((row, r) => (
+          <div key={r} style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+            {row.map(([icon, wk, title, re]) => {
+              const i = k++;
+              const when = at(re, 1 + i * ((D * 0.8) / n));
+              const v = interpolate(t, [when - 0.2, when + 0.3], [0, 1], clamp);
+              return (
+                <div
+                  key={wk}
+                  style={{ width: wide ? 230 : 300, opacity: 0.25 + 0.75 * v, background: C.white, border: `4px solid ${v > 0.6 ? C.gold : C.line}`, borderRadius: 24, padding: wide ? '22px 16px' : '14px 16px', textAlign: wide ? 'center' : 'left', display: wide ? 'block' : 'flex', gap: 14, alignItems: 'center', transform: `translateY(${(1 - v) * 20}px)` }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
+                    <IdeaIcon kind={icon} s={wide ? 70 : 54} />
                   </div>
-                  <div style={{ fontFamily: F, fontSize: 18, fontWeight: 800, color: C.amber, letterSpacing: 2, textTransform: 'uppercase', marginTop: 10 }}>{wk}</div>
-                  <div style={{ fontFamily: F, fontSize: 24, fontWeight: 700, color: C.ink, marginTop: 6, lineHeight: 1.15 }}>{title}</div>
+                  <div>
+                    <div style={{ fontFamily: F, fontSize: wide ? 18 : 15, fontWeight: 800, color: C.amber, letterSpacing: 2, textTransform: 'uppercase', marginTop: wide ? 10 : 0 }}>{wk}</div>
+                    <div style={{ fontFamily: F, fontSize: wide ? 24 : 21, fontWeight: 700, color: C.ink, marginTop: 4, lineHeight: 1.15 }}>{title}</div>
+                  </div>
                 </div>
-                {i < 3 && <div style={{ fontSize: 40, color: C.amber, fontWeight: 800, opacity: v }}>→</div>}
-              </React.Fragment>
+              );
+            })}
+          </div>
+        ))}
+        {nextLabel && <div style={{ opacity: next, background: C.ink, color: C.gold, borderRadius: 999, padding: '12px 26px', fontFamily: F, fontSize: 24, fontWeight: 700 }}>{nextLabel}</div>}
+      </div>
+    </Center>
+  );
+}
+
+/** "Learning is better together": the invitation goes out from a phone and reaches three people. */
+function ShareScene({ message, at, D }) {
+  const t = useT();
+  const tSend = at(/tell|share|send/i, D * 0.45);
+  const sent = interpolate(t, [tSend - 0.2, tSend + 0.5], [0, 1], clamp);
+  return (
+    <Center top={175}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 70 }}>
+        <div style={{ width: 300, height: 400, background: C.ink, borderRadius: 40, padding: 12, boxShadow: '0 24px 60px rgba(23,20,15,0.25)' }}>
+          <div style={{ width: '100%', height: '100%', background: '#efeae2', borderRadius: 30, overflow: 'hidden', fontFamily: F }}>
+            <div style={{ background: '#075e54', color: C.white, padding: '16px 18px', fontSize: 20, fontWeight: 700 }}>Share Jua</div>
+            <div style={{ padding: 16, display: 'flex', justifyContent: 'flex-end' }}>
+              <div style={{ opacity: 0.3 + 0.7 * sent, transform: `translateY(${(1 - sent) * 16}px)`, background: '#d9fdd3', borderRadius: '16px 16px 4px 16px', padding: '12px 14px', fontSize: 20, lineHeight: 1.3, color: C.ink, maxWidth: 240 }}>
+                {message}
+                <div style={{ textAlign: 'right', fontSize: 14, color: '#53bdeb', marginTop: 6, opacity: sent }}>✓✓</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+          {['A friend', 'A neighbour', 'A colleague'].map((label, i) => {
+            const v = interpolate(t, [tSend + 0.5 + i * 0.45, tSend + 0.9 + i * 0.45], [0, 1], clamp);
+            return (
+              <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 18, opacity: 0.25 + 0.75 * v, transform: `translateX(${(1 - v) * -30}px)` }}>
+                <div style={{ width: 84, height: 84, borderRadius: 42, background: v > 0.6 ? C.gold : C.line, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <IdeaIcon kind="user" s={56} />
+                </div>
+                <div style={{ fontFamily: F, fontSize: 30, fontWeight: 800, color: C.ink, width: 220 }}>{label}</div>
+                <div style={{ fontFamily: F, fontSize: 26, color: C.amber, fontWeight: 800, opacity: v }}>✓ invited</div>
+              </div>
             );
           })}
         </div>
-        <div style={{ opacity: next, background: C.ink, color: C.gold, borderRadius: 999, padding: '12px 26px', fontFamily: F, fontSize: 24, fontWeight: 700 }}>Coming next: Google Workspace</div>
       </div>
     </Center>
   );
@@ -256,7 +309,7 @@ function FounderScene({ at, D }) {
   const v = usePop(0.3);
   const facts = [
     ['Grew up in the village', /grew/i],
-    ['Software engineering student, ALU Kigali', /software|kigali/i],
+    ['Software engineering, ALU Kigali', /software|kigali/i],
     ['Saw the talent, and the missing tools', /talent|tools/i],
   ];
   return (
@@ -304,14 +357,14 @@ function VisionScene({ at }) {
           <div style={{ fontFamily: 'Fraunces', fontWeight: 700, fontSize: 110, color: C.ink, lineHeight: 1 }}>{n.toLocaleString('en-US')}</div>
           <div style={{ fontSize: 28, fontWeight: 700, color: C.ink, marginTop: 6 }}>underserved villages</div>
           <div style={{ fontSize: 28, color: C.amber, fontWeight: 800, marginTop: 4, opacity: k > 0.95 ? 1 : 0.2 }}>across Africa by 2040</div>
-          <div style={{ fontSize: 20, color: C.ink, opacity: 0.6, marginTop: 14 }}>Today: 1 hub, in Ogwedhi</div>
+          <div style={{ fontSize: 20, color: C.ink, opacity: 0.6, marginTop: 14 }}>Starting in Ogwedhi, Kisumu County</div>
         </div>
       </div>
     </Center>
   );
 }
 
-function CtaScene() {
+function CtaScene({ headline = 'Start learning today', button = 'juainstitute.tech' }) {
   const a = usePop(0.4);
   const b = usePop(1.4);
   const t = useT();
@@ -321,8 +374,8 @@ function CtaScene() {
         <Sun size={720} />
       </div>
       <div style={{ position: 'absolute', top: 120, left: 0, right: 0, textAlign: 'center' }}>
-        <div style={{ opacity: a, fontFamily: 'Fraunces', fontWeight: 700, fontSize: 80, color: C.white }}>Start learning today</div>
-        <div style={{ opacity: b, transform: `scale(${1 + 0.02 * Math.sin(t * 3)})`, display: 'inline-block', marginTop: 26, background: C.gold, color: C.ink, borderRadius: 999, padding: '18px 40px', fontFamily: F, fontSize: 40, fontWeight: 800 }}>juainstitute.tech</div>
+        <div style={{ opacity: a, fontFamily: 'Fraunces', fontWeight: 700, fontSize: 80, color: C.white }}>{headline}</div>
+        <div style={{ opacity: b, transform: `scale(${1 + 0.02 * Math.sin(t * 3)})`, display: 'inline-block', marginTop: 26, background: C.gold, color: C.ink, borderRadius: 999, padding: '18px 40px', fontFamily: F, fontSize: button.length > 24 ? 32 : 40, fontWeight: 800 }}>{button}</div>
       </div>
     </AbsoluteFill>
   );
@@ -342,7 +395,13 @@ function Scene({ scene, n, total }) {
   let body;
   switch (scene.kind) {
     case 'open':
-      body = <OpenScene />;
+      body = <OpenScene title={scene.title ?? undefined} tagline={scene.onScreen || undefined} welcome={Boolean(scene.title)} />;
+      break;
+    case 'path':
+      body = <CourseScene weeks={scene.weeks.map(([i, w, l, re]) => [i, w, l, new RegExp(re.source, re.flags)])} next={scene.next} at={at} D={D} />;
+      break;
+    case 'share':
+      body = <ShareScene message={scene.onScreen} at={at} D={D} />;
       break;
     case 'problem':
       body = <ProblemScene at={at} />;
@@ -352,9 +411,6 @@ function Scene({ scene, n, total }) {
       break;
     case 'cards':
       body = <CardsScene items={scene.items.map(([i, l, re]) => [i, l, new RegExp(re.source, re.flags)])} at={at} D={D} />;
-      break;
-    case 'course':
-      body = <CourseScene at={at} D={D} />;
       break;
     case 'live':
       body = <LiveScene />;
@@ -366,7 +422,7 @@ function Scene({ scene, n, total }) {
       body = <VisionScene at={at} />;
       break;
     default:
-      body = <CtaScene />;
+      body = scene.title ? <CtaScene headline={scene.headline} button={scene.onScreen} /> : <CtaScene />;
   }
   return (
     <AbsoluteFill style={{ opacity, background: dark ? C.ink : C.cream, overflow: 'hidden' }}>

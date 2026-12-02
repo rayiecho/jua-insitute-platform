@@ -1,10 +1,12 @@
 # How the IT Fundamentals hub lessons load into the app (scripts/load-content.mjs).
-# They replace the first weeks of the existing course "IT Fundamentals to IT Professional".
+# Six weeks, from a first click to confident use, ending with the final project, test and certificate.
 target_course: it-program
 slug_prefix: itf
+# Weeks after the last one here are removed from the course (the old placeholder weeks).
+last_week: 6
 weeks:
   0:
-    into_week: 1          # the starting test opens week 1
+    into_week: 1          # the starting test and the welcome open week 1
   1:
     title: Meet the computer
     summary: The parts of a computer, turning it on and off safely, and first steps with the mouse and keyboard.
@@ -17,3 +19,9 @@ weeks:
   4:
     title: Communicating
     summary: Your own email address, writing and sending emails, and the week 4 check-up test.
+  5:
+    title: Safe and private
+    summary: Locking your phone and accounts, keeping viruses out, and protecting your privacy online.
+  6:
+    title: Fix it yourself
+    summary: Fixing common problems, backups and caring for your computer, then your final project, final test and certificate.

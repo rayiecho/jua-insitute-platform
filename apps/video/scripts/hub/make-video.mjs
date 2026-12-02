@@ -72,8 +72,14 @@ const COURSE_LABEL = { 'it-fundamentals': 'IT Fundamentals', 'google-workspace':
 export async function makeVideo(arg, { outDir = path.join(ROOT, 'out', 'hub'), log = console.log } = {}) {
   const dir = findLessonDir(arg);
   const lesson = frontmatter(path.join(dir, 'lesson.md'));
-  const { scenes: raw } = parseVideoScript(path.join(dir, 'video-script.md'));
   const id = lesson.id ?? path.basename(dir);
+  // A course welcome (after the starting test) is made in the style of the Jua intro video.
+  if (lesson.video === 'welcome') {
+    log(`Welcome video ${id}: ${lesson.title}`);
+    const { makeWelcome } = await import('./make-welcome.mjs');
+    return makeWelcome(dir, id, { outDir, log });
+  }
+  const { scenes: raw } = parseVideoScript(path.join(dir, 'video-script.md'));
   log(`Lesson ${id}: ${lesson.title} (${raw.length} scenes)`);
 
   const key = getEnvVar('DEEPGRAM_API_KEY', path.join(ROOT, '..', 'agent', '.env.local'));

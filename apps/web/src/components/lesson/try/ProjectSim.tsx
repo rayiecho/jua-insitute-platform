@@ -4,8 +4,10 @@ import { useRef, useState } from 'react';
 import { PracticeFrame, TaskList, Toast } from './shared';
 import { Compose } from './EmailSim';
 import { savePractice } from './TypingTrainer';
+import { PcFix, type PcTask } from './PcFixSim';
+import { PhoneSecurity, type PhoneTask } from './PhoneSecuritySim';
 
-type Step = { id: string; text: string; check?: string; must_include?: string[] };
+type Step = { id: string; text: string; check?: string; must_include?: string[]; tasks?: (PcTask & PhoneTask)[] };
 
 const field = 'w-full rounded-lg border-2 border-border bg-white px-3 py-2 text-ink outline-none focus:border-gold';
 const sentences = (t: string) => t.split(/[.!?]+/).map((s) => s.trim()).filter((s) => s.split(/\s+/).length >= 3);
@@ -21,7 +23,7 @@ function resultsFor(q: string) {
   ];
 }
 
-export function ProjectSim({ instructions, steps = [], success, nodeId }: { instructions?: string; steps?: Step[]; success?: string; nodeId?: string }) {
+export function ProjectSim({ title = 'Your week 4 project', instructions, steps = [], success, nodeId }: { title?: string; instructions?: string; steps?: Step[]; success?: string; nodeId?: string }) {
   const [done, setDone] = useState(0);
   const [folder, setFolder] = useState('');
   const [folderMade, setFolderMade] = useState<string | null>(null);
@@ -35,13 +37,19 @@ export function ProjectSim({ instructions, steps = [], success, nodeId }: { inst
   const step = steps[done];
   const finished = done >= steps.length;
   const next = (text = 'Done! Next step.') => {
-    setDone((d) => d + 1);
+    const d = done + 1;
+    setDone(d);
     setMsg({ text, tone: 'good' });
+    // Saved for the results: how many project steps were completed.
+    if (steps.some((s) => s.id === 'secure' || s.id === 'fix' || s.id === 'backup')) savePractice(nodeId, 'project', { done: d, total: steps.length });
   };
+  // "Save the note in your new folder as About me." → About me
+  const saveName = (steps.find((s) => s.id === 'save')?.text.match(/\bas ([^.]+?)\.?$/)?.[1] ?? 'About me').trim();
+  const folderOf = (t: string) => t.match(/called ([^,.]+)/)?.[1]?.trim();
   const emailTo = step?.text.match(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i)?.[0] ?? 'info@juainstitute.tech';
 
   return (
-    <PracticeFrame title="Your week 4 project" instructions={instructions} done={finished}>
+    <PracticeFrame title={title} instructions={instructions} done={finished}>
       <TaskList tasks={steps} doneCount={done} />
       <div className="mt-5">
         {step?.id === 'folder' && (
@@ -54,6 +62,8 @@ export function ProjectSim({ instructions, steps = [], success, nodeId }: { inst
                 className="shrink-0 rounded-lg bg-gold px-4 font-semibold text-ink"
                 onClick={() => {
                   const name = folder.trim();
+                  const want = folderOf(step.text);
+                  if (want && name.toLowerCase() !== want.toLowerCase()) return setMsg({ text: `Name the folder exactly: ${want}`, tone: 'bad' });
                   if (name.length < 3 || /^new folder/i.test(name)) return setMsg({ text: 'Give the folder a real name, with your name in it.', tone: 'bad' });
                   setFolderMade(name);
                   next(`Folder “${name}” created in Documents.`);
@@ -84,7 +94,7 @@ export function ProjectSim({ instructions, steps = [], success, nodeId }: { inst
                 type="button"
                 className="rounded-lg bg-gold px-4 py-1.5 text-sm font-semibold text-ink"
                 onClick={() => {
-                  if (sentences(note).length < 3) return setMsg({ text: 'Write 3 sentences: your name, your village, and one thing you want to do with computers. End each with a full stop.', tone: 'bad' });
+                  if (sentences(note).length < 3) return setMsg({ text: `${step.text.replace(/^Open Notepad and type /, 'Write ')} End each sentence with a full stop.`, tone: 'bad' });
                   const minutes = Math.max(((Date.now() - (typingStart.current ?? Date.now())) / 60000), 1 / 60);
                   savePractice(nodeId, 'typing-trainer', { wpm: Math.round(note.length / 5 / minutes) });
                   next('Great writing! Now save it.');
@@ -120,8 +130,8 @@ export function ProjectSim({ instructions, steps = [], success, nodeId }: { inst
                   className="mt-3 rounded-lg bg-gold px-6 py-2 font-semibold text-ink"
                   onClick={() => {
                     if (!saveIn.includes('›')) return setMsg({ text: `Save it inside your new folder: click “Documents › ${folderMade}” on the left.`, tone: 'bad' });
-                    if (fileName.trim().replace(/\.txt$/i, '').toLowerCase() !== 'about me') return setMsg({ text: 'Name the file: About me', tone: 'bad' });
-                    next('Saved as “About me” in your folder.');
+                    if (fileName.trim().replace(/\.txt$/i, '').toLowerCase() !== saveName.toLowerCase()) return setMsg({ text: `Name the file: ${saveName}`, tone: 'bad' });
+                    next(`Saved as “${saveName}” in your folder.`);
                   }}
                 >
                   Save
@@ -174,6 +184,11 @@ export function ProjectSim({ instructions, steps = [], success, nodeId }: { inst
             onSent={() => next('Email sent!')}
           />
         )}
+
+        {step && (step.id === 'backup' || step.id === 'fix') && (
+          <PcFix key={step.id} tasks={step.tasks ?? []} folder={folderMade ?? 'Jua Work'} onAllDone={() => next(step.id === 'backup' ? 'Your work has a second copy, and the flash disk is safely removed.' : 'Fixed, all by yourself!')} />
+        )}
+        {step?.id === 'secure' && <PhoneSecurity key={step.id} tasks={step.tasks ?? []} onAllDone={() => next('Your phone is locked and safe.')} />}
 
         {finished && <Toast text={success ?? 'Project complete!'} tone="good" />}
         {!finished && msg && <Toast text={msg.text} tone={msg.tone} />}

@@ -117,6 +117,8 @@ prompt: "Warm flat illustration, rural Kenyan setting, soft gold (#E8A93C), burn
 
 :::results
 compare_with: "gws-w00-start"
+capstone: "gws-w11-l31"
+checkup_with: "gws-w04-l12"
 show: ["Starting test score (out of 8) and final score on the same 8 questions", "Week 4 check-up score on the same 8 questions", "New questions score (out of 8)", "Capstone steps completed (out of 7)"]
 message_template: "You went from {start_score}/8 at the start to {final_score}/8 today, and completed {capstone_steps}/7 capstone steps. You can now use Google Workspace for work, school and your community. Congratulations!"
 store: ["start_score", "checkup_score", "final_score", "new_score", "capstone_steps"]

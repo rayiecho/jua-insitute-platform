@@ -9,6 +9,8 @@ import { BrowserSim } from './try/BrowserSim';
 import { SpotTheScam } from './try/SpotTheScam';
 import { EmailSim } from './try/EmailSim';
 import { ProjectSim } from './try/ProjectSim';
+import { PhoneSecuritySim } from './try/PhoneSecuritySim';
+import { PcFixSim } from './try/PcFixSim';
 import { PracticeFrame } from './try/shared';
 import { WorkspaceSim } from './try/workspace/WorkspaceSim';
 
@@ -35,11 +37,15 @@ export function TryBlock({ block, nodeId }: { block: Extract<Block, { type: 'try
     case 'browser-sim':
       return <BrowserSim instructions={b.instructions} start={b.start} tasks={b.tasks} pages={b.pages} searches={b.searches} />;
     case 'spot-the-scam':
-      return <SpotTheScam instructions={b.instructions} messages={b.messages} />;
+      return <SpotTheScam instructions={b.instructions} messages={b.messages} labels={b.labels} />;
+    case 'phone-security-sim':
+      return <PhoneSecuritySim instructions={b.instructions} tasks={b.tasks} success={b.success} />;
+    case 'pc-fix-sim':
+      return <PcFixSim instructions={b.instructions} tasks={b.tasks} folder={b.folder} success={b.success} />;
     case 'email-sim':
       return <EmailSim {...b} />;
     case 'project':
-      return <ProjectSim instructions={b.instructions} steps={b.steps} success={b.success} nodeId={nodeId} />;
+      return <ProjectSim title={b.title} instructions={b.instructions} steps={b.steps} success={b.success} nodeId={nodeId} />;
     default:
       return (
         <PracticeFrame title="Practice" instructions={b.instructions}>

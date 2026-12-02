@@ -1,61 +1,20 @@
-import { createAdminClient } from '@/lib/supabase/admin';
-
-type Answer = { q: string; correct: boolean | null };
+import Link from 'next/link';
+import { computeResults, requirementText, type ResultsConfig } from '@/lib/learn/results';
 
 /**
- * Week 4 check-up results: the same scored questions as the starting test, compared,
- * plus the new questions and typing speed then and now. Read from saved attempts
- * (lesson_quiz_attempts) and practice results (practice_results).
+ * Check-up and final test results: the starting test's questions compared, the new questions,
+ * typing speed or project steps, and (on a final) the course certificate when it is earned.
  */
-export async function ResultsBlock({ nodeId, userId, compareWith, messageTemplate }: { nodeId: string; userId: string | null; compareWith: string; messageTemplate?: string }) {
+export async function ResultsBlock({ nodeId, userId, config }: { nodeId: string; userId: string | null; config: ResultsConfig }) {
   if (!userId) return null;
-  const admin = createAdminClient();
-  const [{ data: start }, { data: typingNode }] = await Promise.all([
-    admin.from('curriculum_nodes').select('id').eq('external_id', compareWith).maybeSingle(),
-    admin.from('curriculum_nodes').select('id').eq('external_id', 'itf-w01-l03').maybeSingle(),
-  ]);
-  const [{ data: startAttempts }, { data: nowAttempts }, { data: typing }] = await Promise.all([
-    start ? admin.from('lesson_quiz_attempts').select('answers, created_at').eq('user_id', userId).eq('node_id', start.id).order('created_at', { ascending: true }).limit(1) : Promise.resolve({ data: [] }),
-    admin.from('lesson_quiz_attempts').select('answers, created_at').eq('user_id', userId).eq('node_id', nodeId).order('created_at', { ascending: false }).limit(1),
-    admin.from('practice_results').select('node_id, data, created_at').eq('user_id', userId).eq('sim', 'typing-trainer').order('created_at', { ascending: true }),
-  ]);
-
-  const now = (nowAttempts?.[0]?.answers ?? null) as Answer[] | null;
-  if (!now) {
+  const r = await computeResults(nodeId, userId, config);
+  if (!r) {
     return (
       <section className="not-prose my-10 rounded-[2rem] border border-dashed border-border bg-card p-6 text-center text-ink/70">
-        Finish the check-up questions above to see how much you have grown since your starting test.
+        Finish the questions above to see how much you have grown since your starting test.
       </section>
     );
   }
-  const before = (startAttempts?.[0]?.answers ?? []) as Answer[];
-  const startQs = new Set(before.filter((a) => a.correct !== null).map((a) => a.q));
-  const scored = now.filter((a) => a.correct !== null);
-  const repeated = scored.filter((a) => startQs.has(a.q));
-  const fresh = scored.filter((a) => !startQs.has(a.q));
-  const startScore = before.filter((a) => a.correct).length;
-  const checkScore = repeated.filter((a) => a.correct).length;
-  const newScore = fresh.filter((a) => a.correct).length;
-  const outOf = repeated.length || startQs.size;
-
-  const typingRows = (typing ?? []) as { node_id: string; data: { wpm?: number } }[];
-  const firstWeek = typingRows.find((r) => r.node_id === typingNode?.id)?.data.wpm ?? typingRows[0]?.data.wpm ?? null;
-  const latest = typingRows.at(-1)?.data.wpm ?? null;
-  const hasStart = before.length > 0;
-
-  const fill = (t: string) =>
-    t
-      .replace('{start_score}', String(startScore))
-      .replace('{checkup_score}', String(checkScore))
-      .replace('{wpm_start}', String(firstWeek ?? '?'))
-      .replace('{wpm_now}', String(latest ?? '?'))
-      .replace(/\/8/g, `/${outOf}`);
-  const message =
-    hasStart && firstWeek != null && latest != null && messageTemplate
-      ? fill(messageTemplate)
-      : hasStart
-        ? `In 4 weeks you went from ${startScore}/${outOf} to ${checkScore}/${outOf}. Well done!`
-        : `You scored ${checkScore + newScore}/${scored.length}. Well done!`;
 
   const card = (label: string, value: string, sub?: string) => (
     <div className="rounded-2xl bg-white p-4 text-center">
@@ -64,16 +23,47 @@ export async function ResultsBlock({ nodeId, userId, compareWith, messageTemplat
       {sub && <p className="text-xs text-ink/55">{sub}</p>}
     </div>
   );
+  const third = r.showTyping
+    ? card('Typing speed', r.wpmStart != null && r.wpmNow != null ? `${r.wpmStart} → ${r.wpmNow}` : r.wpmNow != null ? String(r.wpmNow) : '—', 'words per minute')
+    : r.stepsTotal != null || r.steps != null
+      ? card('Project', `${r.steps ?? 0}/${r.stepsTotal ?? '?'}`, 'steps completed')
+      : r.checkupScore != null
+        ? card('Check-up', `${r.checkupScore}/${r.outOf}`, 'mid-course check-up')
+        : null;
+  const cert = r.certificate;
 
   return (
     <section className="not-prose my-10 rounded-[2rem] bg-gradient-to-br from-gold/25 to-card p-6 sm:p-8">
       <p className="text-xs font-bold uppercase tracking-[0.14em] text-tan">Your results</p>
-      <p className="mt-2 font-serif text-2xl font-semibold leading-snug text-ink">{message}</p>
-      <div className="mt-6 grid gap-3 sm:grid-cols-3">
-        {card('Same questions', hasStart ? `${startScore} → ${checkScore}` : `${checkScore}/${outOf}`, hasStart ? `starting test → today, out of ${outOf}` : 'no starting test found')}
-        {card('New questions', `${newScore}/${fresh.length}`, 'weeks 2 to 4')}
-        {card('Typing speed', firstWeek != null && latest != null ? `${firstWeek} → ${latest}` : latest != null ? String(latest) : '—', 'words per minute')}
+      <p className="mt-2 font-serif text-2xl font-semibold leading-snug text-ink">{r.message}</p>
+      <div className={`mt-6 grid gap-3 ${third ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+        {card('Same questions', r.hasStart ? `${r.startScore} → ${r.sameScore}` : `${r.sameScore}/${r.outOf}`, r.hasStart ? `starting test → today, out of ${r.outOf}` : 'no starting test found')}
+        {card('New questions', `${r.newScore}/${r.newOutOf}`, 'what you learned in this course')}
+        {third}
       </div>
+
+      {cert && cert.earned && (
+        <div className="mt-6 flex flex-col items-start gap-4 rounded-2xl bg-ink p-5 text-white sm:flex-row sm:items-center">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gold text-2xl text-ink" aria-hidden>
+            ★
+          </div>
+          <div className="flex-1">
+            <p className="font-serif text-xl font-semibold">You earned your certificate in {cert.title}!</p>
+            <p className="mt-1 text-sm text-white/70">Open it to print it, save it, or share it with your family, friends and future employers.</p>
+          </div>
+          <Link href={`/certificate/${r.attemptId}`} className="rounded-full bg-gold px-5 py-2.5 font-semibold text-ink hover:bg-white">
+            Open my certificate
+          </Link>
+        </div>
+      )}
+      {cert && !cert.earned && (
+        <div className="mt-6 rounded-2xl border border-border bg-white p-5">
+          <p className="font-semibold text-ink">Your certificate is close.</p>
+          <p className="mt-1 text-ink/70">
+            To earn the {cert.title} certificate you need {requirementText(cert.requires, r.outOf)}. Look again at the lessons you found hard, ask the tutor, and then try again. You can take this as many times as you need.
+          </p>
+        </div>
+      )}
     </section>
   );
 }

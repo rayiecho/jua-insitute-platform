@@ -9,6 +9,7 @@ import { Diagram } from './diagrams';
 import { VideoBlock } from './VideoBlock';
 import { LessonQuiz } from './LessonQuiz';
 import { TryBlock } from './TryBlock';
+import { ShareBlock } from './ShareBlock';
 import { ResultsBlock } from './ResultsBlock';
 
 function Md({ text, glossary }: { text: string; glossary: GlossaryEntry[] }) {
@@ -60,6 +61,9 @@ function Picture({ block, staff }: { block: Extract<Block, { type: 'illustration
     body = <img src={block.url} alt={block.alt} loading="lazy" decoding="async" className="h-auto w-full" />;
   } else if (block.diagram) {
     body = <Diagram name={block.diagram} className="h-auto w-full" />;
+  } else if (!staff) {
+    // Learners never see an empty picture box: the lesson reads fine until the picture arrives.
+    return null;
   } else {
     body = (
       <div className="flex aspect-[16/9] flex-col items-center justify-center gap-3 bg-card px-8 text-center">
@@ -136,7 +140,9 @@ export function LessonBlocks({
               />
             );
           case 'results':
-            return <ResultsBlock key={i} nodeId={nodeId} userId={userId} compareWith={b.compare_with} messageTemplate={b.message_template} />;
+            return <ResultsBlock key={i} nodeId={nodeId} userId={userId} config={b} />;
+          case 'share':
+            return <ShareBlock key={i} text={b.text} />;
           case 'code':
             return (
               <pre key={i}>

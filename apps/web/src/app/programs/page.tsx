@@ -22,8 +22,8 @@ const PATH = [
     step: 'Step 1 · Start here',
     cover: '/programs/it/cover.webp',
     coverAlt: 'Learners of all ages at a Jua hub, working on computers while a facilitator helps',
-    weekCovers: { 1: '/programs/it/week-01.webp', 2: '/programs/it/week-02.webp', 3: '/programs/it/week-03.webp', 4: '/programs/it/week-04.webp' } as Record<number, string>,
-    later: 'towards IT support',
+    weekCovers: { 1: '/programs/it/week-01.webp', 2: '/programs/it/week-02.webp', 3: '/programs/it/week-03.webp', 4: '/programs/it/week-04.webp', 5: '/programs/it/week-05.webp', 6: '/programs/it/week-06.webp' } as Record<number, string>,
+    later: '',
   },
   {
     slug: 'google-workspace',

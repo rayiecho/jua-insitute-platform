@@ -2,7 +2,7 @@
 id: "gws-w00-start"
 course: "google-workspace"
 week: 0
-order: 0
+order: -1
 title: "Starting test"
 goal: "You will show what you already know, so we can measure how much you grow."
 duration_min: 10

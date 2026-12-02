@@ -3,6 +3,8 @@
  * (format: docs/LESSON_CONTENT_SPEC.md). Stored in curriculum_nodes.blocks.
  */
 
+import type { ResultsConfig } from './results';
+
 export type Media = { url?: string; diagram?: string; missing?: boolean };
 
 export type QuizQuestion = { q: string; options: string[]; answer?: string; why?: string };
@@ -13,7 +15,8 @@ export type Block =
   | ({ type: 'illustration'; src: string; alt: string; note?: string } & Media)
   | { type: 'try'; sim: string; instructions?: string; imageMedia?: Media; [k: string]: unknown }
   | { type: 'quiz'; questions: QuizQuestion[] }
-  | { type: 'results'; compare_with: string; message_template?: string };
+  | ({ type: 'results' } & ResultsConfig)
+  | { type: 'share'; text?: string };
 
 export type GlossaryEntry = { en: string; sw: string };
 
