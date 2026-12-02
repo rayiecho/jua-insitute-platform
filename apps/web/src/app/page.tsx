@@ -9,7 +9,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import intro from '@/content/intro-video.json';
 
 export const metadata = {
-  title: 'Jua Institute · Learning that reaches every village',
+  title: { absolute: 'Jua Institute | AI-tutored learning hubs in rural Kenya' },
   description: SITE.description,
 };
 

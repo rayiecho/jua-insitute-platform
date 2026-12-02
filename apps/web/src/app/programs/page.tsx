@@ -7,10 +7,11 @@ import { Reveal } from '@/components/layout/Reveal';
 import { ButtonLink, CtaBand, Icon, PageHero, SectionTitle } from '@/components/site/blocks';
 import { SITE } from '@/content/site';
 import { courseOrder } from '@/lib/learn/progress';
+import { JsonLd, courseJsonLd } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
-  title: 'Programs · Jua Institute',
+  title: 'Programs: IT Fundamentals and Google Workspace courses',
   description: 'Two courses, one path: IT Fundamentals takes you from never touching a computer to confident use; Google Workspace takes you on to Docs, Sheets, Slides and more for work, school and business.',
 };
 
@@ -91,6 +92,9 @@ export default async function ProgramsPage() {
     <>
       <SiteHeader />
       <main className="flex-1">
+        {live.map((c) => (
+          <JsonLd key={c.slug} data={courseJsonLd({ slug: c.slug, title: c.course.title, description: c.course.description, weeks: c.weeks.length })} />
+        ))}
         <PageHero
           eyebrow="Programs"
           title="Two courses. One path from your first click to real work."

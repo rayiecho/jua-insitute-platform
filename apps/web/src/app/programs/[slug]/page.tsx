@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const { data } = await createAdminClient().from('courses').select('title, tagline').eq('slug', slug).maybeSingle();
-  return data ? { title: `${data.title} · Jua Institute`, description: data.tagline ?? undefined } : {};
+  return data ? { title: `${data.title} course`, description: data.tagline ?? undefined, alternates: { canonical: `/programs/${slug}` } } : {};
 }
 
 export default async function ProgramPage({ params }: { params: Promise<{ slug: string }> }) {

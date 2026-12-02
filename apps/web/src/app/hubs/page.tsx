@@ -7,7 +7,7 @@ import { CONFIRM, SITE } from '@/content/site';
 import { HUB_PHOTOS } from '@/content/photos';
 
 export const metadata = {
-  title: 'Hubs · Jua Institute',
+  title: 'Hubs: learning hubs in rural Kenya',
   description: "Jua's first hub is open in Ogwedhi village, Muhoroni, Kisumu County. Want a Jua hub in your village? Tell us where.",
 };
 

@@ -15,7 +15,7 @@ const OG_TEXT = 'Today, 20 to 40 young people a day learn on 4 computers in a re
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://juainstitute.tech'),
-  title: "Build Jua's Headquarters · Jua Institute",
+  title: "Build Jua's Headquarters",
   description: OG_TEXT,
   openGraph: { title: OG_TITLE, description: OG_TEXT, url: '/support', type: 'website', images: [SUPPORT_PHOTOS.hero ?? '/brand/jua-logo.jpg'] },
   twitter: { card: SUPPORT_PHOTOS.hero ? 'summary_large_image' : 'summary', title: OG_TITLE, description: OG_TEXT },

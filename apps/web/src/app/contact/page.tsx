@@ -5,8 +5,8 @@ import { InquiryForm } from '@/components/site/InquiryForm';
 import { CONFIRM, SITE } from '@/content/site';
 
 export const metadata = {
-  title: 'Contact · Jua Institute',
-  description: 'Get in touch with Jua Institute.',
+  title: 'Contact',
+  description: 'Get in touch with Jua Institute: partnerships, sponsoring a hub, volunteering, or bringing a Jua hub to your village in Kenya.',
 };
 
 export default function ContactPage() {

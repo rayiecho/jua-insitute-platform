@@ -8,7 +8,7 @@ import { IntroVideo, type IntroVideoData } from '@/components/site/IntroVideo';
 import intro from '@/content/intro-video.json';
 
 export const metadata = {
-  title: 'Our story · Jua Institute',
+  title: 'Our story',
   description: 'Why Jua exists: learning that comes to the village. No trip to town, no internet bundle, no heavy device.',
 };
 

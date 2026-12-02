@@ -5,7 +5,7 @@ import { InquiryForm } from '@/components/site/InquiryForm';
 import { CONFIRM } from '@/content/site';
 
 export const metadata = {
-  title: 'Get involved · Jua Institute',
+  title: 'Get involved',
   description: 'Partner with Jua, sponsor a hub, volunteer, or donate equipment. Help bring learning to every village.',
 };
 
