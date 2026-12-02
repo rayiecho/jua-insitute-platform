@@ -4,7 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { Reveal } from '@/components/layout/Reveal';
-import { ButtonLink, CtaBand, Icon, PageHero, SectionTitle } from '@/components/site/blocks';
+import { ButtonLink, CtaBand, Icon, PageHero, Rays, SectionTitle } from '@/components/site/blocks';
 import { SITE } from '@/content/site';
 import { courseOrder } from '@/lib/learn/progress';
 import { JsonLd, courseJsonLd } from '@/lib/seo';
@@ -13,7 +13,7 @@ import { courseLook, orderCourses } from '@/content/courses';
 export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Programs: IT Fundamentals and Google Workspace courses',
-  description: 'Two courses, one path: IT Fundamentals takes you from never touching a computer to confident use; Google Workspace takes you on to Docs, Sheets, Slides and more for work, school and business.',
+  description: 'Six courses, one path: start with IT Fundamentals, then Google Workspace or Web Basics, with everyday courses on phones, mobile money and safety, AI for everyday life, and English Level 1.',
 };
 
 /** A colour and app letter for each Workspace week, from its title. */
@@ -78,7 +78,7 @@ export default async function ProgramsPage() {
         <PageHero
           eyebrow="Programs"
           title={`${["No", "One", "Two", "Three", "Four", "Five", "Six"][live.length] ?? live.length} course${live.length === 1 ? "" : "s"}. One path from your first click to real work.`}
-          intro="Start with IT Fundamentals, even if you have never touched a computer. Then go on to Google Workspace: the documents, spreadsheets and tools used in offices, schools, shops and groups every day."
+          intro="Start with IT Fundamentals, even if you have never touched a computer. Then go further: Google Workspace for the tools used in offices, schools and shops, or Web Basics to build websites. Alongside, learn everyday skills: your phone, mobile money and staying safe, AI for everyday life, and English."
         />
 
         {/* The path: step 1 → step 2 */}
@@ -91,8 +91,9 @@ export default async function ProgramsPage() {
                     {c.cover ? (
                       <Image src={c.cover} alt={c.coverAlt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" priority={i === 0} />
                     ) : (
-                      <div className="absolute inset-0 flex items-end bg-gradient-to-br from-ink via-ink to-amber p-7">
-                        <span className="font-serif text-4xl font-semibold leading-tight text-white">{c.course.title}</span>
+                      // Until a cover picture is made: the Jua sun on the brand colours.
+                      <div className="absolute inset-0 overflow-hidden bg-gradient-to-br from-ink via-ink to-amber">
+                        <Rays className="absolute -bottom-24 -right-16 h-80 w-80 opacity-60" />
                       </div>
                     )}
                     <span className={`absolute left-5 top-5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] ${i === 0 ? 'bg-gold text-ink' : 'bg-ink text-gold'}`}>{c.step}</span>

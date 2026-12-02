@@ -16,6 +16,8 @@ import { MoneySim } from './try/mobile/MoneySim';
 import { MobileProject } from './try/mobile/MobileProject';
 import { AiChatSim, AiProject } from './try/ai/AiChatSim';
 import { EnglishPractice, EnglishProject } from './try/english/EnglishSims';
+import { CodeEditorSim } from './try/web/CodeEditorSim';
+import { GithubPagesSim, WebProject, WebsiteFolderSim } from './try/web/PublishSims';
 import { PracticeFrame } from './try/shared';
 import { WorkspaceSim } from './try/workspace/WorkspaceSim';
 
@@ -32,6 +34,13 @@ export function TryBlock({ block, nodeId, country = 'KE' }: { block: Extract<Blo
   if (block.sim === 'project' && (b.steps ?? []).some((s: { uses?: string }) => MOBILE.includes(s.uses ?? ''))) {
     return <MobileProject instructions={b.instructions} steps={b.steps} success={b.success} nodeId={nodeId} country={country} />;
   }
+  // Web basics: the code editor, organising site files, GitHub Pages, and the website project.
+  if (block.sim === 'project' && (b.steps ?? []).some((s: { uses?: string }) => s.uses === 'code-editor')) {
+    return <WebProject instructions={b.instructions} steps={b.steps} success={b.success} nodeId={nodeId} assets={b.assets} />;
+  }
+  if (block.sim === 'code-editor') return <CodeEditorSim mode={b.mode} start={b.start} tasks={b.tasks ?? []} nodeId={nodeId} instructions={b.instructions} success={b.success} />;
+  if (block.sim === 'file-explorer-sim' && b.mode === 'website') return <WebsiteFolderSim instructions={b.instructions} start={b.start} tasks={b.tasks} success={b.success} />;
+  if (block.sim === 'browser-sim' && b.mode === 'github-pages') return <GithubPagesSim instructions={b.instructions} start={b.start} tasks={b.tasks} success={b.success} />;
   // English: listening, speaking, building sentences, matching, dictation, writing and email.
   const ENGLISH = ['listen-sim', 'speak-sim', 'sentence-builder', 'word-match', 'dictation', 'writing-box'];
   if (block.sim === 'project' && (b.steps ?? []).some((s: { uses?: string }) => ['writing-box', 'speak-sim'].includes(s.uses ?? ''))) {

@@ -1,0 +1,33 @@
+target_course: web-basics
+slug_prefix: web
+# The course itself (created hidden by the loader; make it live in admin → Courses).
+course:
+  title: "Web Basics"
+  tagline: "Build and publish your own website, from your first HTML page to a live site for a local business."
+  description: "For anyone who can use a computer and wants to make websites. In seven weeks you learn how the web works, write HTML pages with text, links, images, tables and forms, style them with CSS, make them work on phones and for everyone, add JavaScript that responds to clicks and calculates prices, organise your files, and publish your site for free with GitHub Pages. You finish by building and publishing a real one-page website for a local business. Every lesson has a live code editor with checks that run as you type."
+  difficulty: "After IT Fundamentals"
+last_week: 7
+weeks:
+  0:
+    into_week: 1
+  1:
+    title: "How the web works and your first page"
+    summary: "Understand websites and servers, then write your first HTML page with text."
+  2:
+    title: "More HTML"
+    summary: "Add links and images, organise a page into sections, and make tables and simple forms."
+  3:
+    title: "Styling with CSS"
+    summary: "Change colours and fonts, control spacing with the box model, and use classes."
+  4:
+    title: "Layout and phones"
+    summary: "Arrange boxes with flexbox, make pages work on phones, and design for everyone."
+  5:
+    title: "JavaScript basics"
+    summary: "Use variables, respond to clicks, and build a small price calculator."
+  6:
+    title: "Putting it online"
+    summary: "Organise your files, publish your site for free, and test and fix it."
+  7:
+    title: "Project and check-up"
+    summary: "Build and publish a real one-page website for a local business, then see how much you've grown."

@@ -26,12 +26,16 @@ export const COURSE_PATH: CourseLook[] = [
   {
     slug: 'google-workspace',
     anchor: 'google-workspace',
-    step: 'Step 2 · Next',
+    step: 'Step 2 · For work',
     cover: '/programs/gws/cover.webp',
     coverAlt: 'A young woman writing her CV at a Jua hub computer while a facilitator smiles beside her',
     weekCovers: {},
     later: '',
   },
+  { slug: 'web-basics', anchor: 'web-basics', step: 'Step 2 · Build websites', cover: null, coverAlt: '', weekCovers: {}, later: '' },
+  { slug: 'phones-money-safety', anchor: 'phones-money-safety', step: 'Everyday skills', cover: null, coverAlt: '', weekCovers: {}, later: '' },
+  { slug: 'ai-everyday-life', anchor: 'ai-everyday-life', step: 'Everyday skills', cover: null, coverAlt: '', weekCovers: {}, later: '' },
+  { slug: 'english-level-1', anchor: 'english-level-1', step: 'Language · Online', cover: null, coverAlt: '', weekCovers: {}, later: '' },
 ];
 
 /** The look for any course: its entry above, or a sensible default for a new course. */

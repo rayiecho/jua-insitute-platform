@@ -37,6 +37,8 @@ export function useTaskRunner(tasks: MobileTask[], facts: Set<string>, counts: R
   const passes = (t: MobileTask) => {
     const c = t.check;
     if (/^answer_(matches|given)(:|$)/.test(c)) return facts.has(`answered:${t.id}`);
+    // A check that reported itself (e.g. labels_match_inputs>=2) passes; otherwise name>=N reads a count.
+    if (facts.has(c)) return true;
     const m = /^([\w:]+?)>=(\d+)$/.exec(c);
     if (m) return (counts[m[1]] ?? 0) >= Number(m[2]);
     return facts.has(c);
