@@ -36,7 +36,7 @@ export function useTaskRunner(tasks: MobileTask[], facts: Set<string>, counts: R
   const task = tasks[done];
   const passes = (t: MobileTask) => {
     const c = t.check;
-    if (/^answer_(matches|given):/.test(c)) return facts.has(`answered:${t.id}`);
+    if (/^answer_(matches|given)(:|$)/.test(c)) return facts.has(`answered:${t.id}`);
     const m = /^([\w:]+?)>=(\d+)$/.exec(c);
     if (m) return (counts[m[1]] ?? 0) >= Number(m[2]);
     return facts.has(c);
@@ -65,6 +65,18 @@ const WORD_CHOICES: Record<string, [string, string][]> = {
     ['take', 'Take the loan, it is quick and easy'],
     ['more', 'Borrow from two apps to be safe'],
   ],
+  strong: [
+    ['strong', 'The answer to the strong prompt (task, context and format)'],
+    ['weak', 'The answer to the one-word prompt'],
+  ],
+  explain: [
+    ['explain', 'Asking the AI to explain, then doing the work myself'],
+    ['copy', "Handing in the AI's answer as my own work"],
+  ],
+  no: [
+    ['yes', 'Yes, it fits'],
+    ['no', 'No, it does not fit'],
+  ],
   refuse: [
     ['refuse', 'Refuse: never share a code, even with a friend. Call them to check.'],
     ['send', 'Send the code, it is a friend'],
@@ -85,10 +97,12 @@ export function AnswerBox({
   onWrong: (text: string) => void;
 }) {
   const [value, setValue] = useState('');
-  const given = task.check.startsWith('answer_given:');
+  const given = task.check.startsWith('answer_given');
   const word = WORD_CHOICES[normalise(expected)];
   const list: [string, string][] | null = choices?.length ? choices.map((c) => [c, c]) : word ?? null;
   const submit = (v: string) => {
+    // answer_given with no value: any real answer counts.
+    if (given && !expected) return v.trim().length >= 2 ? onRight() : onWrong('Type your answer first.');
     if (given ? normalise(v) === normalise(expected) : answerOk(v, expected)) onRight();
     else onWrong(list ? 'Not quite. Think again, and look at the screen.' : 'Not quite. Check your working on the screen, then try again.');
   };

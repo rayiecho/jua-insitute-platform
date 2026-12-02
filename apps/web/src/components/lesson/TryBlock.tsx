@@ -14,6 +14,7 @@ import { PcFixSim } from './try/PcFixSim';
 import { PhoneSim } from './try/mobile/PhoneSim';
 import { MoneySim } from './try/mobile/MoneySim';
 import { MobileProject } from './try/mobile/MobileProject';
+import { AiChatSim, AiProject } from './try/ai/AiChatSim';
 import { PracticeFrame } from './try/shared';
 import { WorkspaceSim } from './try/workspace/WorkspaceSim';
 
@@ -30,6 +31,11 @@ export function TryBlock({ block, nodeId, country = 'KE' }: { block: Extract<Blo
   if (block.sim === 'project' && (b.steps ?? []).some((s: { uses?: string }) => MOBILE.includes(s.uses ?? ''))) {
     return <MobileProject instructions={b.instructions} steps={b.steps} success={b.success} nodeId={nodeId} country={country} />;
   }
+  // AI for everyday life: the practice AI and its project.
+  if (block.sim === 'project' && (b.steps ?? []).some((s: { uses?: string }) => s.uses === 'ai-chat-sim')) {
+    return <AiProject instructions={b.instructions} steps={b.steps} choices={b.choices} success={b.success} nodeId={nodeId} />;
+  }
+  if (block.sim === 'ai-chat-sim') return <AiChatSim mode={b.mode} start={b.start} tasks={b.tasks ?? []} cards={b.cards} labels={b.labels} instructions={b.instructions} success={b.success} nodeId={nodeId} />;
   if (block.sim === 'phone-sim') return <PhoneSim mode={b.mode} start={b.start} tasks={b.tasks ?? []} country={country} instructions={b.instructions} success={b.success} />;
   if (block.sim === 'money-sim') return <MoneySim mode={b.mode} start={b.start} tasks={b.tasks ?? []} messages={b.messages} country={country} instructions={b.instructions} success={b.success} />;
   if (WORKSPACE.has(block.sim) || (block.sim === 'email-sim' && b.mode === 'inbox') || (block.sim === 'project' && (b.steps ?? []).some((s: { uses?: string }) => s.uses))) {

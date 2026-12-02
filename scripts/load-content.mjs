@@ -28,7 +28,7 @@ export const DIAGRAMS = new Set(['parts-of-a-computer', 'keyboard-main-keys', 'w
 const BLOCK_TYPES = new Set(['video', 'text', 'illustration', 'tip', 'warning', 'try', 'code', 'quiz', 'tutor', 'results', 'share']);
 // Google Workspace simulators (drive/docs/sheets/slides/calendar/forms) load now; until each is built,
 // the lesson shows "This practice is being built".
-const TRY_TYPES = new Set(['label-the-parts', 'mouse-practice', 'typing-trainer', 'file-explorer-sim', 'browser-sim', 'spot-the-scam', 'email-sim', 'project', 'drive-sim', 'docs-sim', 'sheets-sim', 'slides-sim', 'calendar-sim', 'forms-sim', 'phone-security-sim', 'pc-fix-sim', 'phone-sim', 'money-sim']);
+const TRY_TYPES = new Set(['label-the-parts', 'mouse-practice', 'typing-trainer', 'file-explorer-sim', 'browser-sim', 'spot-the-scam', 'email-sim', 'project', 'drive-sim', 'docs-sim', 'sheets-sim', 'slides-sim', 'calendar-sim', 'forms-sim', 'phone-security-sim', 'pc-fix-sim', 'phone-sim', 'money-sim', 'ai-chat-sim']);
 
 // Picture and video blocks are plain "name: value" lines whose values are free sentences
 // (they may contain colons), so they are read line by line rather than as YAML.
@@ -117,6 +117,15 @@ function parseLesson(file, prefix) {
       if (b.type === 'try') b.imageMedia = media;
       else Object.assign(b, media);
     }
+    // Sample photos a practice can attach (ai-chat-sim multimodal): published with the lesson.
+    if (b.type === 'try' && Array.isArray(b.start?.sample_photos)) {
+      b.start.sample_photos = b.start.sample_photos.map((name) => {
+        const base = path.basename(String(name)).replace(/\.[a-z]+$/i, '');
+        const found = ['webp', 'png', 'jpg', 'jpeg'].map((e) => path.join(dir, 'images', `${base}.${e}`)).find((x) => fs.existsSync(x));
+        if (!found) warnings.push(`${where}: sample photo "${base}" not made yet`);
+        return found ? { name: base, url: `/lesson-media/${prefix}/${meta.id}/${path.basename(found)}`, file: found } : { name: base, url: null };
+      });
+    }
     if (b.type === 'quiz') {
       if (!Array.isArray(b.questions) || !b.questions.length) problems.push(`${where}: no questions`);
       for (const [qi, q] of (b.questions ?? []).entries()) {
@@ -197,6 +206,13 @@ async function db(method, pathAndQuery, body, prefer = 'return=representation') 
 // Pictures ship with the website (apps/web/public/lesson-media), cached by Cloudflare.
 function copyMedia(l, cfg) {
   for (const b of l.blocks) {
+    for (const ph of b.type === 'try' && Array.isArray(b.start?.sample_photos) ? b.start.sample_photos : []) {
+      if (!ph.file) continue;
+      const dest = path.join(PUBLIC_MEDIA, cfg.slug_prefix, l.meta.id, path.basename(ph.file));
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.copyFileSync(ph.file, dest);
+      delete ph.file;
+    }
     const media = b.type === 'try' ? b.imageMedia : b;
     if (media?.file) {
       const dest = path.join(PUBLIC_MEDIA, cfg.slug_prefix, l.meta.id, path.basename(media.file));

@@ -1,0 +1,33 @@
+target_course: ai-everyday-life
+slug_prefix: aie
+# The course itself (created hidden by the loader; make it live in admin → Courses).
+course:
+  title: "AI for Everyday Life"
+  tagline: "Use AI clearly, safely and honestly, for learning, work and daily life."
+  description: "For anyone curious about AI tools like ChatGPT, Gemini, Claude or Meta AI. In seven weeks you learn what AI is and is not, how to ask clear questions and improve answers, and how to use AI for learning, health and farming information, planning, CVs, letters and small business, always checking the result. You practise spotting AI mistakes, fake images, voices and videos, and unfair answers, and you learn to protect your privacy and use AI honestly. Every lesson has practice with Jua's own practice AI."
+  difficulty: "Beginner"
+last_week: 7
+weeks:
+  0:
+    into_week: 1
+  1:
+    title: "Meet AI"
+    summary: "Understand what AI is, have your first chat, and notice where you already use AI."
+  2:
+    title: "Asking well"
+    summary: "Write clear questions, improve answers with follow-ups, and use Swahili, voice and photos."
+  3:
+    title: "AI for daily life"
+    summary: "Use AI to learn, to understand health and farming information safely, and to plan."
+  4:
+    title: "AI for work and business"
+    summary: "Write messages, CVs and adverts, get business ideas, and work with numbers, always checking the result."
+  5:
+    title: "Thinking critically"
+    summary: "Catch AI mistakes, spot fake images, voices and videos, and notice unfair answers."
+  6:
+    title: "Safe and responsible AI"
+    summary: "Protect your privacy, use AI honestly, and get ready for an AI future."
+  7:
+    title: "Project and check-up"
+    summary: "Use AI to solve a real problem, then see how much you've grown."
