@@ -58,7 +58,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title: "Jua Institute", description: "AI-tutored learning hubs in rural Kenya." },
   // Search Console / Bing Webmaster ownership checks: set these build-time variables in GitHub.
   verification: {
-    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "o0rjBu5XqXrOHMTbbip4ScULr6inYeBHMhFXMLUEreY",
     other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } : undefined,
   },
 };
