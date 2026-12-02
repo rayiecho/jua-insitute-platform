@@ -167,7 +167,7 @@ export function KeyWords({ glossary }: { glossary: GlossaryEntry[] }) {
       <span className="text-xs font-bold uppercase tracking-[0.14em] text-tan">Key words</span>
       {glossary.map((g) => (
         <span key={g.en} className="rounded-full border border-border bg-white px-3 py-1 text-sm">
-          <b className="font-semibold text-ink">{g.en}</b> <span className="text-ink/55">· {g.sw}</span>
+          <b className="font-semibold text-ink">{g.en}</b> <span className="text-ink/55">· {g.rw ? `${g.rw} (rw) · ${g.sw} (sw)` : g.sw}</span>
         </span>
       ))}
     </div>

@@ -115,6 +115,69 @@ export async function POST(request: Request) {
       if (!j.draft || !j.false_claim || !j.draft.includes(j.false_claim)) return NextResponse.json({ error: 'draft not usable' }, { status: 502 });
       return NextResponse.json(j);
     }
+    // ---------------------------------------------------------------- English practice
+    const TUTOR = 'You are a kind English tutor at Jua Institute for adult beginners in Kenya and Rwanda. Use very simple English.';
+    if (b.action === 'writing') {
+      const placement = Boolean((b as { placement?: boolean }).placement);
+      const out = await groq({
+        model: CHAT_MODEL,
+        max_tokens: 500,
+        response_format: { type: 'json_object' },
+        messages: [
+          {
+            role: 'system',
+            content: `${TUTOR} Give feedback on the learner's writing. Reply only JSON: {"praise":"one sentence about what is good","corrections":["up to 2 short corrections, each showing the wrong part and the right version"],"level":1-4}. Level (for placement): 1 beginner, 2 elementary, 3 intermediate, 4 upper intermediate.${placement ? '' : ' The task was: ' + String((b as { task?: string }).task ?? '').slice(0, 400)}`,
+          },
+          { role: 'user', content: String(b.message ?? '').slice(0, 3000) },
+        ],
+      });
+      return NextResponse.json(JSON.parse(out || '{}'));
+    }
+    if (b.action === 'reply') {
+      // A role-play turn: is the learner's answer a relevant reply? Then the tutor's next line.
+      const r = b as { line?: string; next?: string; role?: string };
+      const out = await groq({
+        model: CHAT_MODEL,
+        max_tokens: 250,
+        response_format: { type: 'json_object' },
+        messages: [
+          {
+            role: 'system',
+            content: `${TUTOR} You are role-playing: ${String(r.role ?? 'a friendly person').slice(0, 300)}. You said: "${String(r.line ?? '').slice(0, 300)}". Reply only JSON: {"relevant":bool,"tip":"one short, kind tip if the English could be better, else empty","say":"what you say next (one short sentence)${r.next ? `, leading into: ${String(r.next).slice(0, 200)}` : ', ending politely'}"}. relevant = the learner answered what you said, even with small mistakes.`,
+          },
+          { role: 'user', content: String(b.message ?? '').slice(0, 1000) },
+        ],
+      });
+      return NextResponse.json(JSON.parse(out || '{}'));
+    }
+    if (b.action === 'covers') {
+      const topics = String((b as { topics?: string }).topics ?? '');
+      const out = await groq({
+        model: CHAT_MODEL,
+        max_tokens: 200,
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: `A learner recorded a self-introduction. For each topic in [${topics}], say if the transcript mentions it. Reply only JSON: {"topic": bool, ...} using exactly those topic names.` },
+          { role: 'user', content: String(b.message ?? '').slice(0, 4000) },
+        ],
+      });
+      return NextResponse.json(JSON.parse(out || '{}'));
+    }
+    if (b.action === 'email') {
+      const out = await groq({
+        model: CHAT_MODEL,
+        max_tokens: 400,
+        response_format: { type: 'json_object' },
+        messages: [
+          {
+            role: 'system',
+            content: `${TUTOR} Check a learner's email. Reply only JSON: {"subject":bool,"greeting":bool,"closing":bool,"praise":"one sentence","corrections":["up to 2 short corrections"]}. subject = the subject line is clear; greeting = it starts with a polite greeting; closing = it ends with a polite closing and a name.`,
+          },
+          { role: 'user', content: String(b.message ?? '').slice(0, 3000) },
+        ],
+      });
+      return NextResponse.json(JSON.parse(out || '{}'));
+    }
     return NextResponse.json({ error: 'Unknown action' }, { status: 400 });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 502 });

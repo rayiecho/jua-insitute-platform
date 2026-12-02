@@ -15,6 +15,7 @@ import { PhoneSim } from './try/mobile/PhoneSim';
 import { MoneySim } from './try/mobile/MoneySim';
 import { MobileProject } from './try/mobile/MobileProject';
 import { AiChatSim, AiProject } from './try/ai/AiChatSim';
+import { EnglishPractice, EnglishProject } from './try/english/EnglishSims';
 import { PracticeFrame } from './try/shared';
 import { WorkspaceSim } from './try/workspace/WorkspaceSim';
 
@@ -31,6 +32,12 @@ export function TryBlock({ block, nodeId, country = 'KE' }: { block: Extract<Blo
   if (block.sim === 'project' && (b.steps ?? []).some((s: { uses?: string }) => MOBILE.includes(s.uses ?? ''))) {
     return <MobileProject instructions={b.instructions} steps={b.steps} success={b.success} nodeId={nodeId} country={country} />;
   }
+  // English: listening, speaking, building sentences, matching, dictation, writing and email.
+  const ENGLISH = ['listen-sim', 'speak-sim', 'sentence-builder', 'word-match', 'dictation', 'writing-box'];
+  if (block.sim === 'project' && (b.steps ?? []).some((s: { uses?: string }) => ['writing-box', 'speak-sim'].includes(s.uses ?? ''))) {
+    return <EnglishProject block={b} country={country} nodeId={nodeId} />;
+  }
+  if (ENGLISH.includes(block.sim) || (block.sim === 'email-sim' && b.mode === 'write')) return <EnglishPractice block={b} country={country} nodeId={nodeId} />;
   // AI for everyday life: the practice AI and its project.
   if (block.sim === 'project' && (b.steps ?? []).some((s: { uses?: string }) => s.uses === 'ai-chat-sim')) {
     return <AiProject instructions={b.instructions} steps={b.steps} choices={b.choices} success={b.success} nodeId={nodeId} />;

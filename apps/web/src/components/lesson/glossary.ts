@@ -7,7 +7,7 @@ function terms(glossary: GlossaryEntry[]) {
   const out: { word: string; sw: string }[] = [];
   for (const g of glossary) {
     const m = g.en.match(/^(.*?)\s*\((.*)\)\s*$/);
-    for (const w of m ? [m[1], m[2]] : [g.en]) if (w.trim()) out.push({ word: w.trim(), sw: g.sw });
+    for (const w of m ? [m[1], m[2]] : [g.en]) if (w.trim()) out.push({ word: w.trim(), sw: g.rw ? `${g.rw} · ${g.sw}` : g.sw });
   }
   return out.sort((a, b) => b.word.length - a.word.length);
 }

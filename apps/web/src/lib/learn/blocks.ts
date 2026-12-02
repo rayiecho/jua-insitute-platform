@@ -18,7 +18,7 @@ export type Block =
   | ({ type: 'results' } & ResultsConfig)
   | { type: 'share'; text?: string };
 
-export type GlossaryEntry = { en: string; sw: string };
+export type GlossaryEntry = { en: string; sw: string; rw?: string };
 
 /** What the browser may see: quiz answers and explanations stay on the server. */
 export function publicBlocks(blocks: Block[]): Block[] {

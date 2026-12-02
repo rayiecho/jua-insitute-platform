@@ -28,7 +28,7 @@ export const DIAGRAMS = new Set(['parts-of-a-computer', 'keyboard-main-keys', 'w
 const BLOCK_TYPES = new Set(['video', 'text', 'illustration', 'tip', 'warning', 'try', 'code', 'quiz', 'tutor', 'results', 'share']);
 // Google Workspace simulators (drive/docs/sheets/slides/calendar/forms) load now; until each is built,
 // the lesson shows "This practice is being built".
-const TRY_TYPES = new Set(['label-the-parts', 'mouse-practice', 'typing-trainer', 'file-explorer-sim', 'browser-sim', 'spot-the-scam', 'email-sim', 'project', 'drive-sim', 'docs-sim', 'sheets-sim', 'slides-sim', 'calendar-sim', 'forms-sim', 'phone-security-sim', 'pc-fix-sim', 'phone-sim', 'money-sim', 'ai-chat-sim']);
+const TRY_TYPES = new Set(['label-the-parts', 'mouse-practice', 'typing-trainer', 'file-explorer-sim', 'browser-sim', 'spot-the-scam', 'email-sim', 'project', 'drive-sim', 'docs-sim', 'sheets-sim', 'slides-sim', 'calendar-sim', 'forms-sim', 'phone-security-sim', 'pc-fix-sim', 'phone-sim', 'money-sim', 'ai-chat-sim', 'listen-sim', 'speak-sim', 'sentence-builder', 'word-match', 'dictation', 'writing-box']);
 
 // Picture and video blocks are plain "name: value" lines whose values are free sentences
 // (they may contain colons), so they are read line by line rather than as YAML.
@@ -84,6 +84,10 @@ function parseLesson(file, prefix) {
       const { type: sim, ...rest } = data ?? {};
       if (!TRY_TYPES.has(sim)) problems.push(`${where}: practice type "${sim}" is not one of ${[...TRY_TYPES].join(', ')}`);
       blocks.push({ type, sim, ...rest });
+    } else if (type === 'results' && data?.type) {
+      // A placement result says type: placement; kept as result_type so it stays a results block.
+      const { type: kind, ...rest } = data;
+      blocks.push({ type, result_type: kind, ...rest });
     } else blocks.push({ type, ...data });
   }
 
@@ -320,7 +324,104 @@ async function load(course) {
 }
 
 let approved = null; // external_id → current status in the database
+// ---------------------------------------------------------------- listening audio (English)
+// Every audio_text (and role-play script line) is spoken once with Deepgram and kept as an mp3
+// in apps/web/public/lesson-media/<prefix>/audio/, named by a hash of voice + text, so it is only
+// made again when the words change. Lines with a Kenya version, "(Kenya: …)", get two files.
+// Without a Deepgram key the lesson still works: the phone's own voice reads the text.
+import crypto from 'node:crypto';
+const VOICE = 'aura-2-thalia-en';
+function deepgramKey() {
+  for (const f of [path.join(REPO, 'apps', 'agent', '.env.local'), path.join(REPO, 'apps', 'web', '.env.local')]) {
+    if (!fs.existsSync(f)) continue;
+    const m = fs.readFileSync(f, 'utf8').match(/^DEEPGRAM_API_KEY\s*=\s*"?([^"\r\n]+)/m);
+    if (m) return m[1].trim();
+  }
+  return process.env.DEEPGRAM_API_KEY ?? null;
+}
+const versions = (t) => {
+  const m = /^(.*?)\s*\(Kenya:\s*(.*?)\)\s*$/.exec(t);
+  return m ? { rw: m[1], ke: m[2] } : { rw: t, ke: null };
+};
+async function speakFile(text, prefix, key) {
+  const hash = crypto.createHash('sha1').update(`${VOICE}\n${text}`).digest('hex').slice(0, 16);
+  const dir = path.join(PUBLIC_MEDIA, prefix, 'audio');
+  const file = path.join(dir, `${hash}.mp3`);
+  const url = `/lesson-media/${prefix}/audio/${hash}.mp3`;
+  if (fs.existsSync(file)) return url;
+  if (!key) return null;
+  for (let i = 0; i < 3; i++) {
+    const res = await fetch(`https://api.deepgram.com/v1/speak?model=${VOICE}&encoding=mp3`, {
+      method: 'POST',
+      headers: { Authorization: `Token ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    }).catch(() => null);
+    if (res?.ok) {
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+      return url;
+    }
+    await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+  }
+  warnings.push(`audio for "${text.slice(0, 40)}" could not be made (the phone's voice will read it)`);
+  return null;
+}
+async function addAudio(courses) {
+  const key = deepgramKey();
+  let made = 0;
+  for (const c of courses) {
+    for (const l of c.lessons) {
+      for (const b of l.blocks) {
+        if (b.type !== 'try') continue;
+        const voice = async (o) => {
+          const t = String(o.audio_text ?? '').replace(/^\((fast|muted)\)\s*/i, '');
+          // A stage direction in brackets, e.g. "(You see the person's lips moving…)", is shown, not spoken.
+          if (/^\(.*\)$/.test(t.trim()) && t !== '(same audio)') {
+            o.audio_note = t.trim().slice(1, -1);
+            return;
+          }
+          const v = versions(t);
+          o.audio_url = await speakFile(v.rw, c.cfg.slug_prefix, key);
+          if (v.ke) o.audio_url_ke = await speakFile(v.ke, c.cfg.slug_prefix, key);
+          made++;
+        };
+        if (b.audio_text) await voice(b);
+        let prev = null;
+        for (const it of [...(b.items ?? []), ...(b.questions ?? [])]) {
+          if (it.audio_text === '(same audio)' && prev) {
+            it.audio_url = prev.audio_url;
+            it.audio_url_ke = prev.audio_url_ke;
+            continue;
+          }
+          if (it.audio_text) {
+            await voice(it);
+            prev = it;
+          }
+        }
+        if (Array.isArray(b.script)) {
+          b.script_audio = [];
+          b.script_audio_ke = [];
+          for (const line of b.script) {
+            const t = String(line).replace(/^\((fast|muted)\)\s*/i, '');
+            if (/^\(.*\)$/.test(t.trim()) || /^\.\.\.$/.test(t.trim()) || /^\(muted\)/i.test(line)) {
+              b.script_audio.push(null);
+              b.script_audio_ke.push(null);
+              continue;
+            }
+            const v = versions(t);
+            b.script_audio.push(await speakFile(v.rw, c.cfg.slug_prefix, key));
+            b.script_audio_ke.push(v.ke ? await speakFile(v.ke, c.cfg.slug_prefix, key) : null);
+            made++;
+          }
+        }
+      }
+    }
+  }
+  if (made) console.log(`Audio: ${made} listening item(s) ready${key ? '' : ' (no Deepgram key: the phone will read them aloud)'}`);
+}
+
 const courses = collect();
+await addAudio(courses);
 for (const c of courses) console.log(`${c.name}: ${c.lessons.length} lesson file(s) → ${c.cfg.target_course}`);
 for (const w of warnings) console.log(`  note: ${w}`);
 if (problems.length) {

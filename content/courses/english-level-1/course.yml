@@ -1,0 +1,33 @@
+target_course: english-level-1
+slug_prefix: en1
+# The course itself (created hidden by the loader; make it live in admin → Courses).
+course:
+  title: "English Level 1"
+  tagline: "Speak, listen, read and write everyday English with confidence, online and on your phone."
+  description: "For beginners in Kenya and Rwanda learning online. In seven weeks you greet people and introduce yourself, spell your name and email, use numbers, prices, times and dates, talk about family, jobs and daily life, shop, describe your town, give directions, travel, write short messages and emails, and manage phone and video calls. Every lesson has listening with real audio, speaking practice the computer can hear, and feedback from Jua's AI tutor. It starts with a placement test that finds your level."
+  difficulty: "Beginner"
+last_week: 7
+weeks:
+  0:
+    into_week: 1
+  1:
+    title: "Hello!"
+    summary: "Greet people, introduce yourself, and spell your name and email."
+  2:
+    title: "Numbers and time"
+    summary: "Use numbers and prices, tell the time, and say days, months and dates."
+  3:
+    title: "People and family"
+    summary: "Talk about your family, describe people, and talk about jobs."
+  4:
+    title: "Daily life"
+    summary: "Talk about your daily routine, other people's routines, and food and shopping."
+  5:
+    title: "Places and travel"
+    summary: "Describe your town, give and follow directions, and talk about transport."
+  6:
+    title: "English online"
+    summary: "Ask and offer with can, write short messages and emails, and manage phone and video calls."
+  7:
+    title: "Project and check-up"
+    summary: "Introduce yourself on video and by email, then see how much you've grown."
