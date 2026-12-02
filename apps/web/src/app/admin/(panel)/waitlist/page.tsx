@@ -1,8 +1,10 @@
+import { UrlPager } from '@/components/admin/Pager';
+import { pageOf } from '@/lib/admin/paging';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { PageHeader, TableShell } from '@/components/admin/ui';
 
-export default async function AdminWaitlistPage() {
+export default async function AdminWaitlistPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await assertAdminPage();
 
   const supabase = createAdminClient();
@@ -11,6 +13,7 @@ export default async function AdminWaitlistPage() {
     .from('waitlist_signups')
     .select('id, email, created_at, course:courses(title)')
     .order('created_at', { ascending: false });
+  const { items, pager } = pageOf(signups ?? [], await searchParams);
 
   return (
     <div className="w-full max-w-5xl">
@@ -25,7 +28,7 @@ export default async function AdminWaitlistPage() {
           </tr>
         </thead>
         <tbody>
-            {(signups ?? []).map((s) => {
+            {items.map((s) => {
               const course = Array.isArray(s.course) ? s.course[0] : s.course;
               return (
                 <tr key={s.id} className="border-t border-border">
@@ -44,6 +47,7 @@ export default async function AdminWaitlistPage() {
             )}
           </tbody>
       </TableShell>
+      <UrlPager {...pager} noun="sign-ups" boxed />
     </div>
   );
 }

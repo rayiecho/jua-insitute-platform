@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { UrlPager } from '@/components/admin/Pager';
+import { pageOf } from '@/lib/admin/paging';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { EmptyState, PageHeader, StatCard } from '@/components/admin/ui';
@@ -17,9 +19,10 @@ type Enr = { id: string; user_id: string; course_id: string; enrolled_at: string
 const one = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
 
 /** Who is enrolled in what, with each learner's progress. Open courses first; old programs kept apart. */
-export default async function AdminEnrollmentsPage({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
+export default async function AdminEnrollmentsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await assertAdminPage();
-  const show = ((await searchParams).show ?? 'live') as (typeof TABS)[number]['key'];
+  const sp = await searchParams;
+  const show = (sp.show ?? 'live') as (typeof TABS)[number]['key'];
   const admin = createAdminClient();
 
   const [{ data: courses }, { data: rows }, { data: completions }] = await Promise.all([
@@ -79,7 +82,9 @@ export default async function AdminEnrollmentsPage({ searchParams }: { searchPar
         <EmptyState title="No enrolments here" text={show === 'coming_soon' ? 'People join the waitlist for courses that are coming next (see Waitlist).' : 'Nobody is enrolled in these courses.'} />
       ) : (
         <div className="space-y-8">
-          {visible.map(({ course, list }) => (
+          {visible.map(({ course, list }, ci) => {
+            const { items, pager } = pageOf(list, sp, `c${ci}`);
+            return (
             <section key={course.id} className="overflow-hidden rounded-3xl border border-border bg-white">
               <div className="flex flex-wrap items-center gap-3 border-b border-border bg-card px-5 py-4">
                 <h2 className="min-w-0 flex-1 font-serif text-xl font-semibold text-ink">{course.title}</h2>
@@ -95,7 +100,7 @@ export default async function AdminEnrollmentsPage({ searchParams }: { searchPar
                   </tr>
                 </thead>
                 <tbody>
-                  {list.map((e) => (
+                  {items.map((e) => (
                     <tr key={e.id} className="border-t border-border hover:bg-card/50">
                       <td className="px-5 py-3">
                         <Link href={`/admin/users/${e.user_id}`} className="font-semibold text-ink hover:text-amber">
@@ -119,8 +124,10 @@ export default async function AdminEnrollmentsPage({ searchParams }: { searchPar
                   ))}
                 </tbody>
               </table>
+              <UrlPager {...pager} noun="learners" />
             </section>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

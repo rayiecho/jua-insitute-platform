@@ -1,3 +1,5 @@
+import { UrlPager } from '@/components/admin/Pager';
+import { pageOf } from '@/lib/admin/paging';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { EmptyState, PageHeader, TableShell } from '@/components/admin/ui';
@@ -9,7 +11,7 @@ const KIND: Record<string, string> = { get_involved: 'Get involved', hub_request
 const TOPIC: Record<string, string> = { partner: 'Partner', sponsor: 'Sponsor', volunteer: 'Volunteer', company: 'Company', other: 'Other' };
 
 /** Every message sent through the public website's forms. */
-export default async function AdminInquiriesPage() {
+export default async function AdminInquiriesPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await assertAdminPage();
 
   const supabase = createAdminClient();
@@ -17,6 +19,7 @@ export default async function AdminInquiriesPage() {
   // New messages first, then the rest, newest first within each.
   const order: Record<string, number> = { new: 0, contacted: 1, closed: 2 };
   const data = [...(rows ?? [])].sort((a, b) => (order[a.status] ?? 0) - (order[b.status] ?? 0));
+  const { items, pager } = pageOf(data, await searchParams);
 
   return (
     <div className="w-full max-w-6xl">
@@ -40,7 +43,7 @@ export default async function AdminInquiriesPage() {
             </tr>
           </thead>
           <tbody>
-            {data.map((m) => (
+            {items.map((m) => (
               <tr key={m.id} className="border-t border-border align-top">
                 <td className="whitespace-nowrap px-4 py-3 text-xs text-ink/55">{new Date(m.created_at).toLocaleString('en-GB', { timeZone: 'Africa/Nairobi' })}</td>
                 <td className="px-4 py-3">
@@ -76,6 +79,7 @@ export default async function AdminInquiriesPage() {
           </tbody>
         </TableShell>
       )}
+      {!error && <UrlPager {...pager} noun="messages" boxed />}
     </div>
   );
 }

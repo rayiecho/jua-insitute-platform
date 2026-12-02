@@ -49,7 +49,7 @@ export default async function AdminVideosPage({ searchParams }: { searchParams: 
   // Hub lessons (loaded from content/courses/**). Before migration 0017 there are none.
   const { data: hubNodes } = await supabase
     .from('curriculum_nodes')
-    .select('id, external_id, title, slug, week_id, content_status, video_url, youtube_url, sequence_order')
+    .select('id, external_id, title, slug, course_id, week_id, content_status, video_url, youtube_url, sequence_order')
     .not('external_id', 'is', null)
     .order('sequence_order', { ascending: true });
   const hubIds = (hubNodes ?? []).map((n) => n.id);
@@ -62,6 +62,7 @@ export default async function AdminVideosPage({ searchParams }: { searchParams: 
     .map((n) => ({
       id: n.id,
       externalId: n.external_id as string,
+      courseId: n.course_id as string,
       title: n.title,
       slug: n.slug,
       week: n.week_id ? (weeksById.get(n.week_id)?.week_number ?? null) : null,
@@ -134,6 +135,7 @@ export default async function AdminVideosPage({ searchParams }: { searchParams: 
       {hubRows.length > 0 && (
         <HubVideoPanel
           rows={hubRows}
+          courses={(courses ?? []).filter((c) => hubRows.some((r) => r.courseId === c.id)).map((c) => ({ id: c.id, title: c.title }))}
           youtube={{
             configured: youtubeConfigured(),
             channel: (await getConnection(supabase))?.channel_title ?? null,

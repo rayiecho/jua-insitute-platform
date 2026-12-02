@@ -1,8 +1,10 @@
+import { UrlPager } from '@/components/admin/Pager';
+import { pageOf } from '@/lib/admin/paging';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { PageHeader, TableShell, Badge } from '@/components/admin/ui';
 
-export default async function AdminApplicationsPage() {
+export default async function AdminApplicationsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await assertAdminPage();
 
   const supabase = createAdminClient();
@@ -13,6 +15,7 @@ export default async function AdminApplicationsPage() {
       'id, first_name, last_name, email, education_level, commitment_hours, interests, status, created_at, course:courses(title)',
     )
     .order('created_at', { ascending: false });
+  const { items, pager } = pageOf(applications ?? [], await searchParams);
 
   return (
     <div className="w-full max-w-6xl">
@@ -35,7 +38,7 @@ export default async function AdminApplicationsPage() {
           </tr>
         </thead>
         <tbody>
-            {(applications ?? []).map((a) => {
+            {items.map((a) => {
               const course = Array.isArray(a.course) ? a.course[0] : a.course;
               return (
                 <tr key={a.id} className="border-t border-border">
@@ -63,6 +66,7 @@ export default async function AdminApplicationsPage() {
             )}
           </tbody>
       </TableShell>
+      <UrlPager {...pager} noun="applications" boxed />
     </div>
   );
 }

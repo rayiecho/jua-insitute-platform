@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { UrlPager } from '@/components/admin/Pager';
+import { pageOf } from '@/lib/admin/paging';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { EmptyState, PageHeader, StatCard } from '@/components/admin/ui';
@@ -15,13 +17,15 @@ const FILTERS: { key: string; label: string }[] = [
 ];
 
 /** Every learner, how far they are, and who needs a nudge. */
-export default async function AdminLearnersPage({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
+export default async function AdminLearnersPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await assertAdminPage();
-  const show = (await searchParams).show ?? 'all';
+  const sp = await searchParams;
+  const show = sp.show ?? 'all';
   const { summaries } = await loadLearners(createAdminClient());
 
   const count = (k: string) => (k === 'all' ? summaries.length : summaries.filter((s) => s.status === k).length);
   const list = show === 'all' ? summaries : summaries.filter((s) => s.status === show);
+  const { items: rows, pager } = pageOf(list, sp);
   const activeWeek = summaries.filter((s) => s.activeThisWeek).length;
   const started = summaries.filter((s) => s.main && s.main.done > 0);
   const avgPct = started.length ? Math.round(started.reduce((n, s) => n + (s.main?.pct ?? 0), 0) / started.length) : 0;
@@ -66,7 +70,7 @@ export default async function AdminLearnersPage({ searchParams }: { searchParams
               </tr>
             </thead>
             <tbody>
-              {list.map((s) => (
+              {rows.map((s) => (
                 <tr key={s.id} className="border-t border-border align-middle hover:bg-card/50">
                   <td className="px-5 py-3">
                     <Link href={`/admin/users/${s.id}`} className="font-semibold text-ink hover:text-amber">
@@ -117,6 +121,7 @@ export default async function AdminLearnersPage({ searchParams }: { searchParams
               ))}
             </tbody>
           </table>
+          <UrlPager {...pager} noun="learners" />
         </div>
       )}
     </div>

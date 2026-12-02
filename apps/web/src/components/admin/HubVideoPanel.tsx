@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { PagerBar, usePaged } from './Pager';
 
 export type HubVideoRow = {
   id: string;
   externalId: string;
+  courseId: string;
   title: string;
   slug: string;
   week: number | null;
@@ -20,7 +22,7 @@ export type YouTubeState = { configured: boolean; channel: string | null; notice
 const JOB_LABEL: Record<string, string> = { queued: 'Waiting to start…', running: 'Building…', succeeded: 'Done', failed: 'Failed' };
 
 /** Hub lessons (content/courses/**): one Generate button per lesson, plus "Generate all missing". */
-export function HubVideoPanel({ rows, youtube }: { rows: HubVideoRow[]; youtube: YouTubeState }) {
+export function HubVideoPanel({ rows, courses, youtube }: { rows: HubVideoRow[]; courses: { id: string; title: string }[]; youtube: YouTubeState }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -43,6 +45,11 @@ export function HubVideoPanel({ rows, youtube }: { rows: HubVideoRow[]; youtube:
     setMessage(data.message ?? data.error ?? null);
     router.refresh();
   }
+
+  // One course at a time, a page at a time.
+  const [courseId, setCourseId] = useState(courses[0]?.id ?? '');
+  const courseRows = rows.filter((r) => r.courseId === courseId);
+  const { items: shown, bar } = usePaged(courseRows, courseId);
 
   const [privacy, setPrivacy] = useState<'unlisted' | 'public'>('unlisted');
   const [posted, setPosted] = useState<Record<string, string>>({});
@@ -100,8 +107,21 @@ export function HubVideoPanel({ rows, youtube }: { rows: HubVideoRow[]; youtube:
         </button>
       </div>
       {message && <p className="border-b border-border bg-card px-5 py-3 text-sm text-ink">{message}</p>}
+      <div className="flex gap-1.5 overflow-x-auto border-b border-border bg-card/60 px-5 py-3" role="tablist" aria-label="Courses">
+        {courses.map((c) => {
+          const list = rows.filter((r) => r.courseId === c.id);
+          const none = list.filter((r) => !r.videoUrl).length;
+          const on = c.id === courseId;
+          return (
+            <button key={c.id} type="button" role="tab" aria-selected={on} onClick={() => setCourseId(c.id)} className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold ${on ? 'bg-ink text-white' : 'bg-white text-ink/70 ring-1 ring-border hover:text-ink'}`}>
+              {c.title}
+              <span className="ml-1.5 opacity-60">{none ? `${none} missing` : '✓'}</span>
+            </button>
+          );
+        })}
+      </div>
       <div className="divide-y divide-border">
-        {rows.map((r) => {
+        {shown.map((r) => {
           const job = r.job;
           const active = job && ['queued', 'running'].includes(job.status);
           return (
@@ -144,6 +164,7 @@ export function HubVideoPanel({ rows, youtube }: { rows: HubVideoRow[]; youtube:
           );
         })}
       </div>
+      <PagerBar {...bar} noun="lessons" />
     </section>
   );
 }

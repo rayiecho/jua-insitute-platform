@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { UrlPager } from '@/components/admin/Pager';
+import { pageOf } from '@/lib/admin/paging';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { EmptyState, PageHeader } from '@/components/admin/ui';
@@ -29,9 +31,10 @@ type Sub = {
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null));
 
 /** Assignment work from learners: what needs attention first, each linked to the learner's full progress. */
-export default async function AdminSubmissionsPage({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
+export default async function AdminSubmissionsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await assertAdminPage();
-  const show = (await searchParams).show ?? 'all';
+  const sp = await searchParams;
+  const show = sp.show ?? 'all';
   const { data } = await createAdminClient()
     .from('student_assignments_progress')
     .select(
@@ -51,6 +54,7 @@ export default async function AdminSubmissionsPage({ searchParams }: { searchPar
   });
   const order: Record<string, number> = { needs_revision: 0, in_progress: 1, graded: 2 };
   const list = (show === 'all' ? subs : subs.filter((s) => s.grading_status === show)).sort((a, b) => (order[a.grading_status] ?? 3) - (order[b.grading_status] ?? 3) || b.updated_at.localeCompare(a.updated_at));
+  const { items: rows, pager } = pageOf(list, sp);
   const count = (k: string) => (k === 'all' ? subs.length : subs.filter((s) => s.grading_status === k).length);
 
   return (
@@ -66,8 +70,9 @@ export default async function AdminSubmissionsPage({ searchParams }: { searchPar
       {!list.length ? (
         <EmptyState title="Nothing here" text="Submissions appear when learners work on assignments." />
       ) : (
+        <>
         <ul className="space-y-3">
-          {list.map((s) => {
+          {rows.map((s) => {
             const st = STATUS[s.grading_status] ?? { label: s.grading_status, tone: 'bg-ink/5 text-ink/60' };
             const max = s.assignment?.max_score ?? 100;
             const pct = s.score_achieved != null ? Math.round((s.score_achieved / max) * 100) : null;
@@ -105,6 +110,8 @@ export default async function AdminSubmissionsPage({ searchParams }: { searchPar
             );
           })}
         </ul>
+        <UrlPager {...pager} noun="submissions" boxed />
+        </>
       )}
     </div>
   );
