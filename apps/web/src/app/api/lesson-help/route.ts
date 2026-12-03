@@ -58,7 +58,7 @@ Rules, non-negotiable:
 - Keep answers short and conversational — a few sentences, not a lecture.`;
 
   const better = await askClaude({ system: systemPrompt.slice(0, 24_000), messages: messages.slice(-12), maxTokens: 1500 });
-  if (better) return NextResponse.json({ reply: better });
+  if (better) return NextResponse.json({ reply: better }, { headers: { 'x-jua-tier': '1' } });
 
   const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
