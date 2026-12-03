@@ -267,7 +267,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ kind:
               <p className="font-serif text-[4.2mm] font-bold leading-[1.1]">{name}</p>
               <p className="mt-[2.5mm] text-ink/55">Student number</p>
               <p className="font-mono text-[3.4mm] font-bold">{no}</p>
-              <div className="mt-[2mm] flex gap-[5mm]">
+              <div className="mt-[2mm] space-y-[1.2mm]">
                 <div>
                   <p className="text-ink/55">Issued</p>
                   <p className="font-bold">{stampDate(doc.issued_at)}</p>

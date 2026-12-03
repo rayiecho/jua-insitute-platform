@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { LogoMark } from '@/components/brand/Logo';
 import { useLearnerSession } from '@/lib/learner';
+import { ModeToggle } from '@/components/layout/ModeToggle';
 import { SignOutButton } from './SignOutButton';
 
 const NAV = [
@@ -13,7 +14,7 @@ const NAV = [
   { href: '/dashboard/progress', label: 'My progress', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
   { href: '/dashboard/assignments', label: 'Assignments & feedback', icon: 'M9 12l2 2 4-4M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z' },
   { href: '/dashboard/bookings', label: 'Book a facilitator', icon: 'M7 3v4M17 3v4M4 8h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1zM9 14l2 2 4-4' },
-  { href: '/tutor', label: 'Live classes', icon: 'M12 3a4 4 0 0 1 4 4v4a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4zM5 11a7 7 0 0 0 14 0M12 18v3' },
+  { href: '/dashboard/live', label: 'Live classes', icon: 'M12 3a4 4 0 0 1 4 4v4a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4zM5 11a7 7 0 0 0 14 0M12 18v3' },
   { href: '/dashboard/community', label: 'Community', icon: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 12a2.5 2.5 0 1 0 0-5M2 20c0-4 3-6 6-6s6 2 6 6M16 15c3 0 5 2 5 5' },
   { href: '/dashboard/documents', label: 'Documents & certificates', icon: 'M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6' },
   { href: '/dashboard/cv', label: 'My CV', icon: 'M4 5h16v14H4zM8 10.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0M7 16c.5-2 4.500-2 5 0M15 10h3M15 14h3' },
@@ -21,7 +22,7 @@ const NAV = [
 ];
 
 type Note = { id: string; title: string; body: string | null; href: string | null; read_at: string | null; created_at: string };
-type Me = { name: string; email: string; notifications: Note[]; facilitator: boolean };
+type Me = { name: string; email: string; notifications: Note[]; facilitator: boolean; staff: boolean };
 
 function Svg({ d, className = 'h-[18px] w-[18px]' }: { d: string; className?: string }) {
   return (
@@ -40,7 +41,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { signOut } = useLearnerSession();
   const bar = useRef<HTMLDivElement>(null);
-  const isActive = (href: string) => (href === '/dashboard' ? path === '/dashboard' : path.startsWith(href));
+  // Lessons get a slim menu on smaller screens, so there is room to read.
+  const lesson = path.startsWith('/learn/');
+  const isActive = (href: string) => (href === '/dashboard' ? path === '/dashboard' : path.startsWith(href) || (lesson && href === '/dashboard/courses'));
+  const slim = lesson ? 'md:hidden 2xl:inline-block' : '';
   const current = NAV.find((n) => isActive(n.href));
 
   useEffect(() => {
@@ -86,32 +90,32 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen">
       {open && <div className="fixed inset-0 z-40 bg-black/40 md:hidden" onClick={() => setOpen(false)} aria-hidden />}
-      <aside className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col overflow-y-auto bg-ink px-4 py-6 transition-transform duration-200 md:sticky md:top-0 md:z-auto md:h-screen md:translate-x-0 print:hidden ${open ? 'translate-x-0' : '-translate-x-full'}`}>
+      <aside className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col overflow-y-auto bg-ink px-4 py-6 transition-transform duration-200 md:sticky md:top-0 md:z-auto md:h-screen md:translate-x-0 print:hidden ${lesson ? 'md:w-[4.75rem] 2xl:w-64' : ''} ${open ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="flex items-center justify-between px-2">
           <Link href="/" className="flex items-center gap-2">
             <LogoMark className="h-7 w-7" />
-            <span className="font-serif text-base font-semibold text-white">Jua Institute</span>
+            <span className={`font-serif text-base font-semibold text-white ${slim}`}>Jua Institute</span>
           </Link>
           <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="rounded-lg p-1.5 text-white/70 md:hidden">
             <Svg d="M6 6l12 12M18 6L6 18" />
           </button>
         </div>
-        <span className="ml-2 mt-2 w-fit rounded-full bg-white/10 px-2.5 py-0.5 text-[0.65rem] font-medium uppercase tracking-wide text-gold">Student Portal</span>
+        <span className={`ml-2 mt-2 w-fit rounded-full bg-white/10 px-2.5 py-0.5 text-[0.65rem] font-medium uppercase tracking-wide text-gold ${slim}`}>Student Portal</span>
         <nav className="mt-7 flex flex-col gap-1">
           {NAV.map((n) => (
-            <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${isActive(n.href) ? 'bg-gold text-ink' : 'text-white/70 hover:bg-white/5 hover:text-white'}`}>
+            <Link key={n.href} href={n.href} title={n.label} onClick={() => setOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${isActive(n.href) ? 'bg-gold text-ink' : 'text-white/70 hover:bg-white/5 hover:text-white'}`}>
               <Svg d={n.icon} />
-              {n.label}
+              <span className={slim}>{n.label}</span>
             </Link>
           ))}
           {me?.facilitator && (
             <Link href="/facilitator" className="mt-2 flex items-center gap-3 rounded-xl border border-gold/40 px-3 py-2.5 text-sm font-medium text-gold">
               <Svg d="M7 3v4M17 3v4M4 8h16v12H4z" />
-              Facilitator area
+              <span className={slim}>Facilitator area</span>
             </Link>
           )}
         </nav>
-        <div className="mt-auto pt-6">
+        <div className={`mt-auto pt-6 ${slim}`}>
           <SignOutButton />
         </div>
       </aside>
@@ -122,6 +126,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <Svg d="M4 7h16M4 12h16M4 17h16" className="h-5 w-5" />
           </button>
           <p className="flex-1 truncate font-serif text-lg font-semibold text-ink">{current?.label ?? 'Student portal'}</p>
+          {me?.staff && <ModeToggle className="hidden sm:inline-flex" />}
           <div ref={bar} className="relative flex items-center gap-2">
             <button type="button" onClick={openBell} aria-label={unread ? `Notifications, ${unread} new` : 'Notifications'} aria-expanded={menu === 'bell'} className="relative rounded-full p-2 text-ink hover:bg-card">
               <Svg d="M6 10a6 6 0 1 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20a2 2 0 0 0 4 0" className="h-6 w-6" />
@@ -153,6 +158,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   <p className="truncate font-semibold text-ink">{me?.name || 'Add your name'}</p>
                   <p className="truncate text-sm text-ink/55">{me?.email}</p>
                 </div>
+                {me?.staff && (
+                  <div className="border-b border-border p-3 sm:hidden">
+                    <ModeToggle className="w-full" />
+                  </div>
+                )}
                 <Link href="/dashboard/profile" onClick={() => setMenu(null)} className={`${item} text-ink`}>
                   My profile
                 </Link>
@@ -176,7 +186,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             )}
           </div>
         </header>
-        <main className="flex-1 bg-background px-4 py-8 sm:px-6 md:px-8 md:py-10 print:p-0">{children}</main>
+        <main className={`flex-1 bg-background print:p-0 ${lesson ? '' : 'px-4 py-8 sm:px-6 md:px-8 md:py-10'}`}>{children}</main>
       </div>
     </div>
   );

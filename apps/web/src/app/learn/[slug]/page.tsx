@@ -1,11 +1,11 @@
 import Link from 'next/link';
+import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import ReactMarkdown from 'react-markdown';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { AssignmentPanel } from '@/components/tutor/AssignmentPanel';
 import { LessonHelpChat } from '@/components/tutor/LessonHelpChat';
-import { SiteHeader } from '@/components/layout/SiteHeader';
 import { LessonVideo } from '@/components/programs/LessonVideo';
 import { LessonViewTracker } from '@/components/programs/LessonViewTracker';
 import { QuizLesson } from '@/components/programs/QuizLesson';
@@ -84,7 +84,9 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
     data: { user },
   } = await authClient.auth.getUser();
   // Same check as the admin area (also honours the local staff preview).
-  const staff = isAdmin(user?.email) || isAdmin((await getSessionUser())?.email);
+  // Staff who switched to My learning see the lesson as a learner does.
+  const asLearner = (await cookies()).get('jua_mode')?.value === 'learning';
+  const staff = !asLearner && (isAdmin(user?.email) || isAdmin((await getSessionUser())?.email));
   // Lessons are for signed-in learners: progress, quizzes and the tutor all need to know who you are.
   if (!user && !staff) redirect(`/login?next=${encodeURIComponent(`/learn/${slug}`)}`);
   // A lesson still in review is visible to staff only.
@@ -174,7 +176,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
     <div className="border-b border-border bg-white">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
         {course?.slug && (
-          <Link href={`/programs/${course.slug}`} className="flex min-w-0 items-center gap-2 text-sm font-semibold text-ink hover:text-amber">
+          <Link href={`/dashboard/courses/${course.slug}`} className="flex min-w-0 items-center gap-2 text-sm font-semibold text-ink hover:text-amber">
             <Icon name="arrow" className="h-4 w-4 shrink-0 rotate-180" />
             <span className="truncate">{course.title}</span>
           </Link>
@@ -248,15 +250,14 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
 
   const shell = (content: ReactNode, wide = false) => (
     <>
-      <SiteHeader />
       <LessonViewTracker courseId={node.course_id} nodeId={node.id} />
       {courseBar}
-      <main className="flex-1 bg-[#fdfbf7]">
+      <div className="min-h-full bg-[#fdfbf7]">
         <div className={`mx-auto flex flex-col gap-8 px-4 py-8 sm:px-6 lg:flex-row lg:gap-12 lg:px-8 lg:py-12 ${wide ? 'max-w-[110rem]' : 'max-w-7xl'}`}>
           {sidebar}
           <div className="min-w-0 flex-1">{content}</div>
         </div>
-      </main>
+      </div>
     </>
   );
 

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { getSessionUser, rateLimited } from '@/lib/auth/guards';
+import { getSessionUser, isAdmin, rateLimited } from '@/lib/auth/guards';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { AI_AT_ONCE, SLOT_MIN, aiSlots, facilitatorSlots } from '@/lib/portal/booking';
 import { fullName, notify, one, profileOf, tryEmail, type Cv } from '@/lib/portal/core';
@@ -28,7 +28,7 @@ export async function GET() {
     admin.from('notifications').select('id, title, body, href, read_at, created_at').eq('user_id', user.id).order('created_at', { ascending: false }).limit(15),
     admin.from('facilitators').select('id').eq('email', (user.email ?? '').toLowerCase()).eq('active', true).maybeSingle(),
   ]);
-  return NextResponse.json({ name: me ? fullName(me) : '', email: user.email, notifications: list ?? [], facilitator: Boolean(fac) });
+  return NextResponse.json({ name: me ? fullName(me) : '', email: user.email, notifications: list ?? [], facilitator: Boolean(fac), staff: isAdmin(user.email) });
 }
 
 /** Everything a learner does in the portal. Every action works only on the signed-in learner's own records. */

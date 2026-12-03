@@ -140,7 +140,7 @@ export function LessonHelpChat({ context, autoOpen = false }: { context: LessonH
       </form>
 
       <div className="border-t border-border bg-background px-4 py-2.5 text-center">
-        <Link href="/tutor" className="text-xs font-medium text-tan hover:text-ink">
+        <Link href="/dashboard/live" className="text-xs font-medium text-tan hover:text-ink">
           Still stuck? Book a live class with your tutor →
         </Link>
       </div>

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo } from '@/components/brand/Logo';
 import { Icon } from '@/components/site/blocks';
+import { ModeToggle } from '@/components/layout/ModeToggle';
 import { AdminSignOutButton } from './AdminSignOutButton';
 
 type Item = { href: string; label: string; icon: string };
@@ -147,7 +148,8 @@ export function AdminShell({ email, counts = {}, children }: { email: string; co
             </svg>
           </button>
           <h1 className="flex-1 truncate font-serif text-lg font-semibold text-ink">{current?.label ?? 'Admin'}</h1>
-          <span className="hidden text-sm text-ink/55 sm:block">{email}</span>
+          <ModeToggle />
+          <span className="hidden text-sm text-ink/55 xl:block">{email}</span>
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink font-serif text-sm font-semibold text-gold">{(email[0] ?? 'A').toUpperCase()}</span>
         </header>
         <main className="flex-1 px-4 py-8 sm:px-8 lg:py-10">{children}</main>

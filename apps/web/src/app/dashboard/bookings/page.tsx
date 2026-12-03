@@ -42,7 +42,7 @@ export default async function BookingsPage() {
           {b.status === 'approved' && live && (
             <>
               {b.kind === 'ai' ? (
-                <Link href="/tutor" className="rounded-full bg-gold px-4 py-2 text-sm font-semibold text-ink">
+                <Link href="/dashboard/live" className="rounded-full bg-gold px-4 py-2 text-sm font-semibold text-ink">
                   Join
                 </Link>
               ) : (

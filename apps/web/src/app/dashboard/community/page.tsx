@@ -1,4 +1,4 @@
-import { ActionButton, ActionForm, Field } from '@/components/portal/ui';
+import { ActionButton, ActionForm, Field, LiveRefresh } from '@/components/portal/ui';
 import { field } from '@/components/portal/styles';
 import { UrlPager } from '@/components/admin/Pager';
 import { pageOf } from '@/lib/admin/paging';
@@ -26,6 +26,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
     : { data: [] };
   return (
     <div className="max-w-3xl">
+      <LiveRefresh />
       <h1 className="font-serif text-3xl font-semibold text-ink">Community</h1>
       <p className="mt-1 text-ink/60">Post a challenge for other learners, ask a question or share a win. Others see only your first name and an initial. Be kind, and never share passwords, PINs or phone numbers.</p>
       <details className="mt-6 rounded-3xl border border-border bg-white p-6" open={!posts?.length}>

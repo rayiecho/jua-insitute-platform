@@ -48,7 +48,7 @@ function until(iso: string, now: number) {
  * Signed-in only: a live class costs real money per minute and must be the
  * real learner (the server checks this again before letting anyone in).
  */
-export function LiveClasses() {
+export function LiveClasses({ embedded = false }: { embedded?: boolean }) {
   const [state, setState] = useState<'loading' | 'signed_out' | 'ready' | 'error'>('loading');
   const [learner, setLearner] = useState<Learner | null>(null);
   const [enrolled, setEnrolled] = useState(true);
@@ -116,11 +116,12 @@ export function LiveClasses() {
     return <TutorSessionRoom learner={learner} courseId={inClass.course_id} onLeave={() => (setInClass(null), void load())} />;
   }
 
+  const Main = embedded ? 'div' : 'main';
   return (
     <>
-      <SiteHeader />
-      <main className="flex-1 bg-[#fdfbf7]">
-        <section className="relative overflow-hidden bg-ink text-white">
+      {!embedded && <SiteHeader />}
+      <Main className={embedded ? '' : 'flex-1 bg-[#fdfbf7]'}>
+        <section className={`relative overflow-hidden bg-ink text-white ${embedded ? 'rounded-3xl' : ''}`}>
           <Rays className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 opacity-[0.14]" />
           <div className="relative mx-auto max-w-5xl px-4 pb-12 pt-10 sm:px-6">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">Live classes</p>
@@ -146,7 +147,7 @@ export function LiveClasses() {
               <h2 className="mt-4 font-serif text-2xl font-semibold text-ink">Sign in to see your classes</h2>
               <p className="mt-2 text-ink/60">Use the email you enrolled with. We will send you a short code.</p>
               <div className="mt-6 text-left">
-                <EmailAuthForm mode="signin" next="/tutor" />
+                <EmailAuthForm mode="signin" next="/dashboard/live" />
               </div>
             </div>
           )}
@@ -155,7 +156,7 @@ export function LiveClasses() {
             <div className="rounded-[2rem] border border-border bg-white p-10 text-center">
               <h2 className="font-serif text-2xl font-semibold text-ink">Start a course first</h2>
               <p className="mt-2 text-ink/60">Live classes follow your course, so the tutor has something real to work on with you.</p>
-              <Link href="/programs" className="mt-6 inline-flex rounded-full bg-gold px-6 py-3 font-semibold text-ink">
+              <Link href={embedded ? '/dashboard/courses' : '/programs'} className="mt-6 inline-flex rounded-full bg-gold px-6 py-3 font-semibold text-ink">
                 Browse courses
               </Link>
             </div>
@@ -282,7 +283,7 @@ export function LiveClasses() {
             </div>
           )}
         </div>
-      </main>
+      </Main>
     </>
   );
 }

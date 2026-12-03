@@ -47,9 +47,11 @@ export type Profile = { user_id: string; student_no: number; phone: string | nul
 export async function profileOf(admin: Db, userId: string): Promise<Profile | null> {
   const { data } = await admin.from('learner_profiles').select('*').eq('user_id', userId).maybeSingle();
   if (data) return data as Profile;
-  await admin.from('learner_profiles').upsert({ user_id: userId }, { onConflict: 'user_id', ignoreDuplicates: true });
-  const { data: made } = await admin.from('learner_profiles').select('*').eq('user_id', userId).maybeSingle();
-  return (made as Profile) ?? null;
+  const { data: made } = await admin.from('learner_profiles').insert({ user_id: userId }).select('*').maybeSingle();
+  if (made) return made as Profile;
+  // Another tab made it first. Not the same read as above: identical reads in one render are answered from memory.
+  const { data: again } = await admin.from('learner_profiles').select('*').eq('user_id', userId).limit(1).maybeSingle();
+  return (again as Profile) ?? null;
 }
 export const studentNo = (p: Pick<Profile, 'student_no' | 'created_at'>) => `JUA/${new Date(p.created_at).getFullYear()}/${String(p.student_no).padStart(4, '0')}`;
 export const receiptNo = (n: number) => `RCT-${String(n).padStart(5, '0')}`;
@@ -72,11 +74,13 @@ const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), (b)
 
 /** Records a stamped document (once per learner, kind and ref) so its code can be checked at /verify/<code>. */
 export async function issue(admin: Db, userId: string, kind: string, ref: string, title: string) {
-  const find = () => admin.from('issued_documents').select('code, issued_at').eq('user_id', userId).eq('kind', kind).eq('ref', ref).maybeSingle();
-  const { data } = await find();
-  if (data) return data as { code: string; issued_at: string };
-  await admin.from('issued_documents').upsert({ code: newCode(), user_id: userId, kind, ref, title }, { onConflict: 'user_id,kind,ref', ignoreDuplicates: true });
-  return (await find()).data as { code: string; issued_at: string } | null;
+  const mine = (cols: string) => admin.from('issued_documents').select(cols).eq('user_id', userId).eq('kind', kind).eq('ref', ref).maybeSingle();
+  const { data } = await mine('code, issued_at');
+  if (data) return data as unknown as { code: string; issued_at: string };
+  const { data: made } = await admin.from('issued_documents').insert({ code: newCode(), user_id: userId, kind, ref, title }).select('code, issued_at').maybeSingle();
+  if (made) return made as { code: string; issued_at: string };
+  // Another tab made it first. Other columns, because an identical read in one render is answered from memory.
+  return (await mine('issued_at, code, kind')).data as unknown as { code: string; issued_at: string } | null;
 }
 
 export const longDate = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Nairobi' });

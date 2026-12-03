@@ -5,6 +5,7 @@ import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo } from '@/components/brand/Logo';
+import { ModeToggle } from './ModeToggle';
 import { NAV } from '@/content/site';
 import { isAdminEmail } from '@/lib/auth/admin-email';
 
@@ -26,9 +27,9 @@ export function SiteHeader() {
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => apply(session));
     return () => sub.subscription.unsubscribe();
   }, []);
-  // Staff see a way to the staff area; learners see their learning.
-  const learnHref = staff ? '/admin' : signedIn ? '/dashboard' : '/login';
-  const learnLabel = staff ? 'Staff area' : signedIn ? 'My learning' : 'Learner login';
+  // Staff get the My learning / Staff area switch instead.
+  const learnHref = signedIn ? '/dashboard' : '/login';
+  const learnLabel = signedIn ? 'My learning' : 'Learner login';
   const active = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 
   return (
@@ -52,9 +53,13 @@ export function SiteHeader() {
             <span className="xl:hidden">Build Jua&apos;s HQ</span>
             <span className="hidden xl:inline">Build Jua&apos;s Headquarters</span>
           </Link>
-          <Link href={learnHref} className="ml-2 rounded-full bg-ink px-4 py-2 font-semibold text-white hover:bg-ink/90">
-            {learnLabel}
-          </Link>
+          {staff ? (
+            <ModeToggle className="ml-2" />
+          ) : (
+            <Link href={learnHref} className="ml-2 rounded-full bg-ink px-4 py-2 font-semibold text-white hover:bg-ink/90">
+              {learnLabel}
+            </Link>
+          )}
         </nav>
 
         <button
@@ -85,9 +90,13 @@ export function SiteHeader() {
               {l.label}
             </Link>
           ))}
-          <Link href={learnHref} onClick={() => setOpen(false)} className="mt-2 rounded-xl bg-ink px-4 py-3 text-center font-semibold text-white">
-            {learnLabel}
-          </Link>
+          {staff ? (
+            <ModeToggle className="mt-2" />
+          ) : (
+            <Link href={learnHref} onClick={() => setOpen(false)} className="mt-2 rounded-xl bg-ink px-4 py-3 text-center font-semibold text-white">
+              {learnLabel}
+            </Link>
+          )}
         </nav>
       )}
     </header>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { btn, btnGhost, field } from './styles';
 
@@ -95,6 +95,16 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
       {hint && <span className="mt-1 block text-xs text-ink/50">{hint}</span>}
     </label>
   );
+}
+
+/** Keeps a page fresh while it is open and visible; what the learner is typing is kept. */
+export function LiveRefresh({ seconds = 15 }: { seconds?: number }) {
+  const router = useRouter();
+  useEffect(() => {
+    const t = setInterval(() => document.visibilityState === 'visible' && router.refresh(), seconds * 1000);
+    return () => clearInterval(t);
+  }, [router, seconds]);
+  return null;
 }
 
 export function PrintButton({ label = 'Download / print' }: { label?: string }) {

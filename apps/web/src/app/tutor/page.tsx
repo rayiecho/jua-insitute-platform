@@ -1,8 +1,15 @@
-'use client';
-
+import { redirect } from 'next/navigation';
 import { LiveClasses } from '@/components/tutor/LiveClasses';
+import { createServerSupabaseClient } from '@/lib/supabase/server';
 
-// Live classes: the learner's bookings (Join when it's time) and open times to book or request.
-export default function TutorPage() {
+export const dynamic = 'force-dynamic';
+
+// Signed-in learners see their live classes inside the portal; others can sign in here.
+export default async function TutorPage() {
+  const auth = await createServerSupabaseClient();
+  const {
+    data: { user },
+  } = await auth.auth.getUser();
+  if (user) redirect('/dashboard/live');
   return <LiveClasses />;
 }
