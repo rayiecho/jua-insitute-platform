@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { LogoMark } from '@/components/brand/Logo';
 import { Stamp, stampDate, type Office } from '@/components/portal/Stamp';
 import { PrintButton } from '@/components/portal/ui';
+import { DownloadButtons } from '@/components/portal/Download';
+import { Qr } from '@/components/portal/Qr';
 import { courseRecords, fullName, issue, longDate, portalLearner, profileOf, receiptNo, studentNo } from '@/lib/portal/core';
 import { SITE } from '@/content/site';
 
@@ -13,7 +15,7 @@ const money = (n: number, c: string) => `${c === 'KES' ? 'KSh' : c} ${Number(n).
 
 function Paper({ office, stamp, word, code, at, children }: { office: string; stamp: Office; word: string; code: string; at: string; children: React.ReactNode }) {
   return (
-    <article className="mx-auto flex min-h-[297mm] w-full max-w-[210mm] flex-col bg-white p-[14mm] text-[15px] leading-relaxed text-ink shadow-xl print:min-h-[296mm] print:shadow-none">
+    <article data-sheet className="mx-auto flex min-h-[297mm] w-full max-w-[210mm] flex-col bg-white p-[14mm] text-[15px] leading-relaxed text-ink shadow-xl print:min-h-[296mm] print:shadow-none">
       <header className="flex items-center gap-4 border-b-4 border-gold pb-5">
         <LogoMark className="h-16 w-16" />
         <div className="flex-1">
@@ -34,8 +36,13 @@ function Paper({ office, stamp, word, code, at, children }: { office: string; st
         </div>
         <Stamp office={stamp} word={word} date={stampDate(at)} code={code} className="h-44 w-44" />
       </div>
-      <footer className="mt-6 border-t border-border pt-3 text-center text-xs text-ink/55">
-        Document code <b className="font-mono text-ink">{code}</b>. Check it at juainstitute.tech/verify/{code}
+      <footer className="mt-6 flex items-center justify-center gap-4 border-t border-border pt-3 text-xs text-ink/55">
+        <Qr text={`https://juainstitute.tech/verify/${code}`} className="h-16 w-16" />
+        <span>
+          Document code <b className="font-mono text-ink">{code}</b>
+          <br />
+          Scan, or check it at juainstitute.tech/verify/{code}
+        </span>
       </footer>
     </article>
   );
@@ -51,6 +58,12 @@ const Sec = ({ t, children }: { t: string; children: React.ReactNode }) => (
     <h2 className="border-b-2 border-gold pb-1 font-serif text-lg font-bold uppercase tracking-wide">{t}</h2>
     <div className="mt-3">{children}</div>
   </section>
+);
+const Line = ({ k, v }: { k: string; v: string }) => (
+  <p className="flex gap-[1.5mm] leading-[1.45]">
+    <span className="w-[13mm] shrink-0 text-ink/60">{k}</span>
+    <b>{v}</b>
+  </p>
 );
 const grade = (n: number | null) => (n == null ? '—' : n >= 80 ? 'Distinction' : n >= 70 ? 'Credit' : n >= 50 ? 'Pass' : 'Below pass');
 
@@ -244,53 +257,57 @@ export default async function DocumentPage({ params }: { params: Promise<{ kind:
     const until = new Date(doc.issued_at);
     until.setFullYear(until.getFullYear() + 1);
     page = '85.6mm 54mm';
-    const card = 'relative h-[54mm] w-[85.6mm] overflow-hidden rounded-[3mm] shadow-xl print:rounded-none print:shadow-none';
+    const card = 'relative h-[54mm] w-[85.6mm] shrink-0 overflow-hidden rounded-[3mm] shadow-xl print:rounded-none print:shadow-none';
+    const verify = `https://juainstitute.tech/verify/${doc.code}`;
     body = (
-      <div className="id-cards flex flex-col items-center gap-6 print:block">
-        <div className={`${card} bg-white`}>
-          <div className="flex h-[13mm] items-center gap-[2mm] bg-ink px-[4mm]">
-            <LogoMark className="h-[9mm] w-[9mm]" />
+      <div className="id-cards mx-auto flex w-max flex-col items-center gap-6 print:block">
+        <div data-sheet className={`${card} flex flex-col bg-white`}>
+          <div className="flex h-[13mm] shrink-0 items-center gap-[2.5mm] border-t-[0.9mm] border-gold bg-ink px-[4mm]">
+            <LogoMark className="h-[9.5mm] w-[9.5mm]" />
             <div className="flex-1 leading-none">
-              <p className="font-serif text-[4mm] font-bold text-white">JUA INSTITUTE</p>
-              <p className="mt-[1mm] text-[2mm] text-gold">{SITE.tagline}</p>
+              <p className="font-serif text-[4.6mm] font-bold tracking-wide text-white">JUA INSTITUTE</p>
+              <p className="mt-[1.1mm] text-[2.1mm] text-gold">{SITE.tagline}</p>
             </div>
-            <p className="text-[2.4mm] font-bold uppercase tracking-widest text-gold">Student ID</p>
+            <p className="text-right text-[2.1mm] font-bold uppercase leading-tight tracking-wider text-white/80">
+              Student
+              <br />
+              identity card
+            </p>
           </div>
-          <div className="flex gap-[4mm] p-[4mm]">
+          <div className="flex min-h-0 flex-1 items-center gap-[3.5mm] px-[4mm]">
             {profile.photo ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={profile.photo} alt="" className="h-[27mm] w-[23mm] rounded-[1.5mm] border border-border object-cover" />
+              <img src={profile.photo} alt="" className="h-[25mm] w-[21.5mm] shrink-0 rounded-[1.5mm] border-[0.6mm] border-gold object-cover" />
             ) : (
-              <div className="flex h-[27mm] w-[23mm] items-center justify-center rounded-[1.5mm] bg-card text-center text-[2.2mm] text-ink/50">Add your photo in My profile</div>
+              <div className="flex h-[25mm] w-[21.5mm] shrink-0 items-center justify-center rounded-[1.5mm] border-[0.6mm] border-gold bg-card text-center text-[2.2mm] text-ink/50">Add your photo in My profile</div>
             )}
-            <div className="min-w-0 flex-1 text-[2.5mm] leading-tight text-ink">
-              <p className="font-serif text-[4.2mm] font-bold leading-[1.1]">{name}</p>
-              <p className="mt-[2.5mm] text-ink/55">Student number</p>
-              <p className="font-mono text-[3.4mm] font-bold">{no}</p>
-              <div className="mt-[2mm] space-y-[1.2mm]">
-                <div>
-                  <p className="text-ink/55">Issued</p>
-                  <p className="font-bold">{stampDate(doc.issued_at)}</p>
-                </div>
-                <div>
-                  <p className="text-ink/55">Valid until</p>
-                  <p className="font-bold">{stampDate(until.toISOString())}</p>
-                </div>
+            <div className="min-w-0 flex-1 text-[2.4mm] text-ink">
+              <p className={`font-serif font-bold leading-[1.1] ${name.length > 20 ? 'text-[3.5mm]' : 'text-[4.3mm]'}`}>{name}</p>
+              <p className="mt-[0.8mm] text-[2.6mm] font-bold text-amber">Student</p>
+              <div className="mt-[1.4mm] border-t-[0.2mm] border-border pt-[1.4mm]">
+                <Line k="Number" v={no} />
+                <Line k="Issued" v={stampDate(doc.issued_at)} />
+                <Line k="Valid until" v={stampDate(until.toISOString())} />
               </div>
             </div>
+            <div className="flex w-[17mm] shrink-0 flex-col items-center">
+              <Qr text={verify} className="h-[14.5mm] w-[14.5mm]" />
+              <p className="text-[1.8mm] text-ink/60">Scan to verify</p>
+              <Stamp office="administration" word="STUDENT" date={stampDate(doc.issued_at)} code={doc.code} className="mt-[0.6mm] h-[14.5mm] w-[14.5mm]" />
+            </div>
           </div>
-          <div className="absolute bottom-[2.5mm] right-[2.5mm]">
-            <Stamp office="administration" word="STUDENT" date={stampDate(doc.issued_at)} code={doc.code} className="h-[19mm] w-[19mm]" />
-          </div>
-          <div className="absolute inset-x-0 bottom-0 h-[1.6mm] bg-gold" />
+          <div className="flex h-[5.5mm] shrink-0 items-center justify-center border-b-[0.9mm] border-gold bg-ink text-[2.1mm] font-semibold text-white">juainstitute.tech&nbsp; | &nbsp;info@juainstitute.tech</div>
         </div>
-        <div className={`${card} bg-ink p-[5mm] text-white`}>
-          <p className="font-serif text-[3.6mm] font-bold text-gold">This card belongs to Jua Institute.</p>
-          <p className="mt-[2mm] text-[2.6mm] leading-snug text-white/80">It shows that the person pictured is a Jua learner. It is not a national ID. If found, please return it to any Jua hub or write to info@juainstitute.tech.</p>
-          <p className="mt-[3mm] text-[2.6mm] text-white/80">{SITE.hub.shortLocation}</p>
-          <div className="absolute inset-x-[5mm] bottom-[5mm] rounded-[2mm] bg-white px-[3mm] py-[2mm] text-[2.5mm] text-ink">
-            Check this card at <b>juainstitute.tech/verify/{doc.code}</b>
+        <div data-sheet className={`${card} flex flex-col border-y-[0.9mm] border-gold bg-ink px-[6mm] py-[4mm] text-white`}>
+          <div className="flex items-center gap-[2.5mm]">
+            <LogoMark className="h-[9mm] w-[9mm]" />
+            <p className="font-serif text-[3.6mm] font-bold text-gold">This card belongs to Jua Institute.</p>
           </div>
+          <p className="mt-[2.5mm] text-[2.5mm] leading-snug text-white/85">It shows that the person pictured is a Jua learner. It is not a national ID. If found, please return it to any Jua hub or write to info@juainstitute.tech.</p>
+          <p className="mt-[2mm] text-[2.5mm] text-white/85">{SITE.hub.shortLocation}</p>
+          <p className="mt-auto rounded-[1.5mm] bg-white px-[3mm] py-[1.6mm] text-center text-[2.4mm] text-ink">
+            Check this card: <b>juainstitute.tech/verify/{doc.code}</b>
+          </p>
         </div>
       </div>
     );
@@ -374,8 +391,14 @@ export default async function DocumentPage({ params }: { params: Promise<{ kind:
         <Link href={kind === 'cv' ? '/dashboard/cv' : '/dashboard/documents'} className="flex-1 font-semibold text-tan hover:text-ink">
           ← Back to my dashboard
         </Link>
-        <span className="text-sm text-ink/60">In the print window, choose “Save as PDF”.</span>
-        <PrintButton />
+        {kind === 'cv' ? (
+          <>
+            <span className="text-sm text-ink/60">In the print window, choose “Save as PDF”.</span>
+            <PrintButton />
+          </>
+        ) : (
+          <DownloadButtons card={kind === 'id'} name={`Jua ${{ id: 'student ID', admission: 'admission letter', receipt: 'receipt', transcript: 'transcript', letter: 'letter of studentship' }[kind] ?? kind} - ${name}`} />
+        )}
       </div>
       <div className="overflow-x-auto print:overflow-visible">{body}</div>
     </main>

@@ -57,7 +57,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
     <main className="min-h-screen bg-[#efe7da] px-4 py-8 print:bg-white print:p-0">
       <style>{'@page { size: A4 landscape; margin: 0 } @media print { .no-print { display: none !important } }'}</style>
       <div className="mx-auto max-w-5xl">
-        <article className="relative aspect-[1.414] w-full overflow-hidden rounded-[1.5rem] bg-[#fbf7f0] shadow-2xl print:rounded-none print:shadow-none">
+        <article data-sheet className="relative aspect-[1.414] w-full overflow-hidden rounded-[1.5rem] bg-[#fbf7f0] shadow-2xl print:rounded-none print:shadow-none">
           <div className="absolute inset-3 rounded-[1.1rem] border-[3px] border-gold sm:inset-5" />
           <div className="absolute inset-5 rounded-[0.9rem] border border-gold/50 sm:inset-8" />
           <div className="pointer-events-none absolute -bottom-40 left-1/2 h-80 w-[46rem] -translate-x-1/2 rounded-full bg-gold/15 blur-2xl" />

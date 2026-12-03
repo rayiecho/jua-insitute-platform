@@ -7,7 +7,7 @@ import { getMonthlyLiveKitUsage } from '@/lib/livekitBudget';
  */
 export const SLOT_MIN = 30;
 export const DAYS_AHEAD = 14;
-const LEAD_MS = 3 * 3600_000; // a human facilitator gets at least three hours' notice
+const LEAD_MS = 30 * 60_000; // a human facilitator gets at least 30 minutes' notice, and must approve anyway
 const EAT = 3 * 3600_000;
 
 export type AiBooking = { enabled: boolean; from: number; to: number };

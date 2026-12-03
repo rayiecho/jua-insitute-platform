@@ -15,7 +15,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
   const [{ data: mine, error: notReady }, { data: people }, { data: enr }, ai] = await Promise.all([
     admin.from('bookings').select('*, facilitator:facilitators(name, role)').eq('user_id', learner.id).order('starts_at', { ascending: false }).limit(30),
     admin.from('facilitators').select('id, name, role, bio, subjects, location').eq('active', true).order('name'),
-    admin.from('enrollments').select('course:courses(id, title)').eq('user_id', learner.id),
+    admin.from('enrollments').select('course:courses!inner(id, title, status)').eq('user_id', learner.id).eq('course.status', 'live'),
     aiSlots(admin),
   ]);
   const courses = (enr ?? []).map((e) => one(e.course as unknown as { id: string; title: string } | { id: string; title: string }[])).filter((c): c is { id: string; title: string } => Boolean(c));

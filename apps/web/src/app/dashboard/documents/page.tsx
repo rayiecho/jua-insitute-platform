@@ -41,7 +41,7 @@ export default async function DocumentsPage() {
     <>
       <h1 className="font-serif text-3xl font-semibold text-ink">Documents &amp; certificates</h1>
       <p className="mt-1 text-ink/60">
-        {profile ? `Your student number is ${studentNo(profile)}. ` : ''}Open a document, then download it as a PDF. Every document is stamped and has a code that anyone can check.
+        {profile ? `Your student number is ${studentNo(profile)}. ` : ''}Open a document, then download it. Every document is stamped and has a code that anyone can check.
       </p>
       {records.length > 0 && (
         <>

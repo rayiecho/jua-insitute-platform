@@ -1,5 +1,6 @@
 'use client';
 
+import { DownloadButtons } from '@/components/portal/Download';
 import { useState } from 'react';
 
 export function CertificateActions({ name, title }: { name: string; title: string }) {
@@ -15,9 +16,7 @@ export function CertificateActions({ name, title }: { name: string; title: strin
     <div className="no-print mt-6 flex flex-col items-center gap-4 text-center">
       <p className="font-serif text-xl font-semibold text-ink">Congratulations, {name.split(' ')[0]}!</p>
       <div className="flex flex-wrap justify-center gap-3">
-        <button type="button" onClick={() => window.print()} className="rounded-full bg-ink px-5 py-2.5 font-semibold text-white hover:bg-ink/85">
-          Print or save as PDF
-        </button>
+        <DownloadButtons landscape name={`Jua certificate - ${title} - ${name}`} className="rounded-full bg-ink px-5 py-2.5 font-semibold text-white hover:bg-ink/85" />
         <button type="button" onClick={() => open((u) => `https://wa.me/?text=${encodeURIComponent(`I completed ${title} at Jua Institute! See my certificate: ${u}`)}`)} className="rounded-full bg-gold px-5 py-2.5 font-semibold text-ink hover:bg-white">
           Share on WhatsApp
         </button>

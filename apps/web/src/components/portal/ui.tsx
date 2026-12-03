@@ -12,7 +12,7 @@ async function post(url: string, body: object) {
 }
 
 /** A form that sends its fields (by name) to an API action, then refreshes the page. */
-export function ActionForm({ url, action, extra = {}, submit, done, children, className = 'space-y-4', keep = false }: { url: string; action: string; extra?: Record<string, unknown>; submit: string; done?: string; children: React.ReactNode; className?: string; keep?: boolean }) {
+export function ActionForm({ url, action, extra = {}, submit, done, children, className = 'space-y-4', keep = false, blocked }: { url: string; action: string; extra?: Record<string, unknown>; submit: string; done?: string; children: React.ReactNode; className?: string; keep?: boolean; /** Why it cannot be sent yet; shown beside the button. */ blocked?: string }) {
   const router = useRouter();
   const ref = useRef<HTMLFormElement>(null);
   const [busy, setBusy] = useState(false);
@@ -40,9 +40,10 @@ export function ActionForm({ url, action, extra = {}, submit, done, children, cl
     >
       {children}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={busy} className={btn}>
+        <button type="submit" disabled={busy || Boolean(blocked)} className={btn}>
           {busy ? 'Sending…' : submit}
         </button>
+        {blocked && !msg && <span className="text-sm font-semibold text-amber">{blocked}</span>}
         {msg && (
           <span role="status" className={`text-sm font-semibold ${msg.ok ? 'text-emerald-700' : 'text-red-700'}`}>
             {msg.t}
@@ -163,7 +164,8 @@ export function SlotPicker({ slots, extra, submit, courses, topicLabel }: { slot
   const [time, setTime] = useState('');
   if (!slots.length) return <p className="text-sm text-ink/55">No open times in the next two weeks. Please check again later.</p>;
   return (
-    <ActionForm url="/api/portal" action="book" extra={{ ...extra, starts_at: time }} submit={submit}>
+    <ActionForm url="/api/portal" action="book" extra={{ ...extra, starts_at: time }} submit={submit} blocked={time && slots.includes(time) ? undefined : 'Now tap a time above.'}>
+      <p className="text-sm font-semibold text-ink">1. Choose a day</p>
       <div className="flex gap-2 overflow-x-auto pb-1">
         {days.map((d) => (
           <button key={d} type="button" onClick={() => (setDay(d), setTime(''))} className={`shrink-0 rounded-xl border px-3 py-2 text-center text-sm ${d === day ? 'border-ink bg-ink text-white' : 'border-border bg-white text-ink'}`}>
@@ -172,6 +174,7 @@ export function SlotPicker({ slots, extra, submit, courses, topicLabel }: { slot
           </button>
         ))}
       </div>
+      <p className="text-sm font-semibold text-ink">2. Tap a time</p>
       <div className="flex flex-wrap gap-2">
         {slots.filter((s) => dayOf(s) === day).map((s) => (
           <button key={s} type="button" aria-pressed={s === time} onClick={() => setTime(s)} className={`rounded-lg border px-3 py-1.5 text-sm font-semibold ${s === time ? 'border-gold bg-gold text-ink' : 'border-border bg-white text-ink hover:border-gold'}`}>
@@ -179,7 +182,14 @@ export function SlotPicker({ slots, extra, submit, courses, topicLabel }: { slot
           </button>
         ))}
       </div>
-      <p className="text-xs text-ink/50">Times are Kenya time (EAT). Sessions are 30 minutes.</p>
+      <p className="text-xs text-ink/50">
+        Times are Kenya time (EAT). Sessions are 30 minutes. Times less than 30 minutes away are closed.
+      </p>
+      {time && (
+        <p className="rounded-xl bg-gold/15 px-4 py-2.5 text-sm font-semibold text-ink">
+          Chosen: {new Date(time).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', ...tz })}
+        </p>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={topicLabel}>
           <input name="topic" required maxLength={160} className={field} placeholder="For example: CSS flexbox" />
