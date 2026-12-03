@@ -57,6 +57,8 @@ export async function profileOf(admin: Db, userId: string): Promise<Profile | nu
 export const studentNo = (p: Pick<Profile, 'student_no' | 'created_at'>) => `JUA/${new Date(p.created_at).getFullYear()}/${String(p.student_no).padStart(4, '0')}`;
 export const receiptNo = (n: number) => `RCT-${String(n).padStart(5, '0')}`;
 
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export async function notify(admin: Db, userId: string, title: string, body: string, href: string) {
   await admin.from('notifications').insert({ user_id: userId, title, body, href });
 }

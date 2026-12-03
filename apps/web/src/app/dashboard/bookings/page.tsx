@@ -22,6 +22,8 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
   const courses = (enr ?? []).map((e) => one(e.course as unknown as { id: string; title: string } | { id: string; title: string }[])).filter((c): c is { id: string; title: string } => Boolean(c));
   const facs = await Promise.all((people ?? []).map(async (f) => ({ ...f, slots: await facilitatorSlots(admin, f.id) })));
   const photos = await photoUrls(admin, facs);
+  const { data: said } = mine?.length ? await admin.from('meet_reports').select('booking_id').in('booking_id', mine.map((m) => m.id)) : { data: [] };
+  const reports = new Set((said ?? []).map((x) => x.booking_id as string));
   const chosen = facs.find((f) => f.id === picked);
   const now = new Date().getTime();
   const upcoming = (mine ?? []).filter((b) => new Date(b.starts_at).getTime() + b.duration_minutes * 60_000 > now).reverse();
@@ -65,6 +67,11 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
                 Add to Google Calendar
               </a>
             </>
+          )}
+          {b.kind === 'human' && b.status === 'approved' && reports.has(b.id) && (
+            <Link href={`/session-report/${b.id}`} className="rounded-full border border-gold px-4 py-2 text-sm font-semibold text-ink hover:bg-gold/10">
+              Report
+            </Link>
           )}
           {canCancel && <ActionButton url="/api/portal" action="cancel_booking" extra={{ id: b.id }} label="Cancel" ask="Cancel this session?" className="text-sm font-semibold text-red-700" />}
         </li>

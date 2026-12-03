@@ -38,7 +38,7 @@ HOW TO JOIN
 STUDENT DASHBOARD (/dashboard, after signing in)
 - Course library and My progress: lessons, weeks and quiz scores.
 - Assignments & feedback.
-- Live sessions (one menu item, two tabs). Book a session: choose a person (who approves the request) or the AI tutor (booked at once), and a 30-minute time. Sessions with a person happen by video inside Jua: press Join on the session. Some facilitators also share a Google Meet link. Approved sessions can be added to Google Calendar. Cancel there too. Group classes: group voice classes with the AI tutor.
+- Live sessions (one menu item, two tabs). Book a session: choose a person (who approves the request) or the AI tutor (booked at once), and a 30-minute time. Sessions with a person happen by video inside Jua: press Join on the session. Some facilitators also share a Google Meet link. With notes on, a written report of the session is emailed afterwards and kept under Live sessions. Approved sessions can be added to Google Calendar. Cancel there too. Group classes: group voice classes with the AI tutor.
 - Code studio: practise HTML, CSS, JavaScript and Python (start from "Python practice", press Run to see print() output; answers for input() go in the Input box) in a real code editor (like VS Code) with the page showing beside the code; start from a ready project and download it as a .zip. Coding lessons use the same editor, with a Full screen button and "Copy to Code studio".
 - Community: post a challenge, question or win, and answer others. Only first names show.
 - Documents & certificates: certificates, transcript, one admission letter that covers all programs, fee receipts and student ID, each stamped. Open one and press Download. Anyone can check the code at /verify/CODE.

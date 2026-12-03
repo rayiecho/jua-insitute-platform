@@ -1,0 +1,32 @@
+/* Jua colours for the session room (over LiveKit's own styles). */
+.jua-meet [data-lk-theme='default'],
+.jua-meet[data-lk-theme='default'] {
+  --lk-bg: #17140f;
+  --lk-bg2: #26211a;
+  --lk-bg3: #332c22;
+  --lk-bg4: #41382b;
+  --lk-bg5: #4f4535;
+  --lk-accent-fg: #17140f;
+  --lk-accent-bg: #e8a93c;
+  --lk-accent2: #eeb552;
+  --lk-accent3: #f1c06a;
+  --lk-accent4: #f4cb82;
+  --lk-border-radius: 1rem;
+  --lk-font-family: inherit;
+}
+.jua-meet .lk-video-conference { height: 100%; }
+.jua-meet .lk-button,
+.jua-meet .lk-chat-toggle,
+.jua-meet .lk-disconnect-button { border-radius: 999px; }
+/* Camera off: the Jua sun instead of a grey figure. */
+.jua-meet .lk-participant-placeholder {
+  background: radial-gradient(circle at 50% 45%, #3a2d17 0%, #17140f 70%);
+}
+.jua-meet .lk-participant-placeholder svg { display: none; }
+.jua-meet .lk-participant-placeholder::after {
+  content: '';
+  width: min(34%, 11rem);
+  aspect-ratio: 1;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg stroke='%23E8A93C' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M50 6v12M50 82v12M6 50h12M82 50h12M19 19l8 8M73 73l8 8M81 19l-8 8M27 73l-8 8M33 9l4 11M63 80l4 11M67 9l-4 11M37 80l-4 11M9 33l11 4M80 63l11 4M9 67l11-4M80 37l11-4'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='24' fill='%23C97A2B' stroke='%23E8A93C' stroke-width='3'/%3E%3Cpath d='M50 37l11 6.500v13L50 63l-11-6.500v-13zM50 37v26' fill='none' stroke='%2317140F' stroke-width='3.500' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.jua-meet .lk-participant-metadata-item { border-radius: 999px; padding-inline: 0.75rem; }

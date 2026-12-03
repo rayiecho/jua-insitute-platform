@@ -46,6 +46,7 @@ const SECTIONS: LegalSection[] = [
             ['Live classes and the AI tutor', 'Your voice during a live class (processed live), questions you type to the tutor, short summaries of what a class covered', 'So the tutor can hear you, answer you and remember where you left off'],
             ['Your portal profile', 'Student number, phone, village or town, photo and CV, only if you add them', 'For your student ID, letters and CV'],
             ['Booking a facilitator', 'Your name, course, the topic and the time', 'So the facilitator can prepare and answer you'],
+            ['Facilitator sessions', 'Your words as text, if you keep “Make written notes” ticked, and a report made from them by AI', 'So you can read the lesson again. Only you, your facilitator and Jua staff can open it. Your voice is not kept'],
             ['The learners’ community', 'Posts and answers you write', 'So learners can help each other. Others see your first name and one initial'],
             ['Support and fees', 'Complaints, our answers, and records of fees paid', 'To solve problems and give receipts'],
             ['Applying to join the team', 'Name, contacts, experience, reasons and any link you share', 'To review your application and reply'],
@@ -91,6 +92,10 @@ const SECTIONS: LegalSection[] = [
           The AI tutor is a computer program. It can make mistakes, so check important facts with a facilitator. We do not allow the AI companies we use to train their own models on your lessons,
           answers or conversations, beyond what is needed to answer you at that moment.
         </p>
+        <p>
+          In a session with a facilitator, the facilitator may record the room to their own computer. They must ask first, and everyone in the room sees a red notice while it is on. Recordings may be
+          used only for learning, and must not be published without your permission.
+        </p>
       </>
     ),
   },
@@ -107,7 +112,7 @@ const SECTIONS: LegalSection[] = [
             ['Website hosting, security and email routing', 'Cloudflare'],
             ['Sign in with Google (if you choose it)', 'Google'],
             ['Live classes and facilitator sessions (voice and video)', 'LiveKit'],
-            ['Speech to text and the tutor’s voice', 'Deepgram'],
+            ['Speech to text and the tutor’s voice', 'Deepgram, Groq'],
             ['AI models for the tutor and feedback', 'Groq, OpenAI, Anthropic'],
             ['The tutor’s video face, when switched on', 'Simli'],
             ['Sending emails', 'Amazon Web Services'],
@@ -137,6 +142,7 @@ const SECTIONS: LegalSection[] = [
           'Certificates: kept so that anyone you share it with can check it is real, unless you ask us to remove it.',
           'Messages you send us, complaints and team applications: up to 2 years, then deleted.',
           'Fee records: for as long as the law requires.',
+          'Session notes and reports: for as long as your account is open, or until you ask us to delete them.',
           'Website visit records: up to 12 months.',
           'We may keep a small amount for longer only where the law requires it.',
         ]}

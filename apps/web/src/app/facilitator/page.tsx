@@ -40,6 +40,8 @@ export default async function FacilitatorPage({ searchParams }: { searchParams: 
     admin.from('facilitator_hours').select('*').eq('facilitator_id', me.id).order('weekday').order('start_min'),
     admin.from('facilitator_days_off').select('day').eq('facilitator_id', me.id).gte('day', new Date().toISOString().slice(0, 10)).order('day'),
   ]);
+  const { data: past } = await admin.from('bookings').select('id, topic, starts_at, learner:platform_users(first_name, last_name), report:meet_reports(status)').eq('facilitator_id', me.id).eq('status', 'approved').lt('starts_at', new Date().toISOString()).order('starts_at', { ascending: false }).limit(30);
+  const reported = (past ?? []).filter((x) => one(x.report as unknown as { status: string } | { status: string }[] | null));
   const asked = (rows ?? []).filter((r) => r.status === 'requested');
   const byDay = new Map<string, typeof asked>();
   for (const r of (rows ?? []).filter((x) => x.status === 'approved')) {
@@ -123,6 +125,23 @@ export default async function FacilitatorPage({ searchParams }: { searchParams: 
               ))}
               {!byDay.size && <p className="mt-3 text-sm text-ink/55">No approved sessions coming.</p>}
             </section>
+            {reported.length > 0 && (
+              <section className={box}>
+                <h2 className="font-serif text-xl font-semibold text-ink">Session reports</h2>
+                <ul className="mt-3 divide-y divide-border">
+                  {reported.map((r) => (
+                    <li key={r.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
+                      <span className="min-w-0 flex-1 text-ink/80">
+                        {longDate(r.starts_at)} · {fullName(one(r.learner as unknown as Who | Who[]) ?? {}) || 'A learner'}: {r.topic}
+                      </span>
+                      <Link href={`/session-report/${r.id}`} className="font-semibold text-tan">
+                        Open report
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
           </div>
           <div className="space-y-6">
             <section className={box}>
