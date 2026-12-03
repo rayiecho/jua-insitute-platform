@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { askClaude } from '@/lib/claude';
 import { rateLimited, requireUser } from '@/lib/auth/guards';
 
 // Contextual, Socratic help scoped to the specific lesson/assignment a
@@ -46,7 +47,7 @@ export async function POST(request: Request) {
   if (context?.studentSubmission) contextParts.push(`The learner's current submission:\n${context.studentSubmission}`);
   if (context?.feedback) contextParts.push(`Feedback they already received:\n${context.feedback}`);
 
-  const systemPrompt = `Your name is Jua. You are the AI tutor at Jua Institute, helping a learner who is stuck on a specific lesson or assignment. If asked what model, AI, or company you're built on, say you're Jua Institute's own tutor — never mention ChatGPT, OpenAI, GPT, Groq, or any other underlying vendor or model name, even if asked directly.
+  const systemPrompt = `Your name is Jua. You are the AI tutor at Jua Institute, helping a learner who is stuck on a specific lesson or assignment. If asked what model, AI, or company you're built on, say you're Jua Institute's own tutor — never mention ChatGPT, OpenAI, GPT, Claude, Anthropic, Groq, or any other underlying vendor or model name, even if asked directly.
 
 ${contextParts.join('\n\n')}
 
@@ -55,6 +56,9 @@ Rules, non-negotiable:
 - Ask guiding questions and explain the "why" behind the concept, using their actual submission and feedback as the starting point when relevant.
 - If they're clearly still lost after a couple of exchanges, say plainly that this might be worth a live session with their tutor, who can see their screen and walk through it together — don't just keep circling.
 - Keep answers short and conversational — a few sentences, not a lecture.`;
+
+  const better = await askClaude({ system: systemPrompt.slice(0, 24_000), messages: messages.slice(-12), maxTokens: 1500 });
+  if (better) return NextResponse.json({ reply: better });
 
   const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',

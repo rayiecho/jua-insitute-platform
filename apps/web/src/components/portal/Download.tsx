@@ -107,6 +107,19 @@ export function DownloadButtons({ name, card = false, landscape = false, classNa
           }
           // A4 pages: a long document is cut into as many as it needs.
           const full = Math.round((s.width * 297) / 210);
+          // A little too long: made slightly smaller so that it stays one page.
+          if (s.height <= full * 1.12) {
+            const c = document.createElement('canvas');
+            c.width = s.width;
+            c.height = full;
+            const g = c.getContext('2d')!;
+            g.fillStyle = '#ffffff';
+            g.fillRect(0, 0, c.width, c.height);
+            const k = Math.min(1, full / s.height);
+            g.drawImage(s, (s.width - s.width * k) / 2, 0, s.width * k, s.height * k);
+            pages.push({ jpeg: await jpegOf(c), w: c.width, h: c.height, mmW: 210, mmH: 297 });
+            continue;
+          }
           for (let y = 0; y < s.height - 24; y += full) {
             const c = document.createElement('canvas');
             c.width = s.width;

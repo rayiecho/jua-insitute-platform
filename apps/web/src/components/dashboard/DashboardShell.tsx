@@ -115,7 +115,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             </Link>
           )}
         </nav>
-        <div className={`mt-auto pt-6 ${slim}`}>
+        <div className={`mt-auto space-y-2 pt-6 ${slim}`}>
+          <Link href="/" className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-white/70 hover:bg-white/5 hover:text-white">
+            <Svg d="M19 12H5M11 6l-6 6 6 6" />
+            Main website
+          </Link>
           <SignOutButton />
         </div>
       </aside>

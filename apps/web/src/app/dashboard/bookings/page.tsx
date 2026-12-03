@@ -55,6 +55,11 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
                   Join
                 </Link>
               )}
+              {b.kind === 'human' && b.meeting_link && (
+                <a href={b.meeting_link} target="_blank" rel="noreferrer" className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-ink hover:border-gold">
+                  Google Meet
+                </a>
+              )}
               <a href={googleCalendarUrl(b)} target="_blank" rel="noreferrer" className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-ink hover:border-gold">
                 Add to Google Calendar
               </a>

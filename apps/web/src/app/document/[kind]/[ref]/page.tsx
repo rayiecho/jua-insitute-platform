@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
+import { orderCourses } from '@/content/courses';
 import { LogoMark } from '@/components/brand/Logo';
 import { Stamp, stampDate, type Office } from '@/components/portal/Stamp';
 import { PrintButton } from '@/components/portal/ui';
@@ -28,15 +29,15 @@ function Paper({ office, stamp, word, code, at, children }: { office: string; st
           <p>info@juainstitute.tech · juainstitute.tech</p>
         </div>
       </header>
-      <div className="flex-1 py-8">{children}</div>
+      <div className="flex-1 py-5">{children}</div>
       <div className="flex break-inside-avoid items-end justify-between gap-6">
         <div>
           <div className="w-56 border-t border-ink pt-1 text-sm font-semibold">{office}</div>
           <p className="text-sm text-ink/65">For and on behalf of Jua Institute</p>
         </div>
-        <Stamp office={stamp} word={word} date={stampDate(at)} code={code} className="h-44 w-44" />
+        <Stamp office={stamp} word={word} date={stampDate(at)} code={code} className="h-40 w-40" />
       </div>
-      <footer className="mt-6 flex items-center justify-center gap-4 border-t border-border pt-3 text-xs text-ink/55">
+      <footer className="mt-4 flex items-center justify-center gap-4 border-t border-border pt-3 text-xs text-ink/55">
         <Qr text={`https://juainstitute.tech/verify/${code}`} className="h-16 w-16" />
         <span>
           Document code <b className="font-mono text-ink">{code}</b>
@@ -67,7 +68,7 @@ const Line = ({ k, v }: { k: string; v: string }) => (
 );
 const grade = (n: number | null) => (n == null ? '—' : n >= 80 ? 'Distinction' : n >= 70 ? 'Credit' : n >= 50 ? 'Pass' : 'Below pass');
 
-/** Printable documents: admission letter, receipt, transcript, letter of studentship, student ID and CV. Learners see only their own. */
+/** Printable documents: admission letter, receipt, transcript, student ID and CV. Learners see only their own. */
 export default async function DocumentPage({ params }: { params: Promise<{ kind: string; ref: string }> }) {
   const { kind, ref } = await params;
   const { admin, learner } = await portalLearner(`/document/${kind}/${ref}`);
@@ -90,14 +91,19 @@ export default async function DocumentPage({ params }: { params: Promise<{ kind:
   let page = 'A4';
 
   if (kind === 'admission') {
-    const r = (await courseRecords(admin, learner.id)).find((x) => x.courseId === ref);
-    if (!r) notFound();
-    const doc = await issue(admin, learner.id, 'admission', ref, `Admission letter: ${r.title}`);
+    // One letter for every program.
+    if (ref !== 'letter') redirect('/document/admission/letter');
+    const [{ data: first }, { data: open }] = await Promise.all([
+      admin.from('enrollments').select('enrolled_at').eq('user_id', learner.id).order('enrolled_at').limit(1).maybeSingle(),
+      admin.from('courses').select('slug, title').eq('status', 'live'),
+    ]);
+    if (!first) notFound();
+    const doc = await issue(admin, learner.id, 'admission', 'letter', 'Admission letter');
     if (!doc) notFound();
     body = (
       <Paper office="Office of the Registrar" stamp="registrar" word="ADMITTED" code={doc.code} at={doc.issued_at}>
         <p className="text-right">{longDate(doc.issued_at)}</p>
-        <p className="mt-6">
+        <p className="mt-5">
           <b>{name}</b>
           <br />
           Student number: {no}
@@ -108,15 +114,21 @@ export default async function DocumentPage({ params }: { params: Promise<{ kind:
             </>
           )}
         </p>
-        <p className="mt-6">Dear {learner.first_name},</p>
-        <h1 className="mt-4 font-serif text-xl font-bold uppercase underline decoration-gold underline-offset-4">Admission to {r.title}</h1>
-        <p className="mt-5">
-          We are pleased to confirm your admission to <b>{r.title}</b> at Jua Institute. You were enrolled on <b>{longDate(r.enrolledAt)}</b>. The course has {r.weeks.length} weeks and {r.total} lessons, ending with a final project, a final test and a Jua certificate.
+        <p className="mt-5">Dear {learner.first_name},</p>
+        <h1 className="mt-4 font-serif text-xl font-bold uppercase underline decoration-gold underline-offset-4">Admission to Jua Institute</h1>
+        <p className="mt-4">
+          We are pleased to confirm your admission to Jua Institute. You have been a Jua learner since <b>{longDate(first.enrolled_at)}</b>, and you are eligible to study in all our programs:
         </p>
-        <p className="mt-4">As a Jua learner you can study at any time on your dashboard, practise on the screen, ask the AI tutor, join live classes and book a facilitator.</p>
-        <p className="mt-4">Please keep your student number safe and use it whenever you write to us. By studying with Jua you agree to follow our Terms, to do your own work, and to treat other learners with respect.</p>
-        <p className="mt-4">Welcome to Jua Institute. We look forward to seeing you grow.</p>
-        <p className="mt-6">Yours sincerely,</p>
+        <ul className="mt-3 grid list-disc grid-cols-2 gap-x-6 gap-y-1 pl-6 font-semibold">
+          {orderCourses(open ?? []).map((c) => (
+            <li key={c.slug}>{c.title}</li>
+          ))}
+        </ul>
+        <p className="mt-4">You may join any of them, and any program we open later, from your dashboard. Each ends with a final project, a final test and a Jua certificate.</p>
+        <p className="mt-3">You can study at any time, practise on the screen, ask the AI tutor, join live classes and book a facilitator.</p>
+        <p className="mt-3">Please keep your student number safe and use it whenever you write to us. By studying with Jua you agree to follow our Terms, to do your own work, and to treat other learners with respect.</p>
+        <p className="mt-3">Welcome to Jua Institute. We look forward to seeing you grow.</p>
+        <p className="mt-5">Yours sincerely,</p>
       </Paper>
     );
   } else if (kind === 'receipt') {
@@ -223,30 +235,6 @@ export default async function DocumentPage({ params }: { params: Promise<{ kind:
           </section>
         ))}
         <p className="mt-6 text-xs text-ink/55">Scores are the learner&apos;s best try on each lesson quiz. Grades: Distinction 80% and above, Credit 70 to 79%, Pass 50 to 69%.</p>
-      </Paper>
-    );
-  } else if (kind === 'letter') {
-    const list = await courseRecords(admin, learner.id);
-    if (!list.length) notFound();
-    const doc = await issue(admin, learner.id, 'letter', 'status', 'Letter of studentship');
-    if (!doc) notFound();
-    body = (
-      <Paper office="Administration Office" stamp="administration" word="CERTIFIED" code={doc.code} at={now}>
-        <p className="text-right">{longDate(now)}</p>
-        <p className="mt-8 font-semibold">TO WHOM IT MAY CONCERN</p>
-        <h1 className="mt-4 font-serif text-xl font-bold uppercase underline decoration-gold underline-offset-4">Letter of studentship</h1>
-        <p className="mt-6">
-          This is to confirm that <b>{name}</b>, student number <b>{no}</b>, is a learner at Jua Institute, enrolled in:
-        </p>
-        <ul className="mt-4 list-disc space-y-1 pl-6">
-          {list.map((r) => (
-            <li key={r.courseId}>
-              <b>{r.title}</b>, since {longDate(r.enrolledAt)} ({r.certificateId ? 'completed' : `${r.pct}% complete`})
-            </li>
-          ))}
-        </ul>
-        <p className="mt-6">Any help given to this learner will be appreciated. For questions, write to info@juainstitute.tech.</p>
-        <p className="mt-8">Yours faithfully,</p>
       </Paper>
     );
   } else if (kind === 'id') {
@@ -397,7 +385,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ kind:
             <PrintButton />
           </>
         ) : (
-          <DownloadButtons card={kind === 'id'} name={`Jua ${{ id: 'student ID', admission: 'admission letter', receipt: 'receipt', transcript: 'transcript', letter: 'letter of studentship' }[kind] ?? kind} - ${name}`} />
+          <DownloadButtons card={kind === 'id'} name={`Jua ${{ id: 'student ID', admission: 'admission letter', receipt: 'receipt', transcript: 'transcript' }[kind] ?? kind} - ${name}`} />
         )}
       </div>
       <div className="overflow-x-auto print:overflow-visible">{body}</div>

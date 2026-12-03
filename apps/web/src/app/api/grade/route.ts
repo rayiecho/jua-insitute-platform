@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { isUnlocked } from '@/lib/learn/progress';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { REVIEW_SCHEMA, askClaude } from '@/lib/claude';
 import { buildGradingScript, runPython } from '@/lib/sandbox';
 
 // Section 4.6 — Cost-Gated Grading. This is the margin protector: the LLM is
@@ -160,10 +161,18 @@ interface LLMReview {
   feedback: string;
 }
 
-// TEMPORARY: spec Section 2 calls for Claude here ("grading & deep feedback").
-// No ANTHROPIC_API_KEY configured yet, so this runs on Groq as a stand-in —
-// same substitution already made for the live-tutoring LLM in apps/agent.
-// Swap the model/endpoint here once Anthropic access exists.
+// Claude marks first (lib/claude.ts); Groq is the stand-in when it is unavailable.
+async function claudeReview(prompt: string, maxScore: number): Promise<LLMReview | null> {
+  const out = await askClaude({ messages: [{ role: 'user', content: prompt }], schema: REVIEW_SCHEMA });
+  if (!out) return null;
+  try {
+    const r = JSON.parse(out) as { score: number; feedback: string };
+    return { score: Math.max(0, Math.min(maxScore, Math.round(Number(r.score) || 0))), feedback: String(r.feedback ?? '') };
+  } catch {
+    return null;
+  }
+}
+
 async function requestCodeReview(input: {
   instructions: string;
   studentCode: string;
@@ -172,7 +181,7 @@ async function requestCodeReview(input: {
   maxScore: number;
 }): Promise<LLMReview> {
   const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey) {
+  if (!apiKey && !process.env.ANTHROPIC_API_KEY) {
     // No LLM available — fall back to a sandbox-only verdict rather than fail closed.
     return {
       score: input.testsPassed ? input.maxScore : 0,
@@ -198,6 +207,9 @@ ${input.sandboxOutput || '(clean run, no output captured)'}
 
 Score out of ${input.maxScore} and give brief, specific, encouraging feedback (2-4 sentences) a tutor could say
 out loud. Respond with ONLY a JSON object: {"score": <integer 0-${input.maxScore}>, "feedback": "<string>"}`;
+
+  const claude = await claudeReview(prompt, input.maxScore);
+  if (claude) return claude;
 
   const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
@@ -243,7 +255,7 @@ async function requestWrittenReview(input: {
   maxScore: number;
 }): Promise<LLMReview> {
   const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey) {
+  if (!apiKey && !process.env.ANTHROPIC_API_KEY) {
     return {
       score: Math.round(input.maxScore * 0.7),
       feedback: 'Submitted. (No LLM configured for review yet — this is a placeholder score.)',
@@ -265,6 +277,9 @@ submission is clearly incomplete or ignores the instructions, say so honestly an
 Score out of ${input.maxScore} and give brief, specific, encouraging feedback (2-4 sentences) a tutor could say
 out loud — mention one concrete strength and one concrete thing to sharpen. Respond with ONLY a JSON object:
 {"score": <integer 0-${input.maxScore}>, "feedback": "<string>"}`;
+
+  const claude = await claudeReview(prompt, input.maxScore);
+  if (claude) return claude;
 
   const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',

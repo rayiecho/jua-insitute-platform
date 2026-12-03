@@ -153,7 +153,7 @@ const SECTIONS: LegalSection[] = [
         certificate code, and nothing else about you. It is not listed in search engines. Ask us if you want it taken down.
       </p>
       <p>
-        Receipts, admission letters, transcripts, student IDs and letters of studentship can be opened only by you. Each has a code. Anyone you give the code to can check it, and sees only your
+        Receipts, admission letters, transcripts and student IDs can be opened only by you. Each has a code. Anyone you give the code to can check it, and sees only your
         name, the kind of document and the date.
       </p>
       </>

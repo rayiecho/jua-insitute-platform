@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { rateLimited, requireUser } from '@/lib/auth/guards';
+import { EMAIL_SCHEMA, WRITING_SCHEMA, askClaude } from '@/lib/claude';
 
 /**
  * The practice AI for "AI for everyday life" (ai-chat-sim). Jua's own tutor model behind a safety
@@ -119,7 +120,7 @@ export async function POST(request: Request) {
     const TUTOR = 'You are a kind English tutor at Jua Institute for adult beginners in Kenya and Rwanda. Use very simple English.';
     if (b.action === 'writing') {
       const placement = Boolean((b as { placement?: boolean }).placement);
-      const out = await groq({
+      const ask = {
         model: CHAT_MODEL,
         max_tokens: 500,
         response_format: { type: 'json_object' },
@@ -130,7 +131,8 @@ export async function POST(request: Request) {
           },
           { role: 'user', content: String(b.message ?? '').slice(0, 3000) },
         ],
-      });
+      };
+      const out = (await askClaude({ system: ask.messages[0].content, messages: [{ role: 'user', content: ask.messages[1].content }], schema: WRITING_SCHEMA })) ?? (await groq(ask));
       return NextResponse.json(JSON.parse(out || '{}'));
     }
     if (b.action === 'reply') {
@@ -164,7 +166,7 @@ export async function POST(request: Request) {
       return NextResponse.json(JSON.parse(out || '{}'));
     }
     if (b.action === 'email') {
-      const out = await groq({
+      const ask = {
         model: CHAT_MODEL,
         max_tokens: 400,
         response_format: { type: 'json_object' },
@@ -175,7 +177,8 @@ export async function POST(request: Request) {
           },
           { role: 'user', content: String(b.message ?? '').slice(0, 3000) },
         ],
-      });
+      };
+      const out = (await askClaude({ system: ask.messages[0].content, messages: [{ role: 'user', content: ask.messages[1].content }], schema: EMAIL_SCHEMA })) ?? (await groq(ask));
       return NextResponse.json(JSON.parse(out || '{}'));
     }
     return NextResponse.json({ error: 'Unknown action' }, { status: 400 });

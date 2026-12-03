@@ -3,7 +3,7 @@ import { courseRecords, issue, longDate, portalLearner, profileOf, receiptNo, st
 
 export const dynamic = 'force-dynamic';
 
-function Doc({ href, title, sub, office }: { href: string; title: string; sub: string; office: string }) {
+function Doc({ href, title, sub }: { href: string; title: string; sub: string }) {
   return (
     <Link href={href} className="flex items-center gap-4 rounded-2xl border border-border bg-white p-4 hover:border-gold">
       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gold/15 text-amber">
@@ -14,7 +14,6 @@ function Doc({ href, title, sub, office }: { href: string; title: string; sub: s
       <span className="min-w-0 flex-1">
         <span className="block font-semibold text-ink">{title}</span>
         <span className="block text-sm text-ink/60">{sub}</span>
-        <span className="block text-xs text-tan">{office}</span>
       </span>
       <span className="text-sm font-semibold text-tan">Open →</span>
     </Link>
@@ -47,23 +46,20 @@ export default async function DocumentsPage() {
         <>
           <Group t="Certificates and results">
             {earned.map((r) => (
-              <Doc key={r.courseId} href={`/certificate/${r.certificateId}`} title={`Certificate: ${r.title}`} sub={`Earned ${longDate(r.completedAt!)}`} office="Academic Affairs stamp" />
+              <Doc key={r.courseId} href={`/certificate/${r.certificateId}`} title={`Certificate: ${r.title}`} sub={`Earned ${longDate(r.completedAt!)}`} />
             ))}
-            <Doc href="/document/transcript/all" title="Academic transcript" sub="All your courses" office="Academic Affairs stamp" />
+            <Doc href="/document/transcript/all" title="Academic transcript" sub="All your courses" />
           </Group>
-          <Group t="Student ID and letters">
-            <Doc href="/document/id/card" title="Student ID card" sub="Front and back, ready to print" office="Administration stamp" />
-            <Doc href="/document/letter/status" title="Letter of studentship" sub="Confirms that you study at Jua" office="Administration stamp" />
-            {records.map((r) => (
-              <Doc key={r.courseId} href={`/document/admission/${r.courseId}`} title={`Admission letter: ${r.title}`} sub={`Enrolled ${longDate(r.enrolledAt)}`} office="Registrar's stamp" />
-            ))}
+          <Group t="Student ID and admission">
+            <Doc href="/document/id/card" title="Student ID card" sub="Front and back, ready to print" />
+            <Doc href="/document/admission/letter" title="Admission letter" sub="Shows that you may study all Jua programs" />
           </Group>
         </>
       )}
       {!records.length && <p className="mt-8 text-ink/60">Join a course first, and your documents will appear here.</p>}
       <Group t="Fee receipts">
         {(payments ?? []).map((p) => (
-          <Doc key={p.id} href={`/document/receipt/${p.id}`} title={`Receipt ${receiptNo(p.receipt_no)}`} sub={`${p.description} · ${p.currency === 'KES' ? 'KSh' : p.currency} ${Number(p.amount).toLocaleString('en-GB')}`} office="Registrar's stamp" />
+          <Doc key={p.id} href={`/document/receipt/${p.id}`} title={`Receipt ${receiptNo(p.receipt_no)}`} sub={`${p.description} · ${p.currency === 'KES' ? 'KSh' : p.currency} ${Number(p.amount).toLocaleString('en-GB')}`} />
         ))}
         {!payments?.length && <p className="text-sm text-ink/55">You have no payments. A receipt appears here when a payment is recorded.</p>}
       </Group>

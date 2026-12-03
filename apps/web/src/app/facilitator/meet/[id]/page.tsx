@@ -16,7 +16,7 @@ export default async function FacilitatorMeet({ params }: { params: Promise<{ id
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const admin = createAdminClient();
   const { data: me } = await admin.from('facilitators').select('id').eq('email', (user.email ?? '').toLowerCase()).eq('active', true).maybeSingle();
-  const { data: b } = me ? await admin.from('bookings').select('topic, starts_at, learner:platform_users(first_name, last_name)').eq('id', id).eq('facilitator_id', me.id).maybeSingle() : { data: null };
+  const { data: b } = me ? await admin.from('bookings').select('topic, starts_at, meeting_link, learner:platform_users(first_name, last_name)').eq('id', id).eq('facilitator_id', me.id).maybeSingle() : { data: null };
   if (!b) notFound();
   const at = new Date(b.starts_at).toLocaleString('en-GB', { weekday: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Nairobi' });
   return (
@@ -28,7 +28,7 @@ export default async function FacilitatorMeet({ params }: { params: Promise<{ id
         </Link>
       </header>
       <main className="mx-auto max-w-6xl px-5 py-8">
-        <MeetRoom id={id} title={b.topic} sub={`With ${fullName(one(b.learner as unknown as { first_name: string; last_name: string } | { first_name: string; last_name: string }[]) ?? {}) || 'your learner'}, ${at} (Kenya time)`} back="/facilitator" />
+        <MeetRoom id={id} as="facilitator" meet={b.meeting_link} title={b.topic} sub={`With ${fullName(one(b.learner as unknown as { first_name: string; last_name: string } | { first_name: string; last_name: string }[]) ?? {}) || 'your learner'}, ${at} (Kenya time)`} back="/facilitator" />
       </main>
     </div>
   );

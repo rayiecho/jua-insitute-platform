@@ -80,6 +80,7 @@ export default async function FacilitatorPage({ searchParams }: { searchParams: 
                     <p className="mt-1 text-ink">{r.topic}</p>
                     <div className="mt-3">
                       <ActionForm url="/api/facilitator" action="approve" extra={{ id: r.id }} submit="Approve" className="space-y-3">
+                        <input name="meeting_link" type="url" maxLength={300} aria-label="Google Meet link" placeholder={me.meeting_link ? 'Your usual Google Meet link will be shared' : 'Google Meet link (optional)'} className={field} />
                         <input name="note" aria-label="Note" placeholder="Note to the learner (optional)" maxLength={400} className={field} />
                       </ActionForm>
                       <div className="mt-2">
@@ -106,6 +107,11 @@ export default async function FacilitatorPage({ searchParams }: { searchParams: 
                         <Link href={`/facilitator/meet/${r.id}`} className="rounded-full bg-gold px-4 py-1.5 text-sm font-semibold text-ink">
                           Open room
                         </Link>
+                        {r.meeting_link && (
+                          <a href={r.meeting_link} target="_blank" rel="noreferrer" className="text-sm font-semibold text-tan">
+                            Google Meet
+                          </a>
+                        )}
                         <a href={googleCalendarUrl(r, '/facilitator')} target="_blank" rel="noreferrer" className="text-sm font-semibold text-tan">
                           Google Calendar
                         </a>
@@ -182,6 +188,9 @@ export default async function FacilitatorPage({ searchParams }: { searchParams: 
                 </Field>
                 <Field label="About me">
                   <textarea name="bio" rows={3} maxLength={600} defaultValue={me.bio ?? ''} className={field} />
+                </Field>
+                <Field label="My Google Meet link (optional)" hint="Another way to meet, next to the Jua room. Learners see it only after you approve.">
+                  <input name="meeting_link" type="url" maxLength={300} defaultValue={me.meeting_link ?? ''} className={field} placeholder="https://meet.google.com/…" />
                 </Field>
               </ActionForm>
             </section>
