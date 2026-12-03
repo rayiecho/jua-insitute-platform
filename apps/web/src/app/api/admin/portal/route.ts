@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { notify, receiptNo, tryEmail } from '@/lib/portal/core';
+import { isPhoto, savePhoto } from '@/lib/portal/photos';
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -30,6 +31,10 @@ export async function POST(request: Request) {
       if (error) return bad(error.message, 500);
       await tryEmail(email, 'Welcome to the Jua Institute team', `Hello ${name},\n\nYou have been added to Jua Institute as a ${text(b.role, 60) || 'Facilitator'}.\n\nSign in with this email address, then set the hours when learners can book you: https://juainstitute.tech/login?next=/facilitator`);
       return NextResponse.json({ ok: true, message: `${name} can now sign in at /facilitator.` });
+    }
+    case 'facilitator_photo': {
+      if (!isPhoto(b.photo)) return bad('That picture is too big or not a photo.');
+      return done((await savePhoto(admin, id, b.photo)).error);
     }
     case 'facilitator_active':
       return done((await admin.from('facilitators').update({ active: b.active === true }).eq('id', id)).error);

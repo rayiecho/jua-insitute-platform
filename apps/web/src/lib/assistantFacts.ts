@@ -35,7 +35,7 @@ HOW TO JOIN
 STUDENT DASHBOARD (/dashboard, after signing in)
 - Course library and My progress: lessons, weeks and quiz scores.
 - Assignments & feedback.
-- Book a facilitator: choose a person (who approves the request) or the AI tutor (booked at once), and a 30-minute time. Approved sessions can be added to Google Calendar. Cancel there too.
+- Book a facilitator: choose a person (who approves the request) or the AI tutor (booked at once), and a 30-minute time. Sessions with a person happen by video inside Jua: press Join on the session, from 10 minutes before. Approved sessions can be added to Google Calendar. Cancel there too.
 - Live classes: group voice classes with the AI tutor.
 - Community: post a challenge, question or win, and answer others. Only first names show.
 - Documents & certificates: certificates and transcript (Academic Affairs stamp), admission letters and fee receipts (Registrar's stamp), student ID and letter of studentship (Administration stamp). Open one and choose "Save as PDF". Anyone can check the code at /verify/CODE.

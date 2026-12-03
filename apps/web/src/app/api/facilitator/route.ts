@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getSessionUser } from '@/lib/auth/guards';
 import { notify, one, tryEmail } from '@/lib/portal/core';
+import { isPhoto, savePhoto } from '@/lib/portal/photos';
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -15,7 +16,7 @@ export async function POST(request: Request) {
   const user = await getSessionUser();
   if (!user?.email) return bad('Please sign in.', 401);
   const admin = createAdminClient();
-  const { data: me } = await admin.from('facilitators').select('id, name, meeting_link').eq('email', user.email.toLowerCase()).eq('active', true).maybeSingle();
+  const { data: me } = await admin.from('facilitators').select('id, name').eq('email', user.email.toLowerCase()).eq('active', true).maybeSingle();
   if (!me) return bad('Not authorized.', 403);
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
 
@@ -43,21 +44,22 @@ export async function POST(request: Request) {
     case 'remove_day_off':
       await admin.from('facilitator_days_off').delete().eq('facilitator_id', me.id).eq('day', text(b.day, 10));
       return NextResponse.json({ ok: true });
+    case 'photo': {
+      if (!isPhoto(b.photo)) return bad('That picture is too big or not a photo.');
+      const { error } = await savePhoto(admin, me.id, b.photo);
+      return error ? bad('Could not save.', 500) : NextResponse.json({ ok: true });
+    }
     case 'profile': {
-      const link = text(b.meeting_link, 300);
-      if (link && !/^https:\/\//.test(link)) return bad('The meeting link must start with https://');
-      const { error } = await admin.from('facilitators').update({ bio: text(b.bio, 600) || null, subjects: text(b.subjects, 200) || null, meeting_link: link || null }).eq('id', me.id);
+      const { error } = await admin.from('facilitators').update({ bio: text(b.bio, 600) || null, subjects: text(b.subjects, 200) || null }).eq('id', me.id);
       return error ? bad('Could not save.', 500) : NextResponse.json({ ok: true, message: 'Saved.' });
     }
     case 'approve':
     case 'decline':
     case 'cancel': {
       const approve = b.action === 'approve';
-      const link = text(b.meeting_link, 300) || me.meeting_link || '';
-      if (approve && link && !/^https:\/\//.test(link)) return bad('The meeting link must start with https://');
       const { data: bk } = await admin
         .from('bookings')
-        .update({ status: approve ? 'approved' : b.action === 'decline' ? 'declined' : 'cancelled', note: text(b.note, 400) || null, ...(approve ? { meeting_link: link || null } : {}) })
+        .update({ status: approve ? 'approved' : b.action === 'decline' ? 'declined' : 'cancelled', note: text(b.note, 400) || null })
         .eq('id', text(b.id, 40))
         .eq('facilitator_id', me.id)
         .eq('status', b.action === 'cancel' ? 'approved' : 'requested')
@@ -68,7 +70,7 @@ export async function POST(request: Request) {
       const word = approve ? 'approved' : b.action === 'decline' ? 'declined' : 'cancelled';
       await notify(admin, bk.user_id, `Session ${word}`, `${me.name}: ${bk.topic}, ${at}`, '/dashboard/bookings');
       const l = one(bk.learner as unknown as { first_name: string; email: string } | { first_name: string; email: string }[]);
-      if (l) await tryEmail(l.email, `Your Jua session was ${word}`, `Hello,\n\nYour session with ${me.name} on ${at} (Kenya time) was ${word}.\n\nTopic: ${bk.topic}${bk.note ? `\nNote: ${bk.note}` : ''}${approve && link ? `\nJoin: ${link}` : ''}\n\nSee it here: https://juainstitute.tech/dashboard/bookings`);
+      if (l) await tryEmail(l.email, `Your Jua session was ${word}`, `Hello,\n\nYour session with ${me.name} on ${at} (Kenya time) was ${word}.\n\nTopic: ${bk.topic}${bk.note ? `\nNote: ${bk.note}` : ''}${approve ? '\nJoin from your Jua dashboard. The room opens 10 minutes before the start.' : ''}\n\nSee it here: https://juainstitute.tech/dashboard/bookings`);
       return NextResponse.json({ ok: true });
     }
   }

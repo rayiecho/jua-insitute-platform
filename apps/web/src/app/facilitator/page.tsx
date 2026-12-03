@@ -2,13 +2,14 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Logo } from '@/components/brand/Logo';
 import { SignOutButton } from '@/components/dashboard/SignOutButton';
-import { ActionButton, ActionForm, Field } from '@/components/portal/ui';
+import { ActionButton, ActionForm, Field, PhotoPicker } from '@/components/portal/ui';
 import { btn, field } from '@/components/portal/styles';
 import { WeekCalendar } from '@/components/portal/WeekCalendar';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getSessionUser } from '@/lib/auth/guards';
 import { fullName, longDate, one } from '@/lib/portal/core';
 import { googleCalendarUrl } from '@/lib/portal/booking';
+import { photoUrls } from '@/lib/portal/photos';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Facilitator area · Jua Institute', robots: { index: false } };
@@ -61,7 +62,7 @@ export default async function FacilitatorPage({ searchParams }: { searchParams: 
       </header>
       <main className="mx-auto max-w-6xl px-5 py-10">
         <h1 className="font-serif text-3xl font-semibold text-ink">Hello, {me.name.split(' ')[0]}</h1>
-        <p className="mt-1 text-ink/60">All times are Kenya time. Learners book 30-minute sessions inside your hours, and nothing is fixed until you approve.</p>
+        <p className="mt-1 text-ink/60">All times are Kenya time. Learners book 30-minute sessions inside your hours, and nothing is fixed until you approve. Sessions happen here on Jua: open the room from your approved sessions.</p>
         <div className="mt-8">
           <WeekCalendar week={week} hours={hours ?? []} daysOff={(off ?? []).map((o) => o.day)} items={(rows ?? []).map((r) => ({ id: r.id, starts_at: r.starts_at, duration_minutes: r.duration_minutes, status: r.status, title: fullName(one(r.learner as Who | Who[]) ?? {}) || 'A learner', sub: r.topic }))} />
         </div>
@@ -79,7 +80,6 @@ export default async function FacilitatorPage({ searchParams }: { searchParams: 
                     <p className="mt-1 text-ink">{r.topic}</p>
                     <div className="mt-3">
                       <ActionForm url="/api/facilitator" action="approve" extra={{ id: r.id }} submit="Approve" className="space-y-3">
-                        <input name="meeting_link" aria-label="Meeting link" placeholder={me.meeting_link ? 'Your usual meeting link will be used' : 'Meeting link, e.g. Google Meet'} className={field} />
                         <input name="note" aria-label="Note" placeholder="Note to the learner (optional)" maxLength={400} className={field} />
                       </ActionForm>
                       <div className="mt-2">
@@ -103,12 +103,10 @@ export default async function FacilitatorPage({ searchParams }: { searchParams: 
                         <span className="min-w-0 flex-1 text-sm text-ink/80">
                           {fullName(one(r.learner as Who | Who[]) ?? {}) || 'A learner'}: {r.topic}
                         </span>
-                        {r.meeting_link && (
-                          <a href={r.meeting_link} target="_blank" rel="noreferrer" className="text-sm font-semibold text-tan">
-                            Open meeting
-                          </a>
-                        )}
-                        <a href={googleCalendarUrl(r)} target="_blank" rel="noreferrer" className="text-sm font-semibold text-tan">
+                        <Link href={`/facilitator/meet/${r.id}`} className="rounded-full bg-gold px-4 py-1.5 text-sm font-semibold text-ink">
+                          Open room
+                        </Link>
+                        <a href={googleCalendarUrl(r, '/facilitator')} target="_blank" rel="noreferrer" className="text-sm font-semibold text-tan">
                           Google Calendar
                         </a>
                         <ActionButton url="/api/facilitator" action="cancel" extra={{ id: r.id }} label="Cancel" ask="Cancel this session? The learner will be told." className="text-sm font-semibold text-red-700" />
@@ -175,15 +173,15 @@ export default async function FacilitatorPage({ searchParams }: { searchParams: 
             </section>
             <section className={box}>
               <h2 className="mb-4 font-serif text-xl font-semibold text-ink">What learners see</h2>
+              <div className="mb-5">
+                <PhotoPicker current={(await photoUrls(admin, [me])).get(me.id) ?? null} url="/api/facilitator" note="A clear, friendly photo of your face. Learners see it when they book." />
+              </div>
               <ActionForm url="/api/facilitator" action="profile" submit="Save" keep>
                 <Field label="What I can help with">
                   <input name="subjects" maxLength={200} defaultValue={me.subjects ?? ''} className={field} />
                 </Field>
                 <Field label="About me">
                   <textarea name="bio" rows={3} maxLength={600} defaultValue={me.bio ?? ''} className={field} />
-                </Field>
-                <Field label="My usual meeting link" hint="For example a Google Meet link. Learners see it only after you approve.">
-                  <input name="meeting_link" type="url" maxLength={300} defaultValue={me.meeting_link ?? ''} className={field} />
                 </Field>
               </ActionForm>
             </section>

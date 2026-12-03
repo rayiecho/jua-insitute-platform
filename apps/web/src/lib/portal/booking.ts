@@ -1,4 +1,5 @@
 import type { Db } from './core';
+import { getMonthlyLiveKitUsage } from '@/lib/livekitBudget';
 
 /**
  * Booking times. Facilitators set weekly hours in Kenya time (UTC+3, no daylight saving) and
@@ -51,6 +52,9 @@ export async function facilitatorSlots(admin: Db, facilitatorId: string) {
 export async function aiSlots(admin: Db) {
   const cfg = await aiBooking(admin);
   if (!cfg.enabled) return [];
+  // Never book past the month's live-class minutes (lib/livekitBudget.ts).
+  const use = await getMonthlyLiveKitUsage(admin);
+  if (use.agentMinutesUsed + SLOT_MIN > use.agentMinutesBudget) return [];
   const soon = new Date(Date.now() - 2 * 3600_000).toISOString();
   const { data: sessions } = await admin.from('class_sessions').select('scheduled_start, duration_minutes').eq('status', 'scheduled').gte('scheduled_start', soon);
   const all = slotsFrom(
@@ -68,9 +72,9 @@ export async function aiSlots(admin: Db) {
 }
 
 /** Google Calendar link for a session. */
-export function googleCalendarUrl(b: { starts_at: string; duration_minutes: number; topic: string; meeting_link?: string | null }) {
+export function googleCalendarUrl(b: { starts_at: string; duration_minutes: number; topic: string }, join = '/dashboard/bookings') {
   const f = (t: number) => new Date(t).toISOString().replace(/[-:]|\.\d{3}/g, '');
   const s = new Date(b.starts_at).getTime();
-  const q = new URLSearchParams({ action: 'TEMPLATE', text: `Jua session: ${b.topic}`, dates: `${f(s)}/${f(s + b.duration_minutes * 60_000)}`, details: b.meeting_link ? `Join: ${b.meeting_link}` : 'Join from your Jua dashboard: https://juainstitute.tech/dashboard/bookings' });
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: `Jua session: ${b.topic}`, dates: `${f(s)}/${f(s + b.duration_minutes * 60_000)}`, details: `Join on Jua: https://juainstitute.tech${join}` });
   return `https://calendar.google.com/calendar/render?${q}`;
 }

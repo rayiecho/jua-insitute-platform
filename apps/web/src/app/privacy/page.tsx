@@ -106,7 +106,7 @@ const SECTIONS: LegalSection[] = [
             ['Database and sign-in', 'Supabase'],
             ['Website hosting, security and email routing', 'Cloudflare'],
             ['Sign in with Google (if you choose it)', 'Google'],
-            ['Live classes (voice and video)', 'LiveKit'],
+            ['Live classes and facilitator sessions (voice and video)', 'LiveKit'],
             ['Speech to text and the tutor’s voice', 'Deepgram'],
             ['AI models for the tutor and feedback', 'Groq, OpenAI, Anthropic'],
             ['The tutor’s video face, when switched on', 'Simli'],

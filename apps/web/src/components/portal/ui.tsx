@@ -116,7 +116,7 @@ export function PrintButton({ label = 'Download / print' }: { label?: string }) 
 }
 
 /** A photo for the profile and ID: cropped square and shrunk in the browser before saving. */
-export function PhotoPicker({ current }: { current: string | null }) {
+export function PhotoPicker({ current, url = '/api/portal', action = 'photo', extra = {}, note = 'A clear photo of your face. Used on your student ID and CV only.' }: { current: string | null; url?: string; action?: string; extra?: Record<string, unknown>; note?: string }) {
   const [src, setSrc] = useState(current);
   const [err, setErr] = useState('');
   const router = useRouter();
@@ -127,10 +127,10 @@ export function PhotoPicker({ current }: { current: string | null }) {
       const img = await createImageBitmap(file);
       const side = Math.min(img.width, img.height);
       const c = document.createElement('canvas');
-      c.width = c.height = 320;
-      c.getContext('2d')!.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 320, 320);
+      c.width = c.height = 400;
+      c.getContext('2d')!.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 400, 400);
       const photo = c.toDataURL('image/jpeg', 0.82);
-      await post('/api/portal', { action: 'photo', photo });
+      await post(url, { ...extra, action, photo });
       setSrc(photo);
       router.refresh();
     } catch (e) {
@@ -140,13 +140,13 @@ export function PhotoPicker({ current }: { current: string | null }) {
   return (
     <div className="flex items-center gap-4">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {src ? <img src={src} alt="Your photo" className="h-24 w-24 rounded-2xl object-cover" /> : <span className="flex h-24 w-24 items-center justify-center rounded-2xl bg-card text-sm text-ink/45">No photo</span>}
+      {src ? <img src={src} alt="Photo" className="h-24 w-24 rounded-2xl object-cover" /> : <span className="flex h-24 w-24 items-center justify-center rounded-2xl bg-card text-sm text-ink/45">No photo</span>}
       <div>
         <label className={`${btnGhost} cursor-pointer`}>
           {src ? 'Change photo' : 'Add a photo'}
           <input type="file" accept="image/*" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
         </label>
-        <p className="mt-2 text-xs text-ink/50">A clear photo of your face. Used on your student ID and CV only.</p>
+        <p className="mt-2 text-xs text-ink/50">{note}</p>
         {err && <p className="mt-1 text-xs font-semibold text-red-700">{err}</p>}
       </div>
     </div>

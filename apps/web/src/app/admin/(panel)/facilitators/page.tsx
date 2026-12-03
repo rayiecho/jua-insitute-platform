@@ -1,10 +1,11 @@
 import { EmptyState, PageHeader, Panel, TableShell } from '@/components/admin/ui';
-import { ActionButton, ActionForm, Field } from '@/components/portal/ui';
+import { ActionButton, ActionForm, Field, PhotoPicker } from '@/components/portal/ui';
 import { field } from '@/components/portal/styles';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { fullName, one } from '@/lib/portal/core';
 import { aiBooking } from '@/lib/portal/booking';
+import { photoUrls } from '@/lib/portal/photos';
 
 export const dynamic = 'force-dynamic';
 const hm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
@@ -20,6 +21,7 @@ export default async function FacilitatorsPage() {
     admin.from('bookings').select('id, kind, topic, starts_at, status, learner:platform_users(first_name, last_name, email), facilitator:facilitators(name)').in('status', ['requested', 'approved']).gte('starts_at', new Date().toISOString()).order('starts_at').limit(200),
     aiBooking(admin),
   ]);
+  const photos = await photoUrls(admin, people ?? []);
   return (
     <div className="w-full max-w-5xl space-y-6">
       <PageHeader title="Facilitators" description="Add the people learners can book. Each signs in with their own email, sets their hours at /facilitator, and approves each request." />
@@ -48,7 +50,8 @@ export default async function FacilitatorsPage() {
       <Panel title={`Team (${people?.length ?? 0})`}>
         <ul className="divide-y divide-border">
           {(people ?? []).map((f) => (
-            <li key={f.id} className="flex flex-wrap items-center gap-3 py-3">
+            <li key={f.id} className="flex flex-wrap items-center gap-4 py-4">
+              <PhotoPicker current={photos.get(f.id) ?? null} url="/api/admin/portal" action="facilitator_photo" extra={{ id: f.id }} note="Learners see this photo." />
               <span className="min-w-0 flex-1">
                 <b className={f.active ? 'text-ink' : 'text-ink/40'}>{f.name}</b>{' '}
                 <span className="text-sm text-ink/55">
