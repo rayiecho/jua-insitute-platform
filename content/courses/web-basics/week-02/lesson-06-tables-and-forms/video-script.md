@@ -38,7 +38,7 @@ Narration: Choose the right type. Tel shows a number keypad on phones.
 ## Scene 7: Where data goes
 On screen: "Forms need a server"
 Image: A form message flying to a server
-Narration: To really receive the data, a form needs a server. For now, it's practice, and WhatsApp links work today.
+Narration: To really receive the data, a form needs a server. In this lesson it's practice. WhatsApp links work without one.
 
 ## Scene 8: Your turn
 On screen: "Build a table and a form"

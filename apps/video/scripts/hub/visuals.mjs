@@ -3,6 +3,7 @@
 // A scene can force a choice with an optional line, e.g. `Visual: mouse:double`.
 import fs from 'node:fs';
 import path from 'node:path';
+import { WEB } from '../../src/hub/webscenes.mjs';
 
 const DIAGRAMS = {
   'parts-of-a-computer': 'parts',
@@ -152,6 +153,9 @@ const SIM_APP = { 'drive-sim': 'drive', 'docs-sim': 'docs', 'sheets-sim': 'sheet
 export function resolveVisual(scene, index, total, lessonDir, lessonData = null) {
   const img = scene.image || '';
   const low = `${img} ${scene.onScreen} ${scene.title}`.toLowerCase();
+  // Web Basics: every scene has its own drawing (src/hub/webscenes.mjs).
+  const web = /web-basics[\\/].*lesson-0*(\d+)-/.exec(lessonDir);
+  if (web && WEB[`${web[1]}.${index + 1}`]) return { kind: 'web', id: `${web[1]}.${index + 1}` };
   // Google Workspace: "Sheets: …", "Drive: …" scenes act out the steps on a drawn app.
   const app = /^(Drive|Docs|Sheets|Slides|Forms|Calendar|Gmail):\s*/i.exec(img);
   if (app && index > 0) {

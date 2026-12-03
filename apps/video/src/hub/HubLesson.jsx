@@ -30,9 +30,10 @@ function Background() {
 }
 
 function Headline({ text }) {
+  const code = /[{}]|<[!/\w]|="/.test(text);
   const words = text.split(/\s+/).filter(Boolean);
   return (
-    <div style={{ position: 'absolute', top: 64, left: 80, right: 80, textAlign: 'center', fontFamily: 'Fraunces', fontWeight: 600, fontSize: words.length > 9 ? 38 : 46, lineHeight: 1.15, color: C.ink }}>
+    <div style={{ position: 'absolute', top: 64, left: 80, right: 80, textAlign: 'center', fontFamily: code ? 'Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace' : 'Fraunces', fontWeight: code ? 700 : 600, fontSize: words.length > 9 ? 38 : code ? 40 : 46, lineHeight: 1.15, color: C.ink }}>
       {words.map((w, i) => (
         <Word key={i} i={i} w={w} />
       ))}

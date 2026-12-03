@@ -6,6 +6,7 @@ import { Img, interpolate, staticFile } from 'remotion';
 import { C, clamp, ease, pulse, usePop, useT, Sun, Pointer, Monitor, MouseShape, Folder, Burst } from './kit';
 import { PracticalVisual, PRACTICAL_KINDS } from './scenes';
 import { ShotVisual } from './shots';
+import { WebVisual } from './web';
 import { GwsScene } from './gws';
 
 const Stage = ({ children }) => (
@@ -512,6 +513,8 @@ export function Visual({ visual, D, at, onScreen }) {
       return <GwsScene visual={visual} D={D} />;
     case 'image':
       return <ImageVisual src={visual.src} />;
+    case 'web':
+      return <WebVisual id={visual.id} D={D} at={at} />;
     case 'shot':
       return (
         <div style={{ height: 420, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
