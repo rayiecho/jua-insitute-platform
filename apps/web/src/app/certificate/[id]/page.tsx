@@ -85,7 +85,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
                 <p>Certificate code</p>
               </div>
             </div>
-            <Stamp office="academic" word="CERTIFIED" date={stampDate(c.at)} code={c.docCode ?? c.code} className="absolute bottom-[13%] right-[25%] h-[25%] w-auto" />
+            <Stamp office="academic" word="CERTIFIED" date={stampDate(c.at)} code={c.docCode ?? c.code} className="absolute right-[7%] top-[9%] h-[27%] w-auto" />
             <p className="absolute bottom-[6%] text-[clamp(0.5rem,0.9vw,0.7rem)] text-ink/45">Check this certificate at juainstitute.tech/certificate/{id}</p>
           </div>
         </article>

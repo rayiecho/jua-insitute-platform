@@ -10,7 +10,7 @@ export default async function ProfilePage() {
   return (
     <div className="max-w-3xl">
       <h1 className="font-serif text-3xl font-semibold text-ink">My profile</h1>
-      <p className="mt-1 text-ink/60">
+      <p className="mt-1 break-words text-ink/60">
         {learner.email}
         {profile ? ` · ${studentNo(profile)}` : ''}
       </p>

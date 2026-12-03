@@ -103,8 +103,9 @@ const SECTIONS: LegalSection[] = [
         <p>When you use Jua, do not:</p>
         <Ul
           items={[
+            'change, copy or forge a Jua certificate, letter, receipt, student ID or stamp;',
             'cheat on tests, or submit someone else’s work as your own;',
-            'bully, insult or harass anyone, including in live classes;',
+            'bully, insult or harass anyone, including in live classes, bookings and the community;',
             'share anything illegal, violent, sexual or hateful;',
             'share other people’s private information without their permission;',
             'try to break, overload or get around the security of our app;',
@@ -203,7 +204,7 @@ export default function TermsPage() {
       eyebrow="Terms of Use"
       title="Learning together, fairly and safely."
       intro="The simple rules for learning with Jua Institute, online and at our hubs."
-      updated="2 December 2026"
+      updated="3 December 2026"
       summary={[
         'Your account and your work are yours. Keep your sign-in private.',
         'Be kind in live classes, and care for the hub computers.',

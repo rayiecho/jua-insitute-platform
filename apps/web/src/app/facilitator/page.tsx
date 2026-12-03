@@ -4,6 +4,7 @@ import { Logo } from '@/components/brand/Logo';
 import { SignOutButton } from '@/components/dashboard/SignOutButton';
 import { ActionButton, ActionForm, Field } from '@/components/portal/ui';
 import { btn, field } from '@/components/portal/styles';
+import { WeekCalendar } from '@/components/portal/WeekCalendar';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getSessionUser } from '@/lib/auth/guards';
 import { fullName, longDate, one } from '@/lib/portal/core';
@@ -17,7 +18,8 @@ const hm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${Stri
 type Who = { first_name: string; last_name: string };
 
 /** A facilitator's own page: requests to answer, the coming calendar, and the hours learners can book. */
-export default async function FacilitatorPage() {
+export default async function FacilitatorPage({ searchParams }: { searchParams: Promise<{ week?: string }> }) {
+  const week = Math.min(3, Math.max(0, Math.floor(Number((await searchParams).week)) || 0));
   const user = await getSessionUser();
   if (!user) redirect('/login?next=/facilitator');
   const admin = createAdminClient();
@@ -60,7 +62,10 @@ export default async function FacilitatorPage() {
       <main className="mx-auto max-w-6xl px-5 py-10">
         <h1 className="font-serif text-3xl font-semibold text-ink">Hello, {me.name.split(' ')[0]}</h1>
         <p className="mt-1 text-ink/60">All times are Kenya time. Learners book 30-minute sessions inside your hours, and nothing is fixed until you approve.</p>
-        <div className="mt-8 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+        <div className="mt-8">
+          <WeekCalendar week={week} hours={hours ?? []} daysOff={(off ?? []).map((o) => o.day)} items={(rows ?? []).map((r) => ({ id: r.id, starts_at: r.starts_at, duration_minutes: r.duration_minutes, status: r.status, title: fullName(one(r.learner as Who | Who[]) ?? {}) || 'A learner', sub: r.topic }))} />
+        </div>
+        <div className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
           <div className="space-y-6">
             <section className={box}>
               <h2 className="font-serif text-xl font-semibold text-ink">Requests to answer ({asked.length})</h2>
@@ -87,7 +92,7 @@ export default async function FacilitatorPage() {
               </ul>
             </section>
             <section className={box}>
-              <h2 className="font-serif text-xl font-semibold text-ink">My calendar</h2>
+              <h2 className="font-serif text-xl font-semibold text-ink">Approved sessions</h2>
               {[...byDay].map(([day, list]) => (
                 <div key={day} className="mt-4">
                   <p className="text-xs font-bold uppercase tracking-[0.12em] text-tan">{new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>

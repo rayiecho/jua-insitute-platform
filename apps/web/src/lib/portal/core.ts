@@ -110,7 +110,7 @@ export async function courseRecords(admin: Db, userId: string): Promise<CourseRe
   const [{ data: done }, { data: attempts }, { data: nodes }] = await Promise.all([
     admin.from('lesson_completions').select('node_id, completed_at').eq('user_id', userId),
     admin.from('lesson_quiz_attempts').select('id, node_id, score, total, created_at').eq('user_id', userId).order('created_at', { ascending: false }),
-    admin.from('curriculum_nodes').select('id, course_id, blocks').in('course_id', enr.map((e) => e.course_id)).eq('lesson_type', 'reading').not('external_id', 'is', null),
+    admin.from('curriculum_nodes').select('id, course_id, blocks').in('course_id', enr.map((e) => e.course_id)).eq('lesson_type', 'quiz').not('external_id', 'is', null),
   ]);
   const doneAt = new Map((done ?? []).map((d) => [d.node_id, d.completed_at as string]));
   return Promise.all(

@@ -44,6 +44,11 @@ const SECTIONS: LegalSection[] = [
             ['Joining a course', 'Education level, time you can give each week, interests, starting-test answers', 'To start you at the right level'],
             ['Your learning', 'Lessons finished, quiz and test answers, practice results (such as typing speed), project steps, work you submit, certificates', 'To show your progress, give feedback and issue certificates'],
             ['Live classes and the AI tutor', 'Your voice during a live class (processed live), questions you type to the tutor, short summaries of what a class covered', 'So the tutor can hear you, answer you and remember where you left off'],
+            ['Your portal profile', 'Student number, phone, village or town, photo and CV, only if you add them', 'For your student ID, letters and CV'],
+            ['Booking a facilitator', 'Your name, course, the topic and the time', 'So the facilitator can prepare and answer you'],
+            ['The learners’ community', 'Posts and answers you write', 'So learners can help each other. Others see your first name and one initial'],
+            ['Support and fees', 'Complaints, our answers, and records of fees paid', 'To solve problems and give receipts'],
+            ['Applying to join the team', 'Name, contacts, experience, reasons and any link you share', 'To review your application and reply'],
             ['Messages to us', 'Forms on our website, emails to our inbox, waitlist sign-ups', 'To reply to you'],
             ['Website visits', 'Pages visited, the site that sent you, and a random visitor number (not your name)', 'To see which pages help people, and improve them'],
           ]}
@@ -130,7 +135,8 @@ const SECTIONS: LegalSection[] = [
         items={[
           'Your account and learning record: for as long as your account is open. If you ask us to delete it, we do so within 30 days.',
           'Certificates: kept so that anyone you share it with can check it is real, unless you ask us to remove it.',
-          'Messages you send us: up to 2 years, then deleted.',
+          'Messages you send us, complaints and team applications: up to 2 years, then deleted.',
+          'Fee records: for as long as the law requires.',
           'Website visit records: up to 12 months.',
           'We may keep a small amount for longer only where the law requires it.',
         ]}
@@ -139,12 +145,18 @@ const SECTIONS: LegalSection[] = [
   },
   {
     id: 'certificates',
-    title: 'Your certificate',
+    title: 'Your certificate and documents',
     body: (
+      <>
       <p>
         When you earn a certificate, it gets its own web page so you can print it and share it, and so an employer can check it is real. That page shows your name, the course, the date and a
         certificate code, and nothing else about you. It is not listed in search engines. Ask us if you want it taken down.
       </p>
+      <p>
+        Receipts, admission letters, transcripts, student IDs and letters of studentship can be opened only by you. Each has a code. Anyone you give the code to can check it, and sees only your
+        name, the kind of document and the date.
+      </p>
+      </>
     ),
   },
   {
@@ -217,7 +229,7 @@ export default function PrivacyPage() {
       eyebrow="Privacy Policy"
       title="Your information, handled with care."
       intro="How Jua Institute collects, uses and protects your information, whether you learn at a Jua hub or online."
-      updated="2 December 2026"
+      updated="3 December 2026"
       summary={[
         'We collect only what we need to teach you and track your progress.',
         'We never sell your information or share it with advertisers.',
