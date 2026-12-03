@@ -1,0 +1,10 @@
+/** Ways to join the Jua team. Always open: no start or closing date, reviewed as people apply. */
+export const ROLES = [
+  { key: 'volunteer-facilitator', title: 'Volunteer facilitator', kind: 'Volunteer', place: 'Online or at a hub', icon: 'users', text: 'Help learners through their lessons, answer questions and keep them going, online or in person at a Jua hub.', needs: ['Patience, and clear, simple English or Swahili', 'Confidence with computers or phones', 'A few hours each week'] },
+  { key: 'stipend-facilitator', title: 'Stipend facilitator', kind: 'Stipend', place: 'Online or at a hub', icon: 'laptop', text: 'Run sessions regularly for a group of learners, with a stipend agreed before you start.', needs: ['Experience teaching or training others', 'Regular, dependable hours', 'Good knowledge of at least one Jua course'] },
+  { key: 'mentor', title: 'Mentor', kind: 'Volunteer', place: 'Online', icon: 'compass', text: 'Guide a few learners on school, work and life choices, and cheer them on.', needs: ['Experience in study, work or business', 'Good listening', 'One or two calls a month'] },
+  { key: 'coach', title: 'Coach', kind: 'Volunteer or stipend', place: 'Online', icon: 'tutor', text: 'Coach learners on one skill, such as CVs and interviews, English speaking, coding or running a small business.', needs: ['Real skill in the area you coach', 'Kind, honest feedback', 'Short one-to-one sessions'] },
+  { key: 'social-media-manager', title: 'Social media manager', kind: 'Volunteer or stipend', place: 'Online', icon: 'phone', text: 'Tell the stories of our learners and hubs on social media, and help more people find Jua.', needs: ['Good writing, and an eye for photos and short video', 'Experience running a page', 'Respect for learners’ privacy and consent'] },
+] as const;
+
+export const roleTitle = (key: string) => ROLES.find((r) => r.key === key)?.title ?? key;

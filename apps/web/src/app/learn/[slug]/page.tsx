@@ -162,7 +162,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
         </summary>
         <div className="px-2 pb-3">{outline}</div>
         {course?.slug && (
-          <Link href={`/programs/${course.slug}`} className="flex items-center justify-center gap-1.5 border-t border-border px-5 py-3 text-sm font-semibold text-tan hover:text-ink">
+          <Link href={`/dashboard/courses/${course.slug}`} className="flex items-center justify-center gap-1.5 border-t border-border px-5 py-3 text-sm font-semibold text-tan hover:text-ink">
             Full course outline <Icon name="arrow" className="h-4 w-4" />
           </Link>
         )}

@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation';
  * lessons, live class) and admin have their own frame, so the public footer
  * would only get in the way there.
  */
-const APP_AREAS = ['/admin', '/dashboard', '/learn', '/tutor', '/session'];
+const APP_AREAS = ['/admin', '/dashboard', '/learn', '/tutor', '/session', '/facilitator', '/document'];
 
 export function PublicOnly({ children, alsoHideOn = [] }: { children: React.ReactNode; alsoHideOn?: string[] }) {
   const path = usePathname() ?? '/';
@@ -18,5 +18,5 @@ export function PublicOnly({ children, alsoHideOn = [] }: { children: React.Reac
 /** Hidden only in admin (e.g. the support chat, which learners still use). */
 export function NotInAdmin({ children }: { children: React.ReactNode }) {
   const path = usePathname() ?? '/';
-  return path.startsWith('/admin') ? null : <>{children}</>;
+  return path.startsWith('/admin') || path.startsWith('/document') ? null : <>{children}</>;
 }

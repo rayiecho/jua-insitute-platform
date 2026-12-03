@@ -12,7 +12,7 @@ export function SiteFooter() {
           <p className="mt-3 text-sm text-white/55">{SITE.hub.shortLocation}</p>
         </div>
         <nav className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm text-white/70 content-start">
-          {NAV.map((l) => (
+          {[...NAV, { href: '/apply', label: 'Join the team' }].map((l) => (
             <Link key={l.href} href={l.href} className="hover:text-white">
               {l.label}
             </Link>

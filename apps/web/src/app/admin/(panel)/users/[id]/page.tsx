@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { StatCard } from '@/components/admin/ui';
+import { LearnerRecords } from '@/components/admin/LearnerRecords';
 import { STATUS_LABEL, STATUS_TONE, ago, loadLearners } from '@/lib/admin/learners';
 
 export const dynamic = 'force-dynamic';
@@ -161,6 +162,7 @@ export default async function LearnerPage({ params }: { params: Promise<{ id: st
         </div>
 
         <aside className="space-y-6">
+          <LearnerRecords userId={id} name={me.name || me.email} courses={me.courses.map((c) => ({ courseId: c.courseId, courseTitle: c.courseTitle }))} />
           <section className="rounded-3xl border border-border bg-white p-5">
             <h2 className="font-serif text-lg font-semibold text-ink">Typing speed</h2>
             {typing.length ? (

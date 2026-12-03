@@ -1,0 +1,112 @@
+import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/auth/guards';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { notify, receiptNo, tryEmail } from '@/lib/portal/core';
+
+const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
+const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+const done = (error: { message: string } | null, message = 'Saved.') => (error ? bad(error.message, 500) : NextResponse.json({ ok: true, message }));
+
+/** Staff actions for the student portal. */
+export async function POST(request: Request) {
+  const { user, denied } = await requireAdmin();
+  if (denied) return denied;
+  const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  const admin = createAdminClient();
+  const id = text(b.id, 40);
+
+  switch (b.action) {
+    case 'application': {
+      const status = text(b.status, 20);
+      if (!['new', 'reviewing', 'interview', 'accepted', 'declined'].includes(status)) return bad('Choose a status.');
+      return done((await admin.from('staff_applications').update({ status, note: text(b.note, 1500) || null }).eq('id', id)).error);
+    }
+
+    case 'add_facilitator': {
+      const email = text(b.email, 200).toLowerCase();
+      const name = text(b.name, 120);
+      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return bad('A name and a working email are needed.');
+      const { error } = await admin.from('facilitators').upsert({ email, name, role: text(b.role, 60) || 'Facilitator', subjects: text(b.subjects, 200) || null, location: text(b.location, 120) || null, active: true }, { onConflict: 'email' });
+      if (error) return bad(error.message, 500);
+      await tryEmail(email, 'Welcome to the Jua Institute team', `Hello ${name},\n\nYou have been added to Jua Institute as a ${text(b.role, 60) || 'Facilitator'}.\n\nSign in with this email address, then set the hours when learners can book you: https://juainstitute.tech/login?next=/facilitator`);
+      return NextResponse.json({ ok: true, message: `${name} can now sign in at /facilitator.` });
+    }
+    case 'facilitator_active':
+      return done((await admin.from('facilitators').update({ active: b.active === true }).eq('id', id)).error);
+    case 'ai_hours': {
+      const m = (v: unknown) => {
+        const x = /^(\d{2}):(\d{2})$/.exec(text(v, 5));
+        return x ? Number(x[1]) * 60 + Number(x[2]) : -1;
+      };
+      const from = m(b.from);
+      const to = m(b.to);
+      if (from < 0 || to <= from) return bad('The end time must be after the start time.');
+      return done((await admin.from('app_integrations').upsert({ key: 'ai_booking', value: { enabled: b.enabled === 'on', from, to }, updated_at: new Date().toISOString() })).error);
+    }
+
+    case 'complaint': {
+      const status = text(b.status, 20);
+      if (!['open', 'in_progress', 'resolved'].includes(status)) return bad('Choose a status.');
+      const response = text(b.response, 3000) || null;
+      const { data, error } = await admin.from('complaints').update({ status, response, updated_at: new Date().toISOString() }).eq('id', id).select('user_id, subject').maybeSingle();
+      if (data) await notify(admin, data.user_id, 'An answer to your message', data.subject, '/dashboard/support');
+      return done(error, 'Saved. The learner has been told.');
+    }
+
+    case 'hide_post':
+      return done((await admin.from('community_posts').update({ hidden: b.hidden === true, reports: 0 }).eq('id', id)).error);
+    case 'hide_reply':
+      return done((await admin.from('community_replies').update({ hidden: b.hidden === true }).eq('id', id)).error);
+
+    case 'payment': {
+      const amount = Number(b.amount);
+      const userId = text(b.user_id, 40);
+      if (!(amount > 0)) return bad('Enter the amount paid.');
+      const { data, error } = await admin
+        .from('payments')
+        .insert({ user_id: userId, course_id: text(b.course_id, 40) || null, description: text(b.description, 160) || 'Course fee', amount, currency: ['KES', 'USD', 'RWF'].includes(String(b.currency)) ? b.currency : 'KES', method: text(b.method, 40) || 'Cash', reference: text(b.reference, 80) || null, paid_on: text(b.paid_on, 10) || undefined, recorded_by: user.email })
+        .select('receipt_no')
+        .single();
+      if (data) await notify(admin, userId, 'Payment received', `Receipt ${receiptNo(data.receipt_no)} is ready to download.`, '/dashboard/documents');
+      return done(error, data ? `Saved. Receipt ${receiptNo(data.receipt_no)}.` : undefined);
+    }
+    case 'void_payment':
+      return done((await admin.from('payments').update({ voided: true }).eq('id', id)).error);
+
+    case 'reset': {
+      // Clears a learner's work in one course, or in all. Their account, payments and profile stay.
+      const userId = text(b.user_id, 40);
+      const courseId = text(b.course_id, 40);
+      if (!userId) return bad('Choose a learner.');
+      let nodeIds: string[] | null = null;
+      if (courseId) {
+        const { data } = await admin.from('curriculum_nodes').select('id').eq('course_id', courseId);
+        nodeIds = (data ?? []).map((n) => n.id);
+        if (!nodeIds.length) return bad('This course has no lessons.');
+      }
+      for (const table of ['lesson_completions', 'lesson_quiz_attempts', 'practice_results']) {
+        let q = admin.from(table).delete().eq('user_id', userId);
+        if (nodeIds) q = q.in('node_id', nodeIds);
+        const { error } = await q;
+        if (error) return bad(`${table}: ${error.message}`, 500);
+      }
+      let asg: string[] | null = null;
+      if (nodeIds) asg = ((await admin.from('course_assignments').select('id').in('node_id', nodeIds)).data ?? []).map((a) => a.id);
+      if (!asg || asg.length) {
+        let q = admin.from('student_assignments_progress').delete().eq('user_id', userId);
+        if (asg) q = q.in('assignment_id', asg);
+        const { error } = await q;
+        if (error) return bad(error.message, 500);
+      }
+      let docs = admin.from('issued_documents').delete().eq('user_id', userId).in('kind', ['transcript', 'certificate']);
+      if (courseId) docs = docs.in('ref', [courseId, 'all']);
+      await docs;
+      let e = admin.from('enrollments').update({ last_viewed_node_id: null, last_viewed_at: null }).eq('user_id', userId);
+      if (courseId) e = e.eq('course_id', courseId);
+      await e;
+      await notify(admin, userId, 'Your progress was reset', 'You can start again from the first lesson.', '/dashboard');
+      return NextResponse.json({ ok: true, message: 'Reset.' });
+    }
+  }
+  return bad('Unknown action.');
+}

@@ -12,7 +12,7 @@ export const metadata = {
 const WAYS = [
   { icon: 'handshake', who: 'Partners', sub: 'NGOs, schools, county governments', what: 'Bring Jua to a community, co-run programs, share learning content.', cta: 'Partner with us', topic: 'partner' },
   { icon: 'heart', who: 'Sponsors and funders', sub: 'Individuals, foundations, donors', what: "Sponsor learners' seats, fund a new hub or computers.", cta: 'Sponsor a hub', topic: 'sponsor' },
-  { icon: 'users', who: 'Volunteers and facilitators', sub: 'Teachers, mentors, creators', what: 'Help learners at a hub, create content, mentor.', cta: 'Volunteer', topic: 'volunteer' },
+  { icon: 'users', who: 'Volunteers and facilitators', sub: 'Teachers, mentors, creators', what: 'Help learners at a hub, create content, mentor.', cta: 'See roles and apply', topic: 'volunteer', href: '/apply' },
   { icon: 'building', who: 'Companies', sub: 'Businesses of any size', what: 'Donate computers or equipment, offer internships to learners.', cta: 'Support us', topic: 'company' },
 ];
 
@@ -39,7 +39,7 @@ export default async function GetInvolvedPage({ searchParams }: { searchParams: 
                   <h2 className="mt-5 font-serif text-xl font-semibold text-ink">{w.who}</h2>
                   <p className="text-sm text-ink/55">{w.sub}</p>
                   <p className="mt-3 flex-1 leading-relaxed text-ink/75">{w.what}</p>
-                  <a href={`/get-involved?topic=${w.topic}#form`} className="mt-6 inline-flex items-center gap-2 font-semibold text-tan hover:text-ink">
+                  <a href={'href' in w ? w.href : `/get-involved?topic=${w.topic}#form`} className="mt-6 inline-flex items-center gap-2 font-semibold text-tan hover:text-ink">
                     {w.cta} <Icon name="arrow" className="h-4 w-4" />
                   </a>
                 </div>

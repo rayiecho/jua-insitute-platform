@@ -23,6 +23,15 @@ export async function POST() {
   if (isAdmin(user.email)) return NextResponse.json({ redirectTo: '/admin' });
 
   const admin = createAdminClient();
+
+  // A facilitator who is not a learner goes to their own area, with no learner account made.
+  const [{ data: fac }, { data: known }, { data: applied }] = await Promise.all([
+    admin.from('facilitators').select('id').eq('email', (user.email ?? '').toLowerCase()).eq('active', true).maybeSingle(),
+    admin.from('platform_users').select('id').eq('id', user.id).maybeSingle(),
+    admin.from('enrollment_applications').select('id').eq('email', user.email).eq('status', 'pending').limit(1),
+  ]);
+  if (fac && !known && !applied?.length) return NextResponse.json({ redirectTo: '/facilitator' });
+
   const { redirectTo, error } = await provisionAndVerify(admin, user);
 
   if (error) {

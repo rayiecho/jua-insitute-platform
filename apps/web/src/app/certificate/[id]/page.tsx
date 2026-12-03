@@ -5,10 +5,12 @@ import { computeResults, type ResultsConfig } from '@/lib/learn/results';
 import type { Block } from '@/lib/learn/blocks';
 import { LogoMark } from '@/components/brand/Logo';
 import { CertificateActions } from './CertificateActions';
+import { Stamp, stampDate } from '@/components/portal/Stamp';
+import { issue } from '@/lib/portal/core';
 
 export const dynamic = 'force-dynamic';
 
-type Found = { name: string; course: string; title: string; issuedBy: string; date: string; code: string };
+type Found = { name: string; course: string; title: string; issuedBy: string; date: string; code: string; at: string; docCode: string | null };
 
 /** A certificate is an earned final attempt: its id is the certificate's check code. */
 async function load(id: string): Promise<Found | null> {
@@ -17,7 +19,7 @@ async function load(id: string): Promise<Found | null> {
   const { data: attempt } = await admin.from('lesson_quiz_attempts').select('id, user_id, node_id, created_at').eq('id', id).maybeSingle();
   if (!attempt) return null;
   const [{ data: node }, { data: user }] = await Promise.all([
-    admin.from('curriculum_nodes').select('id, blocks, course:courses(title)').eq('id', attempt.node_id).maybeSingle(),
+    admin.from('curriculum_nodes').select('id, course_id, blocks, course:courses(title)').eq('id', attempt.node_id).maybeSingle(),
     admin.from('platform_users').select('first_name, last_name').eq('id', attempt.user_id).maybeSingle(),
   ]);
   const cfg = ((node?.blocks ?? []) as Block[]).find((b) => b.type === 'results') as (ResultsConfig & { type: 'results' }) | undefined;
@@ -26,6 +28,8 @@ async function load(id: string): Promise<Found | null> {
   if (!r?.certificate?.earned) return null;
   const name = [user?.first_name, user?.last_name].filter(Boolean).join(' ').trim() || 'Jua learner';
   const course = (node.course as unknown as { title?: string } | null)?.title ?? r.certificate.title;
+  // Recorded so the stamp's code can be checked at /verify (null until migration 0022).
+  const doc = await issue(admin, attempt.user_id, 'certificate', node.course_id, `Certificate: ${r.certificate.title}`);
   return {
     name,
     course,
@@ -33,6 +37,8 @@ async function load(id: string): Promise<Found | null> {
     issuedBy: r.certificate.issuedBy,
     date: new Date(attempt.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
     code: attempt.id.slice(0, 8).toUpperCase(),
+    at: attempt.created_at,
+    docCode: doc?.code ?? null,
   };
 }
 
@@ -79,6 +85,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
                 <p>Certificate code</p>
               </div>
             </div>
+            <Stamp office="academic" word="CERTIFIED" date={stampDate(c.at)} code={c.docCode ?? c.code} className="absolute bottom-[13%] right-[25%] h-[25%] w-auto" />
             <p className="absolute bottom-[6%] text-[clamp(0.5rem,0.9vw,0.7rem)] text-ink/45">Check this certificate at juainstitute.tech/certificate/{id}</p>
           </div>
         </article>

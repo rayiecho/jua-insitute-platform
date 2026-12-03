@@ -3,6 +3,7 @@ import { BELIEFS, CONFIRM, FAQS, NUMBERS, SITE, STEPS } from '@/content/site';
 import { PHASE1, PHASE2, kes } from '@/content/support';
 import { PUBLIC_PAGES, SITE_URL } from '@/lib/seo';
 import { orderCourses } from '@/content/courses';
+import { ROLES } from '@/content/roles';
 
 export const dynamic = 'force-dynamic';
 
@@ -58,6 +59,13 @@ ${blocks.join('\n\n')}
 
 ## Jua Institute headquarters (fundraising)
 Jua is raising funds to build its headquarters on 2 hectares near Muhoroni, Kisumu County: Jua's main hub and training centre, with a learning wing and computer lab, a school lab, a community water point, solar power and internet, and a learner canteen. Phase 1 goal: ${kes(PHASE1.reduce((s, r) => s + r[2], 0))}. Full headquarters: about ${kes(total)}. Full budget and how to help: ${SITE_URL}/support
+
+## Student portal
+Signed-in learners have a dashboard with their courses and progress, bookings with human facilitators or the AI tutor, a learners' community, a CV builder, and stamped documents (certificates, transcripts, admission letters, receipts, student ID) that anyone can check at ${SITE_URL}/verify/<code>.
+
+## Join the team (always open)
+Apply at ${SITE_URL}/apply. Applications are reviewed as they come.
+${ROLES.map((r) => `- ${r.title} (${r.kind}, ${r.place}): ${r.text}`).join('\n')}
 
 ## Frequently asked questions
 ${FAQS.map((f) => `### ${f.q}\n${f.a}`).join('\n\n')}

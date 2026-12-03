@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { DashboardShell } from '@/components/dashboard/DashboardShell';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Assignments & feedback · Jua Institute' };
@@ -22,7 +21,7 @@ export default async function AssignmentsPage() {
     .order('updated_at', { ascending: false });
 
   return (
-    <DashboardShell>
+    <>
       <h1 className="font-serif text-3xl font-semibold text-ink">Assignments &amp; AI feedback</h1>
       <p className="mt-1 text-ink/60">Your graded work and what to improve. Open the lesson to try again: your best attempt counts.</p>
 
@@ -67,6 +66,6 @@ export default async function AssignmentsPage() {
           );
         })}
       </div>
-    </DashboardShell>
+    </>
   );
 }

@@ -1,0 +1,35 @@
+import { NextResponse } from 'next/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { rateLimited } from '@/lib/auth/guards';
+import { ROLES } from '@/content/roles';
+
+const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+
+/** Applications to join the team. Public; read by staff in admin → Team applications. */
+export async function POST(request: Request) {
+  if (rateLimited(request, 'apply', 5, 10 * 60_000)) return NextResponse.json({ error: 'Too many applications. Please wait a few minutes.' }, { status: 429 });
+  const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  // Bots fill every field; people never see this one.
+  if (text(b.website, 100)) return NextResponse.json({ ok: true });
+  const row = {
+    role: text(b.role, 40),
+    mode: ['online', 'physical', 'either'].includes(String(b.mode)) ? String(b.mode) : 'either',
+    name: text(b.name, 120),
+    email: text(b.email, 200).toLowerCase(),
+    phone: text(b.phone, 40) || null,
+    location: text(b.location, 120) || null,
+    experience: text(b.experience, 2000),
+    motivation: text(b.motivation, 2000),
+    availability: text(b.availability, 300) || null,
+    link: /^https?:\/\//.test(text(b.link, 300)) ? text(b.link, 300) : null,
+  };
+  if (!ROLES.some((r) => r.key === row.role)) return NextResponse.json({ error: 'Please choose what you want to do.' }, { status: 400 });
+  if (!row.name || !row.experience || !row.motivation) return NextResponse.json({ error: 'Please fill in your name, experience and reason.' }, { status: 400 });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email)) return NextResponse.json({ error: 'That email address does not look right.' }, { status: 400 });
+  const { error } = await createAdminClient().from('staff_applications').insert(row);
+  if (error) {
+    console.error('staff application failed', error.message);
+    return NextResponse.json({ error: 'We could not send this right now. Please try again later.' }, { status: 500 });
+  }
+  return NextResponse.json({ ok: true, message: 'Thank you! Your application is with us. We will write to you by email.' });
+}
