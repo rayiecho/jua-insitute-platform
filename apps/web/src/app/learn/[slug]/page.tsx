@@ -164,7 +164,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
         </summary>
         <div className="px-2 pb-3">{outline}</div>
         {course?.slug && (
-          <Link href={`/dashboard/courses/${course.slug}`} className="flex items-center justify-center gap-1.5 border-t border-border px-5 py-3 text-sm font-semibold text-tan hover:text-ink">
+          <Link href={staff ? '/admin/lessons' : `/dashboard/courses/${course.slug}`} className="flex items-center justify-center gap-1.5 border-t border-border px-5 py-3 text-sm font-semibold text-tan hover:text-ink">
             Full course outline <Icon name="arrow" className="h-4 w-4" />
           </Link>
         )}
@@ -176,7 +176,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
     <div className="border-b border-border bg-white">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
         {course?.slug && (
-          <Link href={`/dashboard/courses/${course.slug}`} className="flex min-w-0 items-center gap-2 text-sm font-semibold text-ink hover:text-amber">
+          <Link href={staff ? '/admin/lessons' : `/dashboard/courses/${course.slug}`} className="flex min-w-0 items-center gap-2 text-sm font-semibold text-ink hover:text-amber">
             <Icon name="arrow" className="h-4 w-4 shrink-0 rotate-180" />
             <span className="truncate">{course.title}</span>
           </Link>

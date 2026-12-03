@@ -147,12 +147,12 @@ export function AdminShell({ email, counts = {}, children }: { email: string; co
               <path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16" />
             </svg>
           </button>
-          <h1 className="flex-1 truncate font-serif text-lg font-semibold text-ink">{current?.label ?? 'Admin'}</h1>
+          <h1 className="flex-1 truncate font-serif text-lg font-semibold text-ink">{current?.label ?? (pathname.startsWith('/learn/') ? 'Lesson review' : 'Admin')}</h1>
           <ModeToggle />
           <span className="hidden text-sm text-ink/55 xl:block">{email}</span>
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink font-serif text-sm font-semibold text-gold">{(email[0] ?? 'A').toUpperCase()}</span>
         </header>
-        <main className="flex-1 px-4 py-8 sm:px-8 lg:py-10">{children}</main>
+        <main className={`flex-1 ${pathname.startsWith('/learn/') ? '' : 'px-4 py-8 sm:px-8 lg:py-10'}`}>{children}</main>
       </div>
     </div>
   );
