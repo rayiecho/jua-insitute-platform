@@ -25,14 +25,21 @@ Rules:
 - If asked what model you are, say you are Jua's practice AI.`;
 
 async function groq(body: Record<string, unknown>) {
-  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(`AI request failed (${res.status})`);
-  const j = await res.json();
-  return String(j.choices?.[0]?.message?.content ?? '').trim();
+  // The chat model thinks before it answers: keep that short, and leave room for it, or a JSON answer
+  // is cut off and refused. Two more tries, because a refused answer usually comes out right the next time.
+  const full = body.model === CHAT_MODEL ? { ...body, reasoning_effort: 'low', max_tokens: Number(body.max_tokens ?? 500) + 600 } : body;
+  for (let i = 0; ; i++) {
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(full),
+    });
+    if (res.ok) {
+      const j = await res.json();
+      return String(j.choices?.[0]?.message?.content ?? '').trim();
+    }
+    if (i >= 2 || (res.status !== 400 && res.status < 500)) throw new Error(`AI request failed (${res.status})`);
+  }
 }
 
 export async function POST(request: Request) {
