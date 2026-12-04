@@ -3,6 +3,7 @@ import { requireAdmin } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { notify, receiptNo, tryEmail } from '@/lib/portal/core';
 import { isPhoto, savePhoto } from '@/lib/portal/photos';
+import { DEFAULT_TITLE, SIGNATORY_KEY, isSignature } from '@/lib/portal/signatory';
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -57,6 +58,16 @@ export async function POST(request: Request) {
       if (data) await notify(admin, data.user_id, 'An answer to your message', data.subject, '/dashboard/support');
       return done(error, 'Saved. The learner has been told.');
     }
+
+    case 'signatory': {
+      // The Academic Affairs signature on certificates.
+      const name = text(b.name, 80);
+      if (!name) return bad('Type the name as it should appear on certificates.');
+      if (!isSignature(b.signature)) return bad('Choose a picture of the signature (a clear photo or scan of it on white paper).');
+      return done((await admin.from('app_integrations').upsert({ key: SIGNATORY_KEY, value: { name, title: text(b.title, 80) || DEFAULT_TITLE, signature: b.signature }, updated_at: new Date().toISOString() })).error, 'Saved. New and existing certificates now show this signature.');
+    }
+    case 'signatory_clear':
+      return done((await admin.from('app_integrations').delete().eq('key', SIGNATORY_KEY)).error, 'Removed from certificates.');
 
     case 'review_project': {
       const status = text(b.status, 20);

@@ -60,7 +60,7 @@ export default function AboutPage() {
                 <FounderPhoto className="h-14 w-14" />
                 <p>
                   <FounderName className="block font-semibold text-ink" />
-                  <span className="text-ink/60">Founder</span>
+                  <span className="text-ink/60">{SITE.founder.role}</span>
                 </p>
               </div>
             </Reveal>
@@ -131,7 +131,7 @@ export default function AboutPage() {
                     <h3 className="font-serif text-xl font-semibold text-ink">
                       <FounderName />
                     </h3>
-                    <p className="font-medium text-tan">Founder</p>
+                    <p className="font-medium text-tan">{SITE.founder.role}</p>
                     <p className="mt-2 text-ink/70">Software engineering student at African Leadership University, Kigali.</p>
                     <a href={SITE.founder.url} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-tan hover:text-ink">
                       Visit Regan&rsquo;s website <Icon name="arrow" className="h-4 w-4" />

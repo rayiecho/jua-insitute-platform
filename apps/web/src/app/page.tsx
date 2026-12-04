@@ -216,7 +216,7 @@ export default async function Home() {
                   <FounderPhoto />
                   <span>
                     <FounderName className="block font-semibold text-ink" />
-                    <span className="text-sm text-ink/60">Founder</span>
+                    <span className="text-sm text-ink/60">{SITE.founder.role}</span>
                   </span>
                 </span>
                 <Link href="/about" className="inline-flex items-center gap-2 font-semibold text-tan hover:text-ink">

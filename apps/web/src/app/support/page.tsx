@@ -139,7 +139,7 @@ export default async function SupportPage() {
                     It works. But a rented room can&apos;t grow, can&apos;t host a school&apos;s class, and can be taken away. Jua needs a home of its own: a headquarters of its own.
                   </p>
                   <footer className="pt-1 text-base not-italic">
-                    <b className="text-ink">Regan Ayiecho</b>, Founder, Jua Institute
+                    <b className="text-ink">{SITE.founder.name}</b>, {SITE.founder.role}, Jua Institute
                   </footer>
                 </blockquote>
               </Reveal>

@@ -9,10 +9,11 @@ import { Stamp, stampDate } from '@/components/portal/Stamp';
 import { Qr } from '@/components/portal/Qr';
 import { issue, longDate } from '@/lib/portal/core';
 import { SITE } from '@/content/site';
+import { academicSignatory, type Signatory } from '@/lib/portal/signatory';
 
 export const dynamic = 'force-dynamic';
 
-type Found = { name: string; course: string; title: string; issuedBy: string; weeks: number; completed: string; issued: string; at: string; code: string; verify: string };
+type Found = { academic: Signatory | null; name: string; course: string; title: string; issuedBy: string; weeks: number; completed: string; issued: string; at: string; code: string; verify: string };
 
 /** A certificate is an earned final attempt: its id is the certificate's check code. */
 async function load(id: string): Promise<Found | null> {
@@ -31,12 +32,14 @@ async function load(id: string): Promise<Found | null> {
   const name = [user?.first_name, user?.last_name].filter(Boolean).join(' ').trim() || 'Jua learner';
   const course = (node.course as unknown as { title?: string } | null)?.title ?? r.certificate.title;
   // Recorded so the code can be checked at /verify (null until migration 0022).
-  const [doc, { data: weeks }] = await Promise.all([
+  const [doc, { data: weeks }, academic] = await Promise.all([
     issue(admin, attempt.user_id, 'certificate', node.course_id, `Certificate: ${r.certificate.title}`),
     admin.from('course_weeks').select('week_number').eq('course_id', node.course_id).gte('week_number', 1),
+    academicSignatory(admin),
   ]);
   const code = doc?.code ?? attempt.id.slice(0, 8).toUpperCase();
   return {
+    academic,
     name,
     course,
     title: r.certificate.title,
@@ -55,6 +58,19 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return c
     ? { title: `${c.name}: ${c.title} certificate · Jua Institute`, description: `${c.name} completed ${c.title} at Jua Institute.`, robots: { index: false } }
     : { title: 'Certificate · Jua Institute', robots: { index: false } };
+}
+
+/** One signature: the signed image over a line, then the printed name and title. */
+function Signer({ image, name, title, wide = false }: { image: string; name: string; title: string; wide?: boolean }) {
+  return (
+    <div className={wide ? 'w-[34%]' : 'w-[29%]'}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={image} alt={`Signature of ${name}`} className="mb-[-1cqw] ml-[0.5cqw] h-[7.5cqw] max-w-full object-contain object-left" />
+      <span className="block h-px w-full bg-ink/60" />
+      <p className="mt-[1.6cqw] text-[1.2cqw] font-bold uppercase leading-tight tracking-wide">{name}</p>
+      <p className="text-[1.05cqw] leading-snug text-ink/65">{title}</p>
+    </div>
+  );
 }
 
 /** The sun on the right: rings and rays from a sun at the right edge, in the brand colours. */
@@ -121,15 +137,10 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
             </p>
 
             {/* Signature, seal and dates. */}
-            <div className="mt-auto flex items-end gap-[3cqw]">
-              <div className="w-[34%]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/team/signature-regan.png" alt="Signature of Regan Ayiecho" className="mb-[-1cqw] ml-[0.5cqw] h-[8.5cqw] w-auto" />
-                <span className="block h-px w-full bg-ink/60" />
-                <p className="mt-[1.6cqw] text-[1.25cqw] font-bold uppercase tracking-wide">{SITE.founder.name}</p>
-                <p className="text-[1.1cqw] text-ink/65">Founder, Jua Institute</p>
-              </div>
-              <Stamp office="academic" word="CERTIFIED" date={stampDate(c.at)} code={c.code} className="h-[11cqw] w-[11cqw] -rotate-6" />
+            <div className={`mt-auto flex items-end ${c.academic ? 'gap-[2.2cqw]' : 'gap-[3cqw]'}`}>
+              <Signer image="/team/signature-regan.png" name={SITE.founder.name} title={`${SITE.founder.role}, Jua Institute`} wide={!c.academic} />
+              {c.academic && <Signer image={c.academic.signature} name={c.academic.name} title={c.academic.title} />}
+              <Stamp office="academic" word="CERTIFIED" date={stampDate(c.at)} code={c.code} className={`${c.academic ? 'h-[9.5cqw] w-[9.5cqw]' : 'h-[11cqw] w-[11cqw]'} shrink-0 -rotate-6`} />
             </div>
             <div className="mt-[2.4cqw] space-y-[0.3cqw] text-[1.15cqw]">
               <p>
