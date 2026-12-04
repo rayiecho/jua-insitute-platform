@@ -403,10 +403,11 @@ export function WebProject({ instructions, steps = [], success, nodeId, assets }
                   Sign in at <b>github.com</b> (or <b>Sign up</b> for a free account).
                 </li>
                 <li>
-                  Click <b>+</b> → <b>New repository</b>. Name it exactly <b>your-username.github.io</b> (your own username, small letters). Choose <b>Public</b>, then <b>Create repository</b>.
+                  Click <b>+</b> → <b>New repository</b>. Name it exactly <b>your-username.github.io</b>. Your username is the name at the top left of GitHub, for example <b>aline-uwase</b> gives <b>aline-uwase.github.io</b>. Copy it exactly: no extra dots, no spaces, small letters. Choose <b>Public</b>, then <b>Create repository</b>.
                 </li>
                 <li>
-                  Click <b>Add file</b> → <b>Upload files</b>. Drag in <b>index.html</b>, <b>style.css</b>, <b>script.js</b> (and any images) from the extracted folder, not the .zip. Click <b>Commit changes</b>.
+                  Your new repository is empty. In the <b>Quick setup</b> box, click the link <b>uploading an existing file</b>. Drag in <b>index.html</b>, <b>style.css</b>, <b>script.js</b> (and any images) from the extracted folder, not the .zip. Click <b>Commit changes</b>.
+                  <span className="block text-ink/60">Later, to change your site, open the repository and use <b>Add file</b> → <b>Upload files</b>, with the same file names.</span>
                 </li>
                 <li>
                   Open <b>Settings</b> → <b>Pages</b>. Choose <b>Deploy from a branch</b>, branch <b>main</b>, folder <b>/ (root)</b>, then <b>Save</b>.

@@ -33,8 +33,8 @@ script: video-script.md
 **Publish it**
 
 1. Go to **github.com** and **Sign up**. Choose a professional username (for example `aline-uwase`). Use a strong password and turn on two-step verification.
-2. Click **+** → **New repository**. Name it **`yourusername.github.io`**, using your own username in small letters (for example `aline-uwase.github.io`). Choose **Public**. Click **Create repository**.
-3. Click **uploading an existing file** (or **Add file** → **Upload files**). Drag in the files from the folder you extracted: **index.html**, **style.css**, **script.js** and the **images** folder if you have one. Upload the files themselves, not the .zip.
+2. Click **+** → **New repository**. Name it **`yourusername.github.io`**. Your username is the name at the top left of GitHub: if it is `aline-uwase`, the name is `aline-uwase.github.io`. Copy it exactly, with no extra dots or spaces, in small letters. (With any other name, your site ends up at a longer address.) Choose **Public**. Click **Create repository**.
+3. Your new repository is empty, so GitHub shows a **Quick setup** box. In it, click the link **uploading an existing file**. Drag in the files from the folder you extracted: **index.html**, **style.css**, **script.js** and the **images** folder if you have one. Upload the files themselves, not the .zip.
 4. Write a short message like "First version" and click **Commit changes**.
 5. Go to **Settings** → **Pages**. Check that the source is **Deploy from a branch**, branch **main**, folder **/ (root)**. Save.
 6. Wait 1–2 minutes, then open **https://yourusername.github.io**. Your site is live 🎉
@@ -43,7 +43,7 @@ script: video-script.md
 
 That address, **https://yourusername.github.io**, is your shareable link. Copy it from the browser's address bar. Send it on WhatsApp, put it on your CV, and paste it into your final project in the last lesson.
 
-**To update:** upload the changed file again and commit. Every version is saved.
+**To update:** open your repository, click **Add file** → **Upload files** (this button appears once the repository has files), drop in the changed file with the same name, and commit. Every version is saved.
 
 ⚠️ Public means **anyone can see** your files. Never upload passwords or private information.
 :::
