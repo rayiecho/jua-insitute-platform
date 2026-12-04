@@ -7,18 +7,31 @@ import type { AreaView } from './CodeArea';
  * The simple editor, for phones and small tablets, where Monaco is hard to type in: a text box
  * with colours, the preview and the console, one under the other.
  */
+// One pass over the code: each pattern's groups get a colour ('' = plain). Several passes would
+// find colour codes like #1d4f91 inside the markup an earlier pass added, and print it as text.
+const GRAY = '#8a8a8a';
+const RULES: Record<string, { re: RegExp; colors: string[] }> = {
+  html: { re: /(<!--[\s\S]*?-->)|(<\/?)([\w!-]+)|([\w-]+)(=)("[^"]*"|'[^']*')/g, colors: [GRAY, '', '#b3261e', '#7a3e8f', '', '#1b7a3c'] },
+  css: { re: /(\/\*[\s\S]*?\*\/)|([\w-]+)(\s*:)|(#[0-9a-fA-F]{3,8}\b)/g, colors: [GRAY, '#1d4f91', '', '#c97a2b'] },
+  js: { re: /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`)|\b(const|let|var|function|return|if|else|for|while|document|console)\b/g, colors: [GRAY, '#1b7a3c', '#7a3e8f'] },
+};
+// Inline, so the lesson page's own styling for code blocks (dark, rounded) cannot repaint the editor.
+const PRE = { margin: 0, borderRadius: 0, boxShadow: 'none', fontSize: 13, lineHeight: '20px', fontFamily: 'ui-monospace, Consolas, monospace' } as const;
+
 function highlight(code: string, lang: string) {
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  let h = esc(code);
-  if (lang === 'html') {
-    h = h.replace(/(&lt;!--[\s\S]*?--&gt;)/g, '<span style="color:#8a8a8a">$1</span>');
-    h = h.replace(/(&lt;\/?)([\w-]+)/g, '$1<span style="color:#b3261e">$2</span>').replace(/([\w-]+)=(&quot;|")(.*?)(")/g, '<span style="color:#7a3e8f">$1</span>=<span style="color:#1b7a3c">"$3"</span>');
-  } else if (lang === 'css') {
-    h = h.replace(/(\/\*[\s\S]*?\*\/)/g, '<span style="color:#8a8a8a">$1</span>').replace(/([\w-]+)(\s*:)/g, '<span style="color:#1d4f91">$1</span>$2').replace(/(#[0-9a-fA-F]{3,8})/g, '<span style="color:#c97a2b">$1</span>');
-  } else {
-    h = h.replace(/(\/\/[^\n]*)/g, '<span style="color:#8a8a8a">$1</span>').replace(/\b(const|let|var|function|return|if|else|for|document|console)\b/g, '<span style="color:#7a3e8f">$1</span>').replace(/(&#39;|')(.*?)(')/g, '<span style="color:#1b7a3c">\'$2\'</span>');
+  const { re, colors } = RULES[lang] ?? RULES.js;
+  let out = '';
+  let at = 0;
+  for (const m of code.matchAll(re)) {
+    out += esc(code.slice(at, m.index));
+    colors.forEach((c, i) => {
+      const part = m[i + 1];
+      if (part !== undefined) out += c ? `<span style="color:${c}">${esc(part)}</span>` : esc(part);
+    });
+    at = m.index + m[0].length;
   }
-  return `${h}\n`;
+  return `${out}${esc(code.slice(at))}\n`;
 }
 
 export function LiteEditor({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFrameElement | null> }) {
@@ -54,9 +67,11 @@ export function LiteEditor({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFr
           </button>
         </div>
         <div className="relative flex max-h-[26rem] overflow-auto font-mono text-[13px] leading-5">
-          <pre aria-hidden className="select-none border-r border-border bg-card px-2 py-2 text-right text-ink/35">{gutter}</pre>
-          <div className="relative min-w-0 flex-1">
-            <pre aria-hidden className="pointer-events-none whitespace-pre-wrap break-words px-3 py-2 text-ink" dangerouslySetInnerHTML={{ __html: highlight(code, lang) }} />
+          <pre aria-hidden style={{ ...PRE, background: '#F6F1E7', color: 'rgba(23,20,15,0.35)' }} className="sticky left-0 z-10 select-none border-r border-border px-2 py-2 text-right">
+            {gutter}
+          </pre>
+          <div className="relative flex-1">
+            <pre aria-hidden style={{ ...PRE, background: 'transparent', color: '#17140F' }} className="pointer-events-none whitespace-pre px-3 py-2" dangerouslySetInnerHTML={{ __html: highlight(code, lang) }} />
             <textarea
               aria-label={`Edit ${current}`}
               value={code}
@@ -81,7 +96,9 @@ export function LiteEditor({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFr
                   edit(el.value);
                 }
               }}
-              className="absolute inset-0 h-full w-full resize-none whitespace-pre-wrap break-words bg-transparent px-3 py-2 text-transparent caret-ink outline-none"
+              style={{ ...PRE, background: "transparent", border: 0 }}
+              wrap="off"
+              className="absolute inset-0 h-full w-full resize-none overflow-hidden whitespace-pre bg-transparent px-3 py-2 text-transparent caret-ink outline-none"
             />
           </div>
         </div>

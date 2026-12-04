@@ -50,6 +50,19 @@ export default async function DocumentsPage() {
             ))}
             <Doc href="/document/transcript/all" title="Academic transcript" sub="All your courses" />
           </Group>
+          {records
+            .filter((r) => r.certNeeds)
+            .map((r) => (
+              <div key={r.courseId} className="mt-3 rounded-2xl border border-gold/50 bg-gold/10 p-4 text-sm text-ink">
+                <p className="font-semibold">Certificate: {r.title}, not ready yet</p>
+                <p className="mt-1 text-ink/75">{r.certNeeds!.text}</p>
+                {r.certNeeds!.slug && (
+                  <Link href={`/learn/${r.certNeeds!.slug}`} className="mt-2 inline-block font-semibold text-tan underline">
+                    Open the last lesson →
+                  </Link>
+                )}
+              </div>
+            ))}
           <Group t="Student ID and admission">
             <Doc href="/document/id/card" title="Student ID card" sub="Front and back, ready to print" />
             <Doc href="/document/admission/letter" title="Admission letter" sub="Shows that you may study all Jua programs" />

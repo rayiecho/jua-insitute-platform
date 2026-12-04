@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { courseOrder } from '@/lib/learn/progress';
-import { computeResults, type ResultsConfig } from '@/lib/learn/results';
+import { computeResults, requirementText, type ResultsConfig } from '@/lib/learn/results';
 import { sendEmail, emailConfigured } from '@/lib/email/send';
 
 export type Db = ReturnType<typeof createAdminClient>;
@@ -101,6 +101,8 @@ export type CourseRecord = {
   finalScore: string | null;
   certificateId: string | null;
   completedAt: string | null;
+  /** The final test was taken but the certificate is not earned yet: what it still needs, and where. */
+  certNeeds: { text: string; slug: string | null } | null;
 };
 
 /** Everything a learner has done in each enrolled course: progress, quiz results, certificate. */
@@ -132,6 +134,7 @@ export async function courseRecords(admin: Db, userId: string): Promise<CourseRe
       let completedAt: string | null = null;
       let finalScore: string | null = null;
       let startScore: string | null = null;
+      let certNeeds: CourseRecord['certNeeds'] = null;
       for (const n of (nodes ?? []).filter((x) => x.course_id === e.course_id)) {
         const cfg = ((n.blocks ?? []) as { type: string }[]).find((b) => b.type === 'results') as (ResultsConfig & { type: string }) | undefined;
         if (!cfg?.certificate) continue;
@@ -140,7 +143,12 @@ export async function courseRecords(admin: Db, userId: string): Promise<CourseRe
           if (!r) continue;
           finalScore ??= `${r.sameScore + r.newScore}/${r.outOf + r.newOutOf}`;
           if (r.hasStart) startScore ??= `${r.startScore}/${r.outOf}`;
+          if (!certNeeds && !r.certificate?.earned) {
+            const project = /capstone_steps/.test(cfg.certificate.requires ?? '') ? ` You have ${r.steps ?? 0}${r.stepsTotal ? ` of ${r.stepsTotal}` : ''} project steps done: finish the project in the last lesson, and the certificate appears here.` : '';
+            certNeeds = { text: `The certificate needs ${requirementText(cfg.certificate.requires ?? null, r.outOf)}.${project}`, slug: flat.find((x) => x.id === n.id)?.slug ?? null };
+          }
           if (r.certificate?.earned) {
+            certNeeds = null;
             certificateId = a.id;
             completedAt = a.created_at;
             finalScore = `${r.sameScore + r.newScore}/${r.outOf + r.newOutOf}`;
@@ -170,6 +178,7 @@ export async function courseRecords(admin: Db, userId: string): Promise<CourseRe
         finalScore,
         certificateId,
         completedAt,
+        certNeeds: certificateId ? null : certNeeds,
       };
     }),
   );

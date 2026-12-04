@@ -56,7 +56,7 @@ instructions: "This page has 6 problems. Fix them all. The checker shows how man
 start:
   files:
     index.html: "<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Bakery</title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <h3>Otieno's Bakery</h3>\n  <img src=\"images/bread.jpg\">\n  <h1>Fresh every morning</h1>\n  <a href=\"https://wa.me/254700000000\">Click here</a>\n</body>\n</html>\n"
-    style.css: "body { color: #BBBBBB; background: #FFFFFF; margin: 0; padding: 0; }\n"
+    style.css: "body { color: #BBBBBB; background: #FFFFFF; margin: 0; padding: 0; }\nimg { max-width: 100%; height: auto; }\n"
   assets: ["images/bread.jpg"]
 tasks:
   - id: "lang"
