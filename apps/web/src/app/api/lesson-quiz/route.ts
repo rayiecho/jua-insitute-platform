@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { getSessionUser, isAdmin, rateLimited } from '@/lib/auth/guards';
 import { QUIZ_PASS_MARK, isUnlocked } from '@/lib/learn/progress';
 import { gradeQuiz, type Block } from '@/lib/learn/blocks';
+import { stepsDone, stepsNeeded } from '@/lib/learn/project';
 
 /**
  * Hub lesson quizzes (curriculum_nodes.blocks). The answer key never leaves the server.
@@ -54,10 +55,14 @@ export async function POST(request: Request) {
   });
   if (saveError) return NextResponse.json({ error: saveError.message }, { status: 500 });
 
-  const completed = isTest || passed;
+  // A final test with a project counts as done only once the project has the steps its certificate needs.
+  const need = isTest ? stepsNeeded(node.blocks) : null;
+  const done = need === null ? 0 : await stepsDone(admin, user.id, node.id);
+  const project = need !== null && done < need ? { done, need } : null;
+  const completed = (isTest || passed) && !project;
   if (completed) {
     const { error } = await admin.from('lesson_completions').upsert({ user_id: user.id, node_id: node.id }, { onConflict: 'user_id,node_id' });
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   }
-  return NextResponse.json({ score, total, passed, completed, passMark: QUIZ_PASS_MARK });
+  return NextResponse.json({ score, total, passed, completed, project, passMark: QUIZ_PASS_MARK });
 }

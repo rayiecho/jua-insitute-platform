@@ -18,6 +18,12 @@ type Asset = { name: string; url: string | null };
 type Start = { files?: Files; readonly?: boolean; assets?: (string | Asset)[]; preview_widths?: number[] };
 type Props = { mode?: string; start?: Start; tasks: MobileTask[]; nodeId?: string; onAllDone?: () => void; onProgress?: (n: number) => void; title?: string; instructions?: string; success?: string; embedded?: boolean };
 
+/** "Which file…" questions answered with one of the files: offer the file names as buttons. */
+const fileChoices = (t: MobileTask, files: Files) => {
+  const want = t.check.replace(/^answer_(matches|given):?/, '');
+  return files[want] !== undefined ? Object.keys(files) : undefined;
+};
+
 const SOURCE_CHECKS = /^(html_valid|css_rule|css_media|css_applied|no_broken_links|js_has|js_has_comment|answer_)/;
 
 export function CodeEditorPanel({ mode = 'html', start = {}, tasks, nodeId, onAllDone, onProgress }: Props) {
@@ -139,7 +145,7 @@ export function CodeEditorPanel({ mode = 'html', start = {}, tasks, nodeId, onAl
         }
         extra={
           <>
-            {answerTask && <AnswerBox key={answerTask.id} task={answerTask} expected={answerTask.check.replace(/^answer_(matches|given):?/, '')} onRight={() => setFacts((x) => new Set([...x, `answered:${answerTask.id}`]))} onWrong={(m) => runner.say(m, 'bad')} />}
+            {answerTask && <AnswerBox key={answerTask.id} task={answerTask} expected={answerTask.check.replace(/^answer_(matches|given):?/, '')} choices={fileChoices(answerTask, files)} hint="Look at the code and the page in the editor above to find it." onRight={() => setFacts((x) => new Set([...x, `answered:${answerTask.id}`]))} onWrong={(m) => runner.say(m, 'bad')} />}
             {!runner.finished && <p className="mt-3 text-xs text-ink/55">The checks run by themselves as you type. Your work is kept on this device; .zip downloads your files.</p>}
             {runner.finished ? <Toast text="All done! Well done." tone="good" /> : runner.msg && <Toast text={runner.msg.text} tone={runner.msg.tone} />}
           </>

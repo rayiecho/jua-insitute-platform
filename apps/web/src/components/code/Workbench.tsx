@@ -66,7 +66,9 @@ export function Workbench({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFra
   const mine = useRef(new WeakSet<object>());
   const [roomy, setRoomy] = useState(false);
   const [full, setFull] = useState(false);
-  const wide = !!v.fill || full || roomy;
+  // Side by side only with room for it; on a narrow screen (also in full screen) the page sits under the code.
+  const [bigScreen, setBigScreen] = useState(true);
+  const wide = v.fill || full ? bigScreen : roomy;
   const [side, setSide] = useState<'files' | 'keys' | null>('files');
   const [drawer, setDrawer] = useState(false);
   const names = Object.keys(v.files);
@@ -101,6 +103,14 @@ export function Workbench({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFra
     const ro = new ResizeObserver(() => setRoomy(el.clientWidth >= 1000));
     ro.observe(el);
     return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const mq = matchMedia('(min-width: 1000px)');
+    const read = () => setBigScreen(mq.matches);
+    read();
+    mq.addEventListener('change', read);
+    return () => mq.removeEventListener('change', read);
   }, []);
 
   // Full screen covers the page; Escape (outside the editor) leaves it.
@@ -244,7 +254,7 @@ export function Workbench({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFra
 
   // ------------------------------------------------------------------ parts
   const titleBar = (
-    <div className="flex h-10 shrink-0 items-center gap-1 border-b border-black/40 bg-[#13110E] px-2">
+    <div className="flex h-10 shrink-0 items-center gap-1 overflow-x-auto whitespace-nowrap border-b border-black/40 bg-[#13110E] px-2">
       {!wide && (
         <button type="button" onClick={() => setDrawer(!drawer)} className={btn} aria-expanded={drawer} title="Files">
           <Svg d={I.menu} />
@@ -277,7 +287,7 @@ export function Workbench({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFra
       {v.actions}
       {!v.fill && (
         <button type="button" onClick={() => setFull(!full)} className={btn} title={full ? 'Leave full screen (Esc)' : 'Full screen'}>
-          <Svg d={full ? I.exit : I.full} /> {full ? 'Exit full screen' : 'Full screen'}
+          <Svg d={full ? I.exit : I.full} /> {full ? (wide ? 'Exit full screen' : 'Exit') : wide ? 'Full screen' : ''}
         </button>
       )}
     </div>
@@ -620,7 +630,7 @@ export function Workbench({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFra
   const height = full ? '' : v.fill ? 'h-full' : wide ? 'h-[44rem]' : '';
   return (
     <>
-      <div ref={root} className={`flex flex-col overflow-hidden bg-[#1C1914] text-left ${full ? 'fixed inset-0 z-[90]' : `rounded-2xl border border-black/60 shadow-lg ${height}`}`}>
+      <div ref={root} className={`flex flex-col bg-[#1C1914] text-left ${(full || v.fill) && !wide ? 'overflow-y-auto' : 'overflow-hidden'} ${full ? 'fixed inset-0 z-[90]' : `rounded-2xl border border-black/60 shadow-lg ${height}`}`}>
         {titleBar}
         {wide ? (
           <div className="flex min-h-0 flex-1">
@@ -679,7 +689,7 @@ export function Workbench({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFra
           <>
             {stepStrip}
             {tabs}
-            <div className="relative h-[24rem]">
+            <div className="relative h-[24rem] shrink-0">
               {editor}
               {drawer && (
                 <>
@@ -691,8 +701,8 @@ export function Workbench({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFra
                 </>
               )}
             </div>
-            {v.showPreview && <div className="h-80 border-t border-black/40">{preview}</div>}
-            <div className="h-44 border-t border-black/40">{bottom}</div>
+            {v.showPreview && <div className="h-80 shrink-0 border-t border-black/40">{preview}</div>}
+            <div className="h-44 shrink-0 border-t border-black/40">{bottom}</div>
           </>
         )}
         {!v.showPreview && <div className="hidden">{preview}</div>}

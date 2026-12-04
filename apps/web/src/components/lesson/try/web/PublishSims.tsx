@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { PracticeFrame, TaskList, Toast } from '../shared';
-import { savePractice } from '../TypingTrainer';
 import { useTaskRunner, type MobileTask } from '../mobile/shared';
 import { CodeEditorPanel } from './CodeEditorSim';
 
@@ -359,10 +358,24 @@ export function WebProject({ instructions, steps = [], success, nodeId, assets }
   const [published, setPublished] = useState(false);
   const [url, setUrl] = useState('');
   const [sim, setSim] = useState(false);
-  const total = editorDone + (published ? 1 : 0);
+  // Steps (and, once published, the link and the files) go to the learner's project assignment.
+  const save = (extra: { url?: string; simulator?: boolean } = {}) => {
+    if (!nodeId || nodeId === 'preview') return;
+    let files: Record<string, string> | undefined;
+    if (extra.url || extra.simulator) {
+      try {
+        files = JSON.parse(localStorage.getItem(`jua-code:${nodeId}:${Object.keys(STARTER).join(',')}`) ?? 'null') ?? undefined;
+      } catch {
+        files = undefined;
+      }
+    }
+    const done = editorDone + (extra.url || extra.simulator || published ? 1 : 0);
+    fetch('/api/practice-result', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nodeId, sim: 'project', data: { done, total: steps.length }, needsLink: true, ...extra, files }) }).catch(() => {});
+  };
   useEffect(() => {
-    if (total > 0) savePractice(nodeId, 'project', { done: total, total: steps.length });
-  }, [total, nodeId, steps.length]);
+    if (editorDone > 0) save();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editorDone]);
   const finished = editorDone >= editorSteps.length && published;
   return (
     <PracticeFrame title="Your website project" instructions={instructions} done={finished}>
@@ -375,7 +388,10 @@ export function WebProject({ instructions, steps = [], success, nodeId, assets }
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (/^https?:\/\/[\w-]+\.github\.io(\/[\w./-]*)?$/i.test(url.trim())) setPublished(true);
+                  if (/^https?:\/\/[\w-]+\.github\.io(\/[\w./-]*)?$/i.test(url.trim())) {
+                    setPublished(true);
+                    save({ url: url.trim().replace(/^http:/i, 'https:') });
+                  }
                   else alert('Paste the link to your site: it ends with .github.io');
                 }}
                 className="mt-2 flex gap-2"
@@ -398,13 +414,16 @@ export function WebProject({ instructions, steps = [], success, nodeId, assets }
                       { id: 'pages', text: 'Turn on Pages: main, / (root).', check: 'pages_enabled' },
                       { id: 'visit', text: 'Visit your site.', check: 'site_visited' },
                     ]}
-                    onAllDone={() => setPublished(true)}
+                    onAllDone={() => {
+                      setPublished(true);
+                      save({ simulator: true });
+                    }}
                   />
                 </div>
               )}
             </>
           )}
-          {published && <p className="mt-2 font-semibold text-emerald-700">✓ Published!</p>}
+          {published && <p className="mt-2 font-semibold text-emerald-700">✓ Published! Your project is submitted: you can see it under Assignments &amp; feedback in your dashboard.</p>}
         </div>
       )}
       {finished && <Toast text={success ?? 'Project complete!'} tone="good" />}

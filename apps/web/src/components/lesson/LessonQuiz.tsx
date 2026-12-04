@@ -33,7 +33,7 @@ export function LessonQuiz({
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [choices, setChoices] = useState<(string | null)[]>([]);
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<{ score: number; total: number; passed: boolean; completed: boolean } | null>(null);
+  const [result, setResult] = useState<{ score: number; total: number; passed: boolean; completed: boolean; project?: { done: number; need: number } | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const q = questions[i];
 
@@ -156,6 +156,11 @@ export function LessonQuiz({
                     ? 'Great work! This lesson is complete.'
                     : 'Almost there. Read the lesson again, then try once more.'}
               </p>
+              {result.project && (
+                <p className="mx-auto mt-4 max-w-xl rounded-2xl bg-gold/15 px-4 py-3 text-ink">
+                  One more thing: this lesson is complete once your project has {result.project.need} steps done. You have {result.project.done}. Finish the project on this page (and submit your link); the lesson and your certificate then complete by themselves.
+                </p>
+              )}
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 {result.completed && nextHref && (
                   <Link href={nextHref} className="inline-flex rounded-full bg-gold px-6 py-3 font-semibold text-ink hover:bg-amber hover:text-white">

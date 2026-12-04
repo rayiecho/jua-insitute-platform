@@ -91,12 +91,15 @@ export function AnswerBox({
   choices,
   onRight,
   onWrong,
+  hint,
 }: {
   task: MobileTask;
   expected: string;
   choices?: string[];
   onRight: () => void;
   onWrong: (text: string) => void;
+  /** Where to look for the answer, under the question. */
+  hint?: string;
 }) {
   const [value, setValue] = useState('');
   const given = task.check.startsWith('answer_given');
@@ -110,7 +113,10 @@ export function AnswerBox({
   };
   return (
     <div className="mt-4 rounded-2xl border-2 border-gold/60 bg-gold/10 p-4">
-      <p className="text-xs font-bold uppercase tracking-[0.14em] text-tan">Your answer</p>
+      <p className="text-xs font-bold uppercase tracking-[0.14em] text-tan">Answer this</p>
+      {/* The question sits with its answer box, so learners never see a box without knowing what to type. */}
+      <p className="mt-1 text-[1.02rem] font-semibold leading-snug text-ink">{task.text}</p>
+      {hint && <p className="mt-1 text-sm text-ink/60">{hint}</p>}
       {list ? (
         <div className="mt-2 grid gap-2">
           {list.map(([v, label]) => (
@@ -127,7 +133,7 @@ export function AnswerBox({
           }}
           className="mt-2 flex gap-2"
         >
-          <input value={value} onChange={(e) => setValue(e.target.value)} placeholder="Type your answer" className="min-w-0 flex-1 rounded-xl border-2 border-border bg-white px-3 py-2 text-ink outline-none focus:border-gold" />
+          <input value={value} onChange={(e) => setValue(e.target.value)} placeholder={given && !expected ? 'Type your answer' : 'Type the answer here, for example a word or a code'} aria-label={task.text} className="min-w-0 flex-1 rounded-xl border-2 border-border bg-white px-3 py-2 text-ink outline-none focus:border-gold" />
           <button type="submit" className="shrink-0 rounded-xl bg-gold px-4 font-semibold text-ink">
             Check
           </button>

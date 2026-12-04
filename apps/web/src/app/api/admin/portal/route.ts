@@ -58,6 +58,23 @@ export async function POST(request: Request) {
       return done(error, 'Saved. The learner has been told.');
     }
 
+    case 'review_project': {
+      const status = text(b.status, 20);
+      if (!['graded', 'needs_revision'].includes(status)) return bad('Choose a result.');
+      const { data, error } = await admin
+        .from('student_assignments_progress')
+        .update({ grading_status: status, ai_feedback_report: text(b.feedback, 3000) || null, updated_at: new Date().toISOString() })
+        .eq('id', id)
+        .select('user_id, assignment:course_assignments(title)')
+        .maybeSingle();
+      if (error) return bad(error.message, 500);
+      if (data) {
+        const title = (Array.isArray(data.assignment) ? data.assignment[0] : data.assignment)?.title ?? 'Your project';
+        await notify(admin, data.user_id, status === 'graded' ? `${title}: marked` : `${title}: one more try`, status === 'graded' ? 'Your project was reviewed. Open it to read the feedback.' : 'Your project needs a small change. Open it to read what to fix.', '/dashboard/assignments');
+      }
+      return done(null, 'Saved. The learner has been told.');
+    }
+
     case 'hide_post':
       return done((await admin.from('community_posts').update({ hidden: b.hidden === true, reports: 0 }).eq('id', id)).error);
     case 'hide_reply':

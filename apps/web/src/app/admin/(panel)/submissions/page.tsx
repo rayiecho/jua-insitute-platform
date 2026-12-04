@@ -4,16 +4,21 @@ import { pageOf } from '@/lib/admin/paging';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { EmptyState, PageHeader } from '@/components/admin/ui';
+import { ActionForm, Field } from '@/components/portal/ui';
+import { field } from '@/components/portal/styles';
+import { PROJECT_MARK, type ProjectState } from '@/lib/learn/project';
 
 export const dynamic = 'force-dynamic';
 
 const STATUS: Record<string, { label: string; tone: string }> = {
+  submitted: { label: 'Waiting for review', tone: 'bg-blue-50 text-blue-800' },
   needs_revision: { label: 'Needs another try', tone: 'bg-red-50 text-red-800' },
   in_progress: { label: 'Working on it', tone: 'bg-ink/5 text-ink/60' },
   graded: { label: 'Marked', tone: 'bg-emerald-50 text-emerald-800' },
 };
 const TABS = [
   { key: 'all', label: 'All' },
+  { key: 'submitted', label: 'Waiting for review' },
   { key: 'needs_revision', label: 'Needs another try' },
   { key: 'in_progress', label: 'Working on it' },
   { key: 'graded', label: 'Marked' },
@@ -25,8 +30,9 @@ type Sub = {
   score_achieved: number | null;
   updated_at: string;
   ai_feedback_report: string | null;
+  current_code_state: string | null;
   learner: { id: string; first_name: string; last_name: string; email: string } | null;
-  assignment: { title: string; max_score: number; node: { title: string; course: { title: string } | null } | null } | null;
+  assignment: { title: string; max_score: number; unit_test_suite_code: string | null; node: { title: string; course: { title: string } | null } | null } | null;
 };
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null));
 
@@ -38,7 +44,7 @@ export default async function AdminSubmissionsPage({ searchParams }: { searchPar
   const { data } = await createAdminClient()
     .from('student_assignments_progress')
     .select(
-      'id, grading_status, score_achieved, updated_at, ai_feedback_report, learner:platform_users(id, first_name, last_name, email), assignment:course_assignments(title, max_score, node:curriculum_nodes(title, course:courses(title)))',
+      'id, grading_status, score_achieved, updated_at, ai_feedback_report, current_code_state, learner:platform_users(id, first_name, last_name, email), assignment:course_assignments(title, max_score, unit_test_suite_code, node:curriculum_nodes(title, course:courses(title)))',
     )
     .order('updated_at', { ascending: false })
     .limit(300);
@@ -52,7 +58,7 @@ export default async function AdminSubmissionsPage({ searchParams }: { searchPar
       assignment: a ? { ...a, node: node ? { ...node, course: one(node.course as unknown as { title: string } | { title: string }[]) } : null } : null,
     } as Sub;
   });
-  const order: Record<string, number> = { needs_revision: 0, in_progress: 1, graded: 2 };
+  const order: Record<string, number> = { submitted: 0, needs_revision: 1, in_progress: 2, graded: 3 };
   const list = (show === 'all' ? subs : subs.filter((s) => s.grading_status === show)).sort((a, b) => (order[a.grading_status] ?? 3) - (order[b.grading_status] ?? 3) || b.updated_at.localeCompare(a.updated_at));
   const { items: rows, pager } = pageOf(list, sp);
   const count = (k: string) => (k === 'all' ? subs.length : subs.filter((s) => s.grading_status === k).length);
@@ -105,13 +111,59 @@ export default async function AdminSubmissionsPage({ searchParams }: { searchPar
                     <span className="mt-1 block text-xs text-ink/45">{new Date(s.updated_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                   </div>
                 </div>
-                {s.ai_feedback_report && <p className="mt-3 line-clamp-2 rounded-xl bg-card px-3 py-2 text-sm text-ink/70">{s.ai_feedback_report}</p>}
+                {s.assignment?.unit_test_suite_code === PROJECT_MARK && <ProjectReview id={s.id} state={s.current_code_state} status={s.grading_status} feedback={s.ai_feedback_report} />}
+                {s.assignment?.unit_test_suite_code !== PROJECT_MARK && s.ai_feedback_report && <p className="mt-3 line-clamp-2 rounded-xl bg-card px-3 py-2 text-sm text-ink/70">{s.ai_feedback_report}</p>}
               </li>
             );
           })}
         </ul>
         <UrlPager {...pager} noun="submissions" boxed />
         </>
+      )}
+    </div>
+  );
+}
+
+/** A course project: the published link, the files, and marking it. */
+function ProjectReview({ id, state, status, feedback }: { id: string; state: string | null; status: string; feedback: string | null }) {
+  let p: ProjectState | null = null;
+  try {
+    p = JSON.parse(state ?? 'null');
+  } catch {
+    p = null;
+  }
+  return (
+    <div className="mt-3 space-y-3 border-t border-border pt-3 text-sm">
+      <p className="flex flex-wrap gap-x-4 gap-y-1 text-ink/75">
+        {p?.url ? (
+          <a href={p.url} target="_blank" rel="noreferrer" className="font-semibold text-tan underline">
+            Open the site ↗
+          </a>
+        ) : p?.simulator ? (
+          <span>Published in the simulator (no real link)</span>
+        ) : (
+          <span>Not published yet</span>
+        )}
+        {p?.files && (
+          <Link href={`/admin/submissions/${id}`} className="font-semibold text-tan underline">
+            See the code
+          </Link>
+        )}
+      </p>
+      {status !== 'in_progress' && (
+        <ActionForm url="/api/admin/portal" action="review_project" extra={{ id }} submit="Save and tell the learner" keep>
+          <div className="grid gap-3 sm:grid-cols-[12rem_1fr]">
+            <Field label="Result">
+              <select name="status" defaultValue={status === 'needs_revision' ? 'needs_revision' : 'graded'} className={field}>
+                <option value="graded">Marked: well done</option>
+                <option value="needs_revision">Needs another try</option>
+              </select>
+            </Field>
+            <Field label="Feedback for the learner">
+              <textarea name="feedback" rows={2} maxLength={3000} defaultValue={feedback ?? ''} className={field} placeholder="What is good, and one thing to improve." />
+            </Field>
+          </div>
+        </ActionForm>
       )}
     </div>
   );
