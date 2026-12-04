@@ -380,9 +380,49 @@ export function WebProject({ instructions, steps = [], success, nodeId, assets }
   return (
     <PracticeFrame title="Your website project" instructions={instructions} done={finished}>
       <CodeEditorPanel mode="html-css-js" start={{ files: STARTER, assets: assets ?? [], preview_widths: [360, 1024] }} tasks={editorSteps} nodeId={nodeId} onProgress={setEditorDone} />
+      {/* Always in view, so learners know where the link goes before it opens. */}
+      {publish && editorDone < editorSteps.length && (
+        <div className="mt-6 rounded-2xl border-2 border-dashed border-border bg-card p-4">
+          <p className="font-semibold text-ink">Last step: publish your site and submit the link here</p>
+          <p className="mt-1 text-sm text-ink/65">
+            This opens when the {editorSteps.length} steps in the editor are done. You have done {editorDone} of {editorSteps.length}: the gold bar at the top of the editor shows the next one.
+          </p>
+        </div>
+      )}
       {publish && editorDone >= editorSteps.length && (
         <div className="mt-6 rounded-2xl border-2 border-gold/60 bg-gold/10 p-4">
           <p className="font-semibold text-ink">{publish.text}</p>
+          {!published && (
+            <details className="mt-2 rounded-xl bg-white p-3 text-sm text-ink/80" open>
+              <summary className="cursor-pointer font-semibold text-ink">How to publish, step by step (free)</summary>
+              <ol className="mt-2 list-decimal space-y-1.5 pl-5">
+                <li>
+                  In the editor above, press <b>.zip</b>. Open your <b>Downloads</b> folder, right-click the .zip and choose <b>Extract All</b>.
+                </li>
+                <li>
+                  Sign in at <b>github.com</b> (or <b>Sign up</b> for a free account).
+                </li>
+                <li>
+                  Click <b>+</b> → <b>New repository</b>. Name it exactly <b>your-username.github.io</b> (your own username, small letters). Choose <b>Public</b>, then <b>Create repository</b>.
+                </li>
+                <li>
+                  Click <b>Add file</b> → <b>Upload files</b>. Drag in <b>index.html</b>, <b>style.css</b>, <b>script.js</b> (and any images) from the extracted folder, not the .zip. Click <b>Commit changes</b>.
+                </li>
+                <li>
+                  Open <b>Settings</b> → <b>Pages</b>. Choose <b>Deploy from a branch</b>, branch <b>main</b>, folder <b>/ (root)</b>, then <b>Save</b>.
+                </li>
+                <li>
+                  Wait 1–2 minutes and open <b>https://your-username.github.io</b>. When your site shows, copy that address and paste it in the box below.
+                </li>
+              </ol>
+              <p className="mt-2">
+                This link is yours to share: send it on WhatsApp and add it to your CV.{' '}
+                <a href="/learn/web-publish-with-github-pages" target="_blank" rel="noreferrer" className="font-semibold text-tan underline">
+                  See the lesson on publishing
+                </a>
+              </p>
+            </details>
+          )}
           {!published && (
             <>
               <form

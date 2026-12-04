@@ -23,16 +23,25 @@ script: video-script.md
 :::
 
 :::text
-**GitHub** is a free website where developers store code. **GitHub Pages** turns a folder of HTML, CSS and JavaScript into a **real website**, for free.
+**GitHub** is a free website where developers store code. **GitHub Pages** turns a folder of HTML, CSS and JavaScript into a **real website**, for free. You get a link like `https://aline-uwase.github.io` that anyone can open on their phone.
 
-**Steps:**
+**Before you start: get your files out of Jua**
+
+1. In the code editor, press **.zip**. A file like `my-website.zip` downloads to your **Downloads** folder.
+2. Open Downloads, **right-click** the .zip and choose **Extract All** (on a Mac, double-click it). You now have a normal folder with **index.html**, **style.css** and **script.js** inside.
+
+**Publish it**
 
 1. Go to **github.com** and **Sign up**. Choose a professional username (for example `aline-uwase`). Use a strong password and turn on two-step verification.
-2. Click **+** → **New repository**. Name it **`yourusername.github.io`** (for example `aline-uwase.github.io`). Choose **Public**. Click **Create repository**.
-3. Click **uploading an existing file** (or **Add file** → **Upload files**). Drag in **index.html**, **style.css**, **script.js** and the **images** folder.
+2. Click **+** → **New repository**. Name it **`yourusername.github.io`**, using your own username in small letters (for example `aline-uwase.github.io`). Choose **Public**. Click **Create repository**.
+3. Click **uploading an existing file** (or **Add file** → **Upload files**). Drag in the files from the folder you extracted: **index.html**, **style.css**, **script.js** and the **images** folder if you have one. Upload the files themselves, not the .zip.
 4. Write a short message like "First version" and click **Commit changes**.
 5. Go to **Settings** → **Pages**. Check that the source is **Deploy from a branch**, branch **main**, folder **/ (root)**. Save.
-6. Wait 1–2 minutes. Your site is live at **https://yourusername.github.io** 🎉
+6. Wait 1–2 minutes, then open **https://yourusername.github.io**. Your site is live 🎉
+
+**Your link**
+
+That address, **https://yourusername.github.io**, is your shareable link. Copy it from the browser's address bar. Send it on WhatsApp, put it on your CV, and paste it into your final project in the last lesson.
 
 **To update:** upload the changed file again and commit. Every version is saved.
 
