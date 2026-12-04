@@ -49,3 +49,6 @@ next-env.d.ts
 .vercel
 .env*
 .dev-lessons.json
+
+# Monaco editor files, copied at build time (scripts/copy-monaco.mjs)
+/public/monaco/

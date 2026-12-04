@@ -13,6 +13,7 @@ const NAV = [
   { href: '/dashboard/courses', label: 'Course library', icon: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20' },
   { href: '/dashboard/progress', label: 'My progress', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
   { href: '/dashboard/assignments', label: 'Assignments & feedback', icon: 'M9 12l2 2 4-4M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z' },
+  { href: '/dashboard/code', label: 'Code studio', icon: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16' },
   { href: '/dashboard/bookings', label: 'Book a facilitator', icon: 'M7 3v4M17 3v4M4 8h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1zM9 14l2 2 4-4' },
   { href: '/dashboard/live', label: 'Live classes', icon: 'M12 3a4 4 0 0 1 4 4v4a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4zM5 11a7 7 0 0 0 14 0M12 18v3' },
   { href: '/dashboard/community', label: 'Community', icon: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 12a2.5 2.5 0 1 0 0-5M2 20c0-4 3-6 6-6s6 2 6 6M16 15c3 0 5 2 5 5' },

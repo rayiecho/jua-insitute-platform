@@ -37,6 +37,7 @@ STUDENT DASHBOARD (/dashboard, after signing in)
 - Assignments & feedback.
 - Book a facilitator: choose a person (who approves the request) or the AI tutor (booked at once), and a 30-minute time. Sessions with a person happen by video inside Jua: press Join on the session. Some facilitators also share a Google Meet link. Approved sessions can be added to Google Calendar. Cancel there too.
 - Live classes: group voice classes with the AI tutor.
+- Code studio: practise HTML, CSS and JavaScript in a real code editor (like VS Code) with the page showing beside the code; start from a ready project and download it as a .zip. Coding lessons use the same editor, with a Full screen button and "Copy to Code studio".
 - Community: post a challenge, question or win, and answer others. Only first names show.
 - Documents & certificates: certificates, transcript, one admission letter that covers all programs, fee receipts and student ID, each stamped. Open one and press Download. Anyone can check the code at /verify/CODE.
 - My CV: fill in the form and download a CV.

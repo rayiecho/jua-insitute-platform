@@ -10,20 +10,44 @@ function harness() {
   const errors: string[] = [];
   const logs: string[] = [];
   const fmt = (a: any[]) => a.map((x) => (typeof x === 'string' ? x : (() => { try { return JSON.stringify(x); } catch { return String(x); } })())).join(' ');
+  // Page lines in the call stack; the editor works out which file and line they belong to.
+  const where = () => ((new Error().stack ?? '').match(/about:srcdoc:\d+/g) ?? []).map((x) => Number(x.slice(13)));
   (['log', 'info', 'warn', 'error'] as const).forEach((level) => {
     const orig = (console as any)[level].bind(console);
     (console as any)[level] = (...a: any[]) => {
       const text = fmt(a);
       if (level === 'error') errors.push(text);
       logs.push(text);
-      post({ type: 'jua-console', level, text });
+      post({ type: 'jua-console', level, text, lines: where() });
       orig(...a);
     };
   });
   window.addEventListener('error', (e) => {
     const text = `${e.message}${e.lineno ? ` (line ${e.lineno})` : ''}`;
     errors.push(text);
-    post({ type: 'jua-console', level: 'error', text });
+    post({ type: 'jua-console', level: 'error', text: e.message, lines: e.lineno ? [e.lineno] : [] });
+  });
+  // The console's input line: run what the learner typed in this page, and show the answer.
+  const show = (v: any): string => {
+    if (v === undefined) return 'undefined';
+    if (typeof v === 'string') return JSON.stringify(v);
+    if (typeof v === 'function') return `function ${v.name || ''}() { … }`;
+    if (v instanceof Element) return v.outerHTML.length > 240 ? `${v.outerHTML.slice(0, 240)}…` : v.outerHTML;
+    if (v instanceof NodeList || v instanceof HTMLCollection) return `${v.constructor.name}(${v.length}) [${Array.from(v).slice(0, 5).map((x) => `<${(x as Element).tagName?.toLowerCase()}>`).join(', ')}${v.length > 5 ? ', …' : ''}]`;
+    try {
+      return JSON.stringify(v) ?? String(v);
+    } catch {
+      return String(v);
+    }
+  };
+  window.addEventListener('message', (e) => {
+    const d = e.data;
+    if (!d || d.type !== 'jua-eval') return;
+    try {
+      post({ type: 'jua-console', level: 'result', text: show((0, eval)(d.code)) });
+    } catch (err: any) {
+      post({ type: 'jua-console', level: 'error', text: err && err.name ? `${err.name}: ${err.message}` : String(err) });
+    }
   });
   const note = (text: string) => {
     const d = document.createElement('div');
