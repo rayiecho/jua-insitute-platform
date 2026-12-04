@@ -40,6 +40,8 @@ export function CodeEditorPanel({ mode = 'html', start = {}, tasks, nodeId, onAl
   });
   // The editor builds the page; the hidden check frames below load the same page.
   const [page, setPage] = useState('');
+  // The same page, for the checks that compare the page before and after its scripts ran.
+  const pageNow = useRef('');
   const [frameFacts, setFacts] = useState<Set<string>>(new Set());
   const checkDesk = useRef<HTMLIFrameElement>(null);
   const checkPhone = useRef<HTMLIFrameElement>(null);
@@ -96,8 +98,8 @@ export function CodeEditorPanel({ mode = 'html', start = {}, tasks, nodeId, onAl
       if (d.type === 'jua-ready') {
         const desktop = checkDesk.current?.contentWindow;
         const mobile = checkPhone.current?.contentWindow;
-        if (desktop && e.source === desktop && desk.length) desktop.postMessage({ type: 'jua-check', id: 'desk', checks: desk }, '*');
-        if (mobile && e.source === mobile && phone.length) mobile.postMessage({ type: 'jua-check', id: 'phone', checks: phone }, '*');
+        if (desktop && e.source === desktop && desk.length) desktop.postMessage({ type: 'jua-check', id: 'desk', checks: desk, source: pageNow.current }, '*');
+        if (mobile && e.source === mobile && phone.length) mobile.postMessage({ type: 'jua-check', id: 'phone', checks: phone, source: pageNow.current }, '*');
       }
       if (d.type === 'jua-result') {
         const ok = Object.entries(d.results as Record<string, boolean>).filter(([, v]) => v).map(([k]) => k);
@@ -127,7 +129,10 @@ export function CodeEditorPanel({ mode = 'html', start = {}, tasks, nodeId, onAl
         firstTab={mode === 'js-console' ? 'script.js' : undefined}
         badge={mode === 'debug' ? `🐞 ${bugsLeft} bug${bugsLeft === 1 ? '' : 's'} left` : undefined}
         steps={{ tasks, done: runner.done }}
-        onPage={setPage}
+        onPage={(next) => {
+          pageNow.current = next;
+          setPage(next);
+        }}
         actions={
           start.readonly ? undefined : (
             <button

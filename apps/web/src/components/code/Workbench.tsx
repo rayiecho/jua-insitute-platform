@@ -6,6 +6,7 @@ import type { editor as Ed } from 'monaco-editor';
 import type { AreaView } from './CodeArea';
 import { autoCloseTags, langOf, LANG_NAME, loadMonaco, THEME } from './monaco';
 import { htmlProblems } from './problems';
+import { explainCheck } from './explain';
 
 /**
  * The full code editor, laid out like VS Code: files on the left, Monaco in the middle, the live
@@ -293,10 +294,20 @@ export function Workbench({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFra
     </div>
   );
 
+  // The lesson's steps, one at a time, with what the checker looks for, so "done" is never a mystery.
+  const how = stepNow?.check ? explainCheck(stepNow.check) : '';
   const stepStrip = v.steps && (
-    <div className="flex shrink-0 items-start gap-3 border-b border-black/40 bg-[#2A2419] px-3 py-2 text-sm">
-      <span className="mt-0.5 shrink-0 rounded-full bg-gold px-2 py-0.5 text-[11px] font-bold text-ink">{stepNow ? `Step ${v.steps.done + 1} of ${v.steps.tasks.length}` : 'Done'}</span>
-      <span className="min-w-0 flex-1 text-[#F3E7CF]">{stepNow ? stepNow.text : 'All steps done. Well done!'}</span>
+    <div className="shrink-0 border-b-2 border-gold bg-[#2A2419] px-4 py-3" role="status" aria-live="polite">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="rounded-full bg-gold px-2.5 py-0.5 text-xs font-bold text-ink">{stepNow ? `Your task · step ${v.steps.done + 1} of ${v.steps.tasks.length}` : 'All done ✓'}</span>
+        <span className="flex gap-1" aria-hidden>
+          {v.steps.tasks.map((t, i) => (
+            <span key={t.id} className={`h-1.5 w-5 rounded-full ${i < v.steps!.done ? 'bg-emerald-400' : i === v.steps!.done ? 'bg-gold' : 'bg-white/15'}`} />
+          ))}
+        </span>
+      </div>
+      <p style={{ color: '#FFFFFF', margin: 0 }} className="mt-1.5 text-[15px] font-semibold leading-snug">{stepNow ? stepNow.text : 'All steps done. Well done!'}</p>
+      {how && <p style={{ color: '#D9CDB8', margin: 0 }} className="mt-1 text-[12.5px] leading-snug">{how} It ticks by itself when it is right.</p>}
     </div>
   );
 

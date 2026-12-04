@@ -181,12 +181,27 @@ function harness() {
         return false;
       }
     });
+  // The page as written (sent with the checks): a script that changes the page when it loads
+  // (an "Open now" badge, today's date) is a working feature too, not only one that reacts to a click.
+  let source = '';
+  const loadChanged = () => {
+    if (!source) return false;
+    const before = new DOMParser().parseFromString(source, 'text/html').body;
+    const read = (root: HTMLElement) => {
+      const copy = root.cloneNode(true) as HTMLElement;
+      copy.querySelectorAll('script, style').forEach((x) => x.remove());
+      const attrs = Array.from(copy.querySelectorAll('*')).map((e) => `${e.getAttribute('class') ?? ''}/${e.getAttribute('style') ?? ''}/${e.hasAttribute('hidden')}`).join('|');
+      return `${(copy.textContent ?? '').replace(/s+/g, ' ').trim()}#${attrs}`;
+    };
+    return read(before) !== read(document.body);
+  };
   const featureWorks = () => {
+    const atLoad = loadChanged();
     const snap = textSnap();
     const classes = q('*').map((e) => [e, e.className] as const);
     for (const b of q('button, [onclick], a[href^="#"]')) (b as HTMLElement).click();
     const changed = snap.some(([e, t]) => (e.textContent ?? '') !== t) || classes.some(([e, c]) => e.className !== c);
-    return changed && !errors.length;
+    return (changed || atLoad) && !errors.length;
   };
   const run = (c: string): boolean => {
     // "name:arg", or "name>=N" with no colon (labels_match_inputs>=2).
@@ -259,6 +274,7 @@ function harness() {
   window.addEventListener('message', (e) => {
     const d = e.data;
     if (!d || d.type !== 'jua-check') return;
+    if (typeof d.source === 'string') source = d.source;
     const results: Record<string, boolean> = {};
     // Checks that click things come last, so they do not change what the others see.
     const order = [...d.checks].sort((a: string, b: string) => Number(/^(click|calc|js_feature|no_console)/.test(a)) - Number(/^(click|calc|js_feature|no_console)/.test(b)));

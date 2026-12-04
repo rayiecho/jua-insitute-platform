@@ -5,12 +5,13 @@ import { buildPage, type Files } from '@/components/lesson/try/web/checks';
 import { HARNESS } from '@/components/lesson/try/web/frame';
 import { TaskList } from '@/components/lesson/try/shared';
 import { downloadZip } from './zip';
+import { explainCheck } from './explain';
 import { LiteEditor } from './LiteEditor';
 import { Workbench } from './Workbench';
 
 export type Asset = { name: string; url: string | null };
 export type LogLine = { level: string; text: string; file?: string; line?: number; hint?: string };
-export type Steps = { tasks: { id: string; text: string }[]; done: number };
+export type Steps = { tasks: { id: string; text: string; check?: string }[]; done: number };
 
 /** Everything both editors (full and simple) show and do. */
 export type AreaView = {
@@ -203,6 +204,7 @@ export function CodeArea(p: Props) {
         {(p.steps || p.extra) && (
           <div>
             {p.steps && <TaskList tasks={p.steps.tasks} doneCount={p.steps.done} />}
+            {p.steps?.tasks[p.steps.done]?.check && <p className="mt-2 px-3 text-sm text-ink/60">{explainCheck(p.steps.tasks[p.steps.done].check!)} It ticks by itself when it is right.</p>}
             {p.extra}
           </div>
         )}
