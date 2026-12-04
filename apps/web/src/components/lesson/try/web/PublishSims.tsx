@@ -150,7 +150,13 @@ export function GithubPagesPanel({ start, tasks, onAllDone, onFact }: { start?: 
     setFacts((x) => new Set([...x, ...f]));
     f.forEach((x) => onFact?.(x));
   };
-  const [screen, setScreen] = useState<'home' | 'new' | 'repo' | 'upload' | 'settings' | 'site'>('home');
+  const [screen, go] = useState<'home' | 'new' | 'repo' | 'upload' | 'settings' | 'site'>('home');
+  const setScreen = (next: typeof screen) => {
+    runner.clear();
+    go(next);
+  };
+  // The name the steps ask for (practice-learner.github.io), so a different name is caught with the reason.
+  const wantRepo = tasks.find((t) => t.check.startsWith('repo_created:'))?.check.slice('repo_created:'.length);
   const [repo, setRepo] = useState<{ name: string; public: boolean } | null>(null);
   const [repoName, setRepoName] = useState('');
   const [isPublic, setIsPublic] = useState(true);
@@ -197,6 +203,8 @@ export function GithubPagesPanel({ start, tasks, onAllDone, onFact }: { start?: 
           onClick={() => {
             const n = repoName.trim();
             if (!n) return runner.say('Type a repository name.', 'bad');
+            if (wantRepo && n.toLowerCase() !== wantRepo.toLowerCase())
+              return runner.say(`In this practice your username is ${user}, so name it ${wantRepo}. On real GitHub, use your own username: yourusername.github.io.`, 'bad');
             setRepo({ name: n, public: isPublic });
             if (isPublic) fact(`repo_created:${n}`);
             else runner.say('A free GitHub Pages site needs a Public repository.', 'bad');
@@ -228,11 +236,36 @@ export function GithubPagesPanel({ start, tasks, onAllDone, onFact }: { start?: 
             ))}
           </ul>
         ) : (
-          <p className="mt-3 rounded-md border border-dashed border-[#d0d7de] p-4 text-sm text-[#59636e]">This repository is empty.</p>
+          <div className="mt-3 rounded-md border border-[#d0d7de] bg-[#f6f8fa] p-4 text-sm">
+            <p className="font-semibold">Quick setup — if you&apos;ve done this kind of thing before</p>
+            <p className="mt-2 text-[#59636e]">
+              Get started by creating a new file or{' '}
+              <button
+                type="button"
+                onClick={() => {
+                  setPicked([]);
+                  setScreen('upload');
+                }}
+                className="text-[#0969da] underline"
+              >
+                uploading an existing file
+              </button>
+              .
+            </p>
+          </div>
         )}
-        <button type="button" onClick={() => (setPicked([]), setScreen('upload'))} className="mt-3 rounded-md border border-[#d0d7de] px-3 py-1.5 text-sm font-semibold">
-          ⬆ Add file → Upload files
-        </button>
+        {uploaded.length > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setPicked([]);
+              setScreen('upload');
+            }}
+            className="mt-3 rounded-md border border-[#d0d7de] px-3 py-1.5 text-sm font-semibold"
+          >
+            ⬆ Add file → Upload files
+          </button>
+        )}
       </div>
     );
   if (screen === 'upload')
@@ -325,6 +358,9 @@ export function GithubPagesPanel({ start, tasks, onAllDone, onFact }: { start?: 
           </button>
           <span className="text-white/50">(practice)</span>
         </div>
+        <p className="border-b border-[#d0d7de] bg-[#fff8c5] px-3 py-2 text-xs leading-snug text-[#4d2d00]">
+          <b>Practice GitHub:</b> nothing is uploaded or published here. The files are pretend copies of your project, so you can practise the clicks. Your username here is <b>{user}</b>. To publish for real, follow the steps on github.com with your own account.
+        </p>
         {body}
       </div>
       <div>

@@ -53,7 +53,7 @@ export function useTaskRunner(tasks: MobileTask[], facts: Set<string>, counts: R
     if (tasks.length && done >= tasks.length) onAllDone?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
-  return { task, done, finished: done >= tasks.length, msg, say: (text: string, tone: 'good' | 'bad' | 'info' = 'info') => setMsg({ text, tone }) };
+  return { task, done, finished: done >= tasks.length, msg, say: (text: string, tone: 'good' | 'bad' | 'info' = 'info') => setMsg({ text, tone }), clear: () => setMsg(null) };
 }
 
 /** Choices for answer steps whose expected value is a word, not a number. */
