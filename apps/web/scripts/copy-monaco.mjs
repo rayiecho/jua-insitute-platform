@@ -14,8 +14,25 @@ const from = path.join(path.dirname(pkg), 'min', 'vs');
 const to = path.join(import.meta.dirname, '..', 'public', 'monaco', 'vs');
 const stamp = path.join(to, '..', 'VERSION');
 
-if (existsSync(stamp) && readFileSync(stamp, 'utf8').trim() === version) process.exit(0);
-rmSync(to, { recursive: true, force: true });
-cpSync(from, to, { recursive: true });
-writeFileSync(stamp, version);
-console.log(`Monaco ${version} copied to public/monaco/vs`);
+if (!(existsSync(stamp) && readFileSync(stamp, 'utf8').trim() === version)) {
+  rmSync(to, { recursive: true, force: true });
+  cpSync(from, to, { recursive: true });
+  writeFileSync(stamp, version);
+  console.log(`Monaco ${version} copied to public/monaco/vs`);
+}
+
+// Python in the browser (Pyodide) for the Code studio's Python projects, served at /pyodide.
+{
+  const req = createRequire(import.meta.url);
+  let pdir = path.dirname(req.resolve('pyodide'));
+  while (!existsSync(path.join(pdir, 'package.json'))) pdir = path.dirname(pdir);
+  const pv = JSON.parse(readFileSync(path.join(pdir, 'package.json'), 'utf8')).version;
+  const pto = path.join(import.meta.dirname, '..', 'public', 'pyodide');
+  const pstamp = path.join(pto, 'VERSION');
+  if (!(existsSync(pstamp) && readFileSync(pstamp, 'utf8').trim() === pv)) {
+    rmSync(pto, { recursive: true, force: true });
+    for (const f of ['pyodide.mjs', 'pyodide.asm.mjs', 'pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json']) cpSync(path.join(pdir, f), path.join(pto, f));
+    writeFileSync(pstamp, pv);
+    console.log(`Pyodide ${pv} copied to public/pyodide`);
+  }
+}

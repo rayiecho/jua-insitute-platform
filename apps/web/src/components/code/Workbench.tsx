@@ -14,7 +14,7 @@ import { explainCheck } from './explain';
  * (a lesson column) the page sits under the editor; "Full screen" gives the whole layout.
  */
 type Problem = { file: string; line: number; col: number; message: string; error: boolean };
-const NAME_OK = /^[\w-][\w.-]*\.(html|css|js|json|txt|md|svg)$/i;
+const NAME_OK = /^[\w-][\w.-]*\.(html|css|js|py|json|txt|md|svg)$/i;
 const MAX_FILES = 20;
 
 const ICON: Record<string, [string, string]> = { html: ['<>', '#E4732F'], css: ['#', '#4E9BE0'], js: ['JS', '#E8C83C'], json: ['{}', '#C59A2C'], md: ['M↓', '#8FB3D9'], svg: ['◈', '#C38FD9'] };
@@ -377,7 +377,7 @@ export function Workbench({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFra
             </button>
             <label className="cursor-pointer rounded p-0.5 text-white/60 hover:bg-white/10 hover:text-white" title="Add a file from this computer">
               <Svg d={I.upload} />
-              <input type="file" multiple accept=".html,.htm,.css,.js,.json,.txt,.md,.svg" className="sr-only" onChange={(e) => upload(e.target.files).then(() => (e.target.value = ''))} />
+              <input type="file" multiple accept=".html,.htm,.css,.js,.py,.json,.txt,.md,.svg" className="sr-only" onChange={(e) => upload(e.target.files).then(() => (e.target.value = ''))} />
             </label>
           </span>
         ),
@@ -487,7 +487,7 @@ export function Workbench({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFra
         fontLigatures: false,
         minimap: { enabled: wide },
         wordWrap: wide ? 'off' : 'on',
-        tabSize: 2,
+        tabSize: lang === 'python' ? 4 : 2,
         insertSpaces: true,
         automaticLayout: true,
         scrollBeyondLastLine: false,
@@ -537,7 +537,7 @@ export function Workbench({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFra
       <div className="flex shrink-0 items-center gap-1 border-b border-black/40 px-2">
         {(['problems', 'console'] as const).map((k) => (
           <button key={k} type="button" onClick={() => setPanel(k)} className={`border-b-2 px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wider ${panel === k ? 'border-gold text-white' : 'border-transparent text-white/45 hover:text-white/80'}`}>
-            {k}
+            {k === 'console' && v.python ? 'output' : k}
             {k === 'problems' && problems.length > 0 && <span className="ml-1.5 rounded-full bg-white/15 px-1.5 text-[10px]">{problems.length}</span>}
             {k === 'console' && consoleErrors > 0 && <span className="ml-1.5 rounded-full bg-red-500/80 px-1.5 text-[10px] text-white">{consoleErrors}</span>}
           </button>
@@ -572,7 +572,8 @@ export function Workbench({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFra
       ) : (
         <div className="flex min-h-0 flex-1 flex-col font-mono text-[12.5px]">
           <div className="min-h-0 flex-1 overflow-auto px-3 py-1">
-            {!v.logs.length && <p className="text-white/35">console.log(...) shows here. Type JavaScript below to try it in your page.</p>}
+            {!v.logs.length && <p className="text-white/35">{v.python ? 'Press Run (or Ctrl+S) to see what your program prints.' : 'console.log(...) shows here. Type JavaScript below to try it in your page.'}</p>}
+            {v.running && <p className="py-1 text-gold">{v.running}</p>}
             {v.logs.map((l, i) => (
               <div key={i} className={`flex gap-2 border-b border-white/5 py-0.5 ${l.level === 'error' ? 'text-red-300' : l.level === 'warn' ? 'text-yellow-200' : l.level === 'input' ? 'text-white/50' : 'text-[#E9E3D8]'}`}>
                 <span className="w-3 shrink-0 text-center">{l.level === 'error' ? '✖' : l.level === 'warn' ? '⚠' : l.level === 'input' ? '>' : l.level === 'result' ? '←' : '›'}</span>
@@ -589,6 +590,12 @@ export function Workbench({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFra
             ))}
             <div ref={consoleEnd} />
           </div>
+          {v.python ? (
+            <label className="flex shrink-0 items-start gap-2 border-t border-white/10 px-3 py-1.5">
+              <span className="pt-0.5 font-sans text-[11px] font-semibold uppercase tracking-wide text-gold">Input</span>
+              <textarea value={v.stdin} onChange={(e) => v.onStdin(e.target.value)} rows={2} spellCheck={false} placeholder="Answers for input(), one per line. Then press Run." className="min-w-0 flex-1 resize-none bg-transparent text-[#E9E3D8] outline-none placeholder:text-white/25" />
+            </label>
+          ) : (
           <form
             className="flex shrink-0 items-center gap-2 border-t border-white/10 px-3 py-1"
             onSubmit={(e) => {
@@ -615,6 +622,7 @@ export function Workbench({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFra
               className="min-w-0 flex-1 bg-transparent text-[#E9E3D8] outline-none placeholder:text-white/25"
             />
           </form>
+          )}
         </div>
       )}
     </div>
@@ -626,12 +634,12 @@ export function Workbench({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFra
         <span>✖ {errors}</span>
         <span>⚠ {warnings}</span>
       </button>
-      <span className="truncate">{v.readonly ? 'Read only' : v.saveNote}</span>
+      <span className="truncate">{v.running || (v.readonly ? 'Read only' : v.saveNote)}</span>
       <span className="flex-1" />
       <span className="hidden sm:inline">
         Ln {pos.lineNumber}, Col {pos.column}
       </span>
-      <span className="hidden md:inline">Spaces: 2</span>
+      <span className="hidden md:inline">Spaces: {lang === 'python' ? 4 : 2}</span>
       <span className="hidden md:inline">UTF-8</span>
       <span className="font-semibold">{LANG_NAME[lang] ?? lang}</span>
     </div>
@@ -734,5 +742,6 @@ function starter(name: string, files: Record<string, string>) {
     return `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>${name.replace(/\.html$/, '')}</title>\n${files['style.css'] !== undefined ? '  <link rel="stylesheet" href="style.css">\n' : ''}</head>\n<body>\n  \n</body>\n</html>\n`;
   if (name.endsWith('.css')) return '/* Styles */\n';
   if (name.endsWith('.js')) return '// JavaScript\n';
+  if (name.endsWith('.py')) return '# Python\nprint("Hello")\n';
   return '';
 }

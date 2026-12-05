@@ -9,7 +9,7 @@
 // (`runPython`) is the seam to swap behind.
 
 const WANDBOX_COMPILE_URL = 'https://wandbox.org/api/compile.json';
-const PYTHON_COMPILER = 'cpython-3.10.15';
+const WANDBOX_LIST_URL = 'https://wandbox.org/api/list.json';
 
 export interface SandboxResult {
   exitedCleanly: boolean;
@@ -17,16 +17,44 @@ export interface SandboxResult {
   isSyntaxError: boolean;
 }
 
-export async function runPython(code: string): Promise<SandboxResult> {
-  const res = await fetch(WANDBOX_COMPILE_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ code, compiler: PYTHON_COMPILER }),
-  });
-
-  if (!res.ok) {
-    throw new Error(`Sandbox execution service returned ${res.status}`);
+// Wandbox renames its Python versions over time (cpython-3.10.15 disappeared), so ask which
+// exist and use the newest Python 3, remembered for a day.
+let compiler: { name: string; at: number } | null = null;
+async function pythonCompiler() {
+  if (compiler && Date.now() - compiler.at < 86_400_000) return compiler.name;
+  try {
+    const list = (await (await fetch(WANDBOX_LIST_URL, { signal: AbortSignal.timeout(8000) })).json()) as { name: string }[];
+    const v = (n: string) => n.slice('cpython-'.length).split('.').map(Number);
+    const best = list
+      .map((c) => c.name)
+      .filter((n) => /^cpython-3.d+.d+$/.test(n))
+      .sort((x, y) => {
+        const [a, b] = [v(x), v(y)];
+        return b[0] - a[0] || b[1] - a[1] || b[2] - a[2];
+      })[0];
+    if (best) compiler = { name: best, at: Date.now() };
+  } catch {
+    // Keep the last one we knew, if any.
   }
+  return compiler?.name ?? 'cpython-head';
+}
+
+/** Run Python. `stdin` is what the program reads with input(), one line per input() call. */
+export async function runPython(code: string, stdin = ''): Promise<SandboxResult> {
+  const send = async (name: string) =>
+    fetch(WANDBOX_COMPILE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, compiler: name, stdin }),
+      signal: AbortSignal.timeout(20_000),
+    });
+  let res = await send(await pythonCompiler());
+  // The remembered version may have just been removed: look again once.
+  if (!res.ok && compiler) {
+    compiler = null;
+    res = await send(await pythonCompiler());
+  }
+  if (!res.ok) throw new Error(`Sandbox execution service returned ${res.status}`);
 
   const data = (await res.json()) as {
     status: string;
@@ -35,7 +63,8 @@ export async function runPython(code: string): Promise<SandboxResult> {
   };
 
   const exitedCleanly = data.status === '0';
-  const output = (data.program_error || data.program_output || '').trim();
+  // Output first, then any error, as a terminal shows them.
+  const output = [data.program_output, data.program_error].filter(Boolean).join('').replace(/s+$/, '');
 
   return {
     exitedCleanly,

@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await runPython(code);
+    const result = await runPython(code, typeof body?.stdin === 'string' ? body.stdin.slice(0, 5000) : '');
     return NextResponse.json({ output: result.output, exitedCleanly: result.exitedCleanly });
   } catch {
     return NextResponse.json({ error: 'The sandbox is unavailable right now — try again shortly.' }, { status: 502 });

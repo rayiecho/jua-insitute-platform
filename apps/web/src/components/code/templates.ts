@@ -194,6 +194,47 @@ button.addEventListener('click', function () {
     },
   },
   {
+    id: 'python',
+    name: 'Python practice',
+    text: 'Write Python, press Run, and see what your program prints, like print("Hello World").',
+    files: {
+      'main.py': `# Press Run to see what this program prints.
+print("Hello World")
+
+# A variable keeps a value.
+name = "Amina"
+print("Hello,", name)
+
+# Python can do maths.
+price = 120
+count = 3
+print("Total:", price * count, "shillings")
+
+# A loop repeats.
+for day in ["Monday", "Tuesday", "Wednesday"]:
+    print("Learning on", day)
+`,
+    },
+  },
+  {
+    id: 'python-input',
+    name: 'Python: ask a question',
+    text: 'A program that asks for your name and age with input(). Type your answers in the Input box, then Run.',
+    files: {
+      'main.py': `# input() reads one line from the Input box under the output.
+# Type your name on the first line and your age on the second, then press Run.
+name = input("What is your name? ")
+age = int(input("How old are you? "))
+
+print("Hello,", name)
+if age >= 18:
+    print("You are an adult.")
+else:
+    print("In", 18 - age, "years you will be 18.")
+`,
+    },
+  },
+  {
     id: 'js',
     name: 'JavaScript practice',
     text: 'Try JavaScript and see the answers in the console, under the editor.',

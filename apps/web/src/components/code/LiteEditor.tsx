@@ -15,6 +15,7 @@ const RULES: Record<string, { re: RegExp; colors: string[] }> = {
   html: { re: /(<!--[\s\S]*?-->)|(<\/?)([\w!-]+)|([\w-]+)(=)("[^"]*"|'[^']*')/g, colors: [GRAY, '', '#b3261e', '#7a3e8f', '', '#1b7a3c'] },
   css: { re: /(\/\*[\s\S]*?\*\/)|([\w-]+)(\s*:)|(#[0-9a-fA-F]{3,8}\b)/g, colors: [GRAY, '#1d4f91', '', '#c97a2b'] },
   js: { re: /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`)|\b(const|let|var|function|return|if|else|for|while|document|console)\b/g, colors: [GRAY, '#1b7a3c', '#7a3e8f'] },
+  py: { re: /(#[^\n]*)|('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*")|\b(def|return|if|elif|else|for|while|in|and|or|not|import|from|as|True|False|None|break|continue|class|try|except)\b|\b(print|input|int|float|str|len|range)\b/g, colors: [GRAY, '#1b7a3c', '#7a3e8f', '#1d4f91'] },
 };
 // Inline, so the lesson page's own styling for code blocks (dark, rounded) cannot repaint the editor.
 const PRE = { margin: 0, borderRadius: 0, boxShadow: 'none', fontSize: 16, lineHeight: '24px', fontFamily: 'ui-monospace, Consolas, monospace' } as const;
@@ -56,6 +57,7 @@ const KEYS: Record<string, [string, string, number][]> = {
   html: [['<', '<', 0], ['>', '>', 0], ['/', '/', 0], ['=', '=', 0], ['" "', '""', 1], ['</>', '', 0], ['<p>', '<p></p>', 4], ['<h1>', '<h1></h1>', 5], ['<a>', '<a href=""></a>', 6]],
   css: [['{ }', '{\n  \n}', 2], [':', ': ', 0], [';', ';', 0], ['#', '#', 0], ['.', '.', 0], ['px', 'px', 0], ['%', '%', 0], ['" "', '""', 1]],
   js: [['( )', '()', 1], ['{ }', '{\n  \n}', 2], [';', ';', 0], ["' '", "''", 1], ['=', ' = ', 0], ['=>', ' => ', 0], ['.', '.', 0], ['[ ]', '[]', 1]],
+  py: [['print()', 'print()', 1], ['input()', 'input()', 1], ['( )', '()', 1], ['" "', '""', 1], [':', ':', 0], ['=', ' = ', 0], ['#', '# ', 0], ['[ ]', '[]', 1], ['==', ' == ', 0]],
 };
 
 export function LiteEditor({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFrameElement | null> }) {
@@ -66,7 +68,9 @@ export function LiteEditor({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFr
   const [input, setInput] = useState('');
   const ta = useRef<HTMLTextAreaElement>(null);
   const current = v.files[tab] === undefined ? names[0] : tab;
-  const lang = current.endsWith('.css') ? 'css' : current.endsWith('.js') ? 'js' : 'html';
+  const lang = current.endsWith('.css') ? 'css' : current.endsWith('.js') ? 'js' : current.endsWith('.py') ? 'py' : 'html';
+  // Python indents by 4 spaces (and one step more after a line ending in ':'); web files by 2.
+  const tabText = lang === 'py' ? '    ' : '  ';
   const code = v.files[current] ?? '';
   const errors = v.logs.filter((l) => l.level === 'error').length;
   const gutter = useMemo(() => Array.from({ length: code.split('\n').length }, (_, i) => i + 1).join('\n'), [code]);
@@ -121,6 +125,19 @@ export function LiteEditor({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFr
           </button>
         ))}
         <span className="flex-1" />
+        {v.python && (
+          <button
+            type="button"
+            onClick={() => {
+              setView('console');
+              v.onRun();
+            }}
+            disabled={!!v.running}
+            className="shrink-0 rounded-lg bg-gold px-3 py-1.5 text-sm font-bold text-ink disabled:opacity-60"
+          >
+            ▶ Run
+          </button>
+        )}
         {v.badge && <span className="shrink-0 rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-ink">{v.badge}</span>}
         {v.onReset && (
           <button type="button" onClick={v.onReset} className="shrink-0 rounded-md px-2 py-1.5 text-xs text-white/70" aria-label="Start again">
@@ -138,7 +155,7 @@ export function LiteEditor({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFr
           [
             ['code', 'Code'],
             ['page', v.showPreview ? 'Page' : 'Output'],
-            ['console', errors ? `Console · ${errors}` : 'Console'],
+            ['console', `${v.python ? 'Output' : 'Console'}${errors ? ` · ${errors}` : ''}`],
           ] as const
         ).map(([k, label]) =>
           k === 'page' && !v.showPreview ? null : (
@@ -176,13 +193,14 @@ export function LiteEditor({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFr
                 const el = e.currentTarget;
                 if (e.key === 'Tab') {
                   e.preventDefault();
-                  insert('  ');
+                  insert(tabText);
                 }
                 if (e.key === 'Enter') {
-                  // Keep the indent of the line above.
-                  const indent = /([ \t]*)[^\n]*$/.exec(el.value.slice(0, el.selectionStart))?.[1] ?? '';
+                  // Keep the indent of the line above (one step more after a Python line ending in ':').
+                  const line = /[^\n]*$/.exec(el.value.slice(0, el.selectionStart))?.[0] ?? '';
+                  const indent = /^[ \t]*/.exec(line)?.[0] ?? '';
                   e.preventDefault();
-                  insert(`\n${indent}`);
+                  insert(`\n${indent}${lang === 'py' && line.trimEnd().endsWith(':') ? tabText : ''}`);
                 }
               }}
               style={{ ...PRE, background: 'transparent', border: 0 }}
@@ -192,7 +210,7 @@ export function LiteEditor({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFr
         </div>
         {!v.readonly && (
           <div className="flex shrink-0 gap-1.5 overflow-x-auto bg-[#26221B] px-2 py-2" aria-label="Coding keys">
-            <button type="button" onPointerDown={keep} onMouseDown={keep} onClick={() => insert('  ')} className={kb}>
+            <button type="button" onPointerDown={keep} onMouseDown={keep} onClick={() => insert(tabText)} className={kb}>
               Tab
             </button>
             {KEYS[lang].map(([label, text, back]) => (
@@ -232,7 +250,8 @@ export function LiteEditor({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFr
 
       <div className={view === 'console' ? `flex flex-col bg-[#1e1e1e] font-mono text-[13px] text-[#d4d4d4] ${tall}` : 'hidden'}>
         <div className="min-h-0 flex-1 overflow-auto p-3">
-          {!v.logs.length && <p className="text-white/40">Nothing yet. console.log(...) shows here.</p>}
+          {!v.logs.length && <p className="text-white/40">{v.python ? 'Press ▶ Run to see what your program prints.' : 'Nothing yet. console.log(...) shows here.'}</p>}
+          {v.running && <p className="py-1 text-gold">{v.running}</p>}
           {v.logs.map((l, i) => (
             <p key={i} className={`border-b border-white/5 py-1 ${l.level === 'error' ? 'text-red-400' : l.level === 'warn' ? 'text-yellow-300' : l.level === 'input' ? 'text-white/50' : ''}`}>
               {l.level === 'error' ? '✖ ' : l.level === 'input' ? '> ' : l.level === 'result' ? '← ' : '› '}
@@ -242,17 +261,24 @@ export function LiteEditor({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFr
             </p>
           ))}
         </div>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (input.trim()) v.onEval(input);
-            setInput('');
-          }}
-          className="flex shrink-0 items-center gap-2 border-t border-white/10 p-2"
-        >
-          <span className="text-gold">&gt;</span>
-          <input value={input} onChange={(e) => setInput(e.target.value)} aria-label="Type JavaScript to run in your page" placeholder="Type JavaScript, then Enter" autoCapitalize="off" autoCorrect="off" spellCheck={false} className="min-w-0 flex-1 bg-transparent text-[16px] text-[#d4d4d4] outline-none placeholder:text-white/30" />
-        </form>
+        {v.python ? (
+          <label className="flex shrink-0 items-start gap-2 border-t border-white/10 p-2">
+            <span className="pt-1 font-sans text-[11px] font-semibold uppercase tracking-wide text-gold">Input</span>
+            <textarea value={v.stdin} onChange={(e) => v.onStdin(e.target.value)} rows={2} spellCheck={false} autoCapitalize="off" autoCorrect="off" placeholder="Answers for input(), one per line" className="min-w-0 flex-1 resize-none bg-transparent text-[16px] text-[#d4d4d4] outline-none placeholder:text-white/30" />
+          </label>
+        ) : (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (input.trim()) v.onEval(input);
+              setInput('');
+            }}
+            className="flex shrink-0 items-center gap-2 border-t border-white/10 p-2"
+          >
+            <span className="text-gold">&gt;</span>
+            <input value={input} onChange={(e) => setInput(e.target.value)} aria-label="Type JavaScript to run in your page" placeholder="Type JavaScript, then Enter" autoCapitalize="off" autoCorrect="off" spellCheck={false} className="min-w-0 flex-1 bg-transparent text-[16px] text-[#d4d4d4] outline-none placeholder:text-white/30" />
+          </form>
+        )}
       </div>
     </div>
   );

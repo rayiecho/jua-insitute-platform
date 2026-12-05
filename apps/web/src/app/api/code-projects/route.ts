@@ -10,7 +10,7 @@ import { createServerSupabaseClient } from '@/lib/supabase/server';
 const MAX_PROJECTS = 30;
 const MAX_FILES = 20;
 const MAX_BYTES = 300_000;
-const NAME_OK = /^[\w-][\w.-]*\.(html|htm|css|js|json|txt|md|svg)$/i;
+const NAME_OK = /^[\w-][\w.-]*\.(html|htm|css|js|py|json|txt|md|svg)$/i;
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 const missingTable = (e: { code?: string; message?: string } | null) => !!e && (e.code === '42P01' || e.code === 'PGRST205' || /code_projects/.test(e.message ?? ''));
 

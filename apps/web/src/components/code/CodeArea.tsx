@@ -5,6 +5,7 @@ import { buildPage, type Files } from '@/components/lesson/try/web/checks';
 import { HARNESS } from '@/components/lesson/try/web/frame';
 import { TaskList } from '@/components/lesson/try/shared';
 import { downloadZip } from './zip';
+import { pythonReady, runPython } from './python';
 import { explainCheck } from './explain';
 import { LiteEditor } from './LiteEditor';
 import { Workbench } from './Workbench';
@@ -42,6 +43,13 @@ export type AreaView = {
   actions?: ReactNode;
   onSimple: () => void;
   onFail: () => void;
+  /** A Python project: Run runs main.py; output instead of a page. */
+  python: boolean;
+  /** What input() reads, one line per call. */
+  stdin: string;
+  onStdin: (s: string) => void;
+  /** Shown while Python starts or runs. */
+  running: string;
 };
 
 type Props = {
@@ -95,6 +103,10 @@ export function CodeArea(p: Props) {
   const [logs, setLogs] = useState<LogLine[]>([]);
   const [mode, setMode] = useState<'full' | 'simple' | null>(null);
   const [failed, setFailed] = useState(false);
+  const [stdin, setStdin] = useState('');
+  const [running, setRunning] = useState('');
+  // A Python project has a .py file and no web page.
+  const python = Object.keys(p.files).some((n) => n.endsWith('.py')) && p.files['index.html'] === undefined;
   const pageRef = useRef(page);
   const onPage = useRef(p.onPage);
   useEffect(() => {
@@ -122,10 +134,20 @@ export function CodeArea(p: Props) {
   }, []);
   // Rebuild the page ~500 ms after typing stops (at once the first time).
   useEffect(() => {
+    if (python) return;
     const t = setTimeout(() => show(buildPage(p.files, assetUrl, HARNESS)), pageRef.current ? 500 : 0);
     return () => clearTimeout(t);
-  }, [p.files, assetUrl, show]);
+  }, [p.files, assetUrl, show, python]);
+  const runPy = async () => {
+    if (running) return;
+    const file = p.files['main.py'] !== undefined ? 'main.py' : Object.keys(p.files).find((n) => n.endsWith('.py'))!;
+    setLogs([{ level: 'input', text: `python ${file}` }]);
+    setRunning(pythonReady() ? 'Running…' : 'Getting Python ready (only the first time, about 6 MB)…');
+    await runPython(p.files[file], stdin, (l) => setLogs((x) => [...x.slice(-300), { level: l.level, text: l.text, file: l.line ? file : undefined, line: l.line, hint: l.hint }]));
+    setRunning('');
+  };
   const run = () => {
+    if (python) return void runPy();
     show(buildPage(p.files, assetUrl, HARNESS));
     setNonce((n) => n + 1);
   };
@@ -154,7 +176,7 @@ export function CodeArea(p: Props) {
     assets: assets.map((a) => a.name),
     page,
     nonce,
-    showPreview: p.showPreview !== false,
+    showPreview: p.showPreview !== false && !python,
     widths: p.widths,
     logs,
     onClear: () => setLogs([]),
@@ -177,6 +199,10 @@ export function CodeArea(p: Props) {
     extra: p.extra,
     fill: p.fill,
     actions: p.actions,
+    python,
+    stdin,
+    onStdin: setStdin,
+    running,
     onSimple: () => choose('simple'),
     onFail: () => {
       setFailed(true);

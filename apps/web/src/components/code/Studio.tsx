@@ -164,7 +164,7 @@ export function Studio({ userId }: { userId: string }) {
   return (
     <div className="max-w-5xl">
       <h1 className="font-serif text-3xl font-semibold text-ink">Code studio</h1>
-      <p className="mt-1 max-w-2xl text-ink/65">Practise HTML, CSS and JavaScript in a real code editor, the same one inside VS Code. Your page shows beside your code as you type.</p>
+      <p className="mt-1 max-w-2xl text-ink/65">Practise HTML, CSS, JavaScript and Python in a real code editor, the same one inside VS Code. Your web page shows beside your code as you type; Python programs print their answers when you press Run.</p>
       {ready === false && <p className="mt-3 max-w-2xl rounded-xl bg-gold/15 px-4 py-2.5 text-sm text-ink">Projects are kept on this computer for now. Download a .zip from the editor to keep a copy.</p>}
       {ready && <p className="mt-2 text-sm text-ink/55">Projects are saved to your account, so you can open them on any computer.</p>}
 

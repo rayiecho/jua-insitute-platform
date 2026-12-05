@@ -52,3 +52,4 @@ next-env.d.ts
 
 # Monaco editor files, copied at build time (scripts/copy-monaco.mjs)
 /public/monaco/
+/public/pyodide/

@@ -108,6 +108,6 @@ export function autoCloseTags(monaco: Monaco, editor: Ed.IStandaloneCodeEditor) 
   });
 }
 
-export const LANG: Record<string, string> = { html: 'html', htm: 'html', css: 'css', js: 'javascript', json: 'json', md: 'markdown', svg: 'xml', txt: 'plaintext' };
+export const LANG: Record<string, string> = { html: 'html', htm: 'html', css: 'css', js: 'javascript', py: 'python', json: 'json', md: 'markdown', svg: 'xml', txt: 'plaintext' };
 export const langOf = (name: string) => LANG[name.split('.').pop()?.toLowerCase() ?? ''] ?? 'plaintext';
-export const LANG_NAME: Record<string, string> = { html: 'HTML', css: 'CSS', javascript: 'JavaScript', json: 'JSON', markdown: 'Markdown', xml: 'SVG', plaintext: 'Plain text' };
+export const LANG_NAME: Record<string, string> = { python: 'Python', html: 'HTML', css: 'CSS', javascript: 'JavaScript', json: 'JSON', markdown: 'Markdown', xml: 'SVG', plaintext: 'Plain text' };
