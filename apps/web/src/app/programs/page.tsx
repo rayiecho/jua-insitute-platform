@@ -12,7 +12,7 @@ import { courseLook, orderCourses } from '@/content/courses';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
-  title: 'Programs: free courses in computers, work tools, websites, phones, AI and English',
+  title: 'Programs: courses in computers, work tools, websites, phones, AI and English',
   description: 'Six courses, one path: start with IT Fundamentals, then Google Workspace or Web Basics, with everyday courses on phones, mobile money and safety, AI for everyday life, and English Level 1.',
 };
 
@@ -161,7 +161,13 @@ export default async function ProgramsPage() {
               </Reveal>
             ))}
           </div>
-          <p className="mt-6 text-center text-sm text-ink/60">Both courses are free while we test. Learners who already use a computer well can start with Google Workspace.</p>
+          <p className="mt-6 text-center text-sm text-ink/60">
+            Each course is US$50 and the first week is free. Scholarships cover 80% or all of it:{' '}
+            <a href="/financial-aid" className="font-semibold text-tan underline">
+              financial aid
+            </a>
+            . Learners who already use a computer well can start with Google Workspace.
+          </p>
         </section>
 
         {/* How a lesson works */}

@@ -5,7 +5,7 @@ import type { Db } from './core';
  * role), set by staff at /admin/certificates. Each says which documents they sign. Kept in
  * app_integrations "signatories". A document with nobody set shows a plain signature line.
  */
-export const DOCS = { admission: 'Admission letter', receipt: 'Fee receipts', transcript: 'Transcript', certificate: 'Certificates' } as const;
+export const DOCS = { admission: 'Admission letter', receipt: 'Fee receipts', transcript: 'Transcript', certificate: 'Certificates', award: 'Financial aid award letters' } as const;
 export type DocKind = keyof typeof DOCS;
 export type Signatory = { id: string; name: string; title: string; signature: string; signs: DocKind[] };
 
@@ -14,7 +14,7 @@ export const SIGNATORIES_KEY = 'signatories';
 export const OLD_KEY = 'signatory:academic';
 export const TITLES = ['Registrar', 'Head of Academic Affairs', 'Head of Administration', 'Finance Officer', 'Director of Studies'];
 /** Who usually signs what, offered when a new person is added. */
-export const DEFAULT_SIGNS: Record<string, DocKind[]> = { Registrar: ['admission', 'receipt'], 'Head of Academic Affairs': ['transcript', 'certificate'], 'Finance Officer': ['receipt'] };
+export const DEFAULT_SIGNS: Record<string, DocKind[]> = { Registrar: ['admission', 'receipt', 'award'], 'Head of Academic Affairs': ['transcript', 'certificate'], 'Finance Officer': ['receipt'] };
 export const isSignature = (v: unknown): v is string => typeof v === 'string' && v.length <= 500_000 && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(v);
 const kinds = (v: unknown): DocKind[] => (Array.isArray(v) ? v.filter((k): k is DocKind => typeof k === 'string' && k in DOCS) : []);
 

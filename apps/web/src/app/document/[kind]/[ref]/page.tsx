@@ -8,6 +8,7 @@ import { DownloadButtons } from '@/components/portal/Download';
 import { Qr } from '@/components/portal/Qr';
 import { courseRecords, fullName, issue, longDate, portalLearner, profileOf, receiptNo, studentNo } from '@/lib/portal/core';
 import { SITE } from '@/content/site';
+import { AID_KINDS, feeSettings, kes as kesFmt, usd as usdFmt, type Award } from '@/lib/fees';
 import { signatories, type DocKind, type Signatory } from '@/lib/portal/signatory';
 
 export const dynamic = 'force-dynamic';
@@ -145,6 +146,60 @@ export default async function DocumentPage({ params }: { params: Promise<{ kind:
         <p className="mt-3">You can study at any time, practise on the screen, ask the AI tutor, join live classes and book a facilitator.</p>
         <p className="mt-3">Please keep your student number safe and use it whenever you write to us. By studying with Jua you agree to follow our Terms, to do your own work, and to treat other learners with respect.</p>
         <p className="mt-3">Welcome to Jua Institute. We look forward to seeing you grow.</p>
+        <p className="mt-5">Yours sincerely,</p>
+      </Paper>
+    );
+  } else if (kind === 'award') {
+    // A financial aid award letter (lib/fees.ts), for the learner it was awarded to.
+    if (!/^[0-9a-f-]{36}$/i.test(ref)) notFound();
+    const { data: app } = await admin.from('aid_applications').select('id, course_id, kind, status, award, answers, decided_at, course:courses(title)').eq('id', ref).eq('user_id', learner.id).maybeSingle();
+    if (!app || app.status !== 'awarded' || !app.award) notFound();
+    const award = app.award as Award;
+    const s = await feeSettings(admin);
+    const course = (Array.isArray(app.course) ? app.course[0] : (app.course as { title: string } | null))?.title ?? 'your course';
+    const covered = Math.round(s.fee_usd * award.tuition_pct) / 100;
+    const toPay = Math.max(0, s.fee_usd - covered);
+    const doc = await issue(admin, learner.id, 'award', app.id, `Financial aid award: ${course}`);
+    if (!doc) notFound();
+    const phone = (app.answers as { phone?: string } | null)?.phone;
+    body = (
+      <Paper office="Financial Aid · Administration Office" stamp="administration" word="AWARDED" code={doc.code} at={doc.issued_at} signers={signedBy('award')}>
+        <p className="text-right">{longDate(app.decided_at ?? doc.issued_at)}</p>
+        <p className="mt-5">
+          <b>{name}</b>
+          <br />
+          Student number: {no}
+        </p>
+        <p className="mt-5">Dear {learner.first_name},</p>
+        <h1 className="mt-4 font-serif text-xl font-bold uppercase underline decoration-gold underline-offset-4">Financial aid award: {AID_KINDS[award.kind].title}</h1>
+        <p className="mt-4">
+          We are pleased to award you a <b>{AID_KINDS[award.kind].title.toLowerCase()}</b> for <b>{course}</b> at Jua Institute. This is what it gives you:
+        </p>
+        <table className="mt-4 w-full text-[14px]">
+          <tbody>
+            <Row k="Course" v={course} />
+            <Row k="Tuition" v={usdFmt(s.fee_usd)} />
+            <Row k="Scholarship covers" v={award.tuition_pct ? `${award.tuition_pct}% of tuition (${usdFmt(covered)})` : 'Not tuition: this award is for data'} />
+            <Row k="You pay" v={toPay > 0 ? `${usdFmt(toPay)} (about ${kesFmt(toPay * s.usd_to_kes)})` : 'Nothing: your tuition is fully covered'} />
+            {award.data_stipend_kes > 0 && <Row k="Data stipend" v={`${kesFmt(award.data_stipend_kes)} a month`} />}
+            {award.transport_kes > 0 && <Row k="Transport to the hub" v={`${kesFmt(award.transport_kes)} a month`} />}
+            {award.stipend_kes > 0 && <Row k="Stipend" v={`${kesFmt(award.stipend_kes)} a month`} />}
+          </tbody>
+        </table>
+        {toPay > 0 && (
+          <Sec t="How to pay what is left">
+            <p>
+              Sign in at juainstitute.tech and open <b>Dashboard → Fees &amp; financial aid</b>. Press <b>Pay</b> to pay {kesFmt(toPay * s.usd_to_kes)} by M-Pesa, bank or card, or {usdFmt(toPay)} by card, through Paystack. You can also
+              pay at the Ogwedhi hub. Your receipt appears in Documents as soon as the payment is confirmed, and the rest of the course opens.
+            </p>
+          </Sec>
+        )}
+        {(award.data_stipend_kes > 0 || award.transport_kes > 0 || award.stipend_kes > 0) && (
+          <Sec t="Your stipends">
+            <p>Jua staff will contact you{phone ? ` on ${phone}` : ''} to arrange how your stipends are paid.</p>
+          </Sec>
+        )}
+        <p className="mt-4">This award is for {course} only. Congratulations, and keep learning: we look forward to giving you your certificate.</p>
         <p className="mt-5">Yours sincerely,</p>
       </Paper>
     );
@@ -402,7 +457,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ kind:
             <PrintButton />
           </>
         ) : (
-          <DownloadButtons card={kind === 'id'} name={`Jua ${{ id: 'student ID', admission: 'admission letter', receipt: 'receipt', transcript: 'transcript' }[kind] ?? kind} - ${name}`} />
+          <DownloadButtons card={kind === 'id'} name={`Jua ${{ id: 'student ID', admission: 'admission letter', award: 'award letter', receipt: 'receipt', transcript: 'transcript' }[kind] ?? kind} - ${name}`} />
         )}
       </div>
       <div className="overflow-x-auto print:overflow-visible">{body}</div>

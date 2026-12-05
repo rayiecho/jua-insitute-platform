@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { SUPPORT_CONFIRM, WHATSAPP_GROUP } from '@/content/support';
+import { useEffect, useRef, useState } from 'react';
+import { WHATSAPP_GROUP } from '@/content/support';
 
 const OPEN = 'jua:contribute';
 
@@ -34,7 +34,74 @@ export function WhatsAppButton({ light = false, className = '' }: { light?: bool
   );
 }
 
-/** The panel the Contribute buttons open: payment options once confirmed, until then the honest next step. */
+const PRESETS = { KES: [500, 1000, 5000, 20000], USD: [5, 10, 50, 150] } as const;
+
+/** Give online through Paystack (M-Pesa, bank or card in shillings; card in dollars). */
+function GiveForm() {
+  const [currency, setCurrency] = useState<'KES' | 'USD'>('KES');
+  const [amount, setAmount] = useState('1000');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const sign = currency === 'KES' ? 'KSh' : 'US$';
+  return (
+    <form
+      className="mt-6 space-y-4"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        setBusy(true);
+        setErr('');
+        const res = await fetch('/api/pay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'donate', currency, amount: Number(amount), name: f.get('name'), email: f.get('email') }) }).catch(() => null);
+        const d = res ? await res.json().catch(() => ({})) : {};
+        if (d.url) window.location.href = d.url;
+        else {
+          setErr(d.error ?? 'It could not start. Check your internet and try again.');
+          setBusy(false);
+        }
+      }}
+    >
+      <div className="flex gap-2" role="radiogroup" aria-label="Currency">
+        {(['KES', 'USD'] as const).map((c) => (
+          <button key={c} type="button" role="radio" aria-checked={currency === c} onClick={() => { setCurrency(c); setAmount(String(PRESETS[c][1])); }} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${currency === c ? 'bg-ink text-white' : 'bg-white text-ink/70 ring-1 ring-border'}`}>
+            {c === 'KES' ? 'Shillings: M-Pesa, bank, card' : 'Dollars: card'}
+          </button>
+        ))}
+      </div>
+      <div className="grid grid-cols-4 gap-2">
+        {PRESETS[currency].map((n) => (
+          <button key={n} type="button" onClick={() => setAmount(String(n))} className={`rounded-xl py-2.5 text-sm font-semibold ${amount === String(n) ? 'bg-gold text-ink' : 'bg-white text-ink ring-1 ring-border'}`}>
+            {sign} {n.toLocaleString('en-GB')}
+          </button>
+        ))}
+      </div>
+      <label className="block text-sm font-semibold">
+        Amount ({sign})
+        <input value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^0-9]/g, ''))} inputMode="numeric" required className="mt-1 w-full rounded-xl border border-border bg-white px-3 py-2.5 text-base outline-none focus:border-gold" />
+      </label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block text-sm font-semibold">
+          Your name (optional)
+          <input name="name" maxLength={120} className="mt-1 w-full rounded-xl border border-border bg-white px-3 py-2.5 text-base outline-none focus:border-gold" />
+        </label>
+        <label className="block text-sm font-semibold">
+          Email, for your receipt
+          <input name="email" type="email" required maxLength={200} className="mt-1 w-full rounded-xl border border-border bg-white px-3 py-2.5 text-base outline-none focus:border-gold" />
+        </label>
+      </div>
+      <button type="submit" disabled={busy} className="w-full rounded-2xl bg-ink py-3.5 text-base font-semibold text-white hover:bg-ink/90 disabled:opacity-60">
+        {busy ? 'Opening Paystack…' : `Give ${sign} ${Number(amount || 0).toLocaleString('en-GB')}`}
+      </button>
+      <p className="text-xs text-ink/55">Payments go through Paystack, a secure payment service, and Paystack emails your receipt. Every gift is added to the headquarters total.</p>
+      {err && (
+        <p className="rounded-xl bg-gold/15 px-3 py-2 text-sm text-ink">
+          {err} You can also email <a href="mailto:info@juainstitute.tech" className="font-semibold underline">info@juainstitute.tech</a>.
+        </p>
+      )}
+    </form>
+  );
+}
+
+/** The panel the Contribute buttons open: give online through Paystack, or join the WhatsApp group. */
 export function ContributePanel() {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -43,7 +110,6 @@ export function ContributePanel() {
     if (window.location.hash === '#contribute') open();
     return () => window.removeEventListener(OPEN, open);
   }, []);
-  const pay = SUPPORT_CONFIRM.payment;
   return (
     <dialog
       ref={dialog}
@@ -61,39 +127,7 @@ export function ContributePanel() {
           </button>
         </div>
 
-        {pay.show ? (
-          <div className="mt-6 space-y-4">
-            {pay.mpesa && (
-              <div className="rounded-2xl bg-white p-5">
-                <p className="text-sm font-semibold uppercase tracking-[0.12em] text-tan">M-Pesa</p>
-                <p className="mt-1 text-lg font-semibold">{pay.mpesa}</p>
-              </div>
-            )}
-            {pay.bank && (
-              <div className="rounded-2xl bg-white p-5">
-                <p className="text-sm font-semibold uppercase tracking-[0.12em] text-tan">Bank transfer</p>
-                <p className="mt-1 whitespace-pre-line">{pay.bank}</p>
-              </div>
-            )}
-            {pay.card && (
-              <a href={pay.card} target="_blank" rel="noopener noreferrer" className="block rounded-2xl bg-ink p-5 text-center font-semibold text-white hover:bg-ink/90">
-                Give by card (from anywhere)
-              </a>
-            )}
-            <p className="text-sm text-ink/65">Every contribution is recorded, and you receive a thank-you and a receipt.</p>
-          </div>
-        ) : (
-          <div className="mt-5 space-y-4 leading-relaxed text-ink/80">
-            <p>
-              We are opening contributions in Jua Institute&apos;s own name, with M-Pesa, bank and card options. Join our WhatsApp group to hear the moment they open, and to follow
-              every step of the build.
-            </p>
-            <p>
-              Want to pledge, give equipment or sponsor a room? Email <a href="mailto:info@juainstitute.tech" className="font-semibold text-amber underline">info@juainstitute.tech</a> and we will reply
-              personally.
-            </p>
-          </div>
-        )}
+        <GiveForm />
 
         <div className="mt-6">
           <WhatsAppButton className="w-full" />

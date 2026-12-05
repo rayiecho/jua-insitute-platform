@@ -109,7 +109,7 @@ export default async function Home() {
                   <span className="h-2 w-2 animate-pulse rounded-full bg-amber" /> New here? Start with a live class
                 </span>
                 <h2 className="mt-5 font-serif text-3xl font-semibold leading-tight text-ink sm:text-4xl">Learn live with the Jua AI tutor. It talks with you.</h2>
-                <p className="mt-3 text-lg text-ink/70">A live class is a short lesson where the AI tutor teaches by voice and answers your questions, as many times as you need. It is free.</p>
+                <p className="mt-3 text-lg text-ink/70">A live class is a short lesson where the AI tutor teaches by voice and answers your questions, as many times as you need. Try it in your free first week.</p>
                 <ol className="mt-7 space-y-4">
                   {[
                     ['Make your free account', 'Sign in with Google or your email. At the hub, a facilitator helps you.'],

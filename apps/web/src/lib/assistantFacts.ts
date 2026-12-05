@@ -29,6 +29,9 @@ COURSES OPEN NOW
 ${list}
 IT Fundamentals is the first step; Google Workspace or Web Basics come next. The others can be taken at any time. Every lesson has a short video where available, practice on the screen, an AI tutor for questions and a short quiz (70% passes). Lessons open one after another. Each course starts with a starting test (English Level 1 with a placement test) and ends with a project, a final test and a certificate.
 
+FEES AND FINANCIAL AID (/financial-aid)
+Each course costs US$50 (about KSh 6,500). The first week of every course is free. To carry on after it, a learner pays (Dashboard → Fees & financial aid: M-Pesa, bank or card through Paystack, or at the hub) or applies for financial aid there. A partial scholarship covers 80% of tuition (the learner pays US$10) plus a small data stipend; a full scholarship covers all tuition, transport to the hub and a stipend; data support can be applied for on its own. Staff decide each application; an award letter appears in the dashboard. Learners who joined before 6 December 2026 keep those courses free. Never promise an award or name stipend amounts.
+
 HOW TO JOIN
 1. Open the course page and choose "Start the program". 2. Fill in the short form. 3. Type the code we email you. Returning learners sign in at /login with their email and a code, no password. A signed-in learner joins more courses in Dashboard → Course library.
 

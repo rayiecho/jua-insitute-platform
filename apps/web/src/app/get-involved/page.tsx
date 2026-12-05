@@ -26,7 +26,7 @@ export default async function GetInvolvedPage({ searchParams }: { searchParams: 
         <PageHero
           eyebrow="Get involved"
           title="Help us open the next hub."
-          intro={<>Your support keeps learning free while we test, and helps us open the next hub.{CONFIRM.sponsorshipAmounts.show ? ` ${CONFIRM.sponsorshipAmounts.value}` : ''}</>}
+          intro={<>Your support funds scholarships for learners who cannot pay, and helps us open the next hub.{CONFIRM.sponsorshipAmounts.show ? ` ${CONFIRM.sponsorshipAmounts.value}` : ''}</>}
         />
 
         <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">

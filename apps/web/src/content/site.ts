@@ -42,7 +42,7 @@ export const SITE = {
     computers: 4,
     learnersPerDay: '20 to 40',
     sessionMinutes: 15,
-    cost: 'Free while testing',
+    cost: 'US$50 per course, first week free, scholarships available',
   },
 };
 
@@ -96,7 +96,7 @@ export const FAQS = [
   },
   {
     q: 'How much does it cost?',
-    a: "Learning is free while we test the program. Later we plan an affordable monthly fee, with sponsored seats for learners who can't pay.",
+    a: 'Each course costs US$50 (about KSh 6,500), and the first week is free. If you cannot pay it all, apply for financial aid: a partial scholarship covers 80% of tuition plus a small data stipend, and a full scholarship covers all tuition, transport to the hub and a stipend. You can also apply for data support. See /financial-aid.',
   },
   {
     q: 'Do I need my own phone, laptop or internet?',

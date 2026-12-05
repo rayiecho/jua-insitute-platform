@@ -40,10 +40,10 @@ async function cleanSignature(file: File): Promise<string> {
   return out.toDataURL('image/png');
 }
 
-const DOCS = { admission: 'Admission letter', receipt: 'Fee receipts', transcript: 'Transcript', certificate: 'Certificates' } as const;
+const DOCS = { admission: 'Admission letter', receipt: 'Fee receipts', transcript: 'Transcript', certificate: 'Certificates', award: 'Financial aid award letters' } as const;
 type Kind = keyof typeof DOCS;
 const TITLES = ['Registrar', 'Head of Academic Affairs', 'Head of Administration', 'Finance Officer', 'Director of Studies'];
-const DEFAULT_SIGNS: Record<string, Kind[]> = { Registrar: ['admission', 'receipt'], 'Head of Academic Affairs': ['transcript', 'certificate'], 'Finance Officer': ['receipt'] };
+const DEFAULT_SIGNS: Record<string, Kind[]> = { Registrar: ['admission', 'receipt', 'award'], 'Head of Academic Affairs': ['transcript', 'certificate'], 'Finance Officer': ['receipt'] };
 type Person = { id: string; name: string; title: string; signature: string; signs: Kind[] };
 
 /** One person who signs documents: add them, or change or remove them. */

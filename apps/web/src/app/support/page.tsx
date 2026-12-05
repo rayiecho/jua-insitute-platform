@@ -1,4 +1,6 @@
 import Image from 'next/image';
+import { settleCheckout } from '@/lib/checkout';
+import { createAdminClient } from '@/lib/supabase/admin';
 import type { Metadata } from 'next';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { Reveal } from '@/components/layout/Reveal';
@@ -55,7 +57,10 @@ const Section = ({ children, tint = false, id }: { children: React.ReactNode; ti
   </section>
 );
 
-export default async function SupportPage() {
+export default async function SupportPage({ searchParams }: { searchParams: Promise<{ gift?: string }> }) {
+  // Back from Paystack after giving: check the gift (it is added to the total once confirmed).
+  const { gift } = await searchParams;
+  const given = gift && /^jua_gift_[0-9a-f-]{36}$/.test(gift) ? await settleCheckout(createAdminClient(), gift).catch(() => 'unknown' as const) : null;
   const f = await getFundraising();
   const pct = Math.min(100, (f.raised / f.goal) * 100);
   const phase1 = PHASE1.reduce((s, r) => s + r[2], 0);
@@ -287,6 +292,9 @@ export default async function SupportPage() {
 
         {/* 5. What your contribution does */}
         <Section tint id="give">
+          {given === 'paid' && <p className="mb-8 rounded-2xl bg-emerald-50 px-5 py-4 text-lg font-semibold text-emerald-800">Thank you for your gift! It has been added to the headquarters total, and Paystack has emailed your receipt.</p>}
+          {given === 'pending' && <p className="mb-8 rounded-2xl bg-gold/15 px-5 py-4 text-ink">Thank you! We are waiting for Paystack to confirm your gift. If you paid by M-Pesa, refresh this page in a minute.</p>}
+          {given === 'failed' && <p className="mb-8 rounded-2xl bg-red-50 px-5 py-4 text-red-800">The payment did not go through, and you were not charged. You can try again.</p>}
           <Heading eyebrow="What your contribution does" title="Every contribution builds something real." />
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {GIFTS.map(([n, what], i) => (
@@ -313,16 +321,16 @@ export default async function SupportPage() {
           <Heading eyebrow="Your gift builds, learners keep it running" title="Built by supporters. Kept running by learners." />
           <Reveal delay={60}>
             <p className="mt-6 max-w-3xl text-lg leading-relaxed text-ink/75">
-              Contributions pay for the headquarters: land, buildings and equipment. Once it&apos;s open, the running costs (staff, power, internet and the AI tutor) are covered by small learner fees,
+              Contributions pay for the headquarters: land, buildings and equipment. Once it&apos;s open, the running costs (staff, power, internet and the AI tutor) are covered by course fees,
               school partnerships and sponsored seats. Our plan reaches break-even with about 100 learners at the hub and about 75 online, so your gift becomes a headquarters that sustains itself, not
               a project that needs rescuing every year.
             </p>
           </Reveal>
           <div className="mt-10 grid gap-4 sm:grid-cols-3">
             {[
-              ['KSh 500/month', 'in-person learning fee'],
-              ['KSh 300/month', 'online learning fee'],
-              ['Sponsored seats', "for learners who can't pay"],
+              ['US$50 a course', 'paid by learners who can'],
+              ['Scholarships', '80% or all of the fee, for learners who cannot pay'],
+              ['Sponsored seats', 'funded by gifts like yours'],
             ].map(([t, d], i) => (
               <Reveal key={t} delay={i * 60}>
                 <div className="h-full rounded-2xl bg-card p-6">

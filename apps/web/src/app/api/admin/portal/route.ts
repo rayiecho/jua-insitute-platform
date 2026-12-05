@@ -3,6 +3,7 @@ import { requireAdmin } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { notify, receiptNo, tryEmail } from '@/lib/portal/core';
 import { isPhoto, savePhoto } from '@/lib/portal/photos';
+import { AID_KINDS, awardFor, feeSettings, type AidKind } from '@/lib/fees';
 import { DOCS, OLD_KEY, SIGNATORIES_KEY, isSignature, signatories, type DocKind } from '@/lib/portal/signatory';
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
@@ -78,6 +79,33 @@ export async function POST(request: Request) {
       const { error } = await admin.from('app_integrations').upsert({ key: SIGNATORIES_KEY, value: { list: next }, updated_at: new Date().toISOString() });
       if (!error) await admin.from('app_integrations').delete().eq('key', OLD_KEY);
       return done(error, 'Removed from documents.');
+    }
+
+    case 'fee_settings': {
+      // Tuition and stipends (lib/fees.ts). Amounts are whole numbers.
+      const num = (v: unknown, max: number) => Math.min(max, Math.max(0, Math.round(Number(v) || 0)));
+      const value = { fee_usd: num(b.fee_usd, 10_000), usd_to_kes: num(b.usd_to_kes, 1000) || 130, partial_pct: num(b.partial_pct, 100), data_stipend_kes: num(b.data_stipend_kes, 1_000_000), full_stipend_kes: num(b.full_stipend_kes, 1_000_000), transport_kes: num(b.transport_kes, 1_000_000) };
+      if (!value.fee_usd) return bad('Set the course fee.');
+      return done((await admin.from('app_integrations').upsert({ key: 'fees', value, updated_at: new Date().toISOString() })).error, 'Saved. New awards use these amounts; awards already given keep theirs.');
+    }
+    case 'aid_decide': {
+      // Award or decline a financial aid application, and tell the learner.
+      const decision = text(b.decision, 10);
+      const { data: app } = await admin.from('aid_applications').select('id, user_id, kind, status, course:courses(title)').eq('id', id).maybeSingle();
+      if (!app) return bad('Application not found.', 404);
+      const course = (Array.isArray(app.course) ? app.course[0] : (app.course as { title: string } | null))?.title ?? 'your course';
+      const now = new Date().toISOString();
+      if (decision === 'decline') {
+        const { error } = await admin.from('aid_applications').update({ status: 'declined', note: text(b.note, 1000) || null, award: null, decided_by: user.email, decided_at: now, updated_at: now }).eq('id', id);
+        if (!error) await notify(admin, app.user_id, 'Your financial aid application', `Your application for ${course} was not successful this time. Open Fees & financial aid to see your options.`, '/dashboard/fees');
+        return done(error, 'Declined. The learner has been told.');
+      }
+      const kind = text(b.kind, 10) as AidKind;
+      if (!(kind in AID_KINDS)) return bad('Choose what to award.');
+      const award = awardFor(kind, await feeSettings(admin));
+      const { error } = await admin.from('aid_applications').update({ status: 'awarded', kind, award, note: text(b.note, 1000) || null, decided_by: user.email, decided_at: now, updated_at: now }).eq('id', id);
+      if (!error) await notify(admin, app.user_id, 'You have been awarded financial aid 🎉', `${AID_KINDS[kind].title} for ${course}. Open your award letter in Fees & financial aid.`, '/dashboard/fees');
+      return done(error, `Awarded: ${AID_KINDS[kind].title}. The learner has been told and can open their award letter.`);
     }
 
     case 'review_project': {

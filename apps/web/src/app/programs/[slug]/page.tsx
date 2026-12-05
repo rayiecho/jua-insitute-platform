@@ -111,7 +111,13 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
               ) : (
                 <>
                   <p className="font-serif text-xl font-semibold">Start learning today</p>
-                  <p className="mt-1 text-sm text-ink/60">Free while we test. Learn step by step with an AI tutor that explains, asks questions and checks your work.</p>
+                  <p className="mt-1 text-sm text-ink/60">Learn step by step with an AI tutor that explains, asks questions and checks your work.</p>
+                  <p className="mt-3 rounded-2xl bg-card px-4 py-3 text-sm text-ink">
+                    <b>US$50</b> (about KSh 6,500) · <b>first week free</b>. Scholarships cover 80% or all of it.{' '}
+                    <a href="/financial-aid" className="font-semibold text-tan underline">
+                      Financial aid
+                    </a>
+                  </p>
                   {flat[0] && (
                     <EnrollAndStartButton
                       courseId={course.id}
