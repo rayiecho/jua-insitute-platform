@@ -13,8 +13,9 @@ export default async function AdminQuizzesPage({ searchParams }: { searchParams:
   const { data: questions } = await supabase
     .from('quiz_questions')
     .select(
-      'id, question, options, correct_index, sequence_order, node:curriculum_nodes(title, course:courses(title))',
+      'id, question, options, correct_index, sequence_order, node:curriculum_nodes!inner(title, course:courses!inner(title, status))',
     )
+    .neq('node.course.status', 'hidden')
     .order('sequence_order', { ascending: true });
 
   type Question = NonNullable<typeof questions>[number];
@@ -40,7 +41,7 @@ export default async function AdminQuizzesPage({ searchParams }: { searchParams:
 
   return (
     <div className="w-full max-w-4xl">
-      <PageHeader title="Quizzes" description={`${questions?.length ?? 0} questions across ${byLesson.size} quiz lessons.`} />
+      <PageHeader title="Quizzes" description={questions?.length ? `${questions.length} questions across ${byLesson.size} quiz lessons.` : "Quizzes for the current courses are inside each lesson: open Lessons, then a lesson, to see or change its questions."} />
 
       <div className="space-y-8">
         {lessons.map((lesson) => (

@@ -12,10 +12,12 @@ export default async function AdminApplicationsPage({ searchParams }: { searchPa
   const { data: applications } = await supabase
     .from('enrollment_applications')
     .select(
-      'id, first_name, last_name, email, education_level, commitment_hours, interests, status, created_at, course:courses(title)',
+      'id, first_name, last_name, email, education_level, commitment_hours, interests, status, created_at, course:courses(title, status)',
     )
     .order('created_at', { ascending: false });
-  const { items, pager } = pageOf(applications ?? [], await searchParams);
+  // Applications to old programs that are switched off are left out.
+  const current = (applications ?? []).filter((a) => (Array.isArray(a.course) ? a.course[0] : a.course)?.status !== 'hidden');
+  const { items, pager } = pageOf(current, await searchParams);
 
   return (
     <div className="w-full max-w-6xl">

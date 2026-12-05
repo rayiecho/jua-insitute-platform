@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin';
+import { oldProgramIds } from '@/lib/courses/old';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { PageHeader } from '@/components/admin/ui';
 import { LessonApprovals, type ApprovalCourse } from '@/components/admin/LessonApprovals';
@@ -18,7 +19,9 @@ export default async function AdminLessonsPage() {
       .order('sequence_order', { ascending: true }),
   ]);
 
+  const old = await oldProgramIds(supabase);
   const data: ApprovalCourse[] = (courses ?? [])
+    .filter((c) => !old.has(c.id))
     .map((c) => ({
       id: c.id,
       title: c.title,

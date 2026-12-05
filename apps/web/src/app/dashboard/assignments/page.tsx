@@ -28,14 +28,20 @@ export default async function AssignmentsPage() {
   const [{ data: submissions }, { data: enr }] = await Promise.all([
     admin
       .from('student_assignments_progress')
-      .select('id, grading_status, score_achieved, ai_feedback_report, current_code_state, updated_at, assignment:course_assignments(title, max_score, unit_test_suite_code, node_id, node:curriculum_nodes(title, slug, course:courses(title)))')
+      .select('id, grading_status, score_achieved, ai_feedback_report, current_code_state, updated_at, assignment:course_assignments(title, max_score, unit_test_suite_code, node_id, node:curriculum_nodes(title, slug, course:courses(title, status)))')
       .eq('user_id', user.id)
       .order('updated_at', { ascending: false }),
     admin.from('enrollments').select('course_id').eq('user_id', user.id),
   ]);
 
+  // Work from old programs that are switched off is left out.
+  const current = (submissions ?? []).filter((s) => {
+    const a = one(s.assignment as unknown as { node: unknown });
+    const n = one(a?.node as { course: unknown } | null);
+    return one(n?.course as { status?: string } | null)?.status !== 'hidden';
+  });
   // Course projects the learner has reached but not started: shown first, so they know.
-  const started = new Set((submissions ?? []).map((s) => one(s.assignment as unknown as { node_id: string })?.node_id));
+  const started = new Set(current.map((s) => one(s.assignment as unknown as { node_id: string })?.node_id));
   const { data: finals } = enr?.length ? await admin.from('curriculum_nodes').select('id, title, slug, blocks, course:courses(title)').in('course_id', enr.map((e) => e.course_id)).eq('lesson_type', 'quiz') : { data: [] };
   const todo = [];
   for (const n of finals ?? []) {
@@ -59,7 +65,7 @@ export default async function AssignmentsPage() {
         </article>
       ))}
 
-      {!todo.length && !submissions?.length && (
+      {!todo.length && !current.length && (
         <div className="mt-8 rounded-3xl border border-dashed border-border bg-white px-8 py-14 text-center">
           <p className="font-serif text-xl font-semibold text-ink">Nothing here yet</p>
           <p className="mt-1 text-ink/60">Course projects and assignments appear here when you reach them.</p>
@@ -67,7 +73,7 @@ export default async function AssignmentsPage() {
       )}
 
       <div className="mt-6 grid gap-4">
-        {(submissions ?? []).map((s) => {
+        {current.map((s) => {
           const a = one(s.assignment as unknown as { title: string; max_score: number; unit_test_suite_code: string | null; node: unknown });
           const node = one(a?.node as { title: string; slug: string; course: unknown } | null);
           const course = one(node?.course as { title: string } | null);

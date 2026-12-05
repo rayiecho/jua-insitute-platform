@@ -12,7 +12,6 @@ export const dynamic = 'force-dynamic';
 const TABS = [
   { key: 'live', label: 'Open courses' },
   { key: 'coming_soon', label: 'Coming next' },
-  { key: 'hidden', label: 'Past programs' },
 ] as const;
 
 type Enr = { id: string; user_id: string; course_id: string; enrolled_at: string; last_viewed_at: string | null; learner: { first_name: string; last_name: string; email: string } | null };
@@ -22,7 +21,7 @@ const one = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? (v[0] ?? nu
 export default async function AdminEnrollmentsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await assertAdminPage();
   const sp = await searchParams;
-  const show = (sp.show ?? 'live') as (typeof TABS)[number]['key'];
+  const show = (sp.show === 'coming_soon' ? 'coming_soon' : 'live') as (typeof TABS)[number]['key'];
   const admin = createAdminClient();
 
   const [{ data: courses }, { data: rows }, { data: completions }] = await Promise.all([
@@ -54,7 +53,8 @@ export default async function AdminEnrollmentsPage({ searchParams }: { searchPar
       return { course: c, list };
     }),
   );
-  const visible = groups.filter((g) => g.list.length);
+  // Newest enrolment first, so a new learner is at the top.
+  const visible = groups.filter((g) => g.list.length).sort((a, b) => b.list[0].enrolled_at.localeCompare(a.list[0].enrolled_at));
   const all = visible.flatMap((g) => g.list);
   const started = all.filter((e) => e.done > 0);
 

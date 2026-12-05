@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { courseOrder } from '@/lib/learn/progress';
+import { oldProgramIds } from '@/lib/courses/old';
 import { computeResults, requirementText, type ResultsConfig } from '@/lib/learn/results';
 import { sendEmail, emailConfigured } from '@/lib/email/send';
 
@@ -107,8 +108,11 @@ export type CourseRecord = {
 
 /** Everything a learner has done in each enrolled course: progress, quiz results, certificate. */
 export async function courseRecords(admin: Db, userId: string): Promise<CourseRecord[]> {
-  const { data: enr } = await admin.from('enrollments').select('course_id, enrolled_at, course:courses(title, slug)').eq('user_id', userId).order('last_viewed_at', { ascending: false, nullsFirst: false });
-  if (!enr?.length) return [];
+  const { data: all } = await admin.from('enrollments').select('course_id, enrolled_at, course:courses(title, slug, status)').eq('user_id', userId).order('last_viewed_at', { ascending: false, nullsFirst: false });
+  // Old programs that are switched off are left out (lib/courses/old.ts).
+  const old = await oldProgramIds(admin);
+  const enr = (all ?? []).filter((e) => !old.has(e.course_id));
+  if (!enr.length) return [];
   const [{ data: done }, { data: attempts }, { data: nodes }] = await Promise.all([
     admin.from('lesson_completions').select('node_id, completed_at').eq('user_id', userId),
     admin.from('lesson_quiz_attempts').select('id, node_id, score, total, created_at').eq('user_id', userId).order('created_at', { ascending: false }),

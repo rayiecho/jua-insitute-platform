@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { oldProgramIds } from '@/lib/courses/old';
 import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import ReactMarkdown from 'react-markdown';
@@ -91,6 +92,8 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   if (!user && !staff) redirect(`/login?next=${encodeURIComponent(`/learn/${slug}`)}`);
   // A lesson still in review is visible to staff only.
   if (node.content_status === 'draft' && !staff) notFound();
+  // Old programs that are switched off: learners go to their dashboard instead (lib/courses/old.ts).
+  if (!staff && (await oldProgramIds(createAdminClient())).has(node.course_id)) redirect('/dashboard');
 
   const [{ data: course }, { weeks, flat }, { data: completions }] = await Promise.all([
     supabase.from('courses').select('slug, title').eq('id', node.course_id).maybeSingle(),

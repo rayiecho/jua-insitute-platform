@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin';
+import { oldProgramIds } from '@/lib/courses/old';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { PageHeader } from '@/components/admin/ui';
 import { BroadcastComposer, type BroadcastRow } from '@/components/admin/BroadcastComposer';
@@ -10,7 +11,8 @@ export const dynamic = 'force-dynamic';
 export default async function AdminMessagesPage() {
   await assertAdminPage();
   const admin = createAdminClient();
-  const [{ data: courses }, { data: history, error }] = await Promise.all([
+  const [old, { data: courses }, { data: history, error }] = await Promise.all([
+    oldProgramIds(admin),
     admin.from('courses').select('id, title').order('created_at', { ascending: true }),
     admin.from('email_broadcasts').select('id, subject, audience_label, total, sent, failed, status, created_at, created_by').order('created_at', { ascending: false }).limit(50),
   ]);
@@ -26,7 +28,7 @@ export default async function AdminMessagesPage() {
           Run <code>packages/supabase/migrations/0021_email_sending.sql</code> in the Supabase SQL editor first.
         </p>
       )}
-      <BroadcastComposer courses={courses ?? []} history={(history ?? []) as BroadcastRow[]} canSend={emailConfigured()} />
+      <BroadcastComposer courses={(courses ?? []).filter((c) => !old.has(c.id))} history={(history ?? []) as BroadcastRow[]} canSend={emailConfigured()} />
     </div>
   );
 }

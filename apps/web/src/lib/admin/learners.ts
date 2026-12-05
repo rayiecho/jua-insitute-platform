@@ -1,4 +1,5 @@
 import type { createAdminClient } from '@/lib/supabase/admin';
+import { oldProgramIds } from '@/lib/courses/old';
 import { courseOrder } from '@/lib/learn/progress';
 
 type Admin = ReturnType<typeof createAdminClient>;
@@ -62,7 +63,7 @@ export async function loadLearners(admin: Admin, onlyUserId?: string) {
     return onlyUserId ? q.eq('user_id', onlyUserId) : q;
   };
   const usersQ = admin.from('platform_users').select('id, first_name, last_name, email, created_at').order('created_at', { ascending: false });
-  const [{ data: users }, { data: enrollments }, { data: completions }, { data: attempts }, { data: practice }, { data: subs }, { data: courses }, { data: marker }] = await Promise.all([
+  const [{ data: users }, { data: enrollments }, { data: completions }, { data: attempts }, { data: practice }, { data: subs }, { data: courses }, { data: marker }, old] = await Promise.all([
     onlyUserId ? usersQ.eq('id', onlyUserId) : usersQ,
     scoped('enrollments', 'user_id, course_id, enrolled_at, last_viewed_at'),
     scoped('lesson_completions', 'user_id, node_id, completed_at'),
@@ -71,6 +72,7 @@ export async function loadLearners(admin: Admin, onlyUserId?: string) {
     scoped('student_assignments_progress', `id, user_id, grading_status, score_achieved, updated_at${onlyUserId ? ', ai_feedback_report, assignment:course_assignments(title, max_score)' : ''}`),
     admin.from('courses').select('id, title, status'),
     admin.from('curriculum_nodes').select('id, external_id').in('external_id', [START_ID, CHECKUP_ID]),
+    oldProgramIds(admin),
   ]);
 
   const courseTitle = new Map((courses ?? []).map((c) => [c.id, c.title as string]));
@@ -108,6 +110,8 @@ export async function loadLearners(admin: Admin, onlyUserId?: string) {
           seen: e.last_viewed_at ?? e.enrolled_at,
         };
       })
+      // Old programs that are switched off are left out.
+      .filter((c) => !old.has(c.courseId))
       // The live course first, then the one used most recently.
       .sort((a, b) => Number(b.live) - Number(a.live) || String(b.seen).localeCompare(String(a.seen)));
 

@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin';
+import { oldProgramIds } from '@/lib/courses/old';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { VideoAdminTable, type CourseGroup } from '@/components/admin/VideoAdminTable';
 import { PageHeader } from '@/components/admin/ui';
@@ -86,7 +87,10 @@ export default async function AdminVideosPage({ searchParams }: { searchParams: 
   // lesson) instead of one flat list ordered only by a global sequence —
   // with 47+ lessons across two programs, "click Generate" needs the
   // program/week context to actually be usable, not just a giant table.
-  const groups: CourseGroup[] = (courses ?? []).map((course) => {
+  // Old-style lessons only for courses still built that way and not old programs: hub courses'
+  // leftover old lessons (replaced by their lesson files) and switched-off programs are left out.
+  const old = await oldProgramIds(supabase);
+  const groups: CourseGroup[] = (courses ?? []).filter((c) => !old.has(c.id) && !(hubNodes ?? []).some((n) => n.course_id === c.id)).map((course) => {
     const courseNodes = (nodes ?? []).filter((n) => n.course_id === course.id);
 
     const weekMap = new Map<string, { weekNumber: number; title: string; rows: CourseGroup['weeks'][number]['rows'] }>();

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { oldProgramIds } from '@/lib/courses/old';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { Badge, MiniBars, Panel, StatCard } from '@/components/admin/ui';
@@ -33,13 +34,14 @@ export default async function AdminOverviewPage() {
     db.from('lesson_completions').select('user_id, node_id, completed_at').gte('completed_at', since14),
     db.from('page_views').select('visitor_id, created_at').gte('created_at', since14),
     db.from('inquiries').select('id, kind, name, created_at').eq('status', 'new').order('created_at', { ascending: false }).limit(5),
-    db.from('enrollment_applications').select('id, first_name, last_name, created_at, course:courses(title)').eq('status', 'pending').order('created_at', { ascending: false }).limit(5),
+    db.from('enrollment_applications').select('id, first_name, last_name, created_at, course:courses!inner(title, status)').eq('status', 'pending').neq('course.status', 'hidden').order('created_at', { ascending: false }).limit(5),
     db.from('class_sessions').select('id, scheduled_start, duration_minutes, status, course:courses(title)').eq('status', 'scheduled').gte('scheduled_start', new Date(Date.now() - 2 * 3600_000).toISOString()).order('scheduled_start').limit(4),
     db.from('video_jobs').select('id, node:curriculum_nodes!inner(id)', { count: 'exact', head: true }).eq('status', 'failed').is('node.video_url', null).neq('node.lesson_type', 'quiz').neq('node.content_status', 'draft').not('node.external_id', 'is', null),
     db.from('platform_users').select('first_name, last_name, created_at').order('created_at', { ascending: false }).limit(5),
     db.from('session_usage_log').select('estimated_cost_usd').gte('created_at', new Date(Date.now() - 30 * 86400_000).toISOString()),
     db.from('class_session_enrollments').select('class_session_id, requested_at, learner:platform_users(first_name, last_name), session:class_sessions(scheduled_start, course:courses(title))').eq('status', 'requested').limit(10),
   ]);
+  const old = await oldProgramIds(db);
 
   const enrolledLearners = new Set((enrollments.data ?? []).map((e) => e.user_id)).size;
   const days14 = lastDays(14);
@@ -196,7 +198,7 @@ export default async function AdminOverviewPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {(courses.data ?? []).map((c) => (
+                {(courses.data ?? []).filter((c) => !old.has(c.id)).map((c) => (
                   <tr key={c.id}>
                     <td className="px-5 py-3">
                       <span className="font-medium text-ink">{c.title}</span>{' '}

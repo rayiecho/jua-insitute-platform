@@ -44,7 +44,7 @@ export default async function AdminSubmissionsPage({ searchParams }: { searchPar
   const { data } = await createAdminClient()
     .from('student_assignments_progress')
     .select(
-      'id, grading_status, score_achieved, updated_at, ai_feedback_report, current_code_state, learner:platform_users(id, first_name, last_name, email), assignment:course_assignments(title, max_score, unit_test_suite_code, node:curriculum_nodes(title, course:courses(title)))',
+      'id, grading_status, score_achieved, updated_at, ai_feedback_report, current_code_state, learner:platform_users(id, first_name, last_name, email), assignment:course_assignments(title, max_score, unit_test_suite_code, node:curriculum_nodes(title, course:courses(title, status)))',
     )
     .order('updated_at', { ascending: false })
     .limit(300);
@@ -58,10 +58,12 @@ export default async function AdminSubmissionsPage({ searchParams }: { searchPar
       assignment: a ? { ...a, node: node ? { ...node, course: one(node.course as unknown as { title: string } | { title: string }[]) } : null } : null,
     } as Sub;
   });
+  // Work from old programs that are switched off is left out.
+  const live = subs.filter((s) => (s.assignment?.node?.course as { status?: string } | null)?.status !== 'hidden');
   const order: Record<string, number> = { submitted: 0, needs_revision: 1, in_progress: 2, graded: 3 };
-  const list = (show === 'all' ? subs : subs.filter((s) => s.grading_status === show)).sort((a, b) => (order[a.grading_status] ?? 3) - (order[b.grading_status] ?? 3) || b.updated_at.localeCompare(a.updated_at));
+  const list = (show === 'all' ? live : live.filter((s) => s.grading_status === show)).sort((a, b) => (order[a.grading_status] ?? 3) - (order[b.grading_status] ?? 3) || b.updated_at.localeCompare(a.updated_at));
   const { items: rows, pager } = pageOf(list, sp);
-  const count = (k: string) => (k === 'all' ? subs.length : subs.filter((s) => s.grading_status === k).length);
+  const count = (k: string) => (k === 'all' ? live.length : live.filter((s) => s.grading_status === k).length);
 
   return (
     <div className="w-full max-w-6xl">

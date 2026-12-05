@@ -16,7 +16,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const admin = createAdminClient();
   const [messages, applications, failedVideos, seatRequests, drafts, unreadEmails, teamNew, openComplaints] = await Promise.all([
     admin.from('inquiries').select('id', { count: 'exact', head: true }).eq('status', 'new'),
-    admin.from('enrollment_applications').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+    admin.from('enrollment_applications').select('id, course:courses!inner(status)', { count: 'exact', head: true }).eq('status', 'pending').neq('course.status', 'hidden'),
     // Only failures still unsolved: the lesson has no video yet and is shown to learners.
     admin.from('video_jobs').select('id, node:curriculum_nodes!inner(id)', { count: 'exact', head: true }).eq('status', 'failed').is('node.video_url', null).neq('node.lesson_type', 'quiz').neq('node.content_status', 'draft').not('node.external_id', 'is', null),
     admin.from('class_session_enrollments').select('id', { count: 'exact', head: true }).eq('status', 'requested'),

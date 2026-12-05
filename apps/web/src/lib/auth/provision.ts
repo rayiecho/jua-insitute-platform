@@ -1,4 +1,5 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
+import { oldProgramIds } from '@/lib/courses/old';
 
 // Runs once per learner, right after their email is confirmed real — either
 // via the magic-link click (AuthHashHandler → /api/auth/complete-verification)
@@ -55,7 +56,7 @@ export async function provisionAndVerify(
     }
   }
 
-  const { data: application } = await admin
+  const { data: pending } = await admin
     .from('enrollment_applications')
     .select('id, first_name, last_name, course_id, education_level, commitment_hours, interests, recommended_week_id')
     .eq('email', user.email)
@@ -63,6 +64,9 @@ export async function provisionAndVerify(
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle();
+  // An application to an old program that is switched off is left alone: signing in must not
+  // enrol anyone there or send them to its lessons (lib/courses/old.ts).
+  const application = pending && !(await oldProgramIds(admin)).has(pending.course_id) ? pending : null;
 
   if (!existing) {
     const meta = user.user_metadata as { full_name?: string; name?: string };
