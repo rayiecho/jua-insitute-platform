@@ -3,7 +3,7 @@ import { Reveal } from '@/components/layout/Reveal';
 import { Icon, PageHero, SectionTitle } from '@/components/site/blocks';
 import { ActionForm, Field } from '@/components/portal/ui';
 import { field } from '@/components/portal/styles';
-import { ROLES } from '@/content/roles';
+import { HIRING, ROLES, hiringOpen } from '@/content/roles';
 
 export const metadata = {
   title: 'Join the team: facilitators, mentors, coaches and social media',
@@ -18,6 +18,11 @@ export default async function ApplyPage({ searchParams }: { searchParams: Promis
       <SiteHeader />
       <main className="flex-1">
         <PageHero eyebrow="Join the team" title="Help a learner grow." intro="Applications are always open. There is no closing date: we read each application as it comes, and write back to you." />
+        {hiringOpen() && (
+          <a href="/careers" className="block bg-gold px-4 py-3 text-center font-semibold text-ink hover:bg-amber hover:text-white">
+            We are also hiring: Digital Marketing Lead, Curriculum &amp; Quality Lead and Hub Coordinator. Apply by {HIRING.closesLabel} →
+          </a>
+        )}
         <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {ROLES.map((r, i) => (

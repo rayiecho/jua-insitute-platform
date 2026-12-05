@@ -12,6 +12,7 @@ export const metadata = {
 const WAYS = [
   { icon: 'handshake', who: 'Partners', sub: 'NGOs, schools, county governments', what: 'Bring Jua to a community, co-run programs, share learning content.', cta: 'Partner with us', topic: 'partner' },
   { icon: 'heart', who: 'Sponsors and funders', sub: 'Individuals, foundations, donors', what: "Sponsor learners' seats, fund a new hub or computers.", cta: 'Sponsor a hub', topic: 'sponsor' },
+  { icon: 'handshake', who: 'Join the team', sub: 'Paid and commission roles', what: 'Open roles in digital marketing, curriculum quality and running our hub.', cta: 'See open roles', topic: 'careers', href: '/careers' },
   { icon: 'users', who: 'Volunteers and facilitators', sub: 'Teachers, mentors, creators', what: 'Help learners at a hub, create content, mentor.', cta: 'See roles and apply', topic: 'volunteer', href: '/apply' },
   { icon: 'building', who: 'Companies', sub: 'Businesses of any size', what: 'Donate computers or equipment, offer internships to learners.', cta: 'Support us', topic: 'company' },
 ];

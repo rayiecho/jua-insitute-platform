@@ -7,4 +7,51 @@ export const ROLES = [
   { key: 'social-media-manager', title: 'Social media manager', kind: 'Volunteer or stipend', place: 'Online', icon: 'phone', text: 'Tell the stories of our learners and hubs on social media, and help more people find Jua.', needs: ['Good writing, and an eye for photos and short video', 'Experience running a page', 'Respect for learners’ privacy and consent'] },
 ] as const;
 
-export const roleTitle = (key: string) => ROLES.find((r) => r.key === key)?.title ?? key;
+/**
+ * A hiring round: paid or volunteer team roles open until a closing date (shown at /careers).
+ * After the date the page says applications are closed and the form stops taking them.
+ */
+export const HIRING = {
+  closes: '2026-12-20T23:59:59+03:00',
+  closesLabel: '20 December 2026',
+  roles: [
+    {
+      key: 'digital-marketing-lead',
+      title: 'Digital Marketing Lead',
+      tags: ['Commission or volunteer', 'Part-time', 'Online'],
+      icon: 'phone',
+      intro: 'Tell the world about Jua and bring new learners in.',
+      does: [
+        'Create and share content about Jua, such as short videos, posts and learner success stories, on TikTok, WhatsApp, Facebook, Instagram and LinkedIn',
+        'Reach new audiences every week through online groups, communities, pages and campaigns',
+        'Turn interest into sign-ups by answering questions and guiding people to start learning on Jua',
+        'Help grow Jua’s online learning community',
+      ],
+      you: 'You are persuasive and active online.',
+      note: 'Commission terms are agreed with you before you start.',
+    },
+    {
+      key: 'curriculum-quality-lead',
+      title: 'Curriculum & Quality Lead',
+      tags: ['Part-time', 'Online'],
+      icon: 'compass',
+      intro: 'Make sure every lesson is right before a learner sees it.',
+      does: ['Review our lessons, quizzes and certificates before learners see them', 'Help improve our courses, so they stay clear, correct and useful'],
+      you: 'You have a teaching background and a sharp eye for detail.',
+      note: '',
+    },
+    {
+      key: 'hub-coordinator',
+      title: 'Hub Coordinator & Facilitator',
+      tags: ['Part-time', 'In person at Ogwedhi', 'Online too'],
+      icon: 'building',
+      intro: 'Run the hub day to day and guide our learners.',
+      does: ['Run the Ogwedhi hub day to day', 'Guide learners through their lessons', 'Manage admissions, attendance, test results and certificates'],
+      you: 'You are patient with young people and comfortable with computers.',
+      note: '',
+    },
+  ],
+} as const;
+export const hiringOpen = (now = Date.now()) => now <= new Date(HIRING.closes).getTime();
+
+export const roleTitle = (key: string) => ROLES.find((r) => r.key === key)?.title ?? HIRING.roles.find((r) => r.key === key)?.title ?? key;
