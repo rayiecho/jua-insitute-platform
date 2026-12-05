@@ -9,7 +9,7 @@ import { Stamp, stampDate } from '@/components/portal/Stamp';
 import { Qr } from '@/components/portal/Qr';
 import { issue, longDate } from '@/lib/portal/core';
 import { SITE } from '@/content/site';
-import { academicSignatory, type Signatory } from '@/lib/portal/signatory';
+import { signersFor, type Signatory } from '@/lib/portal/signatory';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,7 +35,7 @@ async function load(id: string): Promise<Found | null> {
   const [doc, { data: weeks }, academic] = await Promise.all([
     issue(admin, attempt.user_id, 'certificate', node.course_id, `Certificate: ${r.certificate.title}`),
     admin.from('course_weeks').select('week_number').eq('course_id', node.course_id).gte('week_number', 1),
-    academicSignatory(admin),
+    signersFor(admin, 'certificate').then((list) => list[0] ?? null),
   ]);
   const code = doc?.code ?? attempt.id.slice(0, 8).toUpperCase();
   return {

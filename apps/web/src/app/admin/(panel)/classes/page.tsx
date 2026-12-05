@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { assertAdminPage } from '@/lib/auth/guards';
+import { ADMIN_LIVE_TABS, SectionTabs } from '@/components/portal/SectionTabs';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getMonthlyLiveKitUsage } from '@/lib/livekitBudget';
 import { PageHeader, Card, TableShell } from '@/components/admin/ui';
@@ -45,6 +46,7 @@ export default async function AdminClassesPage({
 
   return (
     <div className="w-full max-w-4xl">
+      <SectionTabs tabs={ADMIN_LIVE_TABS} />
       <PageHeader
         title="Live classes"
         description="Publish class times; learners see them on their Live classes page and book or request a seat. Times are CAT (UTC+2)."

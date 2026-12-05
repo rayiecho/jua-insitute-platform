@@ -186,25 +186,33 @@ export function CodeArea(p: Props) {
 
   if (!mode) return <div className={`rounded-2xl bg-[#1C1914] ${p.fill ? 'h-full' : 'h-[34rem]'}`} aria-label="Opening the code editor" />;
   if (mode === 'full') return <Workbench v={view} frame={previewRef} />;
+  const now = p.steps && p.steps.done < p.steps.tasks.length ? p.steps.tasks[p.steps.done] : null;
   return (
-    <div className={p.fill ? 'h-full overflow-auto' : ''}>
+    <div className={p.fill ? 'flex h-full flex-col' : ''}>
       {failed ? (
-        <p className="mb-3 rounded-xl bg-gold/15 px-4 py-2.5 text-sm text-ink">The full code editor could not load (the internet may be slow), so this is the simple editor. Your work is the same in both.</p>
+        <p className="mb-3 shrink-0 rounded-xl bg-gold/15 px-4 py-2.5 text-sm text-ink">The full code editor could not load (the internet may be slow), so this is the phone editor. Your work is the same in both.</p>
       ) : (
-        <p className="mb-3 text-sm text-ink/60">
-          Simple editor.{' '}
+        <p className="mb-2 shrink-0 text-sm text-ink/60">
+          Phone editor.{' '}
           <button type="button" onClick={() => choose('full')} className="font-semibold text-tan underline">
-            Open the full code editor
+            Open the full editor
           </button>{' '}
-          (like VS Code; best on a computer).
+          (best on a computer).
         </p>
       )}
-      <div className={p.steps || p.extra ? 'grid items-start gap-5 xl:grid-cols-[1fr_17rem]' : ''}>
+      {/* The current step, right above the code, so learners never scroll away to see it. */}
+      {p.steps && (
+        <div className="mb-2 shrink-0 rounded-xl border-l-4 border-gold bg-[#2A2419] px-3 py-2 text-sm">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-gold">{now ? `Your task · step ${p.steps.done + 1} of ${p.steps.tasks.length}` : 'All done ✓'}</p>
+          <p className="font-semibold leading-snug text-white">{now ? now.text : 'All steps done. Well done!'}</p>
+          {now?.check && explainCheck(now.check) && <p className="mt-0.5 text-xs leading-snug text-[#D9CDB8]">{explainCheck(now.check)}</p>}
+        </div>
+      )}
+      <div className={p.fill ? 'min-h-0 flex-1' : p.steps || p.extra ? 'grid items-start gap-5 xl:grid-cols-[1fr_17rem]' : ''}>
         <LiteEditor v={view} frame={previewRef} />
         {(p.steps || p.extra) && (
           <div>
             {p.steps && <TaskList tasks={p.steps.tasks} doneCount={p.steps.done} />}
-            {p.steps?.tasks[p.steps.done]?.check && <p className="mt-2 px-3 text-sm text-ink/60">{explainCheck(p.steps.tasks[p.steps.done].check!)} It ticks by itself when it is right.</p>}
             {p.extra}
           </div>
         )}

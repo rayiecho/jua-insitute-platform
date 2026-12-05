@@ -641,7 +641,7 @@ export function Workbench({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFra
   const height = full ? '' : v.fill ? 'h-full' : wide ? 'h-[44rem]' : '';
   return (
     <>
-      <div ref={root} className={`flex flex-col bg-[#1C1914] text-left ${(full || v.fill) && !wide ? 'overflow-y-auto' : 'overflow-hidden'} ${full ? 'fixed inset-0 z-[90]' : `rounded-2xl border border-black/60 shadow-lg ${height}`}`}>
+      <div ref={root} data-code-area className={`flex flex-col bg-[#1C1914] text-left ${(full || v.fill) && !wide ? 'overflow-y-auto' : 'overflow-hidden'} ${full ? 'fixed inset-0 z-[90]' : `rounded-2xl border border-black/60 shadow-lg ${height}`}`}>
         {titleBar}
         {wide ? (
           <div className="flex min-h-0 flex-1">

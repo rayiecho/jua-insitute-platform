@@ -2,6 +2,7 @@ import { EmptyState, PageHeader, Panel, TableShell } from '@/components/admin/ui
 import { ActionButton, ActionForm, Field, PhotoPicker } from '@/components/portal/ui';
 import { field } from '@/components/portal/styles';
 import { assertAdminPage } from '@/lib/auth/guards';
+import { ADMIN_LIVE_TABS, SectionTabs } from '@/components/portal/SectionTabs';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { fullName, one } from '@/lib/portal/core';
 import { aiBooking } from '@/lib/portal/booking';
@@ -24,7 +25,8 @@ export default async function FacilitatorsPage() {
   const photos = await photoUrls(admin, people ?? []);
   return (
     <div className="w-full max-w-5xl space-y-6">
-      <PageHeader title="Facilitators" description="Add the people learners can book. Each signs in with their own email, sets their hours at /facilitator, and approves each request." />
+      <SectionTabs tabs={ADMIN_LIVE_TABS} />
+      <PageHeader title="Facilitators & AI tutor" description="Add the people learners can book. Each signs in with their own email, sets their hours at /facilitator, and approves each request." />
       <Panel title="Add a facilitator, mentor or coach">
         <ActionForm url="/api/admin/portal" action="add_facilitator" submit="Add">
           <div className="grid gap-4 sm:grid-cols-2">

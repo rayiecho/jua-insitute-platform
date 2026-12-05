@@ -14,8 +14,7 @@ const NAV = [
   { href: '/dashboard/progress', label: 'My progress', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
   { href: '/dashboard/assignments', label: 'Assignments & feedback', icon: 'M9 12l2 2 4-4M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z' },
   { href: '/dashboard/code', label: 'Code studio', icon: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16' },
-  { href: '/dashboard/bookings', label: 'Book a facilitator', icon: 'M7 3v4M17 3v4M4 8h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1zM9 14l2 2 4-4' },
-  { href: '/dashboard/live', label: 'Live classes', icon: 'M12 3a4 4 0 0 1 4 4v4a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4zM5 11a7 7 0 0 0 14 0M12 18v3' },
+  { href: '/dashboard/bookings', label: 'Live sessions', icon: 'M7 3v4M17 3v4M4 8h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1zM9 14l2 2 4-4' },
   { href: '/dashboard/community', label: 'Community', icon: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 12a2.5 2.5 0 1 0 0-5M2 20c0-4 3-6 6-6s6 2 6 6M16 15c3 0 5 2 5 5' },
   { href: '/dashboard/documents', label: 'Documents & certificates', icon: 'M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6' },
   { href: '/dashboard/cv', label: 'My CV', icon: 'M4 5h16v14H4zM8 10.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0M7 16c.5-2 4.500-2 5 0M15 10h3M15 14h3' },
@@ -44,7 +43,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const bar = useRef<HTMLDivElement>(null);
   // Lessons get a slim menu on smaller screens, so there is room to read.
   const lesson = path.startsWith('/learn/');
-  const isActive = (href: string) => (href === '/dashboard' ? path === '/dashboard' : path.startsWith(href) || (lesson && href === '/dashboard/courses'));
+  const isActive = (href: string) => (href === '/dashboard' ? path === '/dashboard' : path.startsWith(href) || (lesson && href === '/dashboard/courses') || (href === '/dashboard/bookings' && /^\/dashboard\/(live|meet)/.test(path)));
   const slim = lesson ? 'md:hidden 2xl:inline-block' : '';
   const current = NAV.find((n) => isActive(n.href));
 

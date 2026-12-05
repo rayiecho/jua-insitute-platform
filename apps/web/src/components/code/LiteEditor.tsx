@@ -1,11 +1,12 @@
 'use client';
 
-import { useMemo, useState, type RefObject } from 'react';
+import { useMemo, useRef, useState, type RefObject } from 'react';
 import type { AreaView } from './CodeArea';
 
 /**
- * The simple editor, for phones and small tablets, where Monaco is hard to type in: a text box
- * with colours, the preview and the console, one under the other.
+ * The phone editor: one view at a time (Code, Page, Console) so nothing overlaps on a small
+ * screen, a row of coding keys that phone keyboards hide, tags that close themselves, and 16px
+ * text so phones do not zoom in when the code is tapped.
  */
 // One pass over the code: each pattern's groups get a colour ('' = plain). Several passes would
 // find colour codes like #1d4f91 inside the markup an earlier pass added, and print it as text.
@@ -16,7 +17,7 @@ const RULES: Record<string, { re: RegExp; colors: string[] }> = {
   js: { re: /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`)|\b(const|let|var|function|return|if|else|for|while|document|console)\b/g, colors: [GRAY, '#1b7a3c', '#7a3e8f'] },
 };
 // Inline, so the lesson page's own styling for code blocks (dark, rounded) cannot repaint the editor.
-const PRE = { margin: 0, borderRadius: 0, boxShadow: 'none', fontSize: 13, lineHeight: '20px', fontFamily: 'ui-monospace, Consolas, monospace' } as const;
+const PRE = { margin: 0, borderRadius: 0, boxShadow: 'none', fontSize: 16, lineHeight: '24px', fontFamily: 'ui-monospace, Consolas, monospace' } as const;
 
 function highlight(code: string, lang: string) {
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -34,111 +35,223 @@ function highlight(code: string, lang: string) {
   return `${out}${esc(code.slice(at))}\n`;
 }
 
+const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
+
+/** The last tag opened before the cursor and not yet closed (for the </> key). */
+function openTag(before: string) {
+  const stack: string[] = [];
+  for (const m of before.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<(\/?)([a-zA-Z][\w-]*)[^<>]*?(\/?)>/g)) {
+    const name = m[2].toLowerCase();
+    if (VOID.has(name) || m[3]) continue;
+    if (m[1]) {
+      const i = stack.lastIndexOf(name);
+      if (i >= 0) stack.splice(i);
+    } else stack.push(name);
+  }
+  return stack.at(-1) ?? null;
+}
+
+/** Keys that are slow to reach on a phone keyboard, for each kind of file. [label, text, cursor back] */
+const KEYS: Record<string, [string, string, number][]> = {
+  html: [['<', '<', 0], ['>', '>', 0], ['/', '/', 0], ['=', '=', 0], ['" "', '""', 1], ['</>', '', 0], ['<p>', '<p></p>', 4], ['<h1>', '<h1></h1>', 5], ['<a>', '<a href=""></a>', 6]],
+  css: [['{ }', '{\n  \n}', 2], [':', ': ', 0], [';', ';', 0], ['#', '#', 0], ['.', '.', 0], ['px', 'px', 0], ['%', '%', 0], ['" "', '""', 1]],
+  js: [['( )', '()', 1], ['{ }', '{\n  \n}', 2], [';', ';', 0], ["' '", "''", 1], ['=', ' = ', 0], ['=>', ' => ', 0], ['.', '.', 0], ['[ ]', '[]', 1]],
+};
+
 export function LiteEditor({ v, frame }: { v: AreaView; frame: RefObject<HTMLIFrameElement | null> }) {
   const names = Object.keys(v.files);
   const [tab, setTab] = useState(v.firstTab ?? names[0]);
-  const [width, setWidth] = useState(v.widths?.at(-1) ?? 1024);
+  const [view, setView] = useState<'code' | 'page' | 'console'>('code');
+  const [width, setWidth] = useState<number | null>(null);
   const [input, setInput] = useState('');
+  const ta = useRef<HTMLTextAreaElement>(null);
   const current = v.files[tab] === undefined ? names[0] : tab;
   const lang = current.endsWith('.css') ? 'css' : current.endsWith('.js') ? 'js' : 'html';
   const code = v.files[current] ?? '';
   const errors = v.logs.filter((l) => l.level === 'error').length;
   const gutter = useMemo(() => Array.from({ length: code.split('\n').length }, (_, i) => i + 1).join('\n'), [code]);
   const edit = (text: string) => v.onFiles({ ...v.files, [current]: text });
+  const tall = v.fill ? 'min-h-0 flex-1' : 'h-[24rem]';
+
+  /** Apply new text with the cursor at `pos`. A > that ends an opening tag (<p>) adds </p> after the cursor, as on the computer. */
+  const apply = (val: string, pos: number) => {
+    const el = ta.current;
+    const before = val.slice(0, pos);
+    const tag = lang === 'html' && before.endsWith('>') ? /<([a-zA-Z][\w-]*)(?:\s[^<>]*)?>$/.exec(before)?.[1] : undefined;
+    const close = !!tag && !before.endsWith('/>') && !VOID.has(tag.toLowerCase()) && !val.slice(pos).trimStart().toLowerCase().startsWith(`</${tag.toLowerCase()}`);
+    edit(close ? `${before}</${tag}>${val.slice(pos)}` : val);
+    requestAnimationFrame(() => {
+      el?.focus();
+      el?.setSelectionRange(pos, pos);
+    });
+  };
+  /** Put text at the cursor (replacing any selection), then place the cursor `back` characters before its end. */
+  const insert = (text: string, back = 0) => {
+    const el = ta.current;
+    if (!el || v.readonly) return;
+    const s = el.selectionStart;
+    apply(el.value.slice(0, s) + text + el.value.slice(el.selectionEnd), s + text.length - back);
+  };
+  const move = (by: number) => {
+    const el = ta.current;
+    if (!el) return;
+    const at = Math.max(0, Math.min(el.value.length, el.selectionStart + by));
+    el.focus();
+    el.setSelectionRange(at, at);
+  };
+  const key = (label: string, text: string, back: number) => {
+    if (label === '</>') {
+      const el = ta.current;
+      const tag = el ? openTag(el.value.slice(0, el.selectionStart)) : null;
+      return tag ? insert(`</${tag}>`) : undefined;
+    }
+    insert(text, back);
+  };
+  // Keys must not take the focus away from the code (the phone keyboard would close).
+  const keep = (e: React.PointerEvent | React.MouseEvent) => e.preventDefault();
+  const kb = 'shrink-0 rounded-lg border border-white/15 bg-white/10 px-3 py-2 font-mono text-[15px] text-white active:bg-gold active:text-ink';
 
   return (
-    <div className="min-w-0 space-y-3">
-      <div className="overflow-hidden rounded-2xl border-2 border-ink/80 bg-[#fbfaf7]">
-        <div className="flex flex-wrap items-center gap-1 bg-ink px-2 py-1.5">
-          {names.map((n) => (
-            <button key={n} type="button" onClick={() => setTab(n)} className={`rounded-md px-3 py-1 font-mono text-xs ${current === n ? 'bg-[#fbfaf7] text-ink' : 'text-white/70 hover:text-white'}`}>
-              {n}
-            </button>
-          ))}
-          <span className="flex-1" />
-          {v.badge && <span className="rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-ink">{v.badge}</span>}
-          {v.onReset && (
-            <button type="button" onClick={v.onReset} className="rounded-md px-2 py-1 text-xs text-white/70 hover:text-white">
-              ↺ Reset
-            </button>
-          )}
-          <button type="button" onClick={v.onZip} className="rounded-md px-2 py-1 text-xs text-white/70 hover:text-white">
-            ⬇ .zip
+    <div data-code-area className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border-2 border-ink/80 bg-ink ${v.fill ? 'h-full' : ''}`}>
+      {/* Files and tools. */}
+      <div className="flex shrink-0 items-center gap-1 overflow-x-auto px-2 py-1.5">
+        {names.map((n) => (
+          <button key={n} type="button" onClick={() => setTab(n)} className={`shrink-0 rounded-md px-3 py-1.5 font-mono text-[13px] ${current === n ? 'bg-[#fbfaf7] text-ink' : 'text-white/70'}`}>
+            {n}
           </button>
-        </div>
-        <div className="relative flex max-h-[26rem] overflow-auto font-mono text-[13px] leading-5">
+        ))}
+        <span className="flex-1" />
+        {v.badge && <span className="shrink-0 rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-ink">{v.badge}</span>}
+        {v.onReset && (
+          <button type="button" onClick={v.onReset} className="shrink-0 rounded-md px-2 py-1.5 text-xs text-white/70" aria-label="Start again">
+            ↺
+          </button>
+        )}
+        <button type="button" onClick={v.onZip} className="shrink-0 rounded-md px-2 py-1.5 text-xs text-white/70" aria-label="Download your files as a .zip">
+          ⬇ .zip
+        </button>
+      </div>
+
+      {/* One view at a time, so nothing covers anything on a small screen. */}
+      <div className="grid shrink-0 grid-cols-3 gap-1 px-2 pb-2" role="tablist">
+        {(
+          [
+            ['code', 'Code'],
+            ['page', v.showPreview ? 'Page' : 'Output'],
+            ['console', errors ? `Console · ${errors}` : 'Console'],
+          ] as const
+        ).map(([k, label]) =>
+          k === 'page' && !v.showPreview ? null : (
+            <button key={k} type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)} className={`rounded-lg py-2 text-sm font-semibold ${view === k ? 'bg-gold text-ink' : 'bg-white/10 text-white/75'} ${k === 'console' && errors ? 'ring-1 ring-red-400' : ''}`}>
+              {label}
+            </button>
+          ),
+        )}
+      </div>
+
+      <div className={view === 'code' ? `flex flex-col bg-[#fbfaf7] ${tall}` : 'hidden'}>
+        <div className="relative flex min-h-0 flex-1 overflow-auto">
           <pre aria-hidden style={{ ...PRE, background: '#F6F1E7', color: 'rgba(23,20,15,0.35)' }} className="sticky left-0 z-10 select-none border-r border-border px-2 py-2 text-right">
             {gutter}
           </pre>
           <div className="relative flex-1">
             <pre aria-hidden style={{ ...PRE, background: 'transparent', color: '#17140F' }} className="pointer-events-none whitespace-pre px-3 py-2" dangerouslySetInnerHTML={{ __html: highlight(code, lang) }} />
             <textarea
+              ref={ta}
               aria-label={`Edit ${current}`}
               value={code}
               readOnly={v.readonly}
               spellCheck={false}
               autoCapitalize="off"
               autoCorrect="off"
-              onChange={(e) => edit(e.target.value)}
+              autoComplete="off"
+              wrap="off"
+              onChange={(e) => {
+                const el = e.target;
+                // Only a single typed > can close a tag; pasting or deleting is applied as it is.
+                if (lang === 'html' && el.value.length === code.length + 1 && el.value[el.selectionStart - 1] === '>') apply(el.value, el.selectionStart);
+                else edit(el.value);
+              }}
               onKeyDown={(e) => {
                 const el = e.currentTarget;
                 if (e.key === 'Tab') {
                   e.preventDefault();
-                  el.setRangeText('  ', el.selectionStart, el.selectionEnd, 'end');
-                  edit(el.value);
+                  insert('  ');
                 }
                 if (e.key === 'Enter') {
                   // Keep the indent of the line above.
-                  const before = el.value.slice(0, el.selectionStart);
-                  const indent = /([ \t]*)[^\n]*$/.exec(before)?.[1] ?? '';
+                  const indent = /([ \t]*)[^\n]*$/.exec(el.value.slice(0, el.selectionStart))?.[1] ?? '';
                   e.preventDefault();
-                  el.setRangeText(`\n${indent}`, el.selectionStart, el.selectionEnd, 'end');
-                  edit(el.value);
+                  insert(`\n${indent}`);
                 }
               }}
-              style={{ ...PRE, background: "transparent", border: 0 }}
-              wrap="off"
+              style={{ ...PRE, background: 'transparent', border: 0 }}
               className="absolute inset-0 h-full w-full resize-none overflow-hidden whitespace-pre bg-transparent px-3 py-2 text-transparent caret-ink outline-none"
             />
           </div>
         </div>
+        {!v.readonly && (
+          <div className="flex shrink-0 gap-1.5 overflow-x-auto bg-[#26221B] px-2 py-2" aria-label="Coding keys">
+            <button type="button" onPointerDown={keep} onMouseDown={keep} onClick={() => insert('  ')} className={kb}>
+              Tab
+            </button>
+            {KEYS[lang].map(([label, text, back]) => (
+              <button key={label} type="button" onPointerDown={keep} onMouseDown={keep} onClick={() => key(label, text, back)} className={kb}>
+                {label}
+              </button>
+            ))}
+            <button type="button" onPointerDown={keep} onMouseDown={keep} onClick={() => move(-1)} className={kb} aria-label="Cursor left">
+              ←
+            </button>
+            <button type="button" onPointerDown={keep} onMouseDown={keep} onClick={() => move(1)} className={kb} aria-label="Cursor right">
+              →
+            </button>
+          </div>
+        )}
       </div>
 
-      <div className={v.showPreview ? 'overflow-hidden rounded-2xl border border-border bg-white' : 'hidden'}>
-        <div className="flex items-center gap-2 border-b border-border bg-card px-3 py-1.5 text-xs">
-          <span className="font-semibold text-ink/70">Preview</span>
-          <span className="flex-1" />
-          {(v.widths ?? []).map((w) => (
-            <button key={w} type="button" onClick={() => setWidth(w)} className={`rounded-md px-2 py-0.5 ${width === w ? 'bg-ink text-white' : 'hover:bg-white'}`}>
-              {w <= 480 ? '📱' : '🖥'} {w}px
+      {/* The page keeps running while hidden, so console messages still arrive. */}
+      <div className={view === 'page' ? `flex flex-col bg-[#eee] ${tall}` : 'hidden'}>
+        {(v.widths ?? []).length > 0 && (
+          <div className="flex shrink-0 items-center gap-2 border-b border-border bg-card px-3 py-1.5 text-xs">
+            <span className="flex-1 font-semibold text-ink/70">Your page</span>
+            <button type="button" onClick={() => setWidth(null)} className={`rounded-md px-2 py-0.5 ${width === null ? 'bg-ink text-white' : ''}`}>
+              Fit
             </button>
-          ))}
-        </div>
-        <div className="flex justify-center overflow-x-auto bg-[#eee] p-2">
-          <iframe key={v.nonce} ref={frame} title="Preview" sandbox="allow-scripts allow-modals" srcDoc={v.page} style={{ width: Math.min(width, 1024), maxWidth: '100%' }} className="h-80 rounded-lg border border-border bg-white" />
+            {(v.widths ?? []).map((w) => (
+              <button key={w} type="button" onClick={() => setWidth(w)} className={`rounded-md px-2 py-0.5 ${width === w ? 'bg-ink text-white' : ''}`}>
+                {w}px
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="min-h-0 flex-1 overflow-auto p-1.5">
+          <iframe key={v.nonce} ref={frame} title="Preview" sandbox="allow-scripts allow-modals" srcDoc={v.page} style={{ width: width ?? '100%' }} className={`h-full min-h-[20rem] rounded-lg border border-border bg-white ${width ? '' : 'w-full'}`} />
         </div>
       </div>
-      <div className="rounded-2xl bg-[#1e1e1e] p-3 font-mono text-xs text-[#d4d4d4]">
-        <p className="mb-1 font-sans font-semibold text-white/60">Console {errors > 0 && <span className="text-red-400">· {errors} error{errors > 1 ? 's' : ''}</span>}</p>
-        {!v.logs.length && <p className="text-white/40">Nothing yet. console.log(...) shows here.</p>}
-        {v.logs.map((l, i) => (
-          <p key={i} className={l.level === 'error' ? 'text-red-400' : l.level === 'warn' ? 'text-yellow-300' : l.level === 'input' ? 'text-white/50' : ''}>
-            {l.level === 'error' ? '✖ ' : l.level === 'input' ? '> ' : l.level === 'result' ? '← ' : '› '}
-            {l.text}
-            {l.file && <span className="text-white/40"> · {l.file}:{l.line}</span>}
-            {l.hint && <span className="block font-sans text-white/60">{l.hint}</span>}
-          </p>
-        ))}
+
+      <div className={view === 'console' ? `flex flex-col bg-[#1e1e1e] font-mono text-[13px] text-[#d4d4d4] ${tall}` : 'hidden'}>
+        <div className="min-h-0 flex-1 overflow-auto p-3">
+          {!v.logs.length && <p className="text-white/40">Nothing yet. console.log(...) shows here.</p>}
+          {v.logs.map((l, i) => (
+            <p key={i} className={`border-b border-white/5 py-1 ${l.level === 'error' ? 'text-red-400' : l.level === 'warn' ? 'text-yellow-300' : l.level === 'input' ? 'text-white/50' : ''}`}>
+              {l.level === 'error' ? '✖ ' : l.level === 'input' ? '> ' : l.level === 'result' ? '← ' : '› '}
+              {l.text}
+              {l.file && <span className="text-white/40"> · {l.file}:{l.line}</span>}
+              {l.hint && <span className="block font-sans text-white/60">{l.hint}</span>}
+            </p>
+          ))}
+        </div>
         <form
           onSubmit={(e) => {
             e.preventDefault();
             if (input.trim()) v.onEval(input);
             setInput('');
           }}
-          className="mt-1 flex items-center gap-2 border-t border-white/10 pt-1.5"
+          className="flex shrink-0 items-center gap-2 border-t border-white/10 p-2"
         >
           <span className="text-gold">&gt;</span>
-          <input value={input} onChange={(e) => setInput(e.target.value)} aria-label="Type JavaScript to run in your page" placeholder="Type JavaScript, then Enter" autoCapitalize="off" autoCorrect="off" spellCheck={false} className="min-w-0 flex-1 bg-transparent text-[#d4d4d4] outline-none placeholder:text-white/30" />
+          <input value={input} onChange={(e) => setInput(e.target.value)} aria-label="Type JavaScript to run in your page" placeholder="Type JavaScript, then Enter" autoCapitalize="off" autoCorrect="off" spellCheck={false} className="min-w-0 flex-1 bg-transparent text-[16px] text-[#d4d4d4] outline-none placeholder:text-white/30" />
         </form>
       </div>
     </div>

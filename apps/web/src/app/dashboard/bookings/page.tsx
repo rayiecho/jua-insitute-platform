@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { LEARNER_LIVE_TABS, SectionTabs } from '@/components/portal/SectionTabs';
 import { ActionButton, SlotPicker } from '@/components/portal/ui';
 import { one, portalLearner } from '@/lib/portal/core';
 import { LogoMark } from '@/components/brand/Logo';
@@ -71,7 +72,8 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
     });
   return (
     <div className="max-w-6xl">
-      <h1 className="font-serif text-3xl font-semibold text-ink">Book a facilitator</h1>
+      <SectionTabs tabs={LEARNER_LIVE_TABS} />
+      <h1 className="font-serif text-3xl font-semibold text-ink">Book a session</h1>
       <p className="mt-1 text-ink/60">Get help from a person or the AI tutor, at a time that works for you.</p>
       {upcoming.length > 0 && (
         <section className="mt-8">

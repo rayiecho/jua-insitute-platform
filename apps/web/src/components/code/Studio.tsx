@@ -142,7 +142,7 @@ export function Studio({ userId }: { userId: string }) {
 
   if (open)
     return (
-      <div className="flex h-[calc(100dvh-8.5rem)] min-h-[36rem] flex-col gap-3">
+      <div className="flex h-[calc(100dvh-8.5rem)] min-h-[34rem] flex-col gap-2 sm:gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" onClick={close} className="rounded-xl border border-border bg-white px-3 py-2 text-sm font-semibold text-ink hover:border-gold">
             ← All projects
@@ -150,8 +150,8 @@ export function Studio({ userId }: { userId: string }) {
           <label className="sr-only" htmlFor="project-name">
             Project name
           </label>
-          <input id="project-name" value={open.name} maxLength={80} onChange={(e) => change({ name: e.target.value })} className="min-w-0 flex-1 rounded-xl border border-transparent bg-transparent px-2 py-1.5 font-serif text-xl font-semibold text-ink hover:border-border focus:border-gold focus:bg-white focus:outline-none" />
-          <span className={`text-sm ${status.bad ? 'text-red-700' : 'text-ink/55'}`} role="status">
+          <input id="project-name" value={open.name} maxLength={80} onChange={(e) => change({ name: e.target.value })} className="order-last w-full min-w-0 rounded-xl border border-transparent bg-transparent px-2 py-1 font-serif text-lg sm:order-none sm:w-auto sm:flex-1 sm:py-1.5 sm:text-xl font-semibold text-ink hover:border-border focus:border-gold focus:bg-white focus:outline-none" />
+          <span className={`ml-auto text-xs sm:ml-0 sm:text-sm ${status.bad ? 'text-red-700' : 'text-ink/55'}`} role="status">
             {status.text}
           </span>
         </div>

@@ -3,7 +3,7 @@ import { requireAdmin } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { notify, receiptNo, tryEmail } from '@/lib/portal/core';
 import { isPhoto, savePhoto } from '@/lib/portal/photos';
-import { DEFAULT_TITLE, SIGNATORY_KEY, isSignature } from '@/lib/portal/signatory';
+import { DOCS, OLD_KEY, SIGNATORIES_KEY, isSignature, signatories, type DocKind } from '@/lib/portal/signatory';
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -59,15 +59,26 @@ export async function POST(request: Request) {
       return done(error, 'Saved. The learner has been told.');
     }
 
-    case 'signatory': {
-      // The Academic Affairs signature on certificates.
+    case 'signatory_save': {
+      // Someone who signs documents: name, title, signature and which documents.
       const name = text(b.name, 80);
-      if (!name) return bad('Type the name as it should appear on certificates.');
+      if (!name) return bad('Type the name as it should appear on documents.');
       if (!isSignature(b.signature)) return bad('Choose a picture of the signature (a clear photo or scan of it on white paper).');
-      return done((await admin.from('app_integrations').upsert({ key: SIGNATORY_KEY, value: { name, title: text(b.title, 80) || DEFAULT_TITLE, signature: b.signature }, updated_at: new Date().toISOString() })).error, 'Saved. New and existing certificates now show this signature.');
+      const signs = (Array.isArray(b.signs) ? b.signs : []).filter((k): k is DocKind => typeof k === 'string' && k in DOCS);
+      const list = await signatories(admin);
+      const sid = text(b.id, 40) || crypto.randomUUID();
+      const person = { id: sid, name, title: text(b.title, 80) || 'Signatory', signature: b.signature, signs };
+      const next = list.some((x) => x.id === sid) ? list.map((x) => (x.id === sid ? person : x)) : [...list, person];
+      const { error } = await admin.from('app_integrations').upsert({ key: SIGNATORIES_KEY, value: { list: next }, updated_at: new Date().toISOString() });
+      if (!error) await admin.from('app_integrations').delete().eq('key', OLD_KEY);
+      return done(error, signs.length ? `Saved. ${name} now signs: ${signs.map((k) => DOCS[k]).join(', ')}.` : `Saved. Tick the documents ${name} signs.`);
     }
-    case 'signatory_clear':
-      return done((await admin.from('app_integrations').delete().eq('key', SIGNATORY_KEY)).error, 'Removed from certificates.');
+    case 'signatory_remove': {
+      const next = (await signatories(admin)).filter((x) => x.id !== id);
+      const { error } = await admin.from('app_integrations').upsert({ key: SIGNATORIES_KEY, value: { list: next }, updated_at: new Date().toISOString() });
+      if (!error) await admin.from('app_integrations').delete().eq('key', OLD_KEY);
+      return done(error, 'Removed from documents.');
+    }
 
     case 'review_project': {
       const status = text(b.status, 20);

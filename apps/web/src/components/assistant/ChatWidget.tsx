@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import ReactMarkdown from 'react-markdown';
 import { LogoMark } from '@/components/brand/Logo';
 
@@ -16,6 +17,14 @@ interface Message {
 // from any page.
 export function ChatWidget() {
   const [open, setOpen] = useState(false);
+  // Out of the way of the code editor: never in the Code studio, and hidden while typing code elsewhere.
+  const path = usePathname();
+  const [coding, setCoding] = useState(false);
+  useEffect(() => {
+    const on = (e: FocusEvent) => setCoding(!!(e.target as Element | null)?.closest?.('[data-code-area]'));
+    document.addEventListener('focusin', on);
+    return () => document.removeEventListener('focusin', on);
+  }, []);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
@@ -108,6 +117,7 @@ export function ChatWidget() {
 
       <button
         type="button"
+        hidden={!open && (coding || path.startsWith('/dashboard/code'))}
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? 'Close chat' : 'Open chat'}
         className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-lg ring-1 ring-border transition-transform hover:scale-105"

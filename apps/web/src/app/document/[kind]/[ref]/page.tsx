@@ -8,13 +8,14 @@ import { DownloadButtons } from '@/components/portal/Download';
 import { Qr } from '@/components/portal/Qr';
 import { courseRecords, fullName, issue, longDate, portalLearner, profileOf, receiptNo, studentNo } from '@/lib/portal/core';
 import { SITE } from '@/content/site';
+import { signatories, type DocKind, type Signatory } from '@/lib/portal/signatory';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Document · Jua Institute', robots: { index: false } };
 
 const money = (n: number, c: string) => `${c === 'KES' ? 'KSh' : c} ${Number(n).toLocaleString('en-GB', { minimumFractionDigits: 2 })}`;
 
-function Paper({ office, stamp, word, code, at, children }: { office: string; stamp: Office; word: string; code: string; at: string; children: React.ReactNode }) {
+function Paper({ office, stamp, word, code, at, signers = [], children }: { office: string; stamp: Office; word: string; code: string; at: string; signers?: Signatory[]; children: React.ReactNode }) {
   return (
     <article data-sheet className="mx-auto flex min-h-[297mm] w-full max-w-[210mm] flex-col bg-white p-[14mm] text-[15px] leading-relaxed text-ink shadow-xl print:min-h-[296mm] print:shadow-none">
       <header className="flex items-center gap-4 border-b-4 border-gold pb-5">
@@ -31,9 +32,23 @@ function Paper({ office, stamp, word, code, at, children }: { office: string; st
       </header>
       <div className="flex-1 py-5">{children}</div>
       <div className="flex break-inside-avoid items-end justify-between gap-6">
+        {/* The people set to sign this document at /admin/certificates; a plain line when nobody is set. */}
         <div>
-          <div className="w-56 border-t border-ink pt-1 text-sm font-semibold">{office}</div>
-          <p className="text-sm text-ink/65">For and on behalf of Jua Institute</p>
+          {signers.length ? (
+            <div className="flex gap-8">
+              {signers.map((s) => (
+                <div key={s.id} className="w-52">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={s.signature} alt={`Signature of ${s.name}`} className="mb-[-6px] h-16 max-w-full object-contain object-left" />
+                  <div className="border-t border-ink pt-1 text-sm font-semibold">{s.name}</div>
+                  <p className="text-xs text-ink/65">{s.title}</p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="w-56 border-t border-ink pt-1 text-sm font-semibold">{office}</div>
+          )}
+          <p className="mt-1 text-sm text-ink/65">For and on behalf of Jua Institute</p>
         </div>
         <Stamp office={stamp} word={word} date={stampDate(at)} code={code} className="h-40 w-40" />
       </div>
@@ -86,6 +101,8 @@ export default async function DocumentPage({ params }: { params: Promise<{ kind:
   const profile = await profileOf(admin, learner.id);
   if (!profile) notFound();
   const no = studentNo(profile);
+  const people = await signatories(admin);
+  const signedBy = (k: DocKind) => people.filter((p) => p.signs.includes(k)).slice(0, 2);
   const now = new Date().toISOString();
   let body: React.ReactNode = null;
   let page = 'A4';
@@ -101,7 +118,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ kind:
     const doc = await issue(admin, learner.id, 'admission', 'letter', 'Admission letter');
     if (!doc) notFound();
     body = (
-      <Paper office="Office of the Registrar" stamp="registrar" word="ADMITTED" code={doc.code} at={doc.issued_at}>
+      <Paper office="Office of the Registrar" stamp="registrar" word="ADMITTED" code={doc.code} at={doc.issued_at} signers={signedBy('admission')}>
         <p className="text-right">{longDate(doc.issued_at)}</p>
         <p className="mt-5">
           <b>{name}</b>
@@ -139,7 +156,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ kind:
     if (!doc) notFound();
     const course = (Array.isArray(p.course) ? p.course[0] : p.course) as { title: string } | null;
     body = (
-      <Paper office="Office of the Registrar" stamp="registrar" word="PAID" code={doc.code} at={doc.issued_at}>
+      <Paper office="Office of the Registrar" stamp="registrar" word="PAID" code={doc.code} at={doc.issued_at} signers={signedBy('receipt')}>
         <div className="flex items-end justify-between">
           <h1 className="font-serif text-3xl font-bold">Official receipt</h1>
           <p className="font-mono text-lg font-bold">{receiptNo(p.receipt_no)}</p>
@@ -169,7 +186,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ kind:
     const doc = await issue(admin, learner.id, 'transcript', ref, ref === 'all' ? 'Academic transcript' : `Transcript: ${list[0].title}`);
     if (!doc) notFound();
     body = (
-      <Paper office="Academic Affairs Office" stamp="academic" word="RESULTS" code={doc.code} at={now}>
+      <Paper office="Academic Affairs Office" stamp="academic" word="RESULTS" code={doc.code} at={now} signers={signedBy('transcript')}>
         <h1 className="font-serif text-3xl font-bold">Academic transcript</h1>
         <table className="mt-5 w-full">
           <tbody>

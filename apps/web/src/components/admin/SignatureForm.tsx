@@ -40,13 +40,22 @@ async function cleanSignature(file: File): Promise<string> {
   return out.toDataURL('image/png');
 }
 
-export function SignatureForm({ current }: { current: { name: string; title: string; signature: string } | null }) {
+const DOCS = { admission: 'Admission letter', receipt: 'Fee receipts', transcript: 'Transcript', certificate: 'Certificates' } as const;
+type Kind = keyof typeof DOCS;
+const TITLES = ['Registrar', 'Head of Academic Affairs', 'Head of Administration', 'Finance Officer', 'Director of Studies'];
+const DEFAULT_SIGNS: Record<string, Kind[]> = { Registrar: ['admission', 'receipt'], 'Head of Academic Affairs': ['transcript', 'certificate'], 'Finance Officer': ['receipt'] };
+type Person = { id: string; name: string; title: string; signature: string; signs: Kind[] };
+
+/** One person who signs documents: add them, or change or remove them. */
+export function SignatureForm({ current }: { current?: Person }) {
   const router = useRouter();
   const [name, setName] = useState(current?.name ?? '');
-  const [title, setTitle] = useState(current?.title ?? 'Head of Academic Affairs');
+  const [title, setTitle] = useState(current?.title ?? 'Registrar');
   const [signature, setSignature] = useState(current?.signature ?? '');
+  const [signs, setSigns] = useState<Kind[]>(current?.signs ?? DEFAULT_SIGNS.Registrar);
   const [msg, setMsg] = useState<{ t: string; ok: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
+  const fid = current?.id ?? 'new';
 
   const send = async (body: Record<string, unknown>) => {
     setBusy(true);
@@ -55,7 +64,13 @@ export function SignatureForm({ current }: { current: { name: string; title: str
     const d = res ? await res.json().catch(() => ({})) : {};
     setMsg({ t: res?.ok ? d.message : (d.error ?? 'It could not be saved. Check your internet.'), ok: !!res?.ok });
     setBusy(false);
-    if (res?.ok) router.refresh();
+    if (res?.ok) {
+      if (!current) {
+        setName('');
+        setSignature('');
+      }
+      router.refresh();
+    }
   };
 
   return (
@@ -63,19 +78,45 @@ export function SignatureForm({ current }: { current: { name: string; title: str
       className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
-        send({ action: 'signatory', name, title, signature });
+        send({ action: 'signatory_save', id: current?.id, name, title, signature, signs });
       }}
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm font-semibold text-ink">
-          Name, as on certificates
+          Name, as on documents
           <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} className={`${field} mt-1`} placeholder="For example: Dr. Grace Achieng" />
         </label>
         <label className="block text-sm font-semibold text-ink">
-          Title
-          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} className={`${field} mt-1`} />
+          Role or title
+          <input
+            value={title}
+            list={`titles-${fid}`}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              if (!current && DEFAULT_SIGNS[e.target.value]) setSigns(DEFAULT_SIGNS[e.target.value]);
+            }}
+            maxLength={80}
+            className={`${field} mt-1`}
+            placeholder="Choose or type a role"
+          />
+          <datalist id={`titles-${fid}`}>
+            {TITLES.map((t) => (
+              <option key={t} value={t} />
+            ))}
+          </datalist>
         </label>
       </div>
+      <fieldset>
+        <legend className="text-sm font-semibold text-ink">Signs these documents</legend>
+        <div className="mt-1 flex flex-wrap gap-x-5 gap-y-2">
+          {(Object.keys(DOCS) as Kind[]).map((k) => (
+            <label key={k} className="flex items-center gap-2 text-sm text-ink">
+              <input type="checkbox" checked={signs.includes(k)} onChange={() => setSigns((x) => (x.includes(k) ? x.filter((y) => y !== k) : [...x, k]))} className="h-4 w-4 accent-[#E8A93C]" />
+              {DOCS[k]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <div>
         <p className="text-sm font-semibold text-ink">Signature</p>
         <p className="text-xs text-ink/55">A clear photo or scan of the signature in dark ink on white paper. The paper is removed by itself.</p>
@@ -106,10 +147,10 @@ export function SignatureForm({ current }: { current: { name: string; title: str
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={busy || !name || !signature} className="rounded-xl bg-ink px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-40">
-          {busy ? 'Saving…' : 'Save'}
+          {busy ? 'Saving…' : current ? 'Save changes' : 'Add this person'}
         </button>
         {current && (
-          <button type="button" disabled={busy} onClick={() => confirm('Remove this signature from certificates?') && send({ action: 'signatory_clear' })} className="rounded-xl px-3 py-2.5 text-sm text-ink/60 hover:text-red-700">
+          <button type="button" disabled={busy} onClick={() => confirm(`Remove ${current.name} from all documents?`) && send({ action: 'signatory_remove', id: current.id })} className="rounded-xl px-3 py-2.5 text-sm text-ink/60 hover:text-red-700">
             Remove
           </button>
         )}

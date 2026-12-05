@@ -8,7 +8,7 @@ import { Icon } from '@/components/site/blocks';
 import { ModeToggle } from '@/components/layout/ModeToggle';
 import { AdminSignOutButton } from './AdminSignOutButton';
 
-type Item = { href: string; label: string; icon: string };
+type Item = { href: string; label: string; icon: string; also?: string[] };
 const NAV_GROUPS: { label: string | null; items: Item[] }[] = [
   { label: null, items: [{ href: '/admin', label: 'Overview', icon: 'grid' }] },
   {
@@ -18,7 +18,6 @@ const NAV_GROUPS: { label: string | null; items: Item[] }[] = [
       { href: '/admin/enrollments', label: 'Enrolments', icon: 'book' },
       { href: '/admin/applications', label: 'Course applications', icon: 'inbox' },
       { href: '/admin/team', label: 'Team applications', icon: 'inbox' },
-      { href: '/admin/facilitators', label: 'Facilitators', icon: 'users' },
       { href: '/admin/complaints', label: 'Complaints & community', icon: 'mail' },
       { href: '/admin/waitlist', label: 'Waitlist', icon: 'clock' },
       { href: '/admin/inbox', label: 'Inbox (info@)', icon: 'mail' },
@@ -31,9 +30,9 @@ const NAV_GROUPS: { label: string | null; items: Item[] }[] = [
     items: [
       { href: '/admin/courses', label: 'Courses', icon: 'book' },
       { href: '/admin/lessons', label: 'Lessons', icon: 'layers' },
-      { href: '/admin/classes', label: 'Live classes', icon: 'tutor' },
+      { href: '/admin/classes', label: 'Live learning', icon: 'tutor', also: ['/admin/facilitators'] },
       { href: '/admin/submissions', label: 'Submissions', icon: 'check' },
-      { href: '/admin/certificates', label: 'Certificates', icon: 'check' },
+      { href: '/admin/certificates', label: 'Signatures', icon: 'check' },
       { href: '/admin/quizzes', label: 'Quizzes', icon: 'compass' },
       { href: '/admin/videos', label: 'Videos', icon: 'play' },
     ],
@@ -49,7 +48,8 @@ const NAV_GROUPS: { label: string | null; items: Item[] }[] = [
 ];
 const ALL = NAV_GROUPS.flatMap((g) => g.items);
 
-const isActive = (path: string, href: string) => (href === '/admin' ? path === '/admin' : path === href || path.startsWith(`${href}/`));
+const under = (path: string, href: string) => path === href || path.startsWith(`${href}/`);
+const isActive = (path: string, href: string) => (href === '/admin' ? path === '/admin' : under(path, href) || !!ALL.find((i) => i.href === href)?.also?.some((h) => under(path, h)));
 
 /** Extra icons used only in admin (the rest come from the site's Icon set). */
 function NavIcon({ name }: { name: string }) {

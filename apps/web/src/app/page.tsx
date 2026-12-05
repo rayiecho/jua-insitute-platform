@@ -159,6 +159,47 @@ export default async function Home() {
           </Reveal>
         </section>
 
+        {/* No laptop? Code on your phone: Jua Code studio */}
+        <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="grid items-center gap-10 overflow-hidden rounded-[2rem] bg-ink p-8 text-white sm:p-12 lg:grid-cols-[1.2fr_1fr]">
+              <div>
+                <span className="inline-flex items-center gap-2 rounded-full bg-gold/20 px-3 py-1 text-sm font-semibold text-gold">
+                  <span className="font-mono">{'</>'}</span> Jua Code studio
+                </span>
+                <h2 className="mt-5 font-serif text-3xl font-semibold leading-tight sm:text-4xl">Don&rsquo;t have a laptop? Jua Code studio has you covered.</h2>
+                <p className="mt-3 text-lg text-white/75">Use your phone to learn to code and build real projects: websites you can share with anyone. Then visit our hub to put it into practice on a computer, with a facilitator beside you.</p>
+                <ul className="mt-7 space-y-3">
+                  {[
+                    ['A real code editor on your phone', 'HTML, CSS and JavaScript, with colours, and tags that close themselves.'],
+                    ['The keys phone keyboards hide', 'One tap for < > { } ; and more, right under your code.'],
+                    ['Your page, one tap away', 'Switch between your code, your page and the console. Nothing covers your work.'],
+                  ].map(([title, text]) => (
+                    <li key={title} className="flex gap-3">
+                      <span className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gold text-ink">
+                        <Icon name="check" className="h-3.5 w-3.5" />
+                      </span>
+                      <span>
+                        <span className="block font-semibold">{title}</span>
+                        <span className="text-white/65">{text}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <ButtonLink href="/login?next=/dashboard/code" tone="gold">
+                    Start coding on your phone <Icon name="arrow" className="h-4 w-4" />
+                  </ButtonLink>
+                  <ButtonLink href="/hubs" tone="outline-light">
+                    Visit the hub
+                  </ButtonLink>
+                </div>
+              </div>
+              <PhoneCode />
+            </div>
+          </Reveal>
+        </section>
+
         {/* The problem */}
         <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <SectionTitle eyebrow="The problem" title="Talent is in every village. The tools are not." />
@@ -242,5 +283,63 @@ export default async function Home() {
         />
       </main>
     </>
+  );
+}
+
+/** A phone showing the Jua phone editor (drawn, so it always matches the real one). */
+function PhoneCode() {
+  const line = (n: number, parts: [string, string][]) => (
+    <div key={n} className="flex gap-3">
+      <span className="w-4 text-right text-ink/30">{n}</span>
+      <span>
+        {parts.map(([c, t], i) => (
+          <span key={i} style={{ color: c }}>
+            {t}
+          </span>
+        ))}
+      </span>
+    </div>
+  );
+  const tag = '#b3261e';
+  const attr = '#7a3e8f';
+  const str = '#1b7a3c';
+  const ink = '#17140F';
+  return (
+    <div className="mx-auto w-full max-w-[17rem]" aria-label="Jua Code studio on a phone" role="img">
+      <div className="rounded-[2.4rem] border-[6px] border-[#2c2823] bg-[#2c2823] p-1 shadow-2xl">
+        <div className="overflow-hidden rounded-[1.9rem] bg-ink">
+          <div className="flex justify-center py-2">
+            <span className="h-1.5 w-16 rounded-full bg-white/20" />
+          </div>
+          <div className="flex gap-1 px-2 pb-1.5 font-mono text-[10px]">
+            <span className="rounded bg-[#fbfaf7] px-2 py-1 text-ink">index.html</span>
+            <span className="px-2 py-1 text-white/60">style.css</span>
+          </div>
+          <div className="grid grid-cols-3 gap-1 px-2 pb-2 text-[10px] font-semibold">
+            <span className="rounded bg-gold py-1 text-center text-ink">Code</span>
+            <span className="rounded bg-white/10 py-1 text-center text-white/70">Page</span>
+            <span className="rounded bg-white/10 py-1 text-center text-white/70">Console</span>
+          </div>
+          <div className="space-y-0.5 bg-[#fbfaf7] px-2 py-3 font-mono text-[10.5px] leading-[1.55]">
+            {line(1, [[tag, '<h1>'], [ink, 'Mama Grace’s Duka'], [tag, '</h1>']])}
+            {line(2, [[tag, '<p>'], [ink, 'Fresh bread daily'], [tag, '</p>']])}
+            {line(3, [[tag, '<a '], [attr, 'href'], [ink, '='], [str, '"https://wa.me/…"'], [tag, '>']])}
+            {line(4, [[ink, '  Order on WhatsApp']])}
+            {line(5, [[tag, '</a>']])}
+            {line(6, [[tag, '<button '], [attr, 'id'], [ink, '='], [str, '"total"'], [tag, '>']])}
+            {line(7, [[ink, '  Add up the bill'], [tag, '</button>']])}
+            {line(8, [[ink, '']])}
+          </div>
+          <div className="flex gap-1 bg-[#26221B] px-2 py-2 font-mono text-[10px] text-white">
+            {['Tab', '<', '>', '/', '=', '" "', '</>'].map((k) => (
+              <span key={k} className="rounded border border-white/15 bg-white/10 px-1.5 py-1">
+                {k}
+              </span>
+            ))}
+          </div>
+          <div className="h-24 bg-[#3a352d]" />
+        </div>
+      </div>
+    </div>
   );
 }
