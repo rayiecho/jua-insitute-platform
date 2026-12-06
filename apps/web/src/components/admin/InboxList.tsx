@@ -12,7 +12,7 @@ export type InboxEmail = {
   reply_to: string | null;
   subject: string | null;
   body: string | null;
-  attachments: { name: string; type?: string; size?: number }[] | null;
+  attachments: { name: string; type?: string; size?: number; path?: string | null }[] | null;
   status: string;
   sent_by?: string | null;
   created_at: string;
@@ -27,6 +27,47 @@ const when = (iso: string) => {
 };
 const full = (iso: string) => new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', ...NAIROBI });
 const kb = (n?: number) => (n == null ? '' : n > 1_000_000 ? `${(n / 1_000_000).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1000))} KB`);
+
+type Attachment = { name: string; type?: string; size?: number; path?: string | null };
+const fileUrl = (a: Attachment, download = false) => `/api/admin/inbox/attachment?path=${encodeURIComponent(a.path!)}${download ? '&download=1' : ''}`;
+
+/** An email's attachments: pictures shown, other files opened or downloaded. Older emails kept only their names (in Gmail). */
+function Attachments({ list }: { list: Attachment[] }) {
+  const kept = list.filter((a) => a.path);
+  const pictures = kept.filter((a) => a.type?.startsWith('image/'));
+  const files = kept.filter((a) => !a.type?.startsWith('image/'));
+  const gmail = list.filter((a) => !a.path);
+  return (
+    <div className="mt-3 space-y-2 border-t border-border pt-3">
+      <p className="text-xs font-semibold uppercase tracking-wide text-ink/45">📎 {list.length} attachment{list.length > 1 ? 's' : ''}</p>
+      {pictures.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {pictures.map((a) => (
+            <a key={a.path} href={fileUrl(a)} target="_blank" rel="noreferrer" title={`${a.name} · ${kb(a.size)}`} className="group block overflow-hidden rounded-xl border border-border bg-card">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={fileUrl(a)} alt={a.name} loading="lazy" className="h-28 w-40 object-cover transition-transform group-hover:scale-105" />
+            </a>
+          ))}
+        </div>
+      )}
+      {files.map((a) => (
+        <div key={a.path} className="flex items-center gap-3 rounded-xl border border-border bg-card px-3 py-2 text-sm">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white font-mono text-[10px] font-bold uppercase text-tan">{(a.name.split('.').pop() ?? 'file').slice(0, 4)}</span>
+          <span className="min-w-0 flex-1 truncate text-ink" title={a.name}>
+            {a.name} <span className="text-ink/45">· {kb(a.size)}</span>
+          </span>
+          <a href={fileUrl(a)} target="_blank" rel="noreferrer" className="font-semibold text-tan hover:text-ink">
+            Open
+          </a>
+          <a href={fileUrl(a, true)} className="font-semibold text-tan hover:text-ink">
+            Download
+          </a>
+        </div>
+      ))}
+      {gmail.length > 0 && <p className="text-xs text-ink/50">In Gmail only (sent before attachments were saved here): {gmail.map((a) => `${a.name}${a.size ? ` (${kb(a.size)})` : ''}`).join(', ')}</p>}
+    </div>
+  );
+}
 const field = 'w-full rounded-xl border-2 border-border bg-white px-3 py-2 text-ink outline-none focus:border-gold';
 
 /** The person on the other side of a conversation. */
@@ -168,11 +209,7 @@ export function InboxList({ threads, canSend, empty, prefillTo = '' }: { threads
                           {m.direction === 'out' && m.sent_by && <span className="text-ink/40"> · sent by {m.sent_by}</span>}
                         </p>
                         <div className="mt-2 max-h-[28rem] overflow-auto whitespace-pre-wrap break-words text-[0.95rem] leading-relaxed text-ink">{m.body || '(This email has no text.)'}</div>
-                        {(m.attachments?.length ?? 0) > 0 && (
-                          <p className="mt-2 text-xs text-ink/55">
-                            Attachments (open them in Gmail): {m.attachments!.map((a) => `${a.name}${a.size ? ` (${kb(a.size)})` : ''}`).join(', ')}
-                          </p>
-                        )}
+                        {(m.attachments?.length ?? 0) > 0 && <Attachments list={m.attachments!} />}
                       </article>
                     ))}
                     <div className="rounded-2xl border border-border bg-white p-4">

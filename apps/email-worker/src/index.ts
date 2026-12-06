@@ -35,6 +35,25 @@ function htmlToText(html: string) {
     .trim();
 }
 
+/** Private Supabase Storage bucket for email attachments; staff open them from the admin Inbox. */
+const BUCKET = 'inbox-attachments';
+const MAX_ATTACHMENT = 20_000_000;
+
+/** Keep one attachment; returns where it is stored, or null if it could not be kept. */
+async function keepAttachment(env: Env, emailId: string, i: number, a: { filename?: string | null; mimeType?: string; content: ArrayBuffer | string }) {
+  const body = typeof a.content === 'string' ? new TextEncoder().encode(a.content) : a.content;
+  if (!body.byteLength || body.byteLength > MAX_ATTACHMENT) return null;
+  const name = (a.filename || `attachment-${i + 1}`).replace(/[^\w.\- ]+/g, '_').slice(-120);
+  const path = `${emailId}/${i + 1}-${name}`;
+  const res = await fetch(`${env.SUPABASE_URL}/storage/v1/object/${BUCKET}/${path.split('/').map(encodeURIComponent).join('/')}`, {
+    method: 'POST',
+    headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`, 'Content-Type': a.mimeType || 'application/octet-stream', 'x-upsert': 'true' },
+    body,
+  }).catch(() => null);
+  if (!res?.ok) console.error('attachment not kept', name, res?.status, res ? await res.text().catch(() => '') : 'no response');
+  return res?.ok ? path : null;
+}
+
 const baseSubject = (s: string) => s.replace(/^\s*((re|fw|fwd|aw|sv)\s*:\s*)+/i, '').trim().toLowerCase();
 
 /** Which conversation an incoming email belongs to: by its reply headers, else by subject + sender. */
@@ -90,7 +109,15 @@ export default {
         reply_to: mail.replyTo?.[0]?.address ?? null,
         subject: (mail.subject ?? '').slice(0, 500) || null,
         body: text || null,
-        attachments: (mail.attachments ?? []).map((a) => ({ name: a.filename ?? 'attachment', type: a.mimeType, size: typeof a.content === 'string' ? a.content.length : a.content.byteLength })),
+        // The files themselves go to storage, so staff can open them in the app, not only in Gmail.
+        attachments: await Promise.all(
+          (mail.attachments ?? []).map(async (a, i) => ({
+            name: a.filename ?? 'attachment',
+            type: a.mimeType,
+            size: typeof a.content === 'string' ? a.content.length : a.content.byteLength,
+            path: await keepAttachment(env, id, i, a).catch(() => null),
+          })),
+        ),
         forwarded,
         size: message.rawSize,
       };
