@@ -3,6 +3,7 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { C, ease, Pointer, pulse, useT } from './kit';
 import { WEB } from './webscenes.mjs';
+import { LIFE } from './lifescenes.mjs';
 
 const MONO = 'Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace';
 const RED = '#c0392b';
@@ -297,6 +298,40 @@ const ICON = {
   globe: <><circle cx={50} cy={50} r={40} {...P} fill={C.white} /><path d="M10 50 h80 M50 10 q-30 40 0 80 M50 10 q30 40 0 80" {...P} strokeWidth={4} /></>,
   person: <><circle cx={50} cy={30} r={19} {...P} fill="#8a5a34" /><path d="M16 92 q0 -38 34 -38 q34 0 34 38 Z" {...P} fill={C.gold} /></>,
   paint: <><rect x={14} y={14} width={60} height={26} rx={6} {...P} fill={C.gold} /><path d="M74 27 h14 v22 h-38 v14" {...P} /><rect x={42} y={62} width={16} height={30} rx={4} {...P} fill={C.white} /></>,
+  bulb: <><path d="M50 10 a28 28 0 0 1 17 50 v12 h-34 v-12 a28 28 0 0 1 17 -50 Z" {...P} fill={C.gold} /><path d="M38 82 h24 M42 92 h16" {...P} /></>,
+  pen: <><path d="M22 78 L68 22 l14 12 L36 90 L18 94 Z" {...P} fill={C.gold} /><path d="M62 30 l14 12" {...P} /></>,
+  chat: <><path d="M12 18 h76 v48 h-42 l-18 16 v-16 h-16 Z" {...P} fill={C.white} /><path d="M26 36 h48 M26 50 h30" {...P} stroke={C.amber} /></>,
+  book: <path d="M50 26 Q30 14 10 20 v62 q20 -6 40 4 q20 -10 40 -4 v-62 q-20 -6 -40 6 Z M50 26 v60" {...P} fill={C.white} />,
+  lock: <><rect x={22} y={44} width={56} height={46} rx={8} {...P} fill={C.gold} /><path d="M34 44 v-12 a16 16 0 0 1 32 0 v12" {...P} /></>,
+  key: <><circle cx={30} cy={50} r={17} {...P} fill={C.gold} /><path d="M47 50 h40 M76 50 v14 M87 50 v10" {...P} /></>,
+  id: <><rect x={8} y={22} width={84} height={58} rx={8} {...P} fill={C.white} /><circle cx={30} cy={46} r={9} {...P} fill={C.gold} strokeWidth={3} /><path d="M20 68 q10 -10 20 0 M52 40 h28 M52 54 h28 M52 68 h18" {...P} strokeWidth={4} /></>,
+  card: <><rect x={8} y={22} width={84} height={58} rx={8} {...P} fill={C.white} /><path d="M8 40 h84" {...P} strokeWidth={10} /><path d="M20 64 h24" {...P} /></>,
+  coin: <><circle cx={50} cy={50} r={38} {...P} fill={C.gold} /><circle cx={50} cy={50} r={25} {...P} strokeWidth={3} /></>,
+  shop: <><path d="M10 40 h80 l-8 -24 h-64 Z" {...P} fill={C.gold} /><rect x={18} y={40} width={64} height={50} {...P} fill={C.white} /><rect x={40} y={60} width={20} height={30} {...P} fill={C.gold} /></>,
+  house: <><rect x={22} y={46} width={56} height={44} {...P} fill={C.white} /><path d="M12 50 L50 16 L88 50" {...P} /><rect x={42} y={62} width={16} height={28} {...P} fill={C.gold} /></>,
+  bus: <><rect x={12} y={14} width={76} height={64} rx={12} {...P} fill={C.gold} /><rect x={20} y={24} width={60} height={24} rx={4} {...P} fill={C.white} /><circle cx={30} cy={84} r={8} {...P} fill={C.ink} /><circle cx={70} cy={84} r={8} {...P} fill={C.ink} /></>,
+  car: <><path d="M8 66 v-14 l14 -6 l12 -18 h32 l14 18 l12 6 v14 Z" {...P} fill={C.gold} /><circle cx={28} cy={70} r={10} {...P} fill={C.ink} /><circle cx={72} cy={70} r={10} {...P} fill={C.ink} /></>,
+  bike: <><circle cx={24} cy={66} r={17} {...P} fill={C.white} /><circle cx={76} cy={66} r={17} {...P} fill={C.white} /><path d="M24 66 L42 36 h22 L76 66 M42 36 L52 66 L64 36 M36 28 h14" {...P} /></>,
+  calendar: <><rect x={12} y={20} width={76} height={70} rx={8} {...P} fill={C.white} /><path d="M12 40 h76" {...P} strokeWidth={8} stroke={C.amber} /><path d="M32 10 v18 M68 10 v18" {...P} /></>,
+  camera: <><rect x={10} y={30} width={80} height={56} rx={10} {...P} fill={C.white} /><circle cx={50} cy={58} r={16} {...P} fill={C.gold} /><path d="M34 30 l6 -12 h20 l6 12" {...P} /></>,
+  mail: <><rect x={10} y={22} width={80} height={56} rx={8} {...P} fill={C.white} /><path d="M10 26 L50 56 L90 26" {...P} /></>,
+  people: <><circle cx={34} cy={34} r={14} {...P} fill="#8a5a34" /><circle cx={68} cy={34} r={14} {...P} fill="#6b4226" /><path d="M8 88 q0 -32 26 -32 q26 0 26 32 Z" {...P} fill={C.gold} /><path d="M42 88 q0 -32 26 -32 q26 0 26 32 Z" {...P} fill="#8fbde8" /></>,
+  star: <path d="M50 8 L62 38 L94 40 L69 60 L78 92 L50 74 L22 92 L31 60 L6 40 L38 38 Z" {...P} fill={C.gold} />,
+  warn: <><path d="M50 10 L92 86 H8 Z" {...P} fill={C.gold} /><path d="M50 38 v24 M50 74 v1" {...P} strokeWidth={7} /></>,
+  heart: <path d="M50 86 L16 52 a19 19 0 0 1 34 -28 a19 19 0 0 1 34 28 Z" {...P} fill="#e8a0a0" />,
+  leaf: <><path d="M18 84 Q16 22 86 14 Q82 80 18 84 Z" {...P} fill="#8fc9a4" /><path d="M18 84 L62 40" {...P} /></>,
+  check: <><circle cx={50} cy={50} r={38} {...P} fill={C.green} /><path d="M32 50 L45 63 L70 36" {...P} stroke={C.white} strokeWidth={8} /></>,
+  map: <><path d="M10 22 l26 -8 l28 8 l26 -8 v64 l-26 8 l-28 -8 l-26 8 Z" {...P} fill={C.white} /><path d="M36 14 v64 M64 22 v64" {...P} strokeWidth={4} /></>,
+  photo: <><rect x={10} y={18} width={80} height={64} rx={8} {...P} fill={C.white} /><path d="M16 74 l24 -26 l16 16 l10 -10 l18 20" {...P} strokeWidth={4} /><circle cx={68} cy={36} r={7} fill={C.gold} /></>,
+  news: <><rect x={12} y={14} width={76} height={72} rx={6} {...P} fill={C.white} /><rect x={22} y={24} width={56} height={16} fill={C.gold} /><path d="M22 52 h56 M22 64 h56 M22 76 h36" {...P} strokeWidth={4} /></>,
+  eye: <><path d="M6 50 Q50 8 94 50 Q50 92 6 50 Z" {...P} fill={C.white} /><circle cx={50} cy={50} r={14} {...P} fill={C.gold} /></>,
+  plate: <><circle cx={50} cy={54} r={36} {...P} fill={C.white} /><circle cx={50} cy={54} r={20} fill="#6bab7e" /><circle cx={58} cy={48} r={9} fill={C.gold} /></>,
+  code: <path d="M34 28 L12 50 L34 72 M66 28 L88 50 L66 72 M56 20 L44 80" {...P} />,
+  sun: <><circle cx={50} cy={50} r={20} {...P} fill={C.gold} /><path d="M50 8 v12 M50 80 v12 M8 50 h12 M80 50 h12 M20 20 l9 9 M71 71 l9 9 M20 80 l9 -9 M71 29 l9 -9" {...P} /></>,
+  moon: <path d="M62 12 a38 38 0 1 0 26 52 a30 30 0 0 1 -26 -52 Z" {...P} fill="#f1c777" />,
+  smile: <><circle cx={50} cy={50} r={38} {...P} fill={C.gold} /><circle cx={37} cy={42} r={4} fill={C.ink} /><circle cx={63} cy={42} r={4} fill={C.ink} /><path d="M32 58 Q50 76 68 58" {...P} /></>,
+  hush: <><path d="M14 38 h18 l24 -20 v64 l-24 -20 h-18 Z" {...P} fill={C.white} /><path d="M70 38 l20 24 M90 38 l-20 24" {...P} /></>,
+  briefcase: <><rect x={10} y={30} width={80} height={56} rx={8} {...P} fill={C.gold} /><path d="M36 30 v-10 h28 v10 M10 52 h80" {...P} /></>,
   bolt: <path d="M56 6 L20 56 h24 l-8 38 l40 -54 h-26 Z" {...P} fill={C.gold} />,
 };
 const Icon = ({ k, x, y, s = 1 }) => <g transform={`translate(${x} ${y}) scale(${s})`}>{ICON[k]}</g>;
@@ -358,7 +393,7 @@ function FlowScene({ s, D }) {
 function CardsScene({ s, D, at }) {
   const t = useT();
   const n = s.items.length;
-  const w = s.small ? 215 : 260;
+  const w = n > 5 ? 182 : s.small ? 215 : 260;
   const x0 = 640 - (n * (w + 20) - 20) / 2;
   return (
     <Over>
@@ -571,7 +606,7 @@ function PhonesScene({ s, D }) {
 const KINDS = { code: CodeScene, view: ViewScene, cmp: CmpScene, flow: FlowScene, cards: CardsScene, parts: PartsScene, url: PartsScene, house: HouseScene, tree: TreeScene, names: NamesScene, boxes: BoxesScene, fork: ForkScene, score: ScoreScene, phones: PhonesScene };
 
 export function WebVisual({ id, D, at }) {
-  const s = WEB[id];
+  const s = WEB[id] ?? LIFE[id];
   const Scene = KINDS[s.k];
   return (
     <div style={{ position: 'relative', height: 420, width: 1280 }}>

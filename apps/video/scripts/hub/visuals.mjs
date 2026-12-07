@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { WEB } from '../../src/hub/webscenes.mjs';
+import { LIFE } from '../../src/hub/lifescenes.mjs';
 
 const DIAGRAMS = {
   'parts-of-a-computer': 'parts',
@@ -150,12 +151,24 @@ function practiceFor(lessonDir, low) {
 const GWS_APPS = { drive: 'drive', docs: 'docs', sheets: 'sheets', slides: 'slides', forms: 'forms', calendar: 'calendar', gmail: 'gmail' };
 const SIM_APP = { 'drive-sim': 'drive', 'docs-sim': 'docs', 'sheets-sim': 'sheets', 'slides-sim': 'slides', 'forms-sim': 'forms', 'calendar-sim': 'calendar', 'email-sim': 'gmail' };
 
+/** The lesson's id from its lesson.md front matter, e.g. "aie-w01-l02". */
+function lessonId(lessonDir) {
+  try {
+    return /^id:\s*["']?([\w-]+)/m.exec(fs.readFileSync(path.join(lessonDir, 'lesson.md'), 'utf8'))?.[1] ?? '';
+  } catch {
+    return '';
+  }
+}
+
 export function resolveVisual(scene, index, total, lessonDir, lessonData = null) {
   const img = scene.image || '';
   const low = `${img} ${scene.onScreen} ${scene.title}`.toLowerCase();
   // Web Basics: every scene has its own drawing (src/hub/webscenes.mjs).
   const web = /web-basics[\\/].*lesson-0*(\d+)-/.exec(lessonDir);
   if (web && WEB[`${web[1]}.${index + 1}`]) return { kind: 'web', id: `${web[1]}.${index + 1}` };
+  // AI for everyday life, Phones, money and safety, English Level 1: drawn scenes (src/hub/lifescenes.mjs).
+  const life = `${lessonId(lessonDir)}.${index + 1}`;
+  if (LIFE[life]) return { kind: 'web', id: life };
   // Google Workspace: "Sheets: …", "Drive: …" scenes act out the steps on a drawn app.
   const app = /^(Drive|Docs|Sheets|Slides|Forms|Calendar|Gmail):\s*/i.exec(img);
   if (app && index > 0) {
