@@ -125,7 +125,7 @@ export default function AboutPage() {
         <section className="border-t border-border bg-card">
           <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
             <SectionTitle eyebrow="Team" title="The people behind Jua." />
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid max-w-4xl gap-5 sm:grid-cols-2">
               <Reveal>
                 <div className="h-full overflow-hidden rounded-3xl border border-border bg-white">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -138,6 +138,19 @@ export default function AboutPage() {
                     <p className="mt-2 text-ink/70">Software engineering student at African Leadership University, Kigali.</p>
                     <a href={SITE.founder.url} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-tan hover:text-ink">
                       Visit Regan&rsquo;s website <Icon name="arrow" className="h-4 w-4" />
+                    </a>
+                  </div>
+                </div>
+              </Reveal>
+              <Reveal delay={80}>
+                <div className="h-full overflow-hidden rounded-3xl border border-border bg-white">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={SITE.cofounder.photo} alt={SITE.cofounder.name} className="aspect-[4/3] w-full object-cover" style={{ objectPosition: '50% 6%' }} />
+                  <div className="p-7">
+                    <h3 className="font-serif text-xl font-semibold text-ink">{SITE.cofounder.name}</h3>
+                    <p className="font-medium text-tan">{SITE.cofounder.role}</p>
+                    <a href={SITE.cofounder.url} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-tan hover:text-ink">
+                      Reagan on LinkedIn <Icon name="arrow" className="h-4 w-4" />
                     </a>
                   </div>
                 </div>
