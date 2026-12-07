@@ -75,6 +75,18 @@ tasks:
   options: ["Ask it to change, or change it yourself", "Follow it anyway", "Throw away your phone"]
   answer: "Ask it to change, or change it yourself"
   why: "AI makes a first draft; you decide."
+- q: "What kind of plan does AI make well?"
+  options: ["A first draft that you adjust", "A perfect final plan", "A plan that knows your whole life"]
+  answer: "A first draft that you adjust"
+  why: "You make the final plan."
+- q: "How can AI help you give better details?"
+  options: ["Ask it: \"What questions should I answer so you can make a better plan?\"", "Type less", "Use only emojis"]
+  answer: "Ask it: \"What questions should I answer so you can make a better plan?\""
+  why: "It tells you what details it needs."
+- q: "For a study timetable, what should you tell the AI?"
+  options: ["Your real day: farm work, school, chores", "Nothing", "Your password"]
+  answer: "Your real day: farm work, school, chores"
+  why: "A plan must fit your real life."
 :::
 
 :::tutor

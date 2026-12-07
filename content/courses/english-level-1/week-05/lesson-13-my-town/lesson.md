@@ -93,6 +93,18 @@ tasks:
   options: ["any", "a", "some"]
   answer: "any"
   why: "Negatives use any."
+- q: "Complete: \"There ___ a bank in my town.\""
+  options: ["is", "are", "be"]
+  answer: "is"
+  why: "There is (there's) for one; there are for more than one."
+- q: "Complete: \"There ___ a cinema.\" (no cinema)"
+  options: ["isn't", "aren't", "not"]
+  answer: "isn't"
+  why: "There isn't a cinema. There aren't any hotels."
+- q: "You ask about restaurants. You say:"
+  options: ["Are there any restaurants?", "Is there any restaurants?", "There are restaurants?"]
+  answer: "Are there any restaurants?"
+  why: "Are there any … for more than one."
 :::
 
 :::tutor

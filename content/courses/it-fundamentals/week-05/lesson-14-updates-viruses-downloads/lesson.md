@@ -107,6 +107,18 @@ success: "The computer is up to date, the flash disk is clean, and the fake warn
   options: ["The Google Play Store", "A link in a WhatsApp group", "A website offering it free, cracked"]
   answer: "The Google Play Store"
   why: Official stores check apps for viruses. Cracked apps often carry them.
+- q: "What is malware?"
+  options: ["A harmful program, like a virus", "A kind of keyboard", "A website address"]
+  answer: "A harmful program, like a virus"
+  why: "It can steal passwords or lock your files."
+- q: "What should you do before Windows restarts to install updates?"
+  options: ["Save your work", "Pull out the plug", "Delete your files"]
+  answer: "Save your work"
+  why: "Restarting closes your apps."
+- q: "An email from a stranger has an attachment. What is the risk?"
+  options: ["It may carry a virus", "None: attachments are always safe", "It will speed up your computer"]
+  answer: "It may carry a virus"
+  why: "Don't open attachments from people you don't know."
 :::
 
 :::tutor

@@ -70,6 +70,18 @@ tasks:
   options: ["A trick to steal your account", "Normal", "A prize"]
   answer: "A trick to steal your account"
   why: "Codes are only for you."
+- q: "How many digits is the WhatsApp two-step PIN?"
+  options: ["6", "2", "12"]
+  answer: "6"
+  why: "Choose 6 digits and add your email."
+- q: "Why add a recovery email or phone?"
+  options: ["To get back in if you're locked out", "To get more messages", "To make the phone faster"]
+  answer: "To get back in if you're locked out"
+  why: "Keep it up to date."
+- q: "Where do you turn on 2-Step Verification for Google?"
+  options: ["Google Account → Security", "The Play Store", "The calculator"]
+  answer: "Google Account → Security"
+  why: "Then follow the steps."
 :::
 
 :::tutor

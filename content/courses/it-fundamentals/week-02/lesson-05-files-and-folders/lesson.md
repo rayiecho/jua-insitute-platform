@@ -103,6 +103,18 @@ tasks:
   options: ["In the Recycle Bin", "In the Calculator", "It is gone forever"]
   answer: "In the Recycle Bin"
   why: Deleted files wait in the Recycle Bin until it is emptied.
+- q: "How do you rename a file?"
+  options: ["Right-click it → Rename, type the new name, press Enter", "Delete it and make a new one", "Double-click it three times"]
+  answer: "Right-click it → Rename, type the new name, press Enter"
+  why: "Rename keeps the file and changes its name."
+- q: "How do you move a file into a folder?"
+  options: ["Drag it and drop it onto the folder", "Press Shift", "Right-click the desktop"]
+  answer: "Drag it and drop it onto the folder"
+  why: "Hold the left button, move, let go."
+- q: "Which app shows your files and folders?"
+  options: ["File Explorer", "Calculator", "Notepad"]
+  answer: "File Explorer"
+  why: "Its icon is a yellow folder on the taskbar."
 :::
 
 :::tutor

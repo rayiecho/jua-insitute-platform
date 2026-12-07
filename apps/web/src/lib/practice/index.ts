@@ -42,7 +42,7 @@ export async function practicePool(admin: Db, userId: string, courseId: string, 
     const base = { week, lesson: n.title, slug: n.slug };
     const blocks = (Array.isArray(n.blocks) ? n.blocks : []) as Block[];
     blocks.forEach((b, bi) => {
-      if (b.type === 'quiz') b.questions.forEach((q, qi) => q.answer && items.push({ kind: 'q', key: `q:${n.id}:${bi}:${qi}`, ...base, q }));
+      if (b.type === 'quiz' || b.type === 'practice') b.questions.forEach((q, qi) => q.answer && items.push({ kind: 'q', key: `q:${n.id}:${bi}:${qi}`, ...base, q }));
       if (b.type === 'try') items.push({ kind: 't', key: `t:${n.id}:${bi}`, ...base, sim: b.sim, instructions: String(b.instructions ?? '') });
     });
     for (const g of (Array.isArray(n.glossary) ? n.glossary : []) as GlossaryEntry[]) if (g?.en && (g.sw || g.rw)) items.push({ kind: 'g', key: `g:${n.id}:${g.en.toLowerCase()}`, ...base, g });

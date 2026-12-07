@@ -12,7 +12,6 @@ import { ScholarshipBar } from '@/components/access/ScholarshipBar';
 const NAV = [
   { href: '/dashboard', label: 'Overview', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
   { href: '/dashboard/courses', label: 'Course library', icon: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20' },
-  { href: '/dashboard/practice', label: 'Practice', icon: 'M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8 9.5 8z' },
   { href: '/dashboard/progress', label: 'My progress', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
   { href: '/dashboard/assignments', label: 'Assignments & feedback', icon: 'M9 12l2 2 4-4M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z' },
   { href: '/dashboard/code', label: 'Code studio', icon: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16' },

@@ -1,0 +1,83 @@
+{
+  "itf-w01-l01": [
+    { "q": "Which part do you use to type letters and numbers?", "options": ["The keyboard", "The monitor", "The system unit"], "answer": "The keyboard", "why": "The mouse points; the keyboard types." },
+    { "q": "What does the power button symbol look like?", "options": ["A circle with a line at the top", "A square", "A star"], "answer": "A circle with a line at the top", "why": "Look for it on the system unit." },
+    { "q": "You pressed the power button. What do you do next?", "options": ["Wait: the computer needs a minute to start", "Press it again many times", "Pull out the plug"], "answer": "Wait: the computer needs a minute to start", "why": "Then the desktop appears." }
+  ],
+  "itf-w01-l02": [
+    { "q": "Which finger rests on the left mouse button?", "options": ["Your pointing finger", "Your thumb", "Your little finger"], "answer": "Your pointing finger", "why": "The middle finger rests on the right button." },
+    { "q": "You ran out of space on the table. What do you do?", "options": ["Lift the mouse and put it back in the middle", "Push the mouse off the table", "Stop using the mouse"], "answer": "Lift the mouse and put it back in the middle", "why": "The arrow doesn't move while the mouse is lifted." },
+    { "q": "What does one click with the left button do?", "options": ["Chooses something", "Turns off the computer", "Opens the Recycle Bin"], "answer": "Chooses something", "why": "A double-click opens; one click chooses." }
+  ],
+  "itf-w01-l03": [
+    { "q": "Why is the keyboard called \"QWERTY\"?", "options": ["The top row of letters starts Q W E R T Y", "It was made by a company called Qwerty", "It only types capital letters"], "answer": "The top row of letters starts Q W E R T Y", "why": "The letters are not in A, B, C order." },
+    { "q": "Which key starts a new line?", "options": ["Enter", "Shift", "Backspace"], "answer": "Enter", "why": "Enter moves to the next line." },
+    { "q": "What is the small blinking line on the screen?", "options": ["The cursor: where your next letter appears", "A broken screen", "The mouse pointer"], "answer": "The cursor: where your next letter appears", "why": "Watch it as you type." },
+    { "q": "Where do your left fingers rest on the home row?", "options": ["A S D F", "Q W E R", "Z X C V"], "answer": "A S D F", "why": "Right fingers rest on J K L ;" }
+  ],
+  "itf-w02-l04": [
+    { "q": "Which window button makes the window fill the whole screen?", "options": ["Maximise (□)", "Minimise (—)", "Close (X)"], "answer": "Maximise (□)", "why": "Minimise hides it; Close shuts the app." },
+    { "q": "What is the bar along the bottom of the screen called?", "options": ["The taskbar", "The address bar", "The space bar"], "answer": "The taskbar", "why": "It holds the Start button and open apps." },
+    { "q": "Which app does sums?", "options": ["Calculator", "Notepad", "File Explorer"], "answer": "Calculator", "why": "Notepad is for writing; File Explorer is for files." }
+  ],
+  "itf-w02-l05": [
+    { "q": "How do you rename a file?", "options": ["Right-click it → Rename, type the new name, press Enter", "Delete it and make a new one", "Double-click it three times"], "answer": "Right-click it → Rename, type the new name, press Enter", "why": "Rename keeps the file and changes its name." },
+    { "q": "How do you move a file into a folder?", "options": ["Drag it and drop it onto the folder", "Press Shift", "Right-click the desktop"], "answer": "Drag it and drop it onto the folder", "why": "Hold the left button, move, let go." },
+    { "q": "Which app shows your files and folders?", "options": ["File Explorer", "Calculator", "Notepad"], "answer": "File Explorer", "why": "Its icon is a yellow folder on the taskbar." }
+  ],
+  "itf-w02-l06": [
+    { "q": "When you save for the first time, what two things do you choose?", "options": ["The folder and the file name", "The colour and the font", "The printer and the paper"], "answer": "The folder and the file name", "why": "For example Documents and \"My first note\"." },
+    { "q": "How do you open a saved file again?", "options": ["File Explorer → its folder → double-click the file", "Press Ctrl + S", "Turn the computer off and on"], "answer": "File Explorer → its folder → double-click the file", "why": "Your file waits in the folder where you saved it." },
+    { "q": "How often should you press Ctrl + S?", "options": ["Often, while you work", "Only once a week", "Never"], "answer": "Often, while you work", "why": "Power cuts happen. Save early, save often." }
+  ],
+  "itf-w03-l07": [
+    { "q": "How does information travel across the internet?", "options": ["Through cables, phone towers and satellites", "Only by post", "Only through the monitor"], "answer": "Through cables, phone towers and satellites", "why": "Millions of devices are joined together." },
+    { "q": "Which of these is a website address?", "options": ["juainstitute.tech", "Ctrl + S", "My first note"], "answer": "juainstitute.tech", "why": "Every website has an address." },
+    { "q": "Where can you get government services online in Kenya?", "options": ["eCitizen", "Notepad", "The Recycle Bin"], "answer": "eCitizen", "why": "Many government services are on eCitizen." }
+  ],
+  "itf-w03-l08": [
+    { "q": "Government websites in Kenya end with…", "options": [".go.ke", ".xyz", ".money"], "answer": ".go.ke", "why": "Look at the address under each result." },
+    { "q": "The answer is important. What should you do?", "options": ["Check two different sites", "Trust the first result", "Ask for a password"], "answer": "Check two different sites", "why": "Two trusted sources that agree are safer." },
+    { "q": "How can you get answers that fit you better?", "options": ["Add your place or the year, e.g. maize price Kisumu 2026", "Type a very long sentence", "Use only capital letters"], "answer": "Add your place or the year, e.g. maize price Kisumu 2026", "why": "Short keywords plus place or year work best." }
+  ],
+  "itf-w03-l09": [
+    { "q": "A message says \"Act now! Only today!\". What is this?", "options": ["A danger sign: it rushes you", "A normal friendly message", "A message from Jua"], "answer": "A danger sign: it rushes you", "why": "Scammers rush you so you don't think." },
+    { "q": "Someone asks you to pay a \"registration fee\" for a job you never applied for. What is it?", "options": ["A scam", "A normal way to get a job", "A bank rule"], "answer": "A scam", "why": "Real employers don't ask you to pay first." },
+    { "q": "How long should a strong password be?", "options": ["At least 12 characters", "4 characters", "Your first name"], "answer": "At least 12 characters", "why": "Long is strong. A short sentence works well." }
+  ],
+  "itf-w04-l10": [
+    { "q": "In achieng.otieno@gmail.com, what is gmail.com?", "options": ["The email company", "The person's name", "The password"], "answer": "The email company", "why": "The part after @ is the company." },
+    { "q": "Why do you need an email address?", "options": ["To apply for jobs and scholarships and open accounts", "To charge your phone", "To type faster"], "answer": "To apply for jobs and scholarships and open accounts", "why": "Email arrives in seconds, anywhere, for free." },
+    { "q": "Where do you start making a Gmail account?", "options": ["gmail.com → Create account", "In Calculator", "In the Recycle Bin"], "answer": "gmail.com → Create account", "why": "Then type your name and date of birth." }
+  ],
+  "itf-w04-l11": [
+    { "q": "When you click Reply, what happens to the subject?", "options": ["It stays the same", "It is deleted", "It becomes your name"], "answer": "It stays the same", "why": "Your answer goes back to the person who wrote." },
+    { "q": "What should you check before clicking Send?", "options": ["The To address", "The colour of the screen", "The time"], "answer": "The To address", "why": "A wrong address sends your email to the wrong person." },
+    { "q": "What makes a good email?", "options": ["Clear, short and polite", "Very long, all in capitals", "No subject and no greeting"], "answer": "Clear, short and polite", "why": "Like a good letter." }
+  ],
+  "itf-w05-l13": [
+    { "q": "Why lock your phone screen?", "options": ["So nobody can open your M-Pesa, chats and photos", "To save battery", "To make it faster"], "answer": "So nobody can open your M-Pesa, chats and photos", "why": "An unlocked phone opens everything." },
+    { "q": "You can't find the screen lock setting. What can you do?", "options": ["Open Settings and search \"screen lock\"", "Give up", "Ask a stranger to do it"], "answer": "Open Settings and search \"screen lock\"", "why": "Every phone puts it in a slightly different place." },
+    { "q": "Why is 2580 a weak PIN?", "options": ["It goes straight down the keypad", "It has too many numbers", "It is too hard to remember"], "answer": "It goes straight down the keypad", "why": "Patterns on the keypad are easy to guess." }
+  ],
+  "itf-w05-l14": [
+    { "q": "What is malware?", "options": ["A harmful program, like a virus", "A kind of keyboard", "A website address"], "answer": "A harmful program, like a virus", "why": "It can steal passwords or lock your files." },
+    { "q": "What should you do before Windows restarts to install updates?", "options": ["Save your work", "Pull out the plug", "Delete your files"], "answer": "Save your work", "why": "Restarting closes your apps." },
+    { "q": "An email from a stranger has an attachment. What is the risk?", "options": ["It may carry a virus", "None: attachments are always safe", "It will speed up your computer"], "answer": "It may carry a virus", "why": "Don't open attachments from people you don't know." }
+  ],
+  "itf-w05-l15": [
+    { "q": "What does privacy mean?", "options": ["Choosing what other people can know about you", "Never using the internet", "Sharing everything"], "answer": "Choosing what other people can know about you", "why": "Once online, things can be copied forever." },
+    { "q": "Which is fine to share, with care?", "options": ["Your business products and opening hours", "Your M-Pesa PIN", "Your exact home location"], "answer": "Your business products and opening hours", "why": "PINs and home location stay private." },
+    { "q": "When is it safer to post photos from a trip?", "options": ["After you return home", "While the house is empty", "Before you leave"], "answer": "After you return home", "why": "Don't tell strangers your home is empty." }
+  ],
+  "itf-w06-l16": [
+    { "q": "There is no sound. What do you check first?", "options": ["Whether the speaker icon is muted", "Whether the keyboard is clean", "The Recycle Bin"], "answer": "Whether the speaker icon is muted", "why": "Unmute it and turn the volume up." },
+    { "q": "Headphones are plugged in and the speakers are silent. Why?", "options": ["The sound is going to the headphones", "The computer is broken", "The internet is off"], "answer": "The sound is going to the headphones", "why": "Unplug them to hear the speakers." },
+    { "q": "The screen is black but the computer is on. What might wake it?", "options": ["Press a key or move the mouse", "Buy a new monitor", "Pull out the cables"], "answer": "Press a key or move the mouse", "why": "The computer may be asleep." }
+  ],
+  "itf-w06-l17": [
+    { "q": "Where can you keep a backup?", "options": ["On a flash disk or in Google Drive", "Only on the same computer", "In the Recycle Bin"], "answer": "On a flash disk or in Google Drive", "why": "A backup must be in another place." },
+    { "q": "How do you copy a folder to a flash disk?", "options": ["Right-click → Copy, open the flash disk, right-click → Paste", "Drag it into the Recycle Bin", "Rename it \"flash\""], "answer": "Right-click → Copy, open the flash disk, right-click → Paste", "why": "Then eject the flash disk before pulling it out." },
+    { "q": "Why keep important files in two places?", "options": ["Computers break, phones get stolen and viruses lock files", "It makes files smaller", "Gmail requires it"], "answer": "Computers break, phones get stolen and viruses lock files", "why": "With a backup, your work is still safe." }
+  ]
+}

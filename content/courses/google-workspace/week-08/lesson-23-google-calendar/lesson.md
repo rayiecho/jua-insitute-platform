@@ -85,6 +85,18 @@ tasks:
   options: ["Repeat monthly", "Create 12 events by hand", "No date"]
   answer: "Repeat monthly"
   why: "Repeating events save time."
+- q: "What does an event need?"
+  options: ["A title, a date and a time", "A password", "A chart"]
+  answer: "A title, a date and a time"
+  why: "Add a place and reminder too."
+- q: "How do you add a repeating event, like a weekly class?"
+  options: ["Choose \"Does not repeat\" and change it to Weekly", "Make 52 events by hand", "Use Sheets"]
+  answer: "Choose \"Does not repeat\" and change it to Weekly"
+  why: "Repeating events save time."
+- q: "Where do Calendar reminders appear?"
+  options: ["As notifications on your phone or computer", "Only on paper", "In the Trash"]
+  answer: "As notifications on your phone or computer"
+  why: "So you don't forget."
 :::
 
 :::tutor

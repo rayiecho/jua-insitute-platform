@@ -108,6 +108,18 @@ tasks:
   options: ["textContent", "style.text", "changeText"]
   answer: "textContent"
   why: "element.textContent = \"...\""
+- q: "What is a function?"
+  options: ["A block of code inside { } that runs when called", "A kind of picture", "A CSS colour"]
+  answer: "A block of code inside { } that runs when called"
+  why: "addEventListener runs your function on a click."
+- q: "What does classList.toggle(\"dark\") do?"
+  options: ["Adds the class if it's missing, removes it if it's there", "Deletes the page", "Makes all text dark forever"]
+  answer: "Adds the class if it's missing, removes it if it's there"
+  why: "Toggle switches it on and off."
+- q: "You click and nothing happens. What do you check first?"
+  options: ["The console for errors", "The colour of the button", "The page title"]
+  answer: "The console for errors"
+  why: "A JavaScript error or a wrong id is the usual cause."
 :::
 
 :::tutor

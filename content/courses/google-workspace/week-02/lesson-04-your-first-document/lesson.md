@@ -79,6 +79,18 @@ tasks:
   options: ["Writing documents like a CV or letter", "Adding up shop sales", "Watching videos"]
   answer: "Writing documents like a CV or letter"
   why: "Docs is for writing. Sheets is for numbers."
+- q: "Where are Google Docs saved?"
+  options: ["Automatically, in your Drive", "Only when you print", "On the desktop"]
+  answer: "Automatically, in your Drive"
+  why: "Docs saves as you type."
+- q: "How do you start a new document?"
+  options: ["Drive → + New → Google Docs", "Gmail → Compose", "Sheets → Chart"]
+  answer: "Drive → + New → Google Docs"
+  why: "It opens a blank document."
+- q: "How do you undo a mistake?"
+  options: ["Ctrl + Z", "Ctrl + S", "Delete the document"]
+  answer: "Ctrl + Z"
+  why: "Undo brings back what you just changed."
 :::
 
 :::tutor

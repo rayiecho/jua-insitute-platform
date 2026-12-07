@@ -91,6 +91,18 @@ tasks:
   options: ["Share the file with them instead", "Send your password", "Write it on the hub wall"]
   answer: "Share the file with them instead"
   why: "Sharing gives access to one file. Your password must stay secret."
+- q: "Which role lets someone change your file?"
+  options: ["Editor", "Viewer", "Commenter"]
+  answer: "Editor"
+  why: "Viewers only read; commenters add comments."
+- q: "How do you find a file fast in Drive?"
+  options: ["Type a word from its name in the search bar", "Open every folder", "Restart the computer"]
+  answer: "Type a word from its name in the search bar"
+  why: "Clear names make search easy."
+- q: "\"Anyone with the link\" means…"
+  options: ["Anyone who has the link can open it", "Only you can open it", "Nobody can open it"]
+  answer: "Anyone who has the link can open it"
+  why: "Use it with care for private files."
 :::
 
 :::tutor

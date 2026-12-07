@@ -75,6 +75,18 @@ tasks:
   options: ["Click Layout and choose one", "Delete it", "Rename the presentation"]
   answer: "Click Layout and choose one"
   why: "Layouts arrange titles, text and pictures."
+- q: "What is Google Slides for?"
+  options: ["Making presentations", "Doing sums", "Sending email"]
+  answer: "Making presentations"
+  why: "Slides shows ideas on a screen."
+- q: "How many main ideas should one slide have?"
+  options: ["One", "Ten", "As many as fit"]
+  answer: "One"
+  why: "Few words, big text."
+- q: "Where do you start a new presentation?"
+  options: ["Drive → + New → Google Slides", "Sheets → Filter", "Gmail → Reply"]
+  answer: "Drive → + New → Google Slides"
+  why: "It opens a blank presentation."
 :::
 
 :::tutor

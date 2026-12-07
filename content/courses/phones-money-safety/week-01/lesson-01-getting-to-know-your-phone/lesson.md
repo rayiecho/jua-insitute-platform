@@ -88,6 +88,18 @@ tasks:
   options: ["Pinch with two fingers", "Long press the power button", "Turn the phone upside down"]
   answer: "Pinch with two fingers"
   why: "Spread two fingers apart to zoom in."
+- q: "How do you switch the phone off?"
+  options: ["Hold the power button", "Tap the screen once", "Press volume up"]
+  answer: "Hold the power button"
+  why: "A short press turns the screen on or off."
+- q: "What is a long press?"
+  options: ["Touch and hold, to see more options", "Tapping very fast", "Pressing the volume buttons"]
+  answer: "Touch and hold, to see more options"
+  why: "A small menu appears."
+- q: "You're lost inside an app. How do you get back to the home screen?"
+  options: ["Press Home, or swipe up from the bottom", "Switch the phone off", "Take out the SIM card"]
+  answer: "Press Home, or swipe up from the bottom"
+  why: "The home screen always comes back."
 :::
 
 :::tutor

@@ -90,6 +90,18 @@ tasks:
   options: ["A strange maker name and very few downloads", "Many downloads and good reviews", "The real company's name as maker"]
   answer: "A strange maker name and very few downloads"
   why: "Fake apps often have unknown makers and few downloads."
+- q: "Two apps have the same name. How do you find the real one?"
+  options: ["Check who made it, and its downloads and reviews", "Pick the newest one", "Pick the one with a prize"]
+  answer: "Check who made it, and its downloads and reviews"
+  why: "Fake apps copy names but have strange makers."
+- q: "A caller tells you to install an app right now. What do you do?"
+  options: ["Don't install it", "Install it quickly", "Give them your PIN"]
+  answer: "Don't install it"
+  why: "Never install an app because a caller tells you to."
+- q: "Does a calculator app need your contacts?"
+  options: ["No: that is a warning sign", "Yes, always", "Only on Sundays"]
+  answer: "No: that is a warning sign"
+  why: "Check permissions before installing."
 :::
 
 :::tutor

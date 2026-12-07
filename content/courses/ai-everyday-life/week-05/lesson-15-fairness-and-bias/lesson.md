@@ -81,6 +81,18 @@ tasks:
   options: ["No, people must decide fairly", "Yes, it's always fair", "Only for big companies"]
   answer: "No, people must decide fairly"
   why: "Decisions about people need human judgement."
+- q: "What is bias?"
+  options: ["Unfair ideas the AI can repeat", "A kind of data bundle", "A fast answer"]
+  answer: "Unfair ideas the AI can repeat"
+  why: "AI learned from text made by people."
+- q: "An answer assumes everyone has a car. What do you do?"
+  options: ["Ask for examples that fit your life", "Buy a car", "Believe it"]
+  answer: "Ask for examples that fit your life"
+  why: "Tell the AI about your world."
+- q: "Why might AI answer better in English than in Dholuo?"
+  options: ["It learned mostly from English text", "Dholuo is not a language", "English is always right"]
+  answer: "It learned mostly from English text"
+  why: "That's one kind of bias."
 :::
 
 :::tutor

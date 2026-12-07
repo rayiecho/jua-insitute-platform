@@ -84,6 +84,18 @@ tasks:
   options: ["You", "The AI", "Nobody"]
   answer: "You"
   why: "Check it's true and sounds like you."
+- q: "What should you give the AI for a CV?"
+  options: ["Your real facts: school, jobs, volunteering, skills", "Skills you wish you had", "Your friend's CV"]
+  answer: "Your real facts: school, jobs, volunteering, skills"
+  why: "Never lie on a CV: employers check."
+- q: "The letter uses fancy words you'd never say. What do you do?"
+  options: ["Change them to your own words", "Keep them: they sound smart", "Send it to everyone"]
+  answer: "Change them to your own words"
+  why: "It should sound like you."
+- q: "What useful question can you ask about your CV?"
+  options: ["What's missing from my CV for this job?", "Can you invent a degree?", "Can you change my name?"]
+  answer: "What's missing from my CV for this job?"
+  why: "It may remind you of things you forgot, like volunteering."
 :::
 
 :::tutor

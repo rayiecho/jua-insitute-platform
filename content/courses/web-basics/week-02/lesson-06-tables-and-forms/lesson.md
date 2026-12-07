@@ -107,6 +107,18 @@ tasks:
   options: ["tel", "text", "date"]
   answer: "tel"
   why: "Phones show a number keypad."
+- q: "What is <tr>?"
+  options: ["A table row", "A table title", "A text box"]
+  answer: "A table row"
+  why: "<tr> holds the cells of one row."
+- q: "The label says for=\"phone\". What must the input have?"
+  options: ["id=\"phone\"", "name=\"label\"", "class=\"phone\""]
+  answer: "id=\"phone\""
+  why: "for and id must match."
+- q: "What does a form need to really receive the data?"
+  options: ["A server or a service", "A bigger button", "A <table>"]
+  answer: "A server or a service"
+  why: "Without one, the form only looks like it works."
 :::
 
 :::tutor

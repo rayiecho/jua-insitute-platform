@@ -87,7 +87,7 @@ export function WeekGate({ a, week, reason, via }: { a: CourseAccess; week: numb
         <>
           <h1 className="mt-5 font-serif text-2xl font-semibold text-ink">Week {week} opens on {day(opensAt)}</h1>
           <p className="mt-2 text-ink/70">{T.gateNotYet(day(opensAt))}</p>
-          <Link href={`/dashboard/practice/${a.course.slug}`} className="mt-6 inline-flex rounded-full bg-gold px-6 py-3 font-semibold text-ink">
+          <Link href={`/dashboard/courses/${a.course.slug}`} className="mt-6 inline-flex rounded-full bg-gold px-6 py-3 font-semibold text-ink">
             {T.gatePractice}
           </Link>
         </>
@@ -100,7 +100,7 @@ export function WeekGate({ a, week, reason, via }: { a: CourseAccess; week: numb
           <div className="mt-6 text-left">
             <GetAccessOptions a={a} />
           </div>
-          <Link href={`/dashboard/practice/${a.course.slug}`} className="mt-5 inline-block text-sm font-semibold text-tan underline">
+          <Link href={`/dashboard/courses/${a.course.slug}`} className="mt-5 inline-block text-sm font-semibold text-tan underline">
             {T.gatePractice}
           </Link>
         </>

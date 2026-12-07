@@ -109,6 +109,34 @@ success: "Your practice inbox is ready. Welcome to email!"
   options: ["To get your account back if you forget your password", "To receive free airtime", "To make your inbox bigger"]
   answer: "To get your account back if you forget your password"
   why: The email company sends a code to your phone to help you recover your account.
+- q: "In achieng.otieno@gmail.com, what is gmail.com?"
+  options: ["The email company", "The person's name", "The password"]
+  answer: "The email company"
+  why: "The part after @ is the company."
+- q: "Why do you need an email address?"
+  options: ["To apply for jobs and scholarships and open accounts", "To charge your phone", "To type faster"]
+  answer: "To apply for jobs and scholarships and open accounts"
+  why: "Email arrives in seconds, anywhere, for free."
+- q: "Where do you start making a Gmail account?"
+  options: ["gmail.com → Create account", "In Calculator", "In the Recycle Bin"]
+  answer: "gmail.com → Create account"
+  why: "Then type your name and date of birth."
+- q: "What makes a strong email password?"
+  options: ["A long sentence only you know", "Your name", "123456"]
+  answer: "A long sentence only you know"
+  why: "Long is strong."
+- q: "Why add your phone number to your email account?"
+  options: ["To get back in if you forget your password", "To get more spam", "To pay less"]
+  answer: "To get back in if you forget your password"
+  why: "Recovery keeps your account safe."
+- q: "Which is NOT a good email address for jobs?"
+  options: ["bigboss_money", "achieng.otieno", "otieno.achieng2026"]
+  answer: "bigboss_money"
+  why: "Keep it serious and simple."
+- q: "Where do you check new emails in Gmail?"
+  options: ["The Inbox", "The Trash", "The Recycle Bin"]
+  answer: "The Inbox"
+  why: "New emails arrive in the Inbox."
 :::
 
 :::tutor

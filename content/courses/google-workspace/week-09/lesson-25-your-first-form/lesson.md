@@ -87,6 +87,18 @@ tasks:
   options: ["What is your M-Pesa PIN?", "Which day suits you best?", "Your first name"]
   answer: "What is your M-Pesa PIN?"
   why: "Never ask for PINs, passwords or ID numbers."
+- q: "What is Google Forms for?"
+  options: ["Collecting answers from many people", "Writing a CV", "Doing sums"]
+  answer: "Collecting answers from many people"
+  why: "Like registration or surveys."
+- q: "Which question type is best for a phone number?"
+  options: ["Short answer", "Paragraph", "Multiple choice"]
+  answer: "Short answer"
+  why: "Paragraph is for longer text."
+- q: "Which question type lets people choose more than one option?"
+  options: ["Checkboxes", "Multiple choice", "Short answer"]
+  answer: "Checkboxes"
+  why: "Multiple choice allows only one."
 :::
 
 :::tutor

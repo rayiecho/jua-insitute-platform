@@ -104,6 +104,18 @@ tasks:
   options: ["One at a time, testing after each fix", "All at once", "Ignore them"]
   answer: "One at a time, testing after each fix"
   why: "It's easier to see what worked."
+- q: "Which tool shows your page at phone sizes?"
+  options: ["The device toolbar in Inspect", "The address bar", "The printer"]
+  answer: "The device toolbar in Inspect"
+  why: "Click the phone icon in developer tools."
+- q: "You fixed something in Inspect → Elements. What next?"
+  options: ["Copy the fix into your files", "Nothing: it saves by itself", "Close the browser"]
+  answer: "Copy the fix into your files"
+  why: "Changes in Elements don't save."
+- q: "Styles don't work at all. What is a usual cause?"
+  options: ["style.css isn't linked, or a } or ; is missing", "The images are too small", "The page has a title"]
+  answer: "style.css isn't linked, or a } or ; is missing"
+  why: "Check the <link> and the CSS punctuation."
 :::
 
 :::tutor

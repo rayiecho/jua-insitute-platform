@@ -80,6 +80,18 @@ tasks:
   options: ["Open the event and look at Guests", "In the Recycle Bin", "In Google Slides"]
   answer: "Open the event and look at Guests"
   why: "Guests shows yes, no and awaiting answers."
+- q: "How do you invite people to an event?"
+  options: ["Add their email under Add guests", "Shout their names", "Print the event"]
+  answer: "Add their email under Add guests"
+  why: "They get an invitation by email."
+- q: "What can a guest answer to an invitation?"
+  options: ["Yes, No or Maybe", "Only Yes", "Nothing"]
+  answer: "Yes, No or Maybe"
+  why: "You see who is coming."
+- q: "What should an event description include?"
+  options: ["What to bring and where to meet", "Your bank PIN", "Nothing"]
+  answer: "What to bring and where to meet"
+  why: "Clear details help guests."
 :::
 
 :::tutor

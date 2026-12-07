@@ -101,6 +101,18 @@ tasks:
   options: ["<li>", "<item>", "<list>"]
   answer: "<li>"
   why: "li = list item."
+- q: "Which tag makes text important (bold)?"
+  options: ["<strong>", "<em>", "<br>"]
+  answer: "<strong>"
+  why: "<em> is for emphasis (italic); <br> is a line break."
+- q: "Which tag has no closing tag?"
+  options: ["<br>", "<p>", "<li>"]
+  answer: "<br>"
+  why: "<br> just breaks the line."
+- q: "How should you choose a heading level?"
+  options: ["By how important it is", "By how big it looks", "By its colour"]
+  answer: "By how important it is"
+  why: "CSS can change the size later; the level shows importance."
 :::
 
 :::tutor

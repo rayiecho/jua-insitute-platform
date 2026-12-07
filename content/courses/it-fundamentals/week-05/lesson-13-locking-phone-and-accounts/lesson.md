@@ -103,6 +103,18 @@ success: "Achieng's phone is locked, her Google account has a second lock, and t
   options: ["Read the code to them", "Hang up and never share the code", "Send the code by SMS instead"]
   answer: "Hang up and never share the code"
   why: Safaricom, Google and banks never ask for your code. Anyone who asks is a thief.
+- q: "Why lock your phone screen?"
+  options: ["So nobody can open your M-Pesa, chats and photos", "To save battery", "To make it faster"]
+  answer: "So nobody can open your M-Pesa, chats and photos"
+  why: "An unlocked phone opens everything."
+- q: "You can't find the screen lock setting. What can you do?"
+  options: ["Open Settings and search \"screen lock\"", "Give up", "Ask a stranger to do it"]
+  answer: "Open Settings and search \"screen lock\""
+  why: "Every phone puts it in a slightly different place."
+- q: "Why is 2580 a weak PIN?"
+  options: ["It goes straight down the keypad", "It has too many numbers", "It is too hard to remember"]
+  answer: "It goes straight down the keypad"
+  why: "Patterns on the keypad are easy to guess."
 :::
 
 :::tutor

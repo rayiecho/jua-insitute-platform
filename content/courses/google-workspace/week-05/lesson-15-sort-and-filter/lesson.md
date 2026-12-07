@@ -89,6 +89,18 @@ tasks:
   options: ["So the headings stay at the top", "To make the text bold", "To share the file"]
   answer: "So the headings stay at the top"
   why: "Without it, the headings get sorted into the list."
+- q: "Which sort puts names in A to Z order?"
+  options: ["Sort A → Z", "Sort Z → A", "Filter"]
+  answer: "Sort A → Z"
+  why: "Z → A is the reverse."
+- q: "You only want to see rows for maize. What do you use?"
+  options: ["A filter", "Delete the other rows", "A chart"]
+  answer: "A filter"
+  why: "Filters hide rows; they don't delete them."
+- q: "How do you turn a filter off?"
+  options: ["Click the filter button again (Remove filter)", "Delete the sheet", "Close the browser"]
+  answer: "Click the filter button again (Remove filter)"
+  why: "All rows come back."
 :::
 
 :::tutor

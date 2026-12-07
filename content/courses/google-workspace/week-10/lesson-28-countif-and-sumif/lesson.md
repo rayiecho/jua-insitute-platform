@@ -84,6 +84,18 @@ tasks:
   options: ["2,200", "1,200", "2"]
   answer: "2,200"
   why: "1,000 + 1,200 = 2,200."
+- q: "What does COUNTIF count?"
+  options: ["Cells that match a rule", "All cells", "Only empty cells"]
+  answer: "Cells that match a rule"
+  why: "e.g. how many times \"Achieng\" appears."
+- q: "In =SUMIF(B2:B9, \"Mary\", C2:C9), which range is added up?"
+  options: ["C2:C9", "B2:B9", "Mary"]
+  answer: "C2:C9"
+  why: "B is checked for Mary; C is added."
+- q: "Which formula counts how many people paid exactly 500 in C2:C9?"
+  options: ["=COUNTIF(C2:C9, 500)", "=SUM(C2:C9)", "=MAX(C2:C9)"]
+  answer: "=COUNTIF(C2:C9, 500)"
+  why: "COUNTIF with the value 500."
 :::
 
 :::tutor

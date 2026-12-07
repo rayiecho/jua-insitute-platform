@@ -93,6 +93,18 @@ tasks:
   options: ["You can trust it more", "It's definitely false", "Nothing"]
   answer: "You can trust it more"
   why: "Agreement between good sources builds confidence."
+- q: "What is it called when AI invents facts?"
+  options: ["A hallucination", "A prompt", "A follow-up"]
+  answer: "A hallucination"
+  why: "Confident words don't make a fact true."
+- q: "Why be careful asking AI about recent news?"
+  options: ["AI may not know what happened recently", "News is always secret", "AI can't read"]
+  answer: "AI may not know what happened recently"
+  why: "Check trusted news sites."
+- q: "Who could you ask to check a fact?"
+  options: ["A teacher, health worker or chief", "A stranger online", "Nobody"]
+  answer: "A teacher, health worker or chief"
+  why: "People who know are a good source."
 :::
 
 :::tutor

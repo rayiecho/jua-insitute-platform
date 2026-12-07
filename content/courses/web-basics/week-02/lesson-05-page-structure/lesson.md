@@ -108,6 +108,18 @@ tasks:
   options: ["When no meaningful tag fits", "Always", "Never"]
   answer: "When no meaningful tag fits"
   why: "Prefer meaningful tags."
+- q: "Which tag holds the copyright and contact details at the bottom?"
+  options: ["<footer>", "<header>", "<nav>"]
+  answer: "<footer>"
+  why: "The footer is the bottom of the page."
+- q: "How many <main> elements should a page have?"
+  options: ["One", "Two", "As many as you like"]
+  answer: "One"
+  why: "<main> holds the main content, once per page."
+- q: "What should every <section> have?"
+  options: ["Its own heading", "A picture", "A footer"]
+  answer: "Its own heading"
+  why: "A section is a part of the content with a heading."
 :::
 
 :::tutor

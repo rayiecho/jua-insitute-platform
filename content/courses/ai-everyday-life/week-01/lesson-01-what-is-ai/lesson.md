@@ -89,6 +89,18 @@ tasks:
   options: ["Explaining things in simple words", "Examining patients", "Knowing your feelings"]
   answer: "Explaining things in simple words"
   why: "It's a great explainer and writer."
+- q: "What does AI stand for?"
+  options: ["Artificial intelligence", "Automatic internet", "African information"]
+  answer: "Artificial intelligence"
+  why: "Computer programs that can do things we thought only people could do."
+- q: "How do AI assistants write their answers?"
+  options: ["By guessing what words should come next", "By asking a person in an office", "By copying one book"]
+  answer: "By guessing what words should come next"
+  why: "They learned from huge amounts of text."
+- q: "Can AI replace your doctor?"
+  options: ["No: it can help you understand, but it can't replace them", "Yes, always", "Only on weekends"]
+  answer: "No: it can help you understand, but it can't replace them"
+  why: "AI is not a doctor, lawyer or teacher."
 :::
 
 :::tutor

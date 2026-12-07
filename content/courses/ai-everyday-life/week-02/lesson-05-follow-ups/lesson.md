@@ -81,6 +81,18 @@ tasks:
   options: ["Tell it the right price and ask it to fix it", "Use the wrong price", "Delete the app"]
   answer: "Tell it the right price and ask it to fix it"
   why: "You can correct the AI."
+- q: "The answer is too hard to understand. What do you type?"
+  options: ["Explain it more simply, like I'm 12", "Make it longer", "Delete"]
+  answer: "Explain it more simply, like I'm 12"
+  why: "Ask for simpler words."
+- q: "Which follow-up is clearest?"
+  options: ["Shorter, with one example", "Better", "Again"]
+  answer: "Shorter, with one example"
+  why: "Say exactly what to change."
+- q: "How do you get steps you can follow?"
+  options: ["Make it a list of steps", "Make it a poem", "Use capital letters"]
+  answer: "Make it a list of steps"
+  why: "Lists and tables organise answers."
 :::
 
 :::tutor

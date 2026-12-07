@@ -102,6 +102,18 @@ pages:
   options: ["In the address bar", "In the Recycle Bin", "On the taskbar"]
   answer: "In the address bar"
   why: The address bar is the long box at the top of the browser.
+- q: "How does information travel across the internet?"
+  options: ["Through cables, phone towers and satellites", "Only by post", "Only through the monitor"]
+  answer: "Through cables, phone towers and satellites"
+  why: "Millions of devices are joined together."
+- q: "Which of these is a website address?"
+  options: ["juainstitute.tech", "Ctrl + S", "My first note"]
+  answer: "juainstitute.tech"
+  why: "Every website has an address."
+- q: "Where can you get government services online in Kenya?"
+  options: ["eCitizen", "Notepad", "The Recycle Bin"]
+  answer: "eCitizen"
+  why: "Many government services are on eCitizen."
 :::
 
 :::tutor

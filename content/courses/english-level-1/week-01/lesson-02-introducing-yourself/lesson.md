@@ -106,6 +106,18 @@ tasks:
   options: ["Nice to meet you too!", "Goodbye!", "I'm fine."]
   answer: "Nice to meet you too!"
   why: "Add too at the end."
+- q: "What is the short form of \"I am\"?"
+  options: ["I'm", "Im", "I'am"]
+  answer: "I'm"
+  why: "In speaking we use short forms: I'm, you're, she's."
+- q: "Which is correct for age?"
+  options: ["I'm 21 years old.", "I have 21 years.", "I am 21 years have."]
+  answer: "I'm 21 years old."
+  why: "Use be for age, not have."
+- q: "Complete: \"I ___ in Kigali.\""
+  options: ["live", "from", "am live"]
+  answer: "live"
+  why: "I'm from Rwanda. I live in Kigali."
 :::
 
 :::tutor

@@ -86,6 +86,18 @@ tasks:
   options: ["On free public Wi-Fi", "At home on your own data", "On your own phone"]
   answer: "On free public Wi-Fi"
   why: "Public Wi-Fi can be watched by others."
+- q: "Who should see your WhatsApp \"Last seen\"?"
+  options: ["My contacts", "Everyone", "Strangers only"]
+  answer: "My contacts"
+  why: "Settings → Privacy."
+- q: "Before posting a photo of other people, what do you do?"
+  options: ["Ask them first", "Post it quickly", "Add their phone number"]
+  answer: "Ask them first"
+  why: "Respect other people's privacy."
+- q: "What should you be careful about with children's photos?"
+  options: ["Their names and school", "The colour of their clothes", "Nothing"]
+  answer: "Their names and school"
+  why: "Strangers could use them to find children."
 :::
 
 :::tutor

@@ -83,6 +83,18 @@ tasks:
   options: ["Change your PIN", "Nothing", "Tell them the rest"]
   answer: "Change your PIN"
   why: "A new PIN makes the old one useless."
+- q: "Which password is strongest?"
+  options: ["MyGoatEats3Mangoes!", "1234", "password"]
+  answer: "MyGoatEats3Mangoes!"
+  why: "Long is strong, and a sentence is easy to remember."
+- q: "Should your phone lock PIN and mobile money PIN be the same?"
+  options: ["No, use different PINs", "Yes, always", "It doesn't matter"]
+  answer: "No, use different PINs"
+  why: "One leak shouldn't open everything."
+- q: "Where do you set a screen lock?"
+  options: ["Settings → Security → Screen lock", "The camera", "WhatsApp status"]
+  answer: "Settings → Security → Screen lock"
+  why: "Choose a PIN, pattern or fingerprint."
 :::
 
 :::tutor

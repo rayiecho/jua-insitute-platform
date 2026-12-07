@@ -75,6 +75,18 @@ tasks:
   options: ["The Downloads folder on the computer", "The Recycle Bin", "The calendar"]
   answer: "The Downloads folder on the computer"
   why: "Downloads keeps files you save from the internet."
+- q: "What does PDF keep the same on every phone and computer?"
+  options: ["How the document looks", "Your password", "The file's colour"]
+  answer: "How the document looks"
+  why: "That's why CVs are sent as PDFs."
+- q: "How do you send your CV PDF to an employer?"
+  options: ["Attach it to an email", "Read it on the phone", "Post it on status"]
+  answer: "Attach it to an email"
+  why: "Use the paperclip in Gmail."
+- q: "Which is a good CV file name?"
+  options: ["Achieng Otieno CV.pdf", "Document1.pdf", "aaa.pdf"]
+  answer: "Achieng Otieno CV.pdf"
+  why: "The employer knows whose CV it is."
 :::
 
 :::tutor

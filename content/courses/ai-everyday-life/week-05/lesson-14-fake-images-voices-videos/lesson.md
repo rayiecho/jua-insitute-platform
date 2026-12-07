@@ -90,6 +90,18 @@ tasks:
   options: ["Pause, then check trusted news", "Share it to all your groups", "Believe it"]
   answer: "Pause, then check trusted news"
   why: "Don't share until you've checked."
+- q: "Which is a warning sign of a fake video?"
+  options: ["Lips that don't match the words", "Clear sound", "A known news reporter"]
+  answer: "Lips that don't match the words"
+  why: "Also strange hands and blurry backgrounds."
+- q: "A video makes you very angry right now. What should you do?"
+  options: ["Pause before sharing", "Share it fast", "Comment angrily"]
+  answer: "Pause before sharing"
+  why: "Strong feelings are a warning sign."
+- q: "You find out a video is fake. Should you share it as a joke?"
+  options: ["No, don't share it", "Yes, it's funny", "Only to family groups"]
+  answer: "No, don't share it"
+  why: "Sharing spreads it further."
 :::
 
 :::tutor

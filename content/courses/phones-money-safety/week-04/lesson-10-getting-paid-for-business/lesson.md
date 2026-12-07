@@ -88,6 +88,18 @@ tasks:
   options: ["Payments are recorded and you avoid change problems", "It makes goods free", "It hides your sales"]
   answer: "Payments are recorded and you avoid change problems"
   why: "It also keeps business and personal money apart."
+- q: "What do shops in Kenya usually use to get paid?"
+  options: ["A Till number", "A personal phone number only", "A bank PIN"]
+  answer: "A Till number"
+  why: "Bills use a Paybill."
+- q: "What do businesses in Rwanda use?"
+  options: ["MoMo Pay with a merchant code", "Paybill", "Bitcoin"]
+  answer: "MoMo Pay with a merchant code"
+  why: "Customers pay the business directly."
+- q: "When should you hand over the goods?"
+  options: ["When the official message arrives on YOUR phone", "When the customer shows a screenshot", "Before they pay"]
+  answer: "When the official message arrives on YOUR phone"
+  why: "Screenshots can be fake."
 :::
 
 :::tutor

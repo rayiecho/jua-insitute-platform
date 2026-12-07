@@ -81,6 +81,34 @@ tasks:
   options: ["It updates when the price changes", "It looks longer", "It uses less internet"]
   answer: "It updates when the price changes"
   why: "Cell names keep your answers correct."
+- q: "Which formula multiplies B2 by C2?"
+  options: ["=B2*C2", "=B2xC2", "B2*C2="]
+  answer: "=B2*C2"
+  why: "* means times; every formula starts with =."
+- q: "What happens when you change a number used by a formula?"
+  options: ["The answer updates by itself", "The formula breaks", "Nothing"]
+  answer: "The answer updates by itself"
+  why: "That's why formulas use cell names."
+- q: "Which sign means divide?"
+  options: ["/", "x", ":"]
+  answer: "/"
+  why: "+ − * / are the four signs."
+- q: "What does =SUM(B2:B5) do?"
+  options: ["Adds the numbers in B2 to B5", "Counts the cells", "Finds the biggest number"]
+  answer: "Adds the numbers in B2 to B5"
+  why: "B2:B5 means B2, B3, B4 and B5."
+- q: "Which formula finds a total price for 12 eggs at 15 each, in B2 and C2?"
+  options: ["=B2*C2", "=B2+C2", "=B2-C2"]
+  answer: "=B2*C2"
+  why: "Quantity × price."
+- q: "A formula shows an error. What do you check first?"
+  options: ["That it starts with = and the cell names are right", "The screen brightness", "Your internet password"]
+  answer: "That it starts with = and the cell names are right"
+  why: "Most errors are small typing mistakes."
+- q: "Which sign means minus in a formula?"
+  options: ["-", "x", "%"]
+  answer: "-"
+  why: "+ add, - subtract, * multiply, / divide."
 :::
 
 :::tutor

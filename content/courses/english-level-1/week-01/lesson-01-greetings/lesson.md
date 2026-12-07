@@ -106,6 +106,18 @@ tasks:
   options: ["When we leave at night or go to sleep", "When we meet in the morning", "When we meet at lunch"]
   answer: "When we leave at night or go to sleep"
   why: "It's a goodbye, not a hello."
+- q: "It's 3 p.m. What do you say?"
+  options: ["Good afternoon", "Good morning", "Good night"]
+  answer: "Good afternoon"
+  why: "After twelve: good afternoon."
+- q: "Which is a goodbye?"
+  options: ["See you later", "How are you?", "Good morning"]
+  answer: "See you later"
+  why: "Also: Goodbye, Bye, See you tomorrow."
+- q: "Which greeting is very friendly?"
+  options: ["Hi!", "Good evening, sir", "Goodbye"]
+  answer: "Hi!"
+  why: "Hi is very friendly; you can say it any time."
 :::
 
 :::tutor

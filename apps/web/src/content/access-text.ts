@@ -27,8 +27,8 @@ export const T = {
   gateTitle: (week: number) => `Week ${week} is ready for you`,
   gateBody: 'Your free weeks are done. Well done for getting here! Choose how to keep going. Your progress is saved and nothing is lost.',
   gateReview: 'Your scholarship application is being reviewed. Week 3 stays open for a few extra days while we decide.',
-  gateNotYet: (date: string) => `This week opens on ${date}. Until then, practise what you have learned.`,
-  gatePractice: 'Practise while you wait',
+  gateNotYet: (date: string) => `This week opens on ${date}. Until then, go back over your lessons and their quizzes.`,
+  gatePractice: 'Go back over my lessons',
   gatePartDue: (part: number, amount: string) => `Part ${part} of your payment (${amount}) is due to open this week.`,
 
   // ---- application status

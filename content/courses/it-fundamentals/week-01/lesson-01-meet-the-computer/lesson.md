@@ -93,6 +93,18 @@ labels: [Monitor, System unit, Keyboard, Mouse]
   options: ["Pull out the plug", "Start, then Power, then Shut down", "Turn off the monitor only"]
   answer: "Start, then Power, then Shut down"
   why: Shutting down properly closes everything safely and protects your work.
+- q: "Which part do you use to type letters and numbers?"
+  options: ["The keyboard", "The monitor", "The system unit"]
+  answer: "The keyboard"
+  why: "The mouse points; the keyboard types."
+- q: "What does the power button symbol look like?"
+  options: ["A circle with a line at the top", "A square", "A star"]
+  answer: "A circle with a line at the top"
+  why: "Look for it on the system unit."
+- q: "You pressed the power button. What do you do next?"
+  options: ["Wait: the computer needs a minute to start", "Press it again many times", "Pull out the plug"]
+  answer: "Wait: the computer needs a minute to start"
+  why: "Then the desktop appears."
 :::
 
 :::tutor

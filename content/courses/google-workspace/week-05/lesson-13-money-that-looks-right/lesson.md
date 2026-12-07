@@ -85,6 +85,18 @@ tasks:
   options: ["Double-click the line between A and B", "Delete the name", "Make the font red"]
   answer: "Double-click the line between A and B"
   why: "Double-clicking fits the column to the longest entry."
+- q: "Why use number formats like currency?"
+  options: ["So money is easy to read", "To make the file smaller", "To hide numbers"]
+  answer: "So money is easy to read"
+  why: "KSh 1,200 is clearer than 1200."
+- q: "Why freeze the top row?"
+  options: ["The headings stay visible when you scroll", "To lock the file", "To delete it"]
+  answer: "The headings stay visible when you scroll"
+  why: "View → Freeze → 1 row."
+- q: "How do you make a column wider?"
+  options: ["Drag its edge, or double-click the edge", "Delete it", "Type more"]
+  answer: "Drag its edge, or double-click the edge"
+  why: "Double-click fits the longest entry."
 :::
 
 :::tutor

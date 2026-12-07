@@ -86,6 +86,18 @@ record: time_and_accuracy
   options: ["Hold the left button, move the mouse, then let go", "Click the right button twice", "Shake the mouse"]
   answer: "Hold the left button, move the mouse, then let go"
   why: Dragging moves an item from one place to another.
+- q: "Which finger rests on the left mouse button?"
+  options: ["Your pointing finger", "Your thumb", "Your little finger"]
+  answer: "Your pointing finger"
+  why: "The middle finger rests on the right button."
+- q: "You ran out of space on the table. What do you do?"
+  options: ["Lift the mouse and put it back in the middle", "Push the mouse off the table", "Stop using the mouse"]
+  answer: "Lift the mouse and put it back in the middle"
+  why: "The arrow doesn't move while the mouse is lifted."
+- q: "What does one click with the left button do?"
+  options: ["Chooses something", "Turns off the computer", "Opens the Recycle Bin"]
+  answer: "Chooses something"
+  why: "A double-click opens; one click chooses."
 :::
 
 :::tutor

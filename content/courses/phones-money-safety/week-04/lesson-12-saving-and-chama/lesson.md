@@ -90,6 +90,18 @@ tasks:
   options: ["To buy stock that will earn money", "To repay another loan", "For a party"]
   answer: "To buy stock that will earn money"
   why: "A loan should help you earn, not trap you."
+- q: "You borrow 1,000 and repay 1,100. What did the loan cost?"
+  options: ["100", "1,100", "10"]
+  answer: "100"
+  why: "1,100 − 1,000 = 100."
+- q: "Should you borrow to repay another loan?"
+  options: ["No", "Yes", "Only on Fridays"]
+  answer: "No"
+  why: "Borrow for things that earn money."
+- q: "How often should the treasurer share the payments list?"
+  options: ["Every month", "Never", "Once a year"]
+  answer: "Every month"
+  why: "Everyone can check."
 :::
 
 :::tutor

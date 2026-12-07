@@ -81,6 +81,18 @@ tasks:
   options: ["No, scammers are professionals, so report it", "Yes, so hide it", "Yes, never tell anyone"]
   answer: "No, scammers are professionals, so report it"
   why: "Reporting protects you and others."
+- q: "What is Safaricom customer care's number?"
+  options: ["100", "999", "456"]
+  answer: "100"
+  why: "In Rwanda, MTN is also 100."
+- q: "You sent money to the wrong number in Kenya. What can you do?"
+  options: ["Ask for a reversal quickly, e.g. forward the M-Pesa message to 456", "Wait a month", "Send more money"]
+  answer: "Ask for a reversal quickly, e.g. forward the M-Pesa message to 456"
+  why: "The sooner, the better."
+- q: "After a scam, what should you change?"
+  options: ["Your PIN and passwords", "Your phone colour", "Nothing"]
+  answer: "Your PIN and passwords"
+  why: "In case the scammer learned them."
 :::
 
 :::tutor

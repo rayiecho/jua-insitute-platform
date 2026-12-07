@@ -94,6 +94,22 @@ record: words_per_minute_and_accuracy
   options: ["Backspace", "Space bar", "Enter"]
   answer: "Backspace"
   why: Backspace deletes the letter just before the cursor.
+- q: "Why is the keyboard called \"QWERTY\"?"
+  options: ["The top row of letters starts Q W E R T Y", "It was made by a company called Qwerty", "It only types capital letters"]
+  answer: "The top row of letters starts Q W E R T Y"
+  why: "The letters are not in A, B, C order."
+- q: "Which key starts a new line?"
+  options: ["Enter", "Shift", "Backspace"]
+  answer: "Enter"
+  why: "Enter moves to the next line."
+- q: "What is the small blinking line on the screen?"
+  options: ["The cursor: where your next letter appears", "A broken screen", "The mouse pointer"]
+  answer: "The cursor: where your next letter appears"
+  why: "Watch it as you type."
+- q: "Where do your left fingers rest on the home row?"
+  options: ["A S D F", "Q W E R", "Z X C V"]
+  answer: "A S D F"
+  why: "Right fingers rest on J K L ;"
 :::
 
 :::tutor

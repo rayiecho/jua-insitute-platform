@@ -86,6 +86,18 @@ messages:
   options: ["It may shame you by contacting your friends and family", "It makes the loan cheaper", "It improves your network"]
   answer: "It may shame you by contacting your friends and family"
   why: "Some harmful apps harass borrowers' contacts."
+- q: "You won a phone, just pay for delivery. But you never entered. What is it?"
+  options: ["A scam", "Good luck", "A normal offer"]
+  answer: "A scam"
+  why: "If you didn't enter, you didn't win."
+- q: "Too good to be true? What should you do before paying?"
+  options: ["Ask someone you trust", "Pay quickly before it ends", "Borrow money to pay"]
+  answer: "Ask someone you trust"
+  why: "A second opinion stops many scams."
+- q: "What does a real job offer usually do?"
+  options: ["Invite you to an interview, with no fee", "Ask for money first", "Ask for your PIN"]
+  answer: "Invite you to an interview, with no fee"
+  why: "Real employers don't charge you."
 :::
 
 :::tutor

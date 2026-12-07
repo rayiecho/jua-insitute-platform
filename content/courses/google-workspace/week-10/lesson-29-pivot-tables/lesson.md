@@ -88,6 +88,18 @@ tasks:
   options: ["13,500", "5,400", "12,500"]
   answer: "13,500"
   why: "3,600 + 4,500 + 5,400 = 13,500."
+- q: "Why use a pivot table?"
+  options: ["To summarise lots of rows, like totals per item", "To draw pictures", "To send email"]
+  answer: "To summarise lots of rows, like totals per item"
+  why: "It groups and adds for you."
+- q: "In a pivot table, what do you put in Rows?"
+  options: ["What you want to group by, like Item", "Your password", "Nothing"]
+  answer: "What you want to group by, like Item"
+  why: "Then add Values like SUM of Amount."
+- q: "Does a pivot table change your original data?"
+  options: ["No", "Yes, it deletes it", "Yes, it sorts it forever"]
+  answer: "No"
+  why: "It only makes a summary."
 :::
 
 :::tutor

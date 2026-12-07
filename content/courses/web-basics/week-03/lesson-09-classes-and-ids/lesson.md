@@ -103,6 +103,18 @@ tasks:
   options: [".price", ".orange-big-text", ".x1"]
   answer: ".price"
   why: "Name by what it is."
+- q: "How do you select id=\"contact\" in CSS?"
+  options: ["#contact", ".contact", "contact"]
+  answer: "#contact"
+  why: "# is for ids, . is for classes."
+- q: "What does .button:hover style?"
+  options: ["The button when the mouse is over it", "Every button on every site", "The button after it is clicked twice"]
+  answer: "The button when the mouse is over it"
+  why: ":hover applies while the pointer is on it."
+- q: "About how tall should a button be on a phone?"
+  options: ["About 44px or more", "About 10px", "Exactly 1px"]
+  answer: "About 44px or more"
+  why: "Big buttons are easy to tap with a finger."
 :::
 
 :::tutor

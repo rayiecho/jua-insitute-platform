@@ -86,6 +86,18 @@ messages:
   options: ["After you get the official confirmation SMS", "As soon as you hand over the cash", "Before counting"]
   answer: "After you get the official confirmation SMS"
   why: "The SMS proves the money arrived."
+- q: "What is a deposit at an agent?"
+  options: ["Turning cash into mobile money", "Turning mobile money into cash", "Buying airtime"]
+  answer: "Turning cash into mobile money"
+  why: "A withdrawal is the other way."
+- q: "What do you do before leaving the agent with cash?"
+  options: ["Count it", "Give back half", "Take a photo of the agent"]
+  answer: "Count it"
+  why: "Count before you leave."
+- q: "Not sure a message is real? What do you check?"
+  options: ["Your real balance in the menu", "The weather", "Your photos"]
+  answer: "Your real balance in the menu"
+  why: "If the money isn't there, the message was fake."
 :::
 
 :::tutor

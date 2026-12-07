@@ -110,6 +110,18 @@ tasks:
   options: ["or", "and", "not"]
   answer: "or"
   why: "&& means and."
+- q: "What does if (pages >= 100) check?"
+  options: ["Whether pages is 100 or more", "Whether pages is exactly 10", "Whether pages is empty"]
+  answer: "Whether pages is 100 or more"
+  why: ">= means greater than or equal to."
+- q: "What does && mean in JavaScript?"
+  options: ["And", "Or", "Not"]
+  answer: "And"
+  why: "|| means or; && means and."
+- q: "Which inputs should you test your calculator with?"
+  options: ["Normal numbers, 0, a big number and an empty box", "Only the number 10", "Only numbers that work"]
+  answer: "Normal numbers, 0, a big number and an empty box"
+  why: "Good code handles bad input too."
 :::
 
 :::tutor

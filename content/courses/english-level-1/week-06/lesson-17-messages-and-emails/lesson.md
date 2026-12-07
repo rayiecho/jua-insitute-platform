@@ -99,6 +99,18 @@ tasks:
   options: ["It looks like shouting", "It's too slow", "It uses more data"]
   answer: "It looks like shouting"
   why: "Use normal letters."
+- q: "How many parts does a short email have?"
+  options: ["Five: subject, greeting, message, closing, name", "One", "Ten"]
+  answer: "Five: subject, greeting, message, closing, name"
+  why: "Keep each part short."
+- q: "Which closing is good for a formal email?"
+  options: ["Kind regards,", "Bye bye!!!", "u know"]
+  answer: "Kind regards,"
+  why: "Then your name."
+- q: "What should come first in the message?"
+  options: ["Why you are writing", "Your life story", "Your phone's model"]
+  answer: "Why you are writing"
+  why: "Then 2 to 4 short sentences."
 :::
 
 :::tutor

@@ -89,6 +89,18 @@ tasks:
   options: ["\"Explain fractions to a 10-year-old using sharing chapati, in 5 short steps\"", "\"Fractions\"", "\"Maths\""]
   answer: "\"Explain fractions to a 10-year-old using sharing chapati, in 5 short steps\""
   why: "It has a task, context and format."
+- q: "In TCF, what does F stand for?"
+  options: ["Format: how it should look", "Friend", "Fast"]
+  answer: "Format: how it should look"
+  why: "Task, Context, Format."
+- q: "What is a \"role\" in a prompt?"
+  options: ["Telling the AI who to be, e.g. \"You are a patient maths teacher\"", "A kind of bread", "The length of the answer"]
+  answer: "Telling the AI who to be, e.g. \"You are a patient maths teacher\""
+  why: "A role shapes how the AI answers."
+- q: "Why does \"advert\" alone give a weak answer?"
+  options: ["The AI has to guess everything", "The word is too long", "AI doesn't know adverts"]
+  answer: "The AI has to guess everything"
+  why: "The AI can't read your mind: give details."
 :::
 
 :::tutor

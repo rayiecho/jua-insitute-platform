@@ -78,6 +78,18 @@ tasks:
   options: ["It stays safe online and you can open it anywhere", "It makes the CV longer", "Drive writes the CV for you"]
   answer: "It stays safe online and you can open it anywhere"
   why: "Drive keeps your files in your account, not on one computer."
+- q: "Which button starts a new folder or file in Drive?"
+  options: ["+ New", "Share", "Trash"]
+  answer: "+ New"
+  why: "+ New → Folder."
+- q: "Where do deleted Drive files go first?"
+  options: ["Trash (Bin)", "Gmail", "The calculator"]
+  answer: "Trash (Bin)"
+  why: "You can restore them from Trash for a while."
+- q: "How do you move a file into a folder in Drive?"
+  options: ["Drag it onto the folder, or right-click → Move", "Rename it", "Print it"]
+  answer: "Drag it onto the folder, or right-click → Move"
+  why: "Folders keep Drive tidy."
 :::
 
 :::tutor

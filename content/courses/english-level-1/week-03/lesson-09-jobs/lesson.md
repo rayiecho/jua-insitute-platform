@@ -97,6 +97,18 @@ tasks:
   options: ["a", "an", "the"]
   answer: "a"
   why: "Moto starts with a consonant sound."
+- q: "Complete: \"She's ___ teacher.\""
+  options: ["a", "an", "—"]
+  answer: "a"
+  why: "A before a consonant sound; an before a vowel sound."
+- q: "Complete: \"I work ___ a hospital.\""
+  options: ["at", "on", "by"]
+  answer: "at"
+  why: "At a hospital, in a shop, from home."
+- q: "You don't have a job now. You say:"
+  options: ["I'm looking for a job.", "I'm job.", "I no work."]
+  answer: "I'm looking for a job."
+  why: "Or: I run my own business."
 :::
 
 :::tutor

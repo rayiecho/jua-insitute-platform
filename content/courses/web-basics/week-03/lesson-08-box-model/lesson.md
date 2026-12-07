@@ -100,6 +100,18 @@ tasks:
   options: ["margin: 0 auto;", "padding: center;", "align: middle;"]
   answer: "margin: 0 auto;"
   why: "Auto margins share the space equally."
+- q: "Which layer is the space OUTSIDE the box?"
+  options: ["Margin", "Padding", "Border"]
+  answer: "Margin"
+  why: "Margin separates the box from other boxes."
+- q: "What does border-radius do?"
+  options: ["Makes rounded corners", "Makes the border thicker", "Centres the box"]
+  answer: "Makes rounded corners"
+  why: "border-radius: 12px; rounds the corners."
+- q: "Why use max-width on a box?"
+  options: ["So lines don't get too long on big screens", "So the box disappears on phones", "So text becomes bold"]
+  answer: "So lines don't get too long on big screens"
+  why: "Long lines are hard to read."
 :::
 
 :::tutor

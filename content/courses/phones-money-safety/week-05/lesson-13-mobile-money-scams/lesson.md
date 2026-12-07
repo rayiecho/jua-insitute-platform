@@ -91,6 +91,18 @@ messages:
   options: ["Check your real balance", "Send it back immediately", "Give them your PIN"]
   answer: "Check your real balance"
   why: "Usually no money arrived."
+- q: "You \"won a prize\" but must pay a fee first. What is it?"
+  options: ["A scam", "A real prize", "A bank rule"]
+  answer: "A scam"
+  why: "Real prizes never ask you to pay."
+- q: "Someone tells you to type codes into your phone to \"fix your account\". What do you do?"
+  options: ["Don't", "Type them quickly", "Send them your PIN too"]
+  answer: "Don't"
+  why: "Never type codes for a caller."
+- q: "What is the golden rule?"
+  options: ["Never share your PIN or any code, with anyone", "Share your PIN only with family", "Change your PIN every hour"]
+  answer: "Never share your PIN or any code, with anyone"
+  why: "Not even with someone who says they work for the network."
 :::
 
 :::tutor

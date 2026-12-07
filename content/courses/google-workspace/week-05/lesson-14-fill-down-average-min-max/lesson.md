@@ -91,6 +91,18 @@ tasks:
   options: ["73", "219", "81"]
   answer: "73"
   why: "72 + 66 + 81 = 219, and 219 divided by 3 is 73."
+- q: "Which formula finds the lowest number in E2 to E6?"
+  options: ["=MIN(E2:E6)", "=MAX(E2:E6)", "=LOW(E2:E6)"]
+  answer: "=MIN(E2:E6)"
+  why: "MIN lowest, MAX highest."
+- q: "Which formula finds the average of B2 to B9?"
+  options: ["=AVERAGE(B2:B9)", "=SUM(B2:B9)", "=MID(B2:B9)"]
+  answer: "=AVERAGE(B2:B9)"
+  why: "Average adds and divides by how many."
+- q: "What is the small square at the corner of a selected cell?"
+  options: ["The fill handle", "The delete button", "A chart"]
+  answer: "The fill handle"
+  why: "Drag it to copy a formula down."
 :::
 
 :::tutor

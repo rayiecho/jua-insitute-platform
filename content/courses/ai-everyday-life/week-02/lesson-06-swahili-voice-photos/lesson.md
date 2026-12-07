@@ -80,6 +80,18 @@ tasks:
   options: ["Sending photos and voice", "Sending a short text", "Reading an answer"]
   answer: "Sending photos and voice"
   why: "Use Wi-Fi when you can."
+- q: "Typing is slow for you. What can you use?"
+  options: ["The microphone, to speak your question", "A bigger screen", "Nothing"]
+  answer: "The microphone, to speak your question"
+  why: "Tap the microphone and speak."
+- q: "For important things, why compare the Swahili answer with the English one?"
+  options: ["English answers are often more accurate", "Swahili answers are always wrong", "AI can't read Swahili"]
+  answer: "English answers are often more accurate"
+  why: "Comparing both helps you check."
+- q: "The AI says what might be wrong with your maize leaf. What next?"
+  options: ["Check with an agricultural officer", "Spray anything right away", "Pull out all the maize"]
+  answer: "Check with an agricultural officer"
+  why: "AI helps you understand; experts confirm."
 :::
 
 :::tutor

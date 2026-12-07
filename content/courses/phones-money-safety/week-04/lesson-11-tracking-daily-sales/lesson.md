@@ -94,6 +94,18 @@ tasks:
   options: ["Stock and money together show the truth", "It's a waste of time", "To make the shelf look full"]
   answer: "Stock and money together show the truth"
   why: "Missing stock with no money is a loss."
+- q: "Bread 600, sugar 540, soap 280. What were the total sales?"
+  options: ["1,420", "1,320", "1,520"]
+  answer: "1,420"
+  why: "600 + 540 + 280 = 1,420."
+- q: "Cash 720 and mobile money 700. Does it match sales of 1,420?"
+  options: ["Yes", "No", "Can't tell"]
+  answer: "Yes"
+  why: "720 + 700 = 1,420."
+- q: "Which three numbers do you find when closing the day?"
+  options: ["Sales, cash in the box, mobile money received", "Customers, chairs, lights", "Only cash"]
+  answer: "Sales, cash in the box, mobile money received"
+  why: "Then check they match."
 :::
 
 :::tutor

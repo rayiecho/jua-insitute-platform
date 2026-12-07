@@ -92,6 +92,18 @@ record: words_per_minute_and_accuracy
   options: ["Market prices November", "Document1", "asdfgh"]
   answer: "Market prices November"
   why: A clear name tells you what is inside, so you can find it fast.
+- q: "When you save for the first time, what two things do you choose?"
+  options: ["The folder and the file name", "The colour and the font", "The printer and the paper"]
+  answer: "The folder and the file name"
+  why: "For example Documents and \"My first note\"."
+- q: "How do you open a saved file again?"
+  options: ["File Explorer → its folder → double-click the file", "Press Ctrl + S", "Turn the computer off and on"]
+  answer: "File Explorer → its folder → double-click the file"
+  why: "Your file waits in the folder where you saved it."
+- q: "How often should you press Ctrl + S?"
+  options: ["Often, while you work", "Only once a week", "Never"]
+  answer: "Often, while you work"
+  why: "Power cuts happen. Save early, save often."
 :::
 
 :::tutor

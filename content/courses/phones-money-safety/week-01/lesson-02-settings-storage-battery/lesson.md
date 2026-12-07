@@ -85,6 +85,18 @@ tasks:
   options: ["They fix safety problems", "They delete your photos", "They make calls free"]
   answer: "They fix safety problems"
   why: "Updates close holes that criminals could use."
+- q: "Where do you see what fills your phone's storage?"
+  options: ["Settings → Storage", "The camera", "The keyboard"]
+  answer: "Settings → Storage"
+  why: "Usually videos and WhatsApp media fill it."
+- q: "How do you remove an app you never use?"
+  options: ["Long press it and tap Uninstall", "Turn the phone off", "Delete your photos"]
+  answer: "Long press it and tap Uninstall"
+  why: "It frees space."
+- q: "When is the best time to install a phone update?"
+  options: ["When you have Wi-Fi", "When your bundle is almost finished", "Never"]
+  answer: "When you have Wi-Fi"
+  why: "Updates are big but they protect you."
 :::
 
 :::tutor

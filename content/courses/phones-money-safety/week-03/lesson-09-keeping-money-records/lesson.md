@@ -95,6 +95,18 @@ tasks:
   options: ["To see if the business really makes a profit", "To pay more fees", "To confuse thieves"]
   answer: "To see if the business really makes a profit"
   why: "Mixing them hides the truth."
+- q: "Where can you see your recent transactions?"
+  options: ["The mini statement", "The camera", "The Play Store"]
+  answer: "The mini statement"
+  why: "My account → Mini statement."
+- q: "Start 1,500, money in 2,000, money out 900. What is the closing balance?"
+  options: ["2,600", "4,400", "1,400"]
+  answer: "2,600"
+  why: "1,500 + 2,000 − 900 = 2,600."
+- q: "Which columns does a simple money record need?"
+  options: ["Date, what, money in, money out, balance", "Only your name", "Colour and size"]
+  answer: "Date, what, money in, money out, balance"
+  why: "One line per transaction."
 :::
 
 :::tutor

@@ -125,6 +125,18 @@ tasks:
   options: ["doesn't", "don't", "isn't"]
   answer: "doesn't"
   why: "He + doesn't + verb."
+- q: "What is the he/she form of \"study\"?"
+  options: ["studies", "studys", "studyes"]
+  answer: "studies"
+  why: "Watch → watches, go → goes, study → studies."
+- q: "\"Does she work at the hospital?\" Short answer:"
+  options: ["Yes, she does.", "Yes, she works.", "Yes, she is."]
+  answer: "Yes, she does."
+  why: "Or: No, she doesn't."
+- q: "Complete: \"What time ___ he start work?\""
+  options: ["does", "do", "is"]
+  answer: "does"
+  why: "Use does with he, she, it."
 :::
 
 :::tutor

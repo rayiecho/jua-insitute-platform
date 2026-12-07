@@ -74,6 +74,18 @@ tasks:
   options: ["Privacy, Groups, My contacts", "Delete WhatsApp", "Turn off the phone"]
   answer: "Privacy, Groups, My contacts"
   why: "Only your contacts can add you then."
+- q: "A busy group disturbs you all day. What can you do?"
+  options: ["Mute it", "Delete WhatsApp", "Leave your phone at home"]
+  answer: "Mute it"
+  why: "Mute for 8 hours, a week or always."
+- q: "How can a seller use status for free?"
+  options: ["Post a photo of goods, like \"Fresh tomatoes today!\"", "Send private messages to strangers", "Call everyone"]
+  answer: "Post a photo of goods, like \"Fresh tomatoes today!\""
+  why: "Status shares a photo for 24 hours."
+- q: "You're not sure a forwarded message is true. What do you do?"
+  options: ["Don't forward it", "Forward it to all groups", "Add more exciting words"]
+  answer: "Don't forward it"
+  why: "If you're not sure, don't forward."
 :::
 
 :::tutor

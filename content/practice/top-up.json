@@ -1,0 +1,39 @@
+{
+  "web-w04-l10": [
+    { "q": "What does justify-content: center; do?", "options": ["Puts the boxes in the middle of the row", "Hides the boxes", "Makes the boxes red"], "answer": "Puts the boxes in the middle of the row", "why": "space-between spreads them out instead." }
+  ],
+  "gws-w04-l10": [
+    { "q": "A sheet has rows 1–10 and columns A–D. How many cells is that?", "options": ["40", "14", "10"], "answer": "40", "why": "10 rows × 4 columns = 40 cells." },
+    { "q": "How do you move to the cell below?", "options": ["Press Enter", "Press Ctrl + S", "Close the sheet"], "answer": "Press Enter", "why": "Tab moves to the cell on the right." },
+    { "q": "Where are Google Sheets saved?", "options": ["Automatically, in your Drive", "Only when you print", "Nowhere"], "answer": "Automatically, in your Drive", "why": "Like Docs, Sheets saves as you type." },
+    { "q": "What should the first row of a sales sheet hold?", "options": ["Headings like Date, Item, Quantity, Price", "Your password", "Nothing"], "answer": "Headings like Date, Item, Quantity, Price", "why": "Headings say what each column means." }
+  ],
+  "gws-w04-l11": [
+    { "q": "What does =SUM(B2:B5) do?", "options": ["Adds the numbers in B2 to B5", "Counts the cells", "Finds the biggest number"], "answer": "Adds the numbers in B2 to B5", "why": "B2:B5 means B2, B3, B4 and B5." },
+    { "q": "Which formula finds a total price for 12 eggs at 15 each, in B2 and C2?", "options": ["=B2*C2", "=B2+C2", "=B2-C2"], "answer": "=B2*C2", "why": "Quantity × price." },
+    { "q": "A formula shows an error. What do you check first?", "options": ["That it starts with = and the cell names are right", "The screen brightness", "Your internet password"], "answer": "That it starts with = and the cell names are right", "why": "Most errors are small typing mistakes." },
+    { "q": "Which sign means minus in a formula?", "options": ["-", "x", "%"], "answer": "-", "why": "+ add, - subtract, * multiply, / divide." }
+  ],
+  "itf-w04-l10": [
+    { "q": "What makes a strong email password?", "options": ["A long sentence only you know", "Your name", "123456"], "answer": "A long sentence only you know", "why": "Long is strong." },
+    { "q": "Why add your phone number to your email account?", "options": ["To get back in if you forget your password", "To get more spam", "To pay less"], "answer": "To get back in if you forget your password", "why": "Recovery keeps your account safe." },
+    { "q": "Which is NOT a good email address for jobs?", "options": ["bigboss_money", "achieng.otieno", "otieno.achieng2026"], "answer": "bigboss_money", "why": "Keep it serious and simple." },
+    { "q": "Where do you check new emails in Gmail?", "options": ["The Inbox", "The Trash", "The Recycle Bin"], "answer": "The Inbox", "why": "New emails arrive in the Inbox." }
+  ],
+  "itf-w04-l11": [
+    { "q": "Which is a good subject for applying for a job?", "options": ["Application: Shop assistant", "Hi", "(no subject)"], "answer": "Application: Shop assistant", "why": "The subject says what the email is about." },
+    { "q": "Which sign-off is polite?", "options": ["Kind regards, Achieng Otieno", "Bye!!!", "Reply fast"], "answer": "Kind regards, Achieng Otieno", "why": "Add your name and phone number." },
+    { "q": "Where do emails you sent go?", "options": ["The Sent folder", "Spam", "The desktop"], "answer": "The Sent folder", "why": "You can check what you sent." },
+    { "q": "You forgot to attach your CV. What do you do?", "options": ["Send a short new email with the CV attached", "Do nothing", "Send the CV as a photo of the screen"], "answer": "Send a short new email with the CV attached", "why": "Say sorry briefly and attach it." }
+  ],
+  "itf-w06-l16": [
+    { "q": "Which keys open Task Manager?", "options": ["Ctrl + Shift + Esc", "Ctrl + S", "Alt + Tab"], "answer": "Ctrl + Shift + Esc", "why": "Then click the app and End task." },
+    { "q": "Everything is slow. Which simple fix often helps?", "options": ["Save your work and restart the computer", "Buy a new computer", "Delete all your files"], "answer": "Save your work and restart the computer", "why": "A restart fixes many problems." },
+    { "q": "How should a good fixer start?", "options": ["Stay calm and try the simple things first", "Pull out all the cables", "Hit the computer"], "answer": "Stay calm and try the simple things first", "why": "Most problems are small." }
+  ],
+  "itf-w06-l17": [
+    { "q": "How do you keep the keyboard working well?", "options": ["Keep food and drinks away from it", "Wash it with water", "Never use it"], "answer": "Keep food and drinks away from it", "why": "Crumbs and spills damage keys." },
+    { "q": "What should you do with the computer in a thunderstorm?", "options": ["Shut it down and unplug it", "Keep working", "Move it outside"], "answer": "Shut it down and unplug it", "why": "Lightning can damage it through the power line." },
+    { "q": "Where should a laptop NOT be while it is on?", "options": ["On a bed or cushion", "On a table", "On a desk"], "answer": "On a bed or cushion", "why": "It blocks the air and the laptop gets too hot." }
+  ]
+}

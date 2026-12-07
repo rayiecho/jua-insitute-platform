@@ -80,6 +80,18 @@ tasks:
   options: ["Practise a little every day", "Wait for someone to teach you", "Give up"]
   answer: "Practise a little every day"
   why: "Small daily steps add up."
+- q: "Who can often do more with AI?"
+  options: ["People who use AI well", "Only rich people", "Nobody"]
+  answer: "People who use AI well"
+  why: "A tailor, farmer or student can all benefit."
+- q: "Which skills have you already practised in this course?"
+  options: ["Asking good questions and checking answers", "Flying a plane", "Building roads"]
+  answer: "Asking good questions and checking answers"
+  why: "These matter even more with AI."
+- q: "Which Jua course can take you further next?"
+  options: ["English, Web basics or Python basics", "None", "Only cooking"]
+  answer: "English, Web basics or Python basics"
+  why: "Pick one skill to grow this month."
 :::
 
 :::tutor

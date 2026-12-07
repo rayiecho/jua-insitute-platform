@@ -104,6 +104,18 @@ tasks:
   options: ["images/shop.jpg", "shop.jpg/images", "C:/Users/me/shop.jpg"]
   answer: "images/shop.jpg"
   why: "Use relative paths, never your computer's path."
+- q: "On a server, are Shop.jpg and shop.jpg the same file?"
+  options: ["No, they are different", "Yes, always", "Only on phones"]
+  answer: "No, they are different"
+  why: "Capital letters matter on servers."
+- q: "Which path goes up one folder to the home page?"
+  options: ["../index.html", "images/index.html", "/index"]
+  answer: "../index.html"
+  why: "../ means one folder up."
+- q: "What should you use instead of spaces in file names?"
+  options: ["-", "A space is fine", "!"]
+  answer: "-"
+  why: "about-us.html, not About Us.html."
 :::
 
 :::tutor

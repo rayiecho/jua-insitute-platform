@@ -83,6 +83,18 @@ tasks:
   options: ["Probably a scam", "A normal step", "A good deal"]
   answer: "Probably a scam"
   why: "Real employers do not charge you to apply."
+- q: "How should a job letter end?"
+  options: ["Yours sincerely and your name", "Bye bye!!", "No ending"]
+  answer: "Yours sincerely and your name"
+  why: "Or Kind regards."
+- q: "What should a job letter say early on?"
+  options: ["Which job you are applying for", "Your favourite food", "Your PIN"]
+  answer: "Which job you are applying for"
+  why: "Then why you are a good fit."
+- q: "How long should a first job letter be?"
+  options: ["Short: about one page or less", "Ten pages", "One word"]
+  answer: "Short: about one page or less"
+  why: "Clear and polite."
 :::
 
 :::tutor

@@ -82,6 +82,18 @@ tasks:
   options: ["Turning off auto-download of videos on mobile data", "Sending more videos", "Joining more groups"]
   answer: "Turning off auto-download of videos on mobile data"
   why: "Then videos download only when you choose."
+- q: "What does Data saver do?"
+  options: ["Stops apps using data in the background", "Gives free data", "Makes videos HD"]
+  answer: "Stops apps using data in the background"
+  why: "Turn it on in Settings."
+- q: "How should app updates be set?"
+  options: ["Over Wi-Fi only", "Over any network", "Every hour"]
+  answer: "Over Wi-Fi only"
+  why: "Use Wi-Fi at the hub when you can."
+- q: "Which video quality saves the most data on a phone?"
+  options: ["360p", "HD", "4K"]
+  answer: "360p"
+  why: "It still looks fine on a small screen."
 :::
 
 :::tutor

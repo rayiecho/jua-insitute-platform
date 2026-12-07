@@ -133,6 +133,18 @@ searches:
   options: ["Close it and never enter your PIN", "Enter the PIN quickly", "Send the PIN to a friend first"]
   answer: "Close it and never enter your PIN"
   why: Real organisations never ask for your PIN on a website.
+- q: "Government websites in Kenya end with…"
+  options: [".go.ke", ".xyz", ".money"]
+  answer: ".go.ke"
+  why: "Look at the address under each result."
+- q: "The answer is important. What should you do?"
+  options: ["Check two different sites", "Trust the first result", "Ask for a password"]
+  answer: "Check two different sites"
+  why: "Two trusted sources that agree are safer."
+- q: "How can you get answers that fit you better?"
+  options: ["Add your place or the year, e.g. maize price Kisumu 2026", "Type a very long sentence", "Use only capital letters"]
+  answer: "Add your place or the year, e.g. maize price Kisumu 2026"
+  why: "Short keywords plus place or year work best."
 :::
 
 :::tutor

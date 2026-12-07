@@ -126,6 +126,18 @@ messages:
   options: ["Keep it secret and say no politely", "Share it because they are a friend", "Write it on the hub wall"]
   answer: "Keep it secret and say no politely"
   why: Passwords are secret, even from friends.
+- q: "A message says \"Act now! Only today!\". What is this?"
+  options: ["A danger sign: it rushes you", "A normal friendly message", "A message from Jua"]
+  answer: "A danger sign: it rushes you"
+  why: "Scammers rush you so you don't think."
+- q: "Someone asks you to pay a \"registration fee\" for a job you never applied for. What is it?"
+  options: ["A scam", "A normal way to get a job", "A bank rule"]
+  answer: "A scam"
+  why: "Real employers don't ask you to pay first."
+- q: "How long should a strong password be?"
+  options: ["At least 12 characters", "4 characters", "Your first name"]
+  answer: "At least 12 characters"
+  why: "Long is strong. A short sentence works well."
 :::
 
 :::tutor

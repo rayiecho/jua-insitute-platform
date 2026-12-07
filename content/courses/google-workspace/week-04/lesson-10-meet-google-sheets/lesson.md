@@ -84,6 +84,34 @@ tasks:
   options: ["Lists and numbers, like stock and money", "Writing a long letter", "Making phone calls"]
   answer: "Lists and numbers, like stock and money"
   why: "Sheets is a grid made for lists and numbers."
+- q: "Which way do rows go?"
+  options: ["Across, numbered 1, 2, 3", "Down, with letters A, B, C", "In circles"]
+  answer: "Across, numbered 1, 2, 3"
+  why: "Columns go down and have letters."
+- q: "What is one box in a sheet called?"
+  options: ["A cell", "A page", "A slide"]
+  answer: "A cell"
+  why: "Each cell has a name like B3."
+- q: "Where do you see and edit what is in a cell?"
+  options: ["The formula bar", "The Trash", "The title"]
+  answer: "The formula bar"
+  why: "It shows the cell's content or formula."
+- q: "A sheet has rows 1–10 and columns A–D. How many cells is that?"
+  options: ["40", "14", "10"]
+  answer: "40"
+  why: "10 rows × 4 columns = 40 cells."
+- q: "How do you move to the cell below?"
+  options: ["Press Enter", "Press Ctrl + S", "Close the sheet"]
+  answer: "Press Enter"
+  why: "Tab moves to the cell on the right."
+- q: "Where are Google Sheets saved?"
+  options: ["Automatically, in your Drive", "Only when you print", "Nowhere"]
+  answer: "Automatically, in your Drive"
+  why: "Like Docs, Sheets saves as you type."
+- q: "What should the first row of a sales sheet hold?"
+  options: ["Headings like Date, Item, Quantity, Price", "Your password", "Nothing"]
+  answer: "Headings like Date, Item, Quantity, Price"
+  why: "Headings say what each column means."
 :::
 
 :::tutor

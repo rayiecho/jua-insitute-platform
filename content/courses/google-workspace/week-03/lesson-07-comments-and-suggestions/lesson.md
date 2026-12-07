@@ -78,6 +78,18 @@ tasks:
   options: ["Clear minutes! Please add the date of the next meeting.", "This is bad.", "Do it again."]
   answer: "Clear minutes! Please add the date of the next meeting."
   why: "Say what is good, then what to improve."
+- q: "In Suggesting mode, what happens to your changes?"
+  options: ["They show as suggestions the owner can accept or reject", "They delete the document", "They are hidden forever"]
+  answer: "They show as suggestions the owner can accept or reject"
+  why: "The owner decides."
+- q: "What do you do when a comment is dealt with?"
+  options: ["Resolve it", "Delete the document", "Print it"]
+  answer: "Resolve it"
+  why: "Resolve hides the finished comment."
+- q: "Which role lets someone add comments but not change the text?"
+  options: ["Commenter", "Editor", "Owner"]
+  answer: "Commenter"
+  why: "Good for a mentor reviewing your CV."
 :::
 
 :::tutor

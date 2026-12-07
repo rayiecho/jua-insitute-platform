@@ -114,6 +114,18 @@ tasks:
   options: ["Wednesday", "Wensday", "wednesday"]
   answer: "Wednesday"
   why: "With a capital W and the hidden d."
+- q: "How do we say \"Wednesday\"?"
+  options: ["WENZ-day (the d is silent)", "WED-NES-day", "WEEN-day"]
+  answer: "WENZ-day (the d is silent)"
+  why: "Careful with Wednesday."
+- q: "Complete: \"My birthday is ___ March.\""
+  options: ["in", "on", "at"]
+  answer: "in"
+  why: "In for months; on for days and dates; at for clock times."
+- q: "Days and months start with…"
+  options: ["a capital letter", "a small letter", "a number"]
+  answer: "a capital letter"
+  why: "Monday, March."
 :::
 
 :::tutor

@@ -97,6 +97,18 @@ tasks:
   options: ["at", "in", "on"]
   answer: "at"
   why: "For clock times, use at."
+- q: "7:15 is…"
+  options: ["quarter past seven", "quarter to seven", "seven to quarter"]
+  answer: "quarter past seven"
+  why: "Up to 30 minutes we say past."
+- q: "7:50 is…"
+  options: ["ten to eight", "ten past seven", "fifty past eight"]
+  answer: "ten to eight"
+  why: "After 30 minutes we say to the next hour."
+- q: "Saa moja asubuhi in English time is…"
+  options: ["7 a.m.", "1 a.m.", "1 p.m."]
+  answer: "7 a.m."
+  why: "Swahili time counts from 6 a.m."
 :::
 
 :::tutor

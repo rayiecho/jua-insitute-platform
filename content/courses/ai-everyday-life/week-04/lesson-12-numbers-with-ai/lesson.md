@@ -83,6 +83,18 @@ tasks:
   options: ["So you can check each step", "To make it longer", "To use more data"]
   answer: "So you can check each step"
   why: "Mistakes are easier to spot."
+- q: "What should you use for the final numbers?"
+  options: ["A calculator or a spreadsheet", "Only the AI", "A guess"]
+  answer: "A calculator or a spreadsheet"
+  why: "AI can make maths mistakes."
+- q: "An answer looks too good to be true. What is likely?"
+  options: ["It's probably wrong: check it", "It's definitely right", "It's a prize"]
+  answer: "It's probably wrong: check it"
+  why: "Check each step."
+- q: "AI did the maths for your prices. What do you do before using them?"
+  options: ["Check the maths first", "Set the prices right away", "Send money"]
+  answer: "Check the maths first"
+  why: "Never act on AI maths without checking."
 :::
 
 :::tutor

@@ -109,6 +109,18 @@ tasks:
   options: ["Turn left at the second road", "Turn right at the first road", "Go back"]
   answer: "Turn left at the second road"
   why: "Count the roads."
+- q: "The shop is in the middle, with the bank on one side and the hotel on the other. It is ___ the bank and the hotel."
+  options: ["between", "opposite", "next"]
+  answer: "between"
+  why: "Between = in the middle of two things."
+- q: "How do you check you understood directions?"
+  options: ["Repeat them: \"So, straight on, then left?\"", "Say nothing", "Walk away"]
+  answer: "Repeat them: \"So, straight on, then left?\""
+  why: "Repeating helps you check."
+- q: "\"Is it far?\" \"No, it's about five minutes ___ foot.\""
+  options: ["on", "by", "with"]
+  answer: "on"
+  why: "On foot means walking."
 :::
 
 :::tutor

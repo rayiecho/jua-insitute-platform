@@ -144,6 +144,18 @@ messages:
   options: ["Do not forward it", "Forward it quickly", "Send it to all your groups"]
   answer: "Do not forward it"
   why: Chain messages spread fear and fake news. Stop them with you.
+- q: "What does privacy mean?"
+  options: ["Choosing what other people can know about you", "Never using the internet", "Sharing everything"]
+  answer: "Choosing what other people can know about you"
+  why: "Once online, things can be copied forever."
+- q: "Which is fine to share, with care?"
+  options: ["Your business products and opening hours", "Your M-Pesa PIN", "Your exact home location"]
+  answer: "Your business products and opening hours"
+  why: "PINs and home location stay private."
+- q: "When is it safer to post photos from a trip?"
+  options: ["After you return home", "While the house is empty", "Before you leave"]
+  answer: "After you return home"
+  why: "Don't tell strangers your home is empty."
 :::
 
 :::tutor

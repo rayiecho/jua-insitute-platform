@@ -95,6 +95,18 @@ tasks:
   options: ["The path (which page)", "The domain", "The protocol"]
   answer: "The path (which page)"
   why: "The domain is example.com."
+- q: "What happens first when you open a website?"
+  options: ["You type the web address into the browser", "The server shows the page", "The browser deletes the page"]
+  answer: "You type the web address into the browser"
+  why: "The browser then sends a request to the server."
+- q: "What does the \"s\" in https:// mean?"
+  options: ["Secure", "Small", "Shop"]
+  answer: "Secure"
+  why: "https is the secure way to connect."
+- q: "Which language adds actions, like buttons that do something?"
+  options: ["JavaScript", "HTML", "CSS"]
+  answer: "JavaScript"
+  why: "HTML is structure, CSS is the look, JavaScript is the actions."
 :::
 
 :::tutor

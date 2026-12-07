@@ -111,6 +111,18 @@ tasks:
   options: ["X", "—", "□"]
   answer: "X"
   why: X closes the app. The dash (—) only hides it.
+- q: "Which window button makes the window fill the whole screen?"
+  options: ["Maximise (□)", "Minimise (—)", "Close (X)"]
+  answer: "Maximise (□)"
+  why: "Minimise hides it; Close shuts the app."
+- q: "What is the bar along the bottom of the screen called?"
+  options: ["The taskbar", "The address bar", "The space bar"]
+  answer: "The taskbar"
+  why: "It holds the Start button and open apps."
+- q: "Which app does sums?"
+  options: ["Calculator", "Notepad", "File Explorer"]
+  answer: "Calculator"
+  why: "Notepad is for writing; File Explorer is for files."
 :::
 
 :::tutor

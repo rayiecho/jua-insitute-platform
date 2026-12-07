@@ -105,6 +105,18 @@ tasks:
   options: ["I'm always tired on Monday.", "I always am tired on Monday.", "Always I'm tired."]
   answer: "I'm always tired on Monday."
   why: "After be, the frequency word comes after."
+- q: "Which is the negative of \"I watch TV\"?"
+  options: ["I don't watch TV.", "I not watch TV.", "I watch not TV."]
+  answer: "I don't watch TV."
+  why: "Don't = do not."
+- q: "Which word means 0%?"
+  options: ["never", "always", "usually"]
+  answer: "never"
+  why: "always (100%) → usually → often → sometimes → rarely → never (0%)."
+- q: "Where does \"always\" go? \"I'm ___ tired ___.\""
+  options: ["I'm always tired.", "I always am tired.", "Always I'm tired."]
+  answer: "I'm always tired."
+  why: "After be, before other verbs."
 :::
 
 :::tutor

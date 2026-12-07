@@ -107,6 +107,18 @@ tasks:
   options: ["Dark text on a light background", "Yellow text on white", "Grey text on grey"]
   answer: "Dark text on a light background"
   why: "Good contrast helps everyone."
+- q: "In color: #C97A2B; what is #C97A2B?"
+  options: ["The value", "The property", "The selector"]
+  answer: "The value"
+  why: "color is the property; #C97A2B is its value."
+- q: "What goes at the end of each line of CSS?"
+  options: [";", ".", ","]
+  answer: ";"
+  why: "A semicolon ends each property: value pair."
+- q: "How many colours should a simple website use?"
+  options: ["2 or 3, used everywhere", "A different colour on each page", "As many as possible"]
+  answer: "2 or 3, used everywhere"
+  why: "A few colours, used the same way, look professional."
 :::
 
 :::tutor

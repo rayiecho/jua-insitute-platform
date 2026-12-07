@@ -1,0 +1,47 @@
+{
+  "web-w04-l10": [
+    { "q": "What does justify-content: space-between; do?", "options": ["Spreads the boxes out across the row", "Stacks the boxes on top of each other", "Makes the boxes bigger"], "answer": "Spreads the boxes out across the row", "why": "center puts them in the middle; space-between spreads them." },
+    { "q": "Which centres flex items up and down (vertically)?", "options": ["align-items: center;", "gap: center;", "flex-wrap: center;"], "answer": "align-items: center;", "why": "align-items lines items up across the row." },
+    { "q": "Without flexbox, how do boxes sit?", "options": ["On top of each other", "Side by side", "In a circle"], "answer": "On top of each other", "why": "display: flex puts them side by side." }
+  ],
+  "web-w04-l11": [
+    { "q": "Which CSS stops images from being wider than the screen?", "options": ["img { max-width: 100%; height: auto; }", "img { width: 2000px; }", "img { display: none; }"], "answer": "img { max-width: 100%; height: auto; }", "why": "The image shrinks to fit small screens." },
+    { "q": "What does \"mobile first\" mean?", "options": ["Make the phone layout first, then add CSS for wider screens", "Only make the site for computers", "Use no CSS on phones"], "answer": "Make the phone layout first, then add CSS for wider screens", "why": "Media queries add the wider layout." },
+    { "q": "About how big should a photo on a web page be?", "options": ["Under about 200 KB", "About 5 MB", "Size doesn't matter"], "answer": "Under about 200 KB", "why": "Big photos waste learners' data." }
+  ],
+  "web-w04-l12": [
+    { "q": "What should the top of a page tell visitors?", "options": ["What this is and what to do", "Every detail about the business", "Nothing: just a big photo"], "answer": "What this is and what to do", "why": "One clear message, e.g. \"Fresh bread daily. Order on WhatsApp.\"" },
+    { "q": "Which free browser check scores accessibility and speed?", "options": ["Lighthouse", "Notepad", "Calculator"], "answer": "Lighthouse", "why": "Inspect → Lighthouse." },
+    { "q": "Why leave space (padding and margin) on a page?", "options": ["Crowded pages are hard to read", "It makes the page load faster", "Browsers need it"], "answer": "Crowded pages are hard to read", "why": "Space helps the eye find things." }
+  ],
+  "web-w05-l13": [
+    { "q": "Where do you link script.js?", "options": ["At the end of the <body>", "In the <title>", "Inside style.css"], "answer": "At the end of the <body>", "why": "<script src=\"script.js\"></script> goes at the end of the body." },
+    { "q": "What does // start in JavaScript?", "options": ["A comment for humans", "A new web address", "A maths sum"], "answer": "A comment for humans", "why": "The computer ignores comments." },
+    { "q": "Your code stops working. Where does the browser show the error and line number?", "options": ["In the console", "In the page title", "In the address bar"], "answer": "In the console", "why": "Right-click → Inspect → Console." }
+  ],
+  "web-w05-l14": [
+    { "q": "What is a function?", "options": ["A block of code inside { } that runs when called", "A kind of picture", "A CSS colour"], "answer": "A block of code inside { } that runs when called", "why": "addEventListener runs your function on a click." },
+    { "q": "What does classList.toggle(\"dark\") do?", "options": ["Adds the class if it's missing, removes it if it's there", "Deletes the page", "Makes all text dark forever"], "answer": "Adds the class if it's missing, removes it if it's there", "why": "Toggle switches it on and off." },
+    { "q": "You click and nothing happens. What do you check first?", "options": ["The console for errors", "The colour of the button", "The page title"], "answer": "The console for errors", "why": "A JavaScript error or a wrong id is the usual cause." }
+  ],
+  "web-w05-l15": [
+    { "q": "What does if (pages >= 100) check?", "options": ["Whether pages is 100 or more", "Whether pages is exactly 10", "Whether pages is empty"], "answer": "Whether pages is 100 or more", "why": ">= means greater than or equal to." },
+    { "q": "What does && mean in JavaScript?", "options": ["And", "Or", "Not"], "answer": "And", "why": "|| means or; && means and." },
+    { "q": "Which inputs should you test your calculator with?", "options": ["Normal numbers, 0, a big number and an empty box", "Only the number 10", "Only numbers that work"], "answer": "Normal numbers, 0, a big number and an empty box", "why": "Good code handles bad input too." }
+  ],
+  "web-w06-l16": [
+    { "q": "On a server, are Shop.jpg and shop.jpg the same file?", "options": ["No, they are different", "Yes, always", "Only on phones"], "answer": "No, they are different", "why": "Capital letters matter on servers." },
+    { "q": "Which path goes up one folder to the home page?", "options": ["../index.html", "images/index.html", "/index"], "answer": "../index.html", "why": "../ means one folder up." },
+    { "q": "What should you use instead of spaces in file names?", "options": ["-", "A space is fine", "!"], "answer": "-", "why": "about-us.html, not About Us.html." }
+  ],
+  "web-w06-l17": [
+    { "q": "What does GitHub Pages do?", "options": ["Turns a folder of website files into a real website, for free", "Writes your HTML for you", "Sends emails to customers"], "answer": "Turns a folder of website files into a real website, for free", "why": "You get a link anyone can open." },
+    { "q": "Before uploading, what do you do with the .zip from the Jua editor?", "options": ["Extract it into a normal folder", "Rename it to index.html", "Email it to GitHub"], "answer": "Extract it into a normal folder", "why": "Right-click → Extract All." },
+    { "q": "What should you turn on to protect your GitHub account?", "options": ["Two-step verification", "Dark mode", "Notifications"], "answer": "Two-step verification", "why": "A strong password plus two-step keeps it safe." }
+  ],
+  "web-w06-l18": [
+    { "q": "Which tool shows your page at phone sizes?", "options": ["The device toolbar in Inspect", "The address bar", "The printer"], "answer": "The device toolbar in Inspect", "why": "Click the phone icon in developer tools." },
+    { "q": "You fixed something in Inspect → Elements. What next?", "options": ["Copy the fix into your files", "Nothing: it saves by itself", "Close the browser"], "answer": "Copy the fix into your files", "why": "Changes in Elements don't save." },
+    { "q": "Styles don't work at all. What is a usual cause?", "options": ["style.css isn't linked, or a } or ; is missing", "The images are too small", "The page has a title"], "answer": "style.css isn't linked, or a } or ; is missing", "why": "Check the <link> and the CSS punctuation." }
+  ]
+}

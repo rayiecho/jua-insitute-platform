@@ -89,6 +89,18 @@ tasks:
   options: ["Everyone sees the same, newest numbers", "It uses more paper", "Nobody can read it"]
   answer: "Everyone sees the same, newest numbers"
   why: "One shared sheet avoids confusion."
+- q: "Where can you see earlier versions of a sheet?"
+  options: ["File → Version history", "The Trash", "Gmail"]
+  answer: "File → Version history"
+  why: "You can restore an older version."
+- q: "Members only need to read the chama sheet. Which role?"
+  options: ["Viewer", "Editor", "Owner"]
+  answer: "Viewer"
+  why: "Only the treasurer edits."
+- q: "Two people edit the same sheet at once. What happens?"
+  options: ["Both see each other's changes live", "The sheet breaks", "Only the first person can type"]
+  answer: "Both see each other's changes live"
+  why: "That's the power of a shared sheet."
 :::
 
 :::tutor

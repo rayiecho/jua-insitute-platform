@@ -1,0 +1,47 @@
+{
+  "web-w01-l01": [
+    { "q": "What happens first when you open a website?", "options": ["You type the web address into the browser", "The server shows the page", "The browser deletes the page"], "answer": "You type the web address into the browser", "why": "The browser then sends a request to the server." },
+    { "q": "What does the \"s\" in https:// mean?", "options": ["Secure", "Small", "Shop"], "answer": "Secure", "why": "https is the secure way to connect." },
+    { "q": "Which language adds actions, like buttons that do something?", "options": ["JavaScript", "HTML", "CSS"], "answer": "JavaScript", "why": "HTML is structure, CSS is the look, JavaScript is the actions." }
+  ],
+  "web-w01-l02": [
+    { "q": "What does <!DOCTYPE html> tell the browser?", "options": ["This is a modern HTML page", "Show a big title", "Load the CSS file"], "answer": "This is a modern HTML page", "why": "It is the first line of every HTML page." },
+    { "q": "What is an element?", "options": ["The opening tag, the content and the closing tag together", "Only the closing tag", "A picture on the page"], "answer": "The opening tag, the content and the closing tag together", "why": "<p>Hello</p> is one element." },
+    { "q": "Why do we indent elements that are inside other elements?", "options": ["It makes the code easier to read", "It makes the page load faster", "The browser needs it to show the page"], "answer": "It makes the code easier to read", "why": "The browser ignores the spaces; people need them." }
+  ],
+  "web-w01-l03": [
+    { "q": "Which tag makes text important (bold)?", "options": ["<strong>", "<em>", "<br>"], "answer": "<strong>", "why": "<em> is for emphasis (italic); <br> is a line break." },
+    { "q": "Which tag has no closing tag?", "options": ["<br>", "<p>", "<li>"], "answer": "<br>", "why": "<br> just breaks the line." },
+    { "q": "How should you choose a heading level?", "options": ["By how important it is", "By how big it looks", "By its colour"], "answer": "By how important it is", "why": "CSS can change the size later; the level shows importance." }
+  ],
+  "web-w02-l04": [
+    { "q": "Which link opens the phone dialler?", "options": ["<a href=\"tel:+254700000000\">", "<a href=\"phone.html\">", "<a href=\"wa.me\">"], "answer": "<a href=\"tel:+254700000000\">", "why": "tel: plus the number opens the dialler." },
+    { "q": "Which is better link text?", "options": ["See our prices", "Click here", "Link"], "answer": "See our prices", "why": "Good link text says where the link goes." },
+    { "q": "In <img src=\"images/bread.jpg\">, what does src say?", "options": ["Where the image file is", "What the image shows", "How big the image is"], "answer": "Where the image file is", "why": "alt describes it; src finds it." }
+  ],
+  "web-w02-l05": [
+    { "q": "Which tag holds the copyright and contact details at the bottom?", "options": ["<footer>", "<header>", "<nav>"], "answer": "<footer>", "why": "The footer is the bottom of the page." },
+    { "q": "How many <main> elements should a page have?", "options": ["One", "Two", "As many as you like"], "answer": "One", "why": "<main> holds the main content, once per page." },
+    { "q": "What should every <section> have?", "options": ["Its own heading", "A picture", "A footer"], "answer": "Its own heading", "why": "A section is a part of the content with a heading." }
+  ],
+  "web-w02-l06": [
+    { "q": "What is <tr>?", "options": ["A table row", "A table title", "A text box"], "answer": "A table row", "why": "<tr> holds the cells of one row." },
+    { "q": "The label says for=\"phone\". What must the input have?", "options": ["id=\"phone\"", "name=\"label\"", "class=\"phone\""], "answer": "id=\"phone\"", "why": "for and id must match." },
+    { "q": "What does a form need to really receive the data?", "options": ["A server or a service", "A bigger button", "A <table>"], "answer": "A server or a service", "why": "Without one, the form only looks like it works." }
+  ],
+  "web-w03-l07": [
+    { "q": "In color: #C97A2B; what is #C97A2B?", "options": ["The value", "The property", "The selector"], "answer": "The value", "why": "color is the property; #C97A2B is its value." },
+    { "q": "What goes at the end of each line of CSS?", "options": [";", ".", ","], "answer": ";", "why": "A semicolon ends each property: value pair." },
+    { "q": "How many colours should a simple website use?", "options": ["2 or 3, used everywhere", "A different colour on each page", "As many as possible"], "answer": "2 or 3, used everywhere", "why": "A few colours, used the same way, look professional." }
+  ],
+  "web-w03-l08": [
+    { "q": "Which layer is the space OUTSIDE the box?", "options": ["Margin", "Padding", "Border"], "answer": "Margin", "why": "Margin separates the box from other boxes." },
+    { "q": "What does border-radius do?", "options": ["Makes rounded corners", "Makes the border thicker", "Centres the box"], "answer": "Makes rounded corners", "why": "border-radius: 12px; rounds the corners." },
+    { "q": "Why use max-width on a box?", "options": ["So lines don't get too long on big screens", "So the box disappears on phones", "So text becomes bold"], "answer": "So lines don't get too long on big screens", "why": "Long lines are hard to read." }
+  ],
+  "web-w03-l09": [
+    { "q": "How do you select id=\"contact\" in CSS?", "options": ["#contact", ".contact", "contact"], "answer": "#contact", "why": "# is for ids, . is for classes." },
+    { "q": "What does .button:hover style?", "options": ["The button when the mouse is over it", "Every button on every site", "The button after it is clicked twice"], "answer": "The button when the mouse is over it", "why": ":hover applies while the pointer is on it." },
+    { "q": "About how tall should a button be on a phone?", "options": ["About 44px or more", "About 10px", "Exactly 1px"], "answer": "About 44px or more", "why": "Big buttons are easy to tap with a finger." }
+  ]
+}

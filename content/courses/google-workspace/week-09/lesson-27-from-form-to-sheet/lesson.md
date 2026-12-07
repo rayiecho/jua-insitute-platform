@@ -72,6 +72,18 @@ tasks:
   options: ["A new row appears by itself", "Nothing", "The sheet is deleted"]
   answer: "A new row appears by itself"
   why: "Linked sheets update automatically."
+- q: "Why link a form to a sheet?"
+  options: ["So all answers appear in rows you can sort and count", "To delete the answers", "To change the questions"]
+  answer: "So all answers appear in rows you can sort and count"
+  why: "Each answer becomes a row."
+- q: "Each new form answer in the sheet is…"
+  options: ["A new row", "A new sheet", "A chart"]
+  answer: "A new row"
+  why: "The Timestamp shows when it came in."
+- q: "Can you use formulas like COUNTIF on form answers in the sheet?"
+  options: ["Yes", "No", "Only on Sundays"]
+  answer: "Yes"
+  why: "The sheet works like any other."
 :::
 
 :::tutor

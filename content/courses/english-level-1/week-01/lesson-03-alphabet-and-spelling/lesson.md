@@ -102,6 +102,18 @@ tasks:
   options: ["L-I-double L-Y", "L-I-L-Y", "L-Y-double L-I"]
   answer: "L-I-double L-Y"
   why: "Two same letters = double."
+- q: "How do we say the letter Y?"
+  options: ["why", "yes", "ee"]
+  answer: "why"
+  why: "Y sounds like the word \"why\"."
+- q: "How do we say \".\" in an email address?"
+  options: ["dot", "point", "stop"]
+  answer: "dot"
+  why: "aline dot uwase at example dot com."
+- q: "What is \"_\" called?"
+  options: ["underscore", "dash", "line dot"]
+  answer: "underscore"
+  why: "eric underscore 21 at example dot com."
 :::
 
 :::tutor

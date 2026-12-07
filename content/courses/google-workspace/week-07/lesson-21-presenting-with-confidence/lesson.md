@@ -85,6 +85,18 @@ tasks:
   options: ["One clear ask, like Join our clean-up day", "Say nothing and sit down", "Read every slide again"]
   answer: "One clear ask, like Join our clean-up day"
   why: "A clear ask tells people what to do next."
+- q: "What are speaker notes for?"
+  options: ["Reminders for you while you present", "Text the audience reads", "Passwords"]
+  answer: "Reminders for you while you present"
+  why: "Only you see them in Presenter view."
+- q: "How do you start showing slides full screen?"
+  options: ["Click Slideshow (Present)", "Close the browser", "Print the slides"]
+  answer: "Click Slideshow (Present)"
+  why: "Press Esc to stop."
+- q: "Which is a good habit when presenting?"
+  options: ["Look at the audience and speak slowly", "Read every word from the slide", "Turn your back"]
+  answer: "Look at the audience and speak slowly"
+  why: "Practise before you present."
 :::
 
 :::tutor

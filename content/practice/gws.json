@@ -1,0 +1,147 @@
+{
+  "gws-w01-l01": [
+    { "q": "What do you need to use Gmail, Drive, Docs and Sheets?", "options": ["One Google account", "A different account for each app", "A printer"], "answer": "One Google account", "why": "One account opens all the Google apps." },
+    { "q": "What does the grid of nine dots show?", "options": ["The Google apps menu", "Your password", "The battery"], "answer": "The Google apps menu", "why": "Click it to open Drive, Docs, Sheets and more." },
+    { "q": "Where are your Google files kept?", "options": ["Online, in your account", "Only on the hub computer", "On a flash disk"], "answer": "Online, in your account", "why": "So you can open them from any computer or phone." }
+  ],
+  "gws-w01-l02": [
+    { "q": "Which button starts a new folder or file in Drive?", "options": ["+ New", "Share", "Trash"], "answer": "+ New", "why": "+ New → Folder." },
+    { "q": "Where do deleted Drive files go first?", "options": ["Trash (Bin)", "Gmail", "The calculator"], "answer": "Trash (Bin)", "why": "You can restore them from Trash for a while." },
+    { "q": "How do you move a file into a folder in Drive?", "options": ["Drag it onto the folder, or right-click → Move", "Rename it", "Print it"], "answer": "Drag it onto the folder, or right-click → Move", "why": "Folders keep Drive tidy." }
+  ],
+  "gws-w01-l03": [
+    { "q": "Which role lets someone change your file?", "options": ["Editor", "Viewer", "Commenter"], "answer": "Editor", "why": "Viewers only read; commenters add comments." },
+    { "q": "How do you find a file fast in Drive?", "options": ["Type a word from its name in the search bar", "Open every folder", "Restart the computer"], "answer": "Type a word from its name in the search bar", "why": "Clear names make search easy." },
+    { "q": "\"Anyone with the link\" means…", "options": ["Anyone who has the link can open it", "Only you can open it", "Nobody can open it"], "answer": "Anyone who has the link can open it", "why": "Use it with care for private files." }
+  ],
+  "gws-w02-l04": [
+    { "q": "Where are Google Docs saved?", "options": ["Automatically, in your Drive", "Only when you print", "On the desktop"], "answer": "Automatically, in your Drive", "why": "Docs saves as you type." },
+    { "q": "How do you start a new document?", "options": ["Drive → + New → Google Docs", "Gmail → Compose", "Sheets → Chart"], "answer": "Drive → + New → Google Docs", "why": "It opens a blank document." },
+    { "q": "How do you undo a mistake?", "options": ["Ctrl + Z", "Ctrl + S", "Delete the document"], "answer": "Ctrl + Z", "why": "Undo brings back what you just changed." }
+  ],
+  "gws-w02-l05": [
+    { "q": "How do you make text bigger?", "options": ["Change the font size", "Press Enter many times", "Add spaces"], "answer": "Change the font size", "why": "Use the number box in the toolbar." },
+    { "q": "What makes a list with dots?", "options": ["Bulleted list", "Bold", "Comment"], "answer": "Bulleted list", "why": "Good for skills on a CV." },
+    { "q": "Which keyboard shortcut makes text bold?", "options": ["Ctrl + B", "Ctrl + P", "Ctrl + Z"], "answer": "Ctrl + B", "why": "Select the text first." }
+  ],
+  "gws-w02-l06": [
+    { "q": "How should a job letter end?", "options": ["Yours sincerely and your name", "Bye bye!!", "No ending"], "answer": "Yours sincerely and your name", "why": "Or Kind regards." },
+    { "q": "What should a job letter say early on?", "options": ["Which job you are applying for", "Your favourite food", "Your PIN"], "answer": "Which job you are applying for", "why": "Then why you are a good fit." },
+    { "q": "How long should a first job letter be?", "options": ["Short: about one page or less", "Ten pages", "One word"], "answer": "Short: about one page or less", "why": "Clear and polite." }
+  ],
+  "gws-w03-l07": [
+    { "q": "In Suggesting mode, what happens to your changes?", "options": ["They show as suggestions the owner can accept or reject", "They delete the document", "They are hidden forever"], "answer": "They show as suggestions the owner can accept or reject", "why": "The owner decides." },
+    { "q": "What do you do when a comment is dealt with?", "options": ["Resolve it", "Delete the document", "Print it"], "answer": "Resolve it", "why": "Resolve hides the finished comment." },
+    { "q": "Which role lets someone add comments but not change the text?", "options": ["Commenter", "Editor", "Owner"], "answer": "Commenter", "why": "Good for a mentor reviewing your CV." }
+  ],
+  "gws-w03-l08": [
+    { "q": "Where do you add a picture to a Doc?", "options": ["Insert → Image", "File → Print", "Share"], "answer": "Insert → Image", "why": "Upload from your computer or Drive." },
+    { "q": "Which row of a price table should be bold?", "options": ["The first row (the headings)", "The last row only", "No rows"], "answer": "The first row (the headings)", "why": "Headings like Item and Price." },
+    { "q": "What is a table good for?", "options": ["Information in rows and columns, like prices", "A long story", "A password"], "answer": "Information in rows and columns, like prices", "why": "Tables keep lists tidy." }
+  ],
+  "gws-w03-l09": [
+    { "q": "What does PDF keep the same on every phone and computer?", "options": ["How the document looks", "Your password", "The file's colour"], "answer": "How the document looks", "why": "That's why CVs are sent as PDFs." },
+    { "q": "How do you send your CV PDF to an employer?", "options": ["Attach it to an email", "Read it on the phone", "Post it on status"], "answer": "Attach it to an email", "why": "Use the paperclip in Gmail." },
+    { "q": "Which is a good CV file name?", "options": ["Achieng Otieno CV.pdf", "Document1.pdf", "aaa.pdf"], "answer": "Achieng Otieno CV.pdf", "why": "The employer knows whose CV it is." }
+  ],
+  "gws-w04-l10": [
+    { "q": "Which way do rows go?", "options": ["Across, numbered 1, 2, 3", "Down, with letters A, B, C", "In circles"], "answer": "Across, numbered 1, 2, 3", "why": "Columns go down and have letters." },
+    { "q": "What is one box in a sheet called?", "options": ["A cell", "A page", "A slide"], "answer": "A cell", "why": "Each cell has a name like B3." },
+    { "q": "Where do you see and edit what is in a cell?", "options": ["The formula bar", "The Trash", "The title"], "answer": "The formula bar", "why": "It shows the cell's content or formula." }
+  ],
+  "gws-w04-l11": [
+    { "q": "Which formula multiplies B2 by C2?", "options": ["=B2*C2", "=B2xC2", "B2*C2="], "answer": "=B2*C2", "why": "* means times; every formula starts with =." },
+    { "q": "What happens when you change a number used by a formula?", "options": ["The answer updates by itself", "The formula breaks", "Nothing"], "answer": "The answer updates by itself", "why": "That's why formulas use cell names." },
+    { "q": "Which sign means divide?", "options": ["/", "x", ":"], "answer": "/", "why": "+ − * / are the four signs." }
+  ],
+  "gws-w05-l13": [
+    { "q": "Why use number formats like currency?", "options": ["So money is easy to read", "To make the file smaller", "To hide numbers"], "answer": "So money is easy to read", "why": "KSh 1,200 is clearer than 1200." },
+    { "q": "Why freeze the top row?", "options": ["The headings stay visible when you scroll", "To lock the file", "To delete it"], "answer": "The headings stay visible when you scroll", "why": "View → Freeze → 1 row." },
+    { "q": "How do you make a column wider?", "options": ["Drag its edge, or double-click the edge", "Delete it", "Type more"], "answer": "Drag its edge, or double-click the edge", "why": "Double-click fits the longest entry." }
+  ],
+  "gws-w05-l14": [
+    { "q": "Which formula finds the lowest number in E2 to E6?", "options": ["=MIN(E2:E6)", "=MAX(E2:E6)", "=LOW(E2:E6)"], "answer": "=MIN(E2:E6)", "why": "MIN lowest, MAX highest." },
+    { "q": "Which formula finds the average of B2 to B9?", "options": ["=AVERAGE(B2:B9)", "=SUM(B2:B9)", "=MID(B2:B9)"], "answer": "=AVERAGE(B2:B9)", "why": "Average adds and divides by how many." },
+    { "q": "What is the small square at the corner of a selected cell?", "options": ["The fill handle", "The delete button", "A chart"], "answer": "The fill handle", "why": "Drag it to copy a formula down." }
+  ],
+  "gws-w05-l15": [
+    { "q": "Which sort puts names in A to Z order?", "options": ["Sort A → Z", "Sort Z → A", "Filter"], "answer": "Sort A → Z", "why": "Z → A is the reverse." },
+    { "q": "You only want to see rows for maize. What do you use?", "options": ["A filter", "Delete the other rows", "A chart"], "answer": "A filter", "why": "Filters hide rows; they don't delete them." },
+    { "q": "How do you turn a filter off?", "options": ["Click the filter button again (Remove filter)", "Delete the sheet", "Close the browser"], "answer": "Click the filter button again (Remove filter)", "why": "All rows come back." }
+  ],
+  "gws-w06-l16": [
+    { "q": "Which chart shows change over time, like sales each month?", "options": ["Line chart", "Pie chart", "Table"], "answer": "Line chart", "why": "Lines show going up or down over time." },
+    { "q": "What should every chart have?", "options": ["A clear title", "Many colours", "No labels"], "answer": "A clear title", "why": "The title says what the chart shows." },
+    { "q": "Before inserting a chart, what do you select?", "options": ["The data, with its headings", "Only one cell", "Nothing"], "answer": "The data, with its headings", "why": "Then Insert → Chart." }
+  ],
+  "gws-w06-l17": [
+    { "q": "=IF(B2>=1000, \"Paid\", \"Not paid\"). B2 is 1,200. What does it write?", "options": ["Paid", "Not paid", "1,200"], "answer": "Paid", "why": "1,200 is 1,000 or more." },
+    { "q": "What does >= mean?", "options": ["Greater than or equal to", "Less than", "Not equal"], "answer": "Greater than or equal to", "why": "So 1,000 counts as Paid." },
+    { "q": "Where do you set colour alerts?", "options": ["Format → Conditional formatting", "File → Print", "Share"], "answer": "Format → Conditional formatting", "why": "For example, red when not paid." }
+  ],
+  "gws-w06-l18": [
+    { "q": "Where can you see earlier versions of a sheet?", "options": ["File → Version history", "The Trash", "Gmail"], "answer": "File → Version history", "why": "You can restore an older version." },
+    { "q": "Members only need to read the chama sheet. Which role?", "options": ["Viewer", "Editor", "Owner"], "answer": "Viewer", "why": "Only the treasurer edits." },
+    { "q": "Two people edit the same sheet at once. What happens?", "options": ["Both see each other's changes live", "The sheet breaks", "Only the first person can type"], "answer": "Both see each other's changes live", "why": "That's the power of a shared sheet." }
+  ],
+  "gws-w07-l19": [
+    { "q": "What is Google Slides for?", "options": ["Making presentations", "Doing sums", "Sending email"], "answer": "Making presentations", "why": "Slides shows ideas on a screen." },
+    { "q": "How many main ideas should one slide have?", "options": ["One", "Ten", "As many as fit"], "answer": "One", "why": "Few words, big text." },
+    { "q": "Where do you start a new presentation?", "options": ["Drive → + New → Google Slides", "Sheets → Filter", "Gmail → Reply"], "answer": "Drive → + New → Google Slides", "why": "It opens a blank presentation." }
+  ],
+  "gws-w07-l20": [
+    { "q": "How do you add a picture to a slide?", "options": ["Insert → Image", "File → Download", "Share"], "answer": "Insert → Image", "why": "Use pictures you have the right to use." },
+    { "q": "Why use one theme for all slides?", "options": ["So the presentation looks neat and the same", "To make it slower", "Because it's required by law"], "answer": "So the presentation looks neat and the same", "why": "Same colours and fonts throughout." },
+    { "q": "Which text is easiest to read on a slide?", "options": ["Big, dark text on a light background", "Tiny grey text", "Yellow on white"], "answer": "Big, dark text on a light background", "why": "Good contrast helps everyone." }
+  ],
+  "gws-w07-l21": [
+    { "q": "What are speaker notes for?", "options": ["Reminders for you while you present", "Text the audience reads", "Passwords"], "answer": "Reminders for you while you present", "why": "Only you see them in Presenter view." },
+    { "q": "How do you start showing slides full screen?", "options": ["Click Slideshow (Present)", "Close the browser", "Print the slides"], "answer": "Click Slideshow (Present)", "why": "Press Esc to stop." },
+    { "q": "Which is a good habit when presenting?", "options": ["Look at the audience and speak slowly", "Read every word from the slide", "Turn your back"], "answer": "Look at the audience and speak slowly", "why": "Practise before you present." }
+  ],
+  "gws-w08-l22": [
+    { "q": "How do you forward an email to someone else?", "options": ["Click Forward and type their address", "Click Reply", "Delete it"], "answer": "Click Forward and type their address", "why": "Forward sends it on to a new person." },
+    { "q": "What does starring an email do?", "options": ["Marks it as important to find later", "Deletes it", "Sends it again"], "answer": "Marks it as important to find later", "why": "Starred emails are easy to find." },
+    { "q": "What is the difference between Reply and Reply all?", "options": ["Reply goes to the sender; Reply all goes to everyone on the email", "No difference", "Reply all deletes the email"], "answer": "Reply goes to the sender; Reply all goes to everyone on the email", "why": "Use Reply all only when everyone needs it." }
+  ],
+  "gws-w08-l23": [
+    { "q": "What does an event need?", "options": ["A title, a date and a time", "A password", "A chart"], "answer": "A title, a date and a time", "why": "Add a place and reminder too." },
+    { "q": "How do you add a repeating event, like a weekly class?", "options": ["Choose \"Does not repeat\" and change it to Weekly", "Make 52 events by hand", "Use Sheets"], "answer": "Choose \"Does not repeat\" and change it to Weekly", "why": "Repeating events save time." },
+    { "q": "Where do Calendar reminders appear?", "options": ["As notifications on your phone or computer", "Only on paper", "In the Trash"], "answer": "As notifications on your phone or computer", "why": "So you don't forget." }
+  ],
+  "gws-w08-l24": [
+    { "q": "How do you invite people to an event?", "options": ["Add their email under Add guests", "Shout their names", "Print the event"], "answer": "Add their email under Add guests", "why": "They get an invitation by email." },
+    { "q": "What can a guest answer to an invitation?", "options": ["Yes, No or Maybe", "Only Yes", "Nothing"], "answer": "Yes, No or Maybe", "why": "You see who is coming." },
+    { "q": "What should an event description include?", "options": ["What to bring and where to meet", "Your bank PIN", "Nothing"], "answer": "What to bring and where to meet", "why": "Clear details help guests." }
+  ],
+  "gws-w09-l25": [
+    { "q": "What is Google Forms for?", "options": ["Collecting answers from many people", "Writing a CV", "Doing sums"], "answer": "Collecting answers from many people", "why": "Like registration or surveys." },
+    { "q": "Which question type is best for a phone number?", "options": ["Short answer", "Paragraph", "Multiple choice"], "answer": "Short answer", "why": "Paragraph is for longer text." },
+    { "q": "Which question type lets people choose more than one option?", "options": ["Checkboxes", "Multiple choice", "Short answer"], "answer": "Checkboxes", "why": "Multiple choice allows only one." }
+  ],
+  "gws-w09-l26": [
+    { "q": "How do you share a form?", "options": ["Click Send and copy the link", "Print it", "Email the Drive folder"], "answer": "Click Send and copy the link", "why": "Share the link on WhatsApp or email." },
+    { "q": "Where do you see the answers?", "options": ["The Responses tab", "The Trash", "Calendar"], "answer": "The Responses tab", "why": "It shows a summary and each answer." },
+    { "q": "6 people answered, 2 chose Netball. What share is that?", "options": ["One third", "Half", "All"], "answer": "One third", "why": "2 out of 6 = 1/3." }
+  ],
+  "gws-w09-l27": [
+    { "q": "Why link a form to a sheet?", "options": ["So all answers appear in rows you can sort and count", "To delete the answers", "To change the questions"], "answer": "So all answers appear in rows you can sort and count", "why": "Each answer becomes a row." },
+    { "q": "Each new form answer in the sheet is…", "options": ["A new row", "A new sheet", "A chart"], "answer": "A new row", "why": "The Timestamp shows when it came in." },
+    { "q": "Can you use formulas like COUNTIF on form answers in the sheet?", "options": ["Yes", "No", "Only on Sundays"], "answer": "Yes", "why": "The sheet works like any other." }
+  ],
+  "gws-w10-l28": [
+    { "q": "What does COUNTIF count?", "options": ["Cells that match a rule", "All cells", "Only empty cells"], "answer": "Cells that match a rule", "why": "e.g. how many times \"Achieng\" appears." },
+    { "q": "In =SUMIF(B2:B9, \"Mary\", C2:C9), which range is added up?", "options": ["C2:C9", "B2:B9", "Mary"], "answer": "C2:C9", "why": "B is checked for Mary; C is added." },
+    { "q": "Which formula counts how many people paid exactly 500 in C2:C9?", "options": ["=COUNTIF(C2:C9, 500)", "=SUM(C2:C9)", "=MAX(C2:C9)"], "answer": "=COUNTIF(C2:C9, 500)", "why": "COUNTIF with the value 500." }
+  ],
+  "gws-w10-l29": [
+    { "q": "Why use a pivot table?", "options": ["To summarise lots of rows, like totals per item", "To draw pictures", "To send email"], "answer": "To summarise lots of rows, like totals per item", "why": "It groups and adds for you." },
+    { "q": "In a pivot table, what do you put in Rows?", "options": ["What you want to group by, like Item", "Your password", "Nothing"], "answer": "What you want to group by, like Item", "why": "Then add Values like SUM of Amount." },
+    { "q": "Does a pivot table change your original data?", "options": ["No", "Yes, it deletes it", "Yes, it sorts it forever"], "answer": "No", "why": "It only makes a summary." }
+  ],
+  "gws-w10-l30": [
+    { "q": "Which sentence tells a clear data story?", "options": ["Sugar sales grew from 3,600 to 5,400 in three months", "Things happened", "Numbers are nice"], "answer": "Sugar sales grew from 3,600 to 5,400 in three months", "why": "Specific numbers make it strong." },
+    { "q": "What should a data story end with?", "options": ["What to do next", "A random picture", "Your password"], "answer": "What to do next", "why": "e.g. order more sugar before the holidays." },
+    { "q": "Why put a chart in your report?", "options": ["People see the pattern quickly", "It makes the file bigger", "It hides the numbers"], "answer": "People see the pattern quickly", "why": "A chart shows the story at a glance." }
+  ]
+}

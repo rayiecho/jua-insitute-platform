@@ -99,6 +99,18 @@ tasks:
   options: ["Inside <body>", "Inside <head>", "Inside <title>"]
   answer: "Inside <body>"
   why: "The body is what you see."
+- q: "What does <!DOCTYPE html> tell the browser?"
+  options: ["This is a modern HTML page", "Show a big title", "Load the CSS file"]
+  answer: "This is a modern HTML page"
+  why: "It is the first line of every HTML page."
+- q: "What is an element?"
+  options: ["The opening tag, the content and the closing tag together", "Only the closing tag", "A picture on the page"]
+  answer: "The opening tag, the content and the closing tag together"
+  why: "<p>Hello</p> is one element."
+- q: "Why do we indent elements that are inside other elements?"
+  options: ["It makes the code easier to read", "It makes the page load faster", "The browser needs it to show the page"]
+  answer: "It makes the code easier to read"
+  why: "The browser ignores the spaces; people need them."
 :::
 
 :::tutor

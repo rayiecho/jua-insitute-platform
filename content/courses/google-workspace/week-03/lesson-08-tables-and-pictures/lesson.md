@@ -79,6 +79,18 @@ tasks:
   options: ["Item and Price (KSh), in bold", "An empty row", "Your password"]
   answer: "Item and Price (KSh), in bold"
   why: "A bold header row tells readers what each column means."
+- q: "Where do you add a picture to a Doc?"
+  options: ["Insert → Image", "File → Print", "Share"]
+  answer: "Insert → Image"
+  why: "Upload from your computer or Drive."
+- q: "Which row of a price table should be bold?"
+  options: ["The first row (the headings)", "The last row only", "No rows"]
+  answer: "The first row (the headings)"
+  why: "Headings like Item and Price."
+- q: "What is a table good for?"
+  options: ["Information in rows and columns, like prices", "A long story", "A password"]
+  answer: "Information in rows and columns, like prices"
+  why: "Tables keep lists tidy."
 :::
 
 :::tutor

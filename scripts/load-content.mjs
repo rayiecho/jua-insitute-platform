@@ -25,7 +25,8 @@ const DRAFTS = args.has('--include-drafts');
 
 // Pictures drawn in code by the lesson page (components/lesson/diagrams.tsx).
 export const DIAGRAMS = new Set(['parts-of-a-computer', 'keyboard-main-keys', 'window-buttons', 'browser-parts', 'search-results']);
-const BLOCK_TYPES = new Set(['video', 'text', 'illustration', 'tip', 'warning', 'try', 'code', 'quiz', 'tutor', 'results', 'share']);
+// :::practice is a bank of extra questions for the practice area only: never shown in the lesson.
+const BLOCK_TYPES = new Set(['video', 'text', 'illustration', 'tip', 'warning', 'try', 'code', 'quiz', 'practice', 'tutor', 'results', 'share']);
 // Google Workspace simulators (drive/docs/sheets/slides/calendar/forms) load now; until each is built,
 // the lesson shows "This practice is being built".
 const TRY_TYPES = new Set(['label-the-parts', 'mouse-practice', 'typing-trainer', 'file-explorer-sim', 'browser-sim', 'spot-the-scam', 'email-sim', 'project', 'drive-sim', 'docs-sim', 'sheets-sim', 'slides-sim', 'calendar-sim', 'forms-sim', 'phone-security-sim', 'pc-fix-sim', 'phone-sim', 'money-sim', 'ai-chat-sim', 'listen-sim', 'speak-sim', 'sentence-builder', 'word-match', 'dictation', 'writing-box', 'code-editor']);
@@ -73,12 +74,12 @@ function parseLesson(file, prefix) {
     const where = `${rel} (:::${type} #${blocks.length + 1})`;
     let data;
     try {
-      data = ['try', 'quiz', 'results'].includes(type) ? YAML.parse(text) : ['video', 'illustration'].includes(type) ? keyLines(text) : { text };
+      data = ['try', 'quiz', 'practice', 'results'].includes(type) ? YAML.parse(text) : ['video', 'illustration'].includes(type) ? keyLines(text) : { text };
     } catch (e) {
       problems.push(`${where}: not valid YAML: ${e.message.split('\n')[0]}`);
       continue;
     }
-    if (type === 'quiz') blocks.push({ type, questions: data });
+    if (type === 'quiz' || type === 'practice') blocks.push({ type, questions: data });
     else if (type === 'try') {
       // A practice block names its simulator in its own `type:` field.
       const { type: sim, ...rest } = data ?? {};
@@ -140,7 +141,7 @@ function parseLesson(file, prefix) {
         return found ? { name: base, url: `/lesson-media/${prefix}/${meta.id}/${path.basename(found)}`, file: found } : { name: base, url: null };
       });
     }
-    if (b.type === 'quiz') {
+    if (b.type === 'quiz' || b.type === 'practice') {
       if (!Array.isArray(b.questions) || !b.questions.length) problems.push(`${where}: no questions`);
       for (const [qi, q] of (b.questions ?? []).entries()) {
         const w = `${where} question ${qi + 1}`;

@@ -96,6 +96,18 @@ tasks:
   options: ["Passwords or private information", "index.html", "Images you made"]
   answer: "Passwords or private information"
   why: "Public means anyone can see it."
+- q: "What does GitHub Pages do?"
+  options: ["Turns a folder of website files into a real website, for free", "Writes your HTML for you", "Sends emails to customers"]
+  answer: "Turns a folder of website files into a real website, for free"
+  why: "You get a link anyone can open."
+- q: "Before uploading, what do you do with the .zip from the Jua editor?"
+  options: ["Extract it into a normal folder", "Rename it to index.html", "Email it to GitHub"]
+  answer: "Extract it into a normal folder"
+  why: "Right-click → Extract All."
+- q: "What should you turn on to protect your GitHub account?"
+  options: ["Two-step verification", "Dark mode", "Notifications"]
+  answer: "Two-step verification"
+  why: "A strong password plus two-step keeps it safe."
 :::
 
 :::tutor

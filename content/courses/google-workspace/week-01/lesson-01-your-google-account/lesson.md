@@ -91,6 +91,18 @@ tasks:
   options: ["They are saved online in your account", "They are saved on the keyboard", "They are printed"]
   answer: "They are saved online in your account"
   why: "Google saves your work online, so it goes wherever you sign in."
+- q: "What do you need to use Gmail, Drive, Docs and Sheets?"
+  options: ["One Google account", "A different account for each app", "A printer"]
+  answer: "One Google account"
+  why: "One account opens all the Google apps."
+- q: "What does the grid of nine dots show?"
+  options: ["The Google apps menu", "Your password", "The battery"]
+  answer: "The Google apps menu"
+  why: "Click it to open Drive, Docs, Sheets and more."
+- q: "Where are your Google files kept?"
+  options: ["Online, in your account", "Only on the hub computer", "On a flash disk"]
+  answer: "Online, in your account"
+  why: "So you can open them from any computer or phone."
 :::
 
 :::tutor

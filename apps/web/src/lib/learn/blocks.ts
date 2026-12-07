@@ -15,6 +15,8 @@ export type Block =
   | ({ type: 'illustration'; src: string; alt: string; note?: string } & Media)
   | { type: 'try'; sim: string; instructions?: string; imageMedia?: Media; [k: string]: unknown }
   | { type: 'quiz'; questions: QuizQuestion[] }
+  /** Extra questions for the practice area only: never shown in the lesson, never sent to the browser. */
+  | { type: 'practice'; questions: QuizQuestion[] }
   | ({ type: 'results' } & ResultsConfig)
   | { type: 'share'; text?: string };
 
@@ -22,7 +24,7 @@ export type GlossaryEntry = { en: string; sw: string; rw?: string };
 
 /** What the browser may see: quiz answers and explanations stay on the server. */
 export function publicBlocks(blocks: Block[]): Block[] {
-  return blocks.map((b) =>
+  return blocks.filter((b) => b.type !== 'practice').map((b) =>
     b.type === 'quiz' ? { type: 'quiz', questions: b.questions.map((q) => ({ q: q.q, options: q.options.map(String) })) } : b,
   );
 }

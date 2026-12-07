@@ -96,6 +96,18 @@ tasks:
   options: ["<img>", "<a>", "<p>"]
   answer: "<img>"
   why: "Images are empty elements."
+- q: "Which link opens the phone dialler?"
+  options: ["<a href=\"tel:+254700000000\">", "<a href=\"phone.html\">", "<a href=\"wa.me\">"]
+  answer: "<a href=\"tel:+254700000000\">"
+  why: "tel: plus the number opens the dialler."
+- q: "Which is better link text?"
+  options: ["See our prices", "Click here", "Link"]
+  answer: "See our prices"
+  why: "Good link text says where the link goes."
+- q: "In <img src=\"images/bread.jpg\">, what does src say?"
+  options: ["Where the image file is", "What the image shows", "How big the image is"]
+  answer: "Where the image file is"
+  why: "alt describes it; src finds it."
 :::
 
 :::tutor

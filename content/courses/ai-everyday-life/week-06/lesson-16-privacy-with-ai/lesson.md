@@ -95,6 +95,18 @@ tasks:
   options: ["\"Would I be okay if a stranger read this?\"", "\"Is my battery full?\"", "\"Is it raining?\""]
   answer: "\"Would I be okay if a stranger read this?\""
   why: "If not, remove the private parts."
+- q: "Where does what you type into an AI go?"
+  options: ["To the company's computers", "Nowhere", "Only to your phone"]
+  answer: "To the company's computers"
+  why: "It may be stored and sometimes read."
+- q: "Where can you turn off chat history?"
+  options: ["Settings → Data or Privacy", "The keyboard", "The camera"]
+  answer: "Settings → Data or Privacy"
+  why: "Many assistants let you turn it off."
+- q: "Which should you NEVER type into an AI?"
+  options: ["Your ID number", "A question about farming", "A recipe idea"]
+  answer: "Your ID number"
+  why: "Also PINs, passwords and card numbers."
 :::
 
 :::tutor

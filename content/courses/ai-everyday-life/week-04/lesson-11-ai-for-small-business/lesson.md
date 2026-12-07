@@ -82,6 +82,18 @@ tasks:
   options: ["Talk to real customers", "Just start", "Ask AI only"]
   answer: "Talk to real customers"
   why: "Real people tell you if they'd buy."
+- q: "How can you get a better advert from AI?"
+  options: ["Ask for 3 versions and pick the best parts", "Accept the first one", "Ask for 100 words of capitals"]
+  answer: "Ask for 3 versions and pick the best parts"
+  why: "Choose what fits your customers."
+- q: "A customer complains. How can AI help?"
+  options: ["Write a polite reply that apologises", "Write a rude reply", "Block the customer"]
+  answer: "Write a polite reply that apologises"
+  why: "A polite reply keeps customers coming back."
+- q: "Which details help AI give you good business ideas?"
+  options: ["How much money you have and where you live", "Your favourite colour", "Your PIN"]
+  answer: "How much money you have and where you live"
+  why: "Real details give ideas that fit."
 :::
 
 :::tutor

@@ -94,6 +94,18 @@ tasks:
   options: ["Nobody", "The agent", "A friend helping you"]
   answer: "Nobody"
   why: "Cover the screen. Your PIN is only for you."
+- q: "In the money menu, what do you choose to pay someone?"
+  options: ["Send money", "Buy airtime", "My account"]
+  answer: "Send money"
+  why: "Then enter the number and the amount."
+- q: "What should you do before you send?"
+  options: ["Check how much the transaction costs", "Switch off the phone", "Tell a stranger your PIN"]
+  answer: "Check how much the transaction costs"
+  why: "Some amounts cost more than others."
+- q: "What is the confirmation message good for?"
+  options: ["Proof of payment", "Nothing", "Getting free airtime"]
+  answer: "Proof of payment"
+  why: "It has the code, amount, name and balance."
 :::
 
 :::tutor

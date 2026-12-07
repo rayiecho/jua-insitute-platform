@@ -76,6 +76,18 @@ tasks:
   options: ["Sugar sales grew by KSh 1,800 from October to December.", "Sugar did well.", "Numbers are nice."]
   answer: "Sugar sales grew by KSh 1,800 from October to December."
   why: "Real numbers make your point clear and believable."
+- q: "Which sentence tells a clear data story?"
+  options: ["Sugar sales grew from 3,600 to 5,400 in three months", "Things happened", "Numbers are nice"]
+  answer: "Sugar sales grew from 3,600 to 5,400 in three months"
+  why: "Specific numbers make it strong."
+- q: "What should a data story end with?"
+  options: ["What to do next", "A random picture", "Your password"]
+  answer: "What to do next"
+  why: "e.g. order more sugar before the holidays."
+- q: "Why put a chart in your report?"
+  options: ["People see the pattern quickly", "It makes the file bigger", "It hides the numbers"]
+  answer: "People see the pattern quickly"
+  why: "A chart shows the story at a glance."
 :::
 
 :::tutor

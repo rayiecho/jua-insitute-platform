@@ -121,6 +121,18 @@ tasks:
   options: ["You're on mute.", "You're breaking up.", "Can I speak to you?"]
   answer: "You're on mute."
   why: "Their microphone is off."
+- q: "You want to check if it's a good moment. You ask:"
+  options: ["Is this a good time to talk?", "Talk now!", "Are you free or what?"]
+  answer: "Is this a good time to talk?"
+  why: "A polite question at the start of a call."
+- q: "You didn't hear. You say:"
+  options: ["Sorry, could you repeat that, please?", "What?!", "Say again fast."]
+  answer: "Sorry, could you repeat that, please?"
+  why: "Polite and clear."
+- q: "How do you end a call politely?"
+  options: ["Thank you for your time. Talk to you soon.", "Hang up without a word", "Finish!"]
+  answer: "Thank you for your time. Talk to you soon."
+  why: "Then: Bye!"
 :::
 
 :::tutor

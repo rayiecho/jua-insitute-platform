@@ -109,6 +109,18 @@ tasks:
   options: ["How long does it take?", "How far does it take?", "How much does it take?"]
   answer: "How long does it take?"
   why: "How long = time."
+- q: "In Kenya, a minibus is called…"
+  options: ["a matatu", "a boda boda", "a tuk-tuk"]
+  answer: "a matatu"
+  why: "A moto is a boda boda."
+- q: "At the station you say:"
+  options: ["A ticket to Huye, please.", "Give ticket Huye.", "Huye ticket now."]
+  answer: "A ticket to Huye, please."
+  why: "Polite and clear."
+- q: "Complete: \"What time does the bus ___?\""
+  options: ["leave", "leaves", "leaving"]
+  answer: "leave"
+  why: "After does, no s: What time does it leave?"
 :::
 
 :::tutor

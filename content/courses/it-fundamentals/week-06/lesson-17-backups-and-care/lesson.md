@@ -111,6 +111,30 @@ success: "Jua Work is now in two places, and the flash disk was removed safely. 
   options: ["On a bed or a cushion", "On a hard, flat table", "On a desk near a window"]
   answer: "On a bed or a cushion"
   why: Soft things block the air vents and the laptop overheats.
+- q: "Where can you keep a backup?"
+  options: ["On a flash disk or in Google Drive", "Only on the same computer", "In the Recycle Bin"]
+  answer: "On a flash disk or in Google Drive"
+  why: "A backup must be in another place."
+- q: "How do you copy a folder to a flash disk?"
+  options: ["Right-click → Copy, open the flash disk, right-click → Paste", "Drag it into the Recycle Bin", "Rename it \"flash\""]
+  answer: "Right-click → Copy, open the flash disk, right-click → Paste"
+  why: "Then eject the flash disk before pulling it out."
+- q: "Why keep important files in two places?"
+  options: ["Computers break, phones get stolen and viruses lock files", "It makes files smaller", "Gmail requires it"]
+  answer: "Computers break, phones get stolen and viruses lock files"
+  why: "With a backup, your work is still safe."
+- q: "How do you keep the keyboard working well?"
+  options: ["Keep food and drinks away from it", "Wash it with water", "Never use it"]
+  answer: "Keep food and drinks away from it"
+  why: "Crumbs and spills damage keys."
+- q: "What should you do with the computer in a thunderstorm?"
+  options: ["Shut it down and unplug it", "Keep working", "Move it outside"]
+  answer: "Shut it down and unplug it"
+  why: "Lightning can damage it through the power line."
+- q: "Where should a laptop NOT be while it is on?"
+  options: ["On a bed or cushion", "On a table", "On a desk"]
+  answer: "On a bed or cushion"
+  why: "It blocks the air and the laptop gets too hot."
 :::
 
 :::tutor

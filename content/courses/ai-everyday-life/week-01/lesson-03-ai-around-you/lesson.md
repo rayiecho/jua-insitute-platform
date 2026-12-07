@@ -90,6 +90,18 @@ tasks:
   options: ["Google Translate", "Calculator", "Torch"]
   answer: "Google Translate"
   why: "It uses AI to translate."
+- q: "Your email moves junk messages to a separate folder. What is that folder?"
+  options: ["Spam", "Sent", "Drafts"]
+  answer: "Spam"
+  why: "AI decides which emails look like junk."
+- q: "How does Google Maps use AI?"
+  options: ["It guesses traffic and the fastest route", "It writes your letters", "It charges your phone"]
+  answer: "It guesses traffic and the fastest route"
+  why: "AI predicts where traffic is heavy."
+- q: "You spend too long on video apps. What can you do?"
+  options: ["Set a timer or turn off autoplay", "Buy more data", "Watch faster"]
+  answer: "Set a timer or turn off autoplay"
+  why: "You're in control, not the app."
 :::
 
 :::tutor

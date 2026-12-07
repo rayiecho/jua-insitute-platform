@@ -125,6 +125,18 @@ tasks:
   options: ["three hundred and fifty", "thirty-five", "three thousand fifty"]
   answer: "three hundred and fifty"
   why: "Hundreds: add and before the last part."
+- q: "Where is the stress in \"thirteen\"?"
+  options: ["At the end: thir-TEEN", "At the start: THIR-teen", "Nowhere"]
+  answer: "At the end: thir-TEEN"
+  why: "Thirty has the stress at the start: THIR-ty."
+- q: "You ask about tomatoes (more than one). You say:"
+  options: ["How much are the tomatoes?", "How much is the tomatoes?", "How many is tomatoes?"]
+  answer: "How much are the tomatoes?"
+  why: "Use are for more than one."
+- q: "The price is too high. What can you ask?"
+  options: ["Can you reduce it?", "Give me now!", "Why you expensive?"]
+  answer: "Can you reduce it?"
+  why: "A polite way to ask for a lower price."
 :::
 
 :::tutor

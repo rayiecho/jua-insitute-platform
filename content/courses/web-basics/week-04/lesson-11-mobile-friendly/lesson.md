@@ -107,6 +107,14 @@ tasks:
   options: ["They save visitors' data and load faster", "They look bigger", "They're required by law"]
   answer: "They save visitors' data and load faster"
   why: "Data is expensive for many people."
+- q: "Which CSS stops images from being wider than the screen?"
+  options: ["img { max-width: 100%; height: auto; }", "img { width: 2000px; }", "img { display: none; }"]
+  answer: "img { max-width: 100%; height: auto; }"
+  why: "The image shrinks to fit small screens."
+- q: "About how big should a photo on a web page be?"
+  options: ["Under about 200 KB", "About 5 MB", "Size doesn't matter"]
+  answer: "Under about 200 KB"
+  why: "Big photos waste learners' data."
 :::
 
 :::tutor

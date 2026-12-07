@@ -110,6 +110,22 @@ tasks:
   options: ["So items move to a new line on small screens", "To add a border", "To change colours"]
   answer: "So items move to a new line on small screens"
   why: "Very important for phones."
+- q: "What does justify-content: space-between; do?"
+  options: ["Spreads the boxes out across the row", "Stacks the boxes on top of each other", "Makes the boxes bigger"]
+  answer: "Spreads the boxes out across the row"
+  why: "center puts them in the middle; space-between spreads them."
+- q: "Which centres flex items up and down (vertically)?"
+  options: ["align-items: center;", "gap: center;", "flex-wrap: center;"]
+  answer: "align-items: center;"
+  why: "align-items lines items up across the row."
+- q: "Without flexbox, how do boxes sit?"
+  options: ["On top of each other", "Side by side", "In a circle"]
+  answer: "On top of each other"
+  why: "display: flex puts them side by side."
+- q: "What does justify-content: center; do?"
+  options: ["Puts the boxes in the middle of the row", "Hides the boxes", "Makes the boxes red"]
+  answer: "Puts the boxes in the middle of the row"
+  why: "space-between spreads them out instead."
 :::
 
 :::tutor

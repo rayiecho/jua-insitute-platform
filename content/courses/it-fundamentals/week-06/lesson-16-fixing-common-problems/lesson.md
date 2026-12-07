@@ -102,6 +102,30 @@ success: "Three problems, three fixes, all by yourself. You are becoming the per
   options: ["I was saving my CV and this message appeared. I already restarted.", "It's broken.", "Help!"]
   answer: "I was saving my CV and this message appeared. I already restarted."
   why: "What you did, what you see, and what you tried: a clear question gets a fast answer."
+- q: "There is no sound. What do you check first?"
+  options: ["Whether the speaker icon is muted", "Whether the keyboard is clean", "The Recycle Bin"]
+  answer: "Whether the speaker icon is muted"
+  why: "Unmute it and turn the volume up."
+- q: "Headphones are plugged in and the speakers are silent. Why?"
+  options: ["The sound is going to the headphones", "The computer is broken", "The internet is off"]
+  answer: "The sound is going to the headphones"
+  why: "Unplug them to hear the speakers."
+- q: "The screen is black but the computer is on. What might wake it?"
+  options: ["Press a key or move the mouse", "Buy a new monitor", "Pull out the cables"]
+  answer: "Press a key or move the mouse"
+  why: "The computer may be asleep."
+- q: "Which keys open Task Manager?"
+  options: ["Ctrl + Shift + Esc", "Ctrl + S", "Alt + Tab"]
+  answer: "Ctrl + Shift + Esc"
+  why: "Then click the app and End task."
+- q: "Everything is slow. Which simple fix often helps?"
+  options: ["Save your work and restart the computer", "Buy a new computer", "Delete all your files"]
+  answer: "Save your work and restart the computer"
+  why: "A restart fixes many problems."
+- q: "How should a good fixer start?"
+  options: ["Stay calm and try the simple things first", "Pull out all the cables", "Hit the computer"]
+  answer: "Stay calm and try the simple things first"
+  why: "Most problems are small."
 :::
 
 :::tutor

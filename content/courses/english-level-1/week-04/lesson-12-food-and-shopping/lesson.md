@@ -113,6 +113,18 @@ tasks:
   options: ["I'd like a bottle of water, please.", "Give me water.", "Water!"]
   answer: "I'd like a bottle of water, please."
   why: "I'd like... please is polite."
+- q: "Which can you count?"
+  options: ["eggs", "rice", "milk"]
+  answer: "eggs"
+  why: "An egg, two eggs. Rice and milk can't be counted."
+- q: "Complete: \"a ___ of bread\""
+  options: ["loaf", "litre", "kilo"]
+  answer: "loaf"
+  why: "A loaf of bread, a litre of milk, a kilo of rice."
+- q: "Complete: \"I need ___ tomatoes.\""
+  options: ["some", "any", "a"]
+  answer: "some"
+  why: "Some in positive sentences; any in questions and negatives."
 :::
 
 :::tutor

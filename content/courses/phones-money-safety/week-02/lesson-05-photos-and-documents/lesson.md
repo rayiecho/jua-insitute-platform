@@ -73,6 +73,18 @@ tasks:
   options: ["Don't send it", "Send it quickly", "Post it on your status"]
   answer: "Don't send it"
   why: "ID photos can be used for fraud."
+- q: "How do you scan a paper with Google Drive?"
+  options: ["Tap + then Scan", "Take a video", "Use the calculator"]
+  answer: "Tap + then Scan"
+  why: "Drive turns the photo into a neat page."
+- q: "Where should the paper be when you scan it?"
+  options: ["On a dark, flat surface in good light", "In your hand, moving", "In a dark room"]
+  answer: "On a dark, flat surface in good light"
+  why: "Near a window in daylight works well."
+- q: "How do you make a blurry photo clear?"
+  options: ["Clean the lens, hold steady and tap to focus", "Shake the phone", "Cover the camera"]
+  answer: "Clean the lens, hold steady and tap to focus"
+  why: "Tap the screen where you want it sharp."
 :::
 
 :::tutor

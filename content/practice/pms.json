@@ -1,0 +1,92 @@
+{
+  "pms-w01-l01": [
+    { "q": "How do you switch the phone off?", "options": ["Hold the power button", "Tap the screen once", "Press volume up"], "answer": "Hold the power button", "why": "A short press turns the screen on or off." },
+    { "q": "What is a long press?", "options": ["Touch and hold, to see more options", "Tapping very fast", "Pressing the volume buttons"], "answer": "Touch and hold, to see more options", "why": "A small menu appears." },
+    { "q": "You're lost inside an app. How do you get back to the home screen?", "options": ["Press Home, or swipe up from the bottom", "Switch the phone off", "Take out the SIM card"], "answer": "Press Home, or swipe up from the bottom", "why": "The home screen always comes back." }
+  ],
+  "pms-w01-l02": [
+    { "q": "Where do you see what fills your phone's storage?", "options": ["Settings → Storage", "The camera", "The keyboard"], "answer": "Settings → Storage", "why": "Usually videos and WhatsApp media fill it." },
+    { "q": "How do you remove an app you never use?", "options": ["Long press it and tap Uninstall", "Turn the phone off", "Delete your photos"], "answer": "Long press it and tap Uninstall", "why": "It frees space." },
+    { "q": "When is the best time to install a phone update?", "options": ["When you have Wi-Fi", "When your bundle is almost finished", "Never"], "answer": "When you have Wi-Fi", "why": "Updates are big but they protect you." }
+  ],
+  "pms-w01-l03": [
+    { "q": "Two apps have the same name. How do you find the real one?", "options": ["Check who made it, and its downloads and reviews", "Pick the newest one", "Pick the one with a prize"], "answer": "Check who made it, and its downloads and reviews", "why": "Fake apps copy names but have strange makers." },
+    { "q": "A caller tells you to install an app right now. What do you do?", "options": ["Don't install it", "Install it quickly", "Give them your PIN"], "answer": "Don't install it", "why": "Never install an app because a caller tells you to." },
+    { "q": "Does a calculator app need your contacts?", "options": ["No: that is a warning sign", "Yes, always", "Only on Sundays"], "answer": "No: that is a warning sign", "why": "Check permissions before installing." }
+  ],
+  "pms-w02-l04": [
+    { "q": "A busy group disturbs you all day. What can you do?", "options": ["Mute it", "Delete WhatsApp", "Leave your phone at home"], "answer": "Mute it", "why": "Mute for 8 hours, a week or always." },
+    { "q": "How can a seller use status for free?", "options": ["Post a photo of goods, like \"Fresh tomatoes today!\"", "Send private messages to strangers", "Call everyone"], "answer": "Post a photo of goods, like \"Fresh tomatoes today!\"", "why": "Status shares a photo for 24 hours." },
+    { "q": "You're not sure a forwarded message is true. What do you do?", "options": ["Don't forward it", "Forward it to all groups", "Add more exciting words"], "answer": "Don't forward it", "why": "If you're not sure, don't forward." }
+  ],
+  "pms-w02-l05": [
+    { "q": "How do you scan a paper with Google Drive?", "options": ["Tap + then Scan", "Take a video", "Use the calculator"], "answer": "Tap + then Scan", "why": "Drive turns the photo into a neat page." },
+    { "q": "Where should the paper be when you scan it?", "options": ["On a dark, flat surface in good light", "In your hand, moving", "In a dark room"], "answer": "On a dark, flat surface in good light", "why": "Near a window in daylight works well." },
+    { "q": "How do you make a blurry photo clear?", "options": ["Clean the lens, hold steady and tap to focus", "Shake the phone", "Cover the camera"], "answer": "Clean the lens, hold steady and tap to focus", "why": "Tap the screen where you want it sharp." }
+  ],
+  "pms-w02-l06": [
+    { "q": "What does Data saver do?", "options": ["Stops apps using data in the background", "Gives free data", "Makes videos HD"], "answer": "Stops apps using data in the background", "why": "Turn it on in Settings." },
+    { "q": "How should app updates be set?", "options": ["Over Wi-Fi only", "Over any network", "Every hour"], "answer": "Over Wi-Fi only", "why": "Use Wi-Fi at the hub when you can." },
+    { "q": "Which video quality saves the most data on a phone?", "options": ["360p", "HD", "4K"], "answer": "360p", "why": "It still looks fine on a small screen." }
+  ],
+  "pms-w03-l07": [
+    { "q": "In the money menu, what do you choose to pay someone?", "options": ["Send money", "Buy airtime", "My account"], "answer": "Send money", "why": "Then enter the number and the amount." },
+    { "q": "What should you do before you send?", "options": ["Check how much the transaction costs", "Switch off the phone", "Tell a stranger your PIN"], "answer": "Check how much the transaction costs", "why": "Some amounts cost more than others." },
+    { "q": "What is the confirmation message good for?", "options": ["Proof of payment", "Nothing", "Getting free airtime"], "answer": "Proof of payment", "why": "It has the code, amount, name and balance." }
+  ],
+  "pms-w03-l08": [
+    { "q": "What is a deposit at an agent?", "options": ["Turning cash into mobile money", "Turning mobile money into cash", "Buying airtime"], "answer": "Turning cash into mobile money", "why": "A withdrawal is the other way." },
+    { "q": "What do you do before leaving the agent with cash?", "options": ["Count it", "Give back half", "Take a photo of the agent"], "answer": "Count it", "why": "Count before you leave." },
+    { "q": "Not sure a message is real? What do you check?", "options": ["Your real balance in the menu", "The weather", "Your photos"], "answer": "Your real balance in the menu", "why": "If the money isn't there, the message was fake." }
+  ],
+  "pms-w03-l09": [
+    { "q": "Where can you see your recent transactions?", "options": ["The mini statement", "The camera", "The Play Store"], "answer": "The mini statement", "why": "My account → Mini statement." },
+    { "q": "Start 1,500, money in 2,000, money out 900. What is the closing balance?", "options": ["2,600", "4,400", "1,400"], "answer": "2,600", "why": "1,500 + 2,000 − 900 = 2,600." },
+    { "q": "Which columns does a simple money record need?", "options": ["Date, what, money in, money out, balance", "Only your name", "Colour and size"], "answer": "Date, what, money in, money out, balance", "why": "One line per transaction." }
+  ],
+  "pms-w04-l10": [
+    { "q": "What do shops in Kenya usually use to get paid?", "options": ["A Till number", "A personal phone number only", "A bank PIN"], "answer": "A Till number", "why": "Bills use a Paybill." },
+    { "q": "What do businesses in Rwanda use?", "options": ["MoMo Pay with a merchant code", "Paybill", "Bitcoin"], "answer": "MoMo Pay with a merchant code", "why": "Customers pay the business directly." },
+    { "q": "When should you hand over the goods?", "options": ["When the official message arrives on YOUR phone", "When the customer shows a screenshot", "Before they pay"], "answer": "When the official message arrives on YOUR phone", "why": "Screenshots can be fake." }
+  ],
+  "pms-w04-l11": [
+    { "q": "Bread 600, sugar 540, soap 280. What were the total sales?", "options": ["1,420", "1,320", "1,520"], "answer": "1,420", "why": "600 + 540 + 280 = 1,420." },
+    { "q": "Cash 720 and mobile money 700. Does it match sales of 1,420?", "options": ["Yes", "No", "Can't tell"], "answer": "Yes", "why": "720 + 700 = 1,420." },
+    { "q": "Which three numbers do you find when closing the day?", "options": ["Sales, cash in the box, mobile money received", "Customers, chairs, lights", "Only cash"], "answer": "Sales, cash in the box, mobile money received", "why": "Then check they match." }
+  ],
+  "pms-w04-l12": [
+    { "q": "You borrow 1,000 and repay 1,100. What did the loan cost?", "options": ["100", "1,100", "10"], "answer": "100", "why": "1,100 − 1,000 = 100." },
+    { "q": "Should you borrow to repay another loan?", "options": ["No", "Yes", "Only on Fridays"], "answer": "No", "why": "Borrow for things that earn money." },
+    { "q": "How often should the treasurer share the payments list?", "options": ["Every month", "Never", "Once a year"], "answer": "Every month", "why": "Everyone can check." }
+  ],
+  "pms-w05-l13": [
+    { "q": "You \"won a prize\" but must pay a fee first. What is it?", "options": ["A scam", "A real prize", "A bank rule"], "answer": "A scam", "why": "Real prizes never ask you to pay." },
+    { "q": "Someone tells you to type codes into your phone to \"fix your account\". What do you do?", "options": ["Don't", "Type them quickly", "Send them your PIN too"], "answer": "Don't", "why": "Never type codes for a caller." },
+    { "q": "What is the golden rule?", "options": ["Never share your PIN or any code, with anyone", "Share your PIN only with family", "Change your PIN every hour"], "answer": "Never share your PIN or any code, with anyone", "why": "Not even with someone who says they work for the network." }
+  ],
+  "pms-w05-l14": [
+    { "q": "You won a phone, just pay for delivery. But you never entered. What is it?", "options": ["A scam", "Good luck", "A normal offer"], "answer": "A scam", "why": "If you didn't enter, you didn't win." },
+    { "q": "Too good to be true? What should you do before paying?", "options": ["Ask someone you trust", "Pay quickly before it ends", "Borrow money to pay"], "answer": "Ask someone you trust", "why": "A second opinion stops many scams." },
+    { "q": "What does a real job offer usually do?", "options": ["Invite you to an interview, with no fee", "Ask for money first", "Ask for your PIN"], "answer": "Invite you to an interview, with no fee", "why": "Real employers don't charge you." }
+  ],
+  "pms-w05-l15": [
+    { "q": "What is Safaricom customer care's number?", "options": ["100", "999", "456"], "answer": "100", "why": "In Rwanda, MTN is also 100." },
+    { "q": "You sent money to the wrong number in Kenya. What can you do?", "options": ["Ask for a reversal quickly, e.g. forward the M-Pesa message to 456", "Wait a month", "Send more money"], "answer": "Ask for a reversal quickly, e.g. forward the M-Pesa message to 456", "why": "The sooner, the better." },
+    { "q": "After a scam, what should you change?", "options": ["Your PIN and passwords", "Your phone colour", "Nothing"], "answer": "Your PIN and passwords", "why": "In case the scammer learned them." }
+  ],
+  "pms-w06-l16": [
+    { "q": "Which password is strongest?", "options": ["MyGoatEats3Mangoes!", "1234", "password"], "answer": "MyGoatEats3Mangoes!", "why": "Long is strong, and a sentence is easy to remember." },
+    { "q": "Should your phone lock PIN and mobile money PIN be the same?", "options": ["No, use different PINs", "Yes, always", "It doesn't matter"], "answer": "No, use different PINs", "why": "One leak shouldn't open everything." },
+    { "q": "Where do you set a screen lock?", "options": ["Settings → Security → Screen lock", "The camera", "WhatsApp status"], "answer": "Settings → Security → Screen lock", "why": "Choose a PIN, pattern or fingerprint." }
+  ],
+  "pms-w06-l17": [
+    { "q": "How many digits is the WhatsApp two-step PIN?", "options": ["6", "2", "12"], "answer": "6", "why": "Choose 6 digits and add your email." },
+    { "q": "Why add a recovery email or phone?", "options": ["To get back in if you're locked out", "To get more messages", "To make the phone faster"], "answer": "To get back in if you're locked out", "why": "Keep it up to date." },
+    { "q": "Where do you turn on 2-Step Verification for Google?", "options": ["Google Account → Security", "The Play Store", "The calculator"], "answer": "Google Account → Security", "why": "Then follow the steps." }
+  ],
+  "pms-w06-l18": [
+    { "q": "Who should see your WhatsApp \"Last seen\"?", "options": ["My contacts", "Everyone", "Strangers only"], "answer": "My contacts", "why": "Settings → Privacy." },
+    { "q": "Before posting a photo of other people, what do you do?", "options": ["Ask them first", "Post it quickly", "Add their phone number"], "answer": "Ask them first", "why": "Respect other people's privacy." },
+    { "q": "What should you be careful about with children's photos?", "options": ["Their names and school", "The colour of their clothes", "Nothing"], "answer": "Their names and school", "why": "Strangers could use them to find children." }
+  ]
+}

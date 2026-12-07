@@ -114,6 +114,18 @@ tasks:
   options: ["cousin", "brother", "nephew"]
   answer: "cousin"
   why: "Brother means the same parents."
+- q: "Complete: \"I ___ two sisters.\""
+  options: ["have", "has", "am"]
+  answer: "have"
+  why: "I have; he/she has."
+- q: "One child, two…"
+  options: ["children", "childs", "childrens"]
+  answer: "children"
+  why: "Children is the plural of child."
+- q: "\"Do you have any brothers?\" A short answer is:"
+  options: ["Yes, I do.", "Yes, I have.", "Yes, I am."]
+  answer: "Yes, I do."
+  why: "Or: No, I don't."
 :::
 
 :::tutor

@@ -70,6 +70,18 @@ tasks:
   options: ["Your own photo, used with permission", "Any picture copied from a website", "A picture of a stranger"]
   answer: "Your own photo, used with permission"
   why: "Own photos are honest and safe to use."
+- q: "How do you add a picture to a slide?"
+  options: ["Insert → Image", "File → Download", "Share"]
+  answer: "Insert → Image"
+  why: "Use pictures you have the right to use."
+- q: "Why use one theme for all slides?"
+  options: ["So the presentation looks neat and the same", "To make it slower", "Because it's required by law"]
+  answer: "So the presentation looks neat and the same"
+  why: "Same colours and fonts throughout."
+- q: "Which text is easiest to read on a slide?"
+  options: ["Big, dark text on a light background", "Tiny grey text", "Yellow on white"]
+  answer: "Big, dark text on a light background"
+  why: "Good contrast helps everyone."
 :::
 
 :::tutor

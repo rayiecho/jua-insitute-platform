@@ -88,6 +88,18 @@ tasks:
   options: ["About one page", "Ten pages", "One line"]
   answer: "About one page"
   why: "A short, tidy CV is easier to read."
+- q: "How do you make text bigger?"
+  options: ["Change the font size", "Press Enter many times", "Add spaces"]
+  answer: "Change the font size"
+  why: "Use the number box in the toolbar."
+- q: "What makes a list with dots?"
+  options: ["Bulleted list", "Bold", "Comment"]
+  answer: "Bulleted list"
+  why: "Good for skills on a CV."
+- q: "Which keyboard shortcut makes text bold?"
+  options: ["Ctrl + B", "Ctrl + P", "Ctrl + Z"]
+  answer: "Ctrl + B"
+  why: "Select the text first."
 :::
 
 :::tutor

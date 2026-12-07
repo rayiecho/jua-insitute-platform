@@ -113,6 +113,34 @@ success: "Your email is sent! Mr. Ouma has replied, and you answered like a prof
   options: ["Click the paperclip and choose the file", "Type the file name in the subject", "Press Ctrl + S"]
   answer: "Click the paperclip and choose the file"
   why: The paperclip adds an attachment to your email.
+- q: "When you click Reply, what happens to the subject?"
+  options: ["It stays the same", "It is deleted", "It becomes your name"]
+  answer: "It stays the same"
+  why: "Your answer goes back to the person who wrote."
+- q: "What should you check before clicking Send?"
+  options: ["The To address", "The colour of the screen", "The time"]
+  answer: "The To address"
+  why: "A wrong address sends your email to the wrong person."
+- q: "What makes a good email?"
+  options: ["Clear, short and polite", "Very long, all in capitals", "No subject and no greeting"]
+  answer: "Clear, short and polite"
+  why: "Like a good letter."
+- q: "Which is a good subject for applying for a job?"
+  options: ["Application: Shop assistant", "Hi", "(no subject)"]
+  answer: "Application: Shop assistant"
+  why: "The subject says what the email is about."
+- q: "Which sign-off is polite?"
+  options: ["Kind regards, Achieng Otieno", "Bye!!!", "Reply fast"]
+  answer: "Kind regards, Achieng Otieno"
+  why: "Add your name and phone number."
+- q: "Where do emails you sent go?"
+  options: ["The Sent folder", "Spam", "The desktop"]
+  answer: "The Sent folder"
+  why: "You can check what you sent."
+- q: "You forgot to attach your CV. What do you do?"
+  options: ["Send a short new email with the CV attached", "Do nothing", "Send the CV as a photo of the screen"]
+  answer: "Send a short new email with the CV attached"
+  why: "Say sorry briefly and attach it."
 :::
 
 :::tutor

@@ -1,0 +1,92 @@
+{
+  "aie-w01-l01": [
+    { "q": "What does AI stand for?", "options": ["Artificial intelligence", "Automatic internet", "African information"], "answer": "Artificial intelligence", "why": "Computer programs that can do things we thought only people could do." },
+    { "q": "How do AI assistants write their answers?", "options": ["By guessing what words should come next", "By asking a person in an office", "By copying one book"], "answer": "By guessing what words should come next", "why": "They learned from huge amounts of text." },
+    { "q": "Can AI replace your doctor?", "options": ["No: it can help you understand, but it can't replace them", "Yes, always", "Only on weekends"], "answer": "No: it can help you understand, but it can't replace them", "why": "AI is not a doctor, lawyer or teacher." }
+  ],
+  "aie-w01-l02": [
+    { "q": "What do you tap after typing your question?", "options": ["Send (the arrow)", "New chat", "Settings"], "answer": "Send (the arrow)", "why": "The answer appears in a few seconds." },
+    { "q": "Which uses the least data?", "options": ["Text chats", "Voice chats", "Sending photos"], "answer": "Text chats", "why": "Voice and photos use more data." },
+    { "q": "What is a good first question to ask an AI?", "options": ["Something you already know a little about", "Your bank PIN", "Something nobody could check"], "answer": "Something you already know a little about", "why": "Then you can judge if the answer is good." }
+  ],
+  "aie-w01-l03": [
+    { "q": "Your email moves junk messages to a separate folder. What is that folder?", "options": ["Spam", "Sent", "Drafts"], "answer": "Spam", "why": "AI decides which emails look like junk." },
+    { "q": "How does Google Maps use AI?", "options": ["It guesses traffic and the fastest route", "It writes your letters", "It charges your phone"], "answer": "It guesses traffic and the fastest route", "why": "AI predicts where traffic is heavy." },
+    { "q": "You spend too long on video apps. What can you do?", "options": ["Set a timer or turn off autoplay", "Buy more data", "Watch faster"], "answer": "Set a timer or turn off autoplay", "why": "You're in control, not the app." }
+  ],
+  "aie-w02-l04": [
+    { "q": "In TCF, what does F stand for?", "options": ["Format: how it should look", "Friend", "Fast"], "answer": "Format: how it should look", "why": "Task, Context, Format." },
+    { "q": "What is a \"role\" in a prompt?", "options": ["Telling the AI who to be, e.g. \"You are a patient maths teacher\"", "A kind of bread", "The length of the answer"], "answer": "Telling the AI who to be, e.g. \"You are a patient maths teacher\"", "why": "A role shapes how the AI answers." },
+    { "q": "Why does \"advert\" alone give a weak answer?", "options": ["The AI has to guess everything", "The word is too long", "AI doesn't know adverts"], "answer": "The AI has to guess everything", "why": "The AI can't read your mind: give details." }
+  ],
+  "aie-w02-l05": [
+    { "q": "The answer is too hard to understand. What do you type?", "options": ["Explain it more simply, like I'm 12", "Make it longer", "Delete"], "answer": "Explain it more simply, like I'm 12", "why": "Ask for simpler words." },
+    { "q": "Which follow-up is clearest?", "options": ["Shorter, with one example", "Better", "Again"], "answer": "Shorter, with one example", "why": "Say exactly what to change." },
+    { "q": "How do you get steps you can follow?", "options": ["Make it a list of steps", "Make it a poem", "Use capital letters"], "answer": "Make it a list of steps", "why": "Lists and tables organise answers." }
+  ],
+  "aie-w02-l06": [
+    { "q": "Typing is slow for you. What can you use?", "options": ["The microphone, to speak your question", "A bigger screen", "Nothing"], "answer": "The microphone, to speak your question", "why": "Tap the microphone and speak." },
+    { "q": "For important things, why compare the Swahili answer with the English one?", "options": ["English answers are often more accurate", "Swahili answers are always wrong", "AI can't read Swahili"], "answer": "English answers are often more accurate", "why": "Comparing both helps you check." },
+    { "q": "The AI says what might be wrong with your maize leaf. What next?", "options": ["Check with an agricultural officer", "Spray anything right away", "Pull out all the maize"], "answer": "Check with an agricultural officer", "why": "AI helps you understand; experts confirm." }
+  ],
+  "aie-w03-l07": [
+    { "q": "You wrote an answer. Which prompt helps you learn most?", "options": ["What did I get wrong? Don't rewrite it.", "Write it again for me.", "Make it perfect."], "answer": "What did I get wrong? Don't rewrite it.", "why": "You fix it yourself, so you learn." },
+    { "q": "Why is handing in AI's answer as yours a problem?", "options": ["You learn nothing, and it is often cheating", "It is too short", "Teachers like it"], "answer": "You learn nothing, and it is often cheating", "why": "Use AI to learn, not to do the work." },
+    { "q": "Which is a good way to remember before exams?", "options": ["Ask AI to quiz you, and answer the questions", "Read the answers once", "Skip studying"], "answer": "Ask AI to quiz you, and answer the questions", "why": "Answering questions helps you remember." }
+  ],
+  "aie-w03-l08": [
+    { "q": "Your crops or animals are sick. Who do you see?", "options": ["An agricultural extension officer or a vet", "Only the AI", "Nobody"], "answer": "An agricultural extension officer or a vet", "why": "AI can't examine crops or animals." },
+    { "q": "What is the ambulance number in Rwanda?", "options": ["912", "100", "456"], "answer": "912", "why": "In Kenya it is 999 or 112." },
+    { "q": "The AI suggests stopping your medicine. What do you do?", "options": ["Ask a health worker or pharmacist first", "Stop it right away", "Take double"], "answer": "Ask a health worker or pharmacist first", "why": "Never change medicine because an AI said so." }
+  ],
+  "aie-w03-l09": [
+    { "q": "What kind of plan does AI make well?", "options": ["A first draft that you adjust", "A perfect final plan", "A plan that knows your whole life"], "answer": "A first draft that you adjust", "why": "You make the final plan." },
+    { "q": "How can AI help you give better details?", "options": ["Ask it: \"What questions should I answer so you can make a better plan?\"", "Type less", "Use only emojis"], "answer": "Ask it: \"What questions should I answer so you can make a better plan?\"", "why": "It tells you what details it needs." },
+    { "q": "For a study timetable, what should you tell the AI?", "options": ["Your real day: farm work, school, chores", "Nothing", "Your password"], "answer": "Your real day: farm work, school, chores", "why": "A plan must fit your real life." }
+  ],
+  "aie-w04-l10": [
+    { "q": "What should you give the AI for a CV?", "options": ["Your real facts: school, jobs, volunteering, skills", "Skills you wish you had", "Your friend's CV"], "answer": "Your real facts: school, jobs, volunteering, skills", "why": "Never lie on a CV: employers check." },
+    { "q": "The letter uses fancy words you'd never say. What do you do?", "options": ["Change them to your own words", "Keep them: they sound smart", "Send it to everyone"], "answer": "Change them to your own words", "why": "It should sound like you." },
+    { "q": "What useful question can you ask about your CV?", "options": ["What's missing from my CV for this job?", "Can you invent a degree?", "Can you change my name?"], "answer": "What's missing from my CV for this job?", "why": "It may remind you of things you forgot, like volunteering." }
+  ],
+  "aie-w04-l11": [
+    { "q": "How can you get a better advert from AI?", "options": ["Ask for 3 versions and pick the best parts", "Accept the first one", "Ask for 100 words of capitals"], "answer": "Ask for 3 versions and pick the best parts", "why": "Choose what fits your customers." },
+    { "q": "A customer complains. How can AI help?", "options": ["Write a polite reply that apologises", "Write a rude reply", "Block the customer"], "answer": "Write a polite reply that apologises", "why": "A polite reply keeps customers coming back." },
+    { "q": "Which details help AI give you good business ideas?", "options": ["How much money you have and where you live", "Your favourite colour", "Your PIN"], "answer": "How much money you have and where you live", "why": "Real details give ideas that fit." }
+  ],
+  "aie-w04-l12": [
+    { "q": "What should you use for the final numbers?", "options": ["A calculator or a spreadsheet", "Only the AI", "A guess"], "answer": "A calculator or a spreadsheet", "why": "AI can make maths mistakes." },
+    { "q": "An answer looks too good to be true. What is likely?", "options": ["It's probably wrong: check it", "It's definitely right", "It's a prize"], "answer": "It's probably wrong: check it", "why": "Check each step." },
+    { "q": "AI did the maths for your prices. What do you do before using them?", "options": ["Check the maths first", "Set the prices right away", "Send money"], "answer": "Check the maths first", "why": "Never act on AI maths without checking." }
+  ],
+  "aie-w05-l13": [
+    { "q": "What is it called when AI invents facts?", "options": ["A hallucination", "A prompt", "A follow-up"], "answer": "A hallucination", "why": "Confident words don't make a fact true." },
+    { "q": "Why be careful asking AI about recent news?", "options": ["AI may not know what happened recently", "News is always secret", "AI can't read"], "answer": "AI may not know what happened recently", "why": "Check trusted news sites." },
+    { "q": "Who could you ask to check a fact?", "options": ["A teacher, health worker or chief", "A stranger online", "Nobody"], "answer": "A teacher, health worker or chief", "why": "People who know are a good source." }
+  ],
+  "aie-w05-l14": [
+    { "q": "Which is a warning sign of a fake video?", "options": ["Lips that don't match the words", "Clear sound", "A known news reporter"], "answer": "Lips that don't match the words", "why": "Also strange hands and blurry backgrounds." },
+    { "q": "A video makes you very angry right now. What should you do?", "options": ["Pause before sharing", "Share it fast", "Comment angrily"], "answer": "Pause before sharing", "why": "Strong feelings are a warning sign." },
+    { "q": "You find out a video is fake. Should you share it as a joke?", "options": ["No, don't share it", "Yes, it's funny", "Only to family groups"], "answer": "No, don't share it", "why": "Sharing spreads it further." }
+  ],
+  "aie-w05-l15": [
+    { "q": "What is bias?", "options": ["Unfair ideas the AI can repeat", "A kind of data bundle", "A fast answer"], "answer": "Unfair ideas the AI can repeat", "why": "AI learned from text made by people." },
+    { "q": "An answer assumes everyone has a car. What do you do?", "options": ["Ask for examples that fit your life", "Buy a car", "Believe it"], "answer": "Ask for examples that fit your life", "why": "Tell the AI about your world." },
+    { "q": "Why might AI answer better in English than in Dholuo?", "options": ["It learned mostly from English text", "Dholuo is not a language", "English is always right"], "answer": "It learned mostly from English text", "why": "That's one kind of bias." }
+  ],
+  "aie-w06-l16": [
+    { "q": "Where does what you type into an AI go?", "options": ["To the company's computers", "Nowhere", "Only to your phone"], "answer": "To the company's computers", "why": "It may be stored and sometimes read." },
+    { "q": "Where can you turn off chat history?", "options": ["Settings → Data or Privacy", "The keyboard", "The camera"], "answer": "Settings → Data or Privacy", "why": "Many assistants let you turn it off." },
+    { "q": "Which should you NEVER type into an AI?", "options": ["Your ID number", "A question about farming", "A recipe idea"], "answer": "Your ID number", "why": "Also PINs, passwords and card numbers." }
+  ],
+  "aie-w06-l17": [
+    { "q": "When should you say you used AI?", "options": ["When it matters, e.g. for school work", "Never", "Only if caught"], "answer": "When it matters, e.g. for school work", "why": "\"I used AI to organise my ideas, then wrote it myself.\"" },
+    { "q": "Is writing fake reviews with AI okay?", "options": ["No, it tricks people", "Yes, it helps business", "Only small ones"], "answer": "No, it tricks people", "why": "Don't use AI to hurt or trick people." },
+    { "q": "What honest question can you ask yourself?", "options": ["Would I be comfortable if my teacher or family knew how I made this?", "Will anyone notice?", "How fast can I finish?"], "answer": "Would I be comfortable if my teacher or family knew how I made this?", "why": "If not, change how you use AI." }
+  ],
+  "aie-w06-l18": [
+    { "q": "Who can often do more with AI?", "options": ["People who use AI well", "Only rich people", "Nobody"], "answer": "People who use AI well", "why": "A tailor, farmer or student can all benefit." },
+    { "q": "Which skills have you already practised in this course?", "options": ["Asking good questions and checking answers", "Flying a plane", "Building roads"], "answer": "Asking good questions and checking answers", "why": "These matter even more with AI." },
+    { "q": "Which Jua course can take you further next?", "options": ["English, Web basics or Python basics", "None", "Only cooking"], "answer": "English, Web basics or Python basics", "why": "Pick one skill to grow this month." }
+  ]
+}

@@ -89,6 +89,18 @@ tasks:
   options: ["Type chama in Search mail", "Scroll for an hour", "Ask everyone to send it again"]
   answer: "Type chama in Search mail"
   why: "Search finds emails in seconds."
+- q: "How do you forward an email to someone else?"
+  options: ["Click Forward and type their address", "Click Reply", "Delete it"]
+  answer: "Click Forward and type their address"
+  why: "Forward sends it on to a new person."
+- q: "What does starring an email do?"
+  options: ["Marks it as important to find later", "Deletes it", "Sends it again"]
+  answer: "Marks it as important to find later"
+  why: "Starred emails are easy to find."
+- q: "What is the difference between Reply and Reply all?"
+  options: ["Reply goes to the sender; Reply all goes to everyone on the email", "No difference", "Reply all deletes the email"]
+  answer: "Reply goes to the sender; Reply all goes to everyone on the email"
+  why: "Use Reply all only when everyone needs it."
 :::
 
 :::tutor

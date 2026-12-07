@@ -103,6 +103,18 @@ tasks:
   options: ["180", "63", "603"]
   answer: "180"
   why: "* means multiply."
+- q: "Where do you link script.js?"
+  options: ["At the end of the <body>", "In the <title>", "Inside style.css"]
+  answer: "At the end of the <body>"
+  why: "<script src=\"script.js\"></script> goes at the end of the body."
+- q: "What does // start in JavaScript?"
+  options: ["A comment for humans", "A new web address", "A maths sum"]
+  answer: "A comment for humans"
+  why: "The computer ignores comments."
+- q: "Your code stops working. Where does the browser show the error and line number?"
+  options: ["In the console", "In the page title", "In the address bar"]
+  answer: "In the console"
+  why: "Right-click → Inspect → Console."
 :::
 
 :::tutor

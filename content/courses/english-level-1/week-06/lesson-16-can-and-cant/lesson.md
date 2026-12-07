@@ -106,6 +106,14 @@ tasks:
   options: ["Sure!", "No can.", "I am can."]
   answer: "Sure!"
   why: "Sure, of course, no problem."
+- q: "What does \"can't\" mean?"
+  options: ["cannot", "can", "could"]
+  answer: "cannot"
+  why: "He can't swim = he cannot swim."
+- q: "You can't help right now. A polite answer is:"
+  options: ["Sorry, I can't right now.", "No.", "Go away."]
+  answer: "Sorry, I can't right now."
+  why: "Polite even when saying no."
 :::
 
 :::tutor

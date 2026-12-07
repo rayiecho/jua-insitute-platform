@@ -75,6 +75,18 @@ tasks:
   options: ["Half", "All of them", "None"]
   answer: "Half"
   why: "3 out of 6 is half."
+- q: "How do you share a form?"
+  options: ["Click Send and copy the link", "Print it", "Email the Drive folder"]
+  answer: "Click Send and copy the link"
+  why: "Share the link on WhatsApp or email."
+- q: "Where do you see the answers?"
+  options: ["The Responses tab", "The Trash", "Calendar"]
+  answer: "The Responses tab"
+  why: "It shows a summary and each answer."
+- q: "6 people answered, 2 chose Netball. What share is that?"
+  options: ["One third", "Half", "All"]
+  answer: "One third"
+  why: "2 out of 6 = 1/3."
 :::
 
 :::tutor

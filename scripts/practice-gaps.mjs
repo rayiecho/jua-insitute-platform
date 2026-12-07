@@ -42,7 +42,7 @@ for (const c of courses) {
     const lessons = nodes.filter((n) => n.week_id === w.id && !['draft', 'archived'].includes(n.content_status) && n.lesson_type !== 'quiz');
     const per = lessons.map((n) => {
       const blocks = Array.isArray(n.blocks) ? n.blocks : [];
-      const q = blocks.filter((b) => b.type === 'quiz').reduce((s, b) => s + (b.questions ?? []).filter((x) => x.answer).length, 0);
+      const q = blocks.filter((b) => b.type === 'quiz' || b.type === 'practice').reduce((s, b) => s + (b.questions ?? []).filter((x) => x.answer).length, 0);
       const t = blocks.filter((b) => b.type === 'try').length;
       const g = (Array.isArray(n.glossary) ? n.glossary : []).filter((x) => x?.en && (x.sw || x.rw)).length;
       return { id: n.external_id ?? n.id, title: n.title, q, g, t };

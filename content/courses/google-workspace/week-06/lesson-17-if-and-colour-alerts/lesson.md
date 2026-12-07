@@ -80,6 +80,18 @@ tasks:
   options: ["Words, like \"Paid\"", "Numbers, like 1000", "Cell names, like B2"]
   answer: "Words, like \"Paid\""
   why: "Words go inside quote marks; numbers and cell names don't."
+- q: "=IF(B2>=1000, \"Paid\", \"Not paid\"). B2 is 1,200. What does it write?"
+  options: ["Paid", "Not paid", "1,200"]
+  answer: "Paid"
+  why: "1,200 is 1,000 or more."
+- q: "What does >= mean?"
+  options: ["Greater than or equal to", "Less than", "Not equal"]
+  answer: "Greater than or equal to"
+  why: "So 1,000 counts as Paid."
+- q: "Where do you set colour alerts?"
+  options: ["Format → Conditional formatting", "File → Print", "Share"]
+  answer: "Format → Conditional formatting"
+  why: "For example, red when not paid."
 :::
 
 :::tutor

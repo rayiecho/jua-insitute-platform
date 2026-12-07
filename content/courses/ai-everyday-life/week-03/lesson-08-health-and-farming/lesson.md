@@ -89,6 +89,18 @@ tasks:
   options: ["Get emergency help immediately", "Ask AI first", "Wait until tomorrow"]
   answer: "Get emergency help immediately"
   why: "In emergencies, don't chat with AI."
+- q: "Your crops or animals are sick. Who do you see?"
+  options: ["An agricultural extension officer or a vet", "Only the AI", "Nobody"]
+  answer: "An agricultural extension officer or a vet"
+  why: "AI can't examine crops or animals."
+- q: "What is the ambulance number in Rwanda?"
+  options: ["912", "100", "456"]
+  answer: "912"
+  why: "In Kenya it is 999 or 112."
+- q: "The AI suggests stopping your medicine. What do you do?"
+  options: ["Ask a health worker or pharmacist first", "Stop it right away", "Take double"]
+  answer: "Ask a health worker or pharmacist first"
+  why: "Never change medicine because an AI said so."
 :::
 
 :::tutor

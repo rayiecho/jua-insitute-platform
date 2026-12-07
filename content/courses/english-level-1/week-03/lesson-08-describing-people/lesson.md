@@ -100,6 +100,14 @@ tasks:
   options: ["friendly", "friendlies", "friendlys"]
   answer: "friendly"
   why: "Adjectives don't change for plural."
+- q: "\"What does she look like?\" asks about…"
+  options: ["Her looks", "Her personality", "Her job"]
+  answer: "Her looks"
+  why: "\"What is she like?\" asks about personality."
+- q: "Which word describes personality?"
+  options: ["kind", "tall", "glasses"]
+  answer: "kind"
+  why: "Kind, funny, quiet, hard-working describe personality."
 :::
 
 :::tutor

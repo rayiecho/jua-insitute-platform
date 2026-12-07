@@ -92,6 +92,18 @@ tasks:
   options: ["Watch a real person use your page", "Only look at it yourself", "Add more colours"]
   answer: "Watch a real person use your page"
   why: "Real users show real problems."
+- q: "What should the top of a page tell visitors?"
+  options: ["What this is and what to do", "Every detail about the business", "Nothing: just a big photo"]
+  answer: "What this is and what to do"
+  why: "One clear message, e.g. \"Fresh bread daily. Order on WhatsApp.\""
+- q: "Which free browser check scores accessibility and speed?"
+  options: ["Lighthouse", "Notepad", "Calculator"]
+  answer: "Lighthouse"
+  why: "Inspect → Lighthouse."
+- q: "Why leave space (padding and margin) on a page?"
+  options: ["Crowded pages are hard to read", "It makes the page load faster", "Browsers need it"]
+  answer: "Crowded pages are hard to read"
+  why: "Space helps the eye find things."
 :::
 
 :::tutor

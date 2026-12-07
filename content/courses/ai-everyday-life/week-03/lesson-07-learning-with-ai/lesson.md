@@ -79,6 +79,18 @@ tasks:
   options: ["Ask your teacher", "Use it secretly", "Ignore the assignment"]
   answer: "Ask your teacher"
   why: "Rules differ between schools."
+- q: "You wrote an answer. Which prompt helps you learn most?"
+  options: ["What did I get wrong? Don't rewrite it.", "Write it again for me.", "Make it perfect."]
+  answer: "What did I get wrong? Don't rewrite it."
+  why: "You fix it yourself, so you learn."
+- q: "Why is handing in AI's answer as yours a problem?"
+  options: ["You learn nothing, and it is often cheating", "It is too short", "Teachers like it"]
+  answer: "You learn nothing, and it is often cheating"
+  why: "Use AI to learn, not to do the work."
+- q: "Which is a good way to remember before exams?"
+  options: ["Ask AI to quiz you, and answer the questions", "Read the answers once", "Skip studying"]
+  answer: "Ask AI to quiz you, and answer the questions"
+  why: "Answering questions helps you remember."
 :::
 
 :::tutor

@@ -86,6 +86,18 @@ tasks:
   options: ["Follow the rule", "Use it secretly", "Copy from a friend"]
   answer: "Follow the rule"
   why: "Rules differ; follow them."
+- q: "When should you say you used AI?"
+  options: ["When it matters, e.g. for school work", "Never", "Only if caught"]
+  answer: "When it matters, e.g. for school work"
+  why: "\"I used AI to organise my ideas, then wrote it myself.\""
+- q: "Is writing fake reviews with AI okay?"
+  options: ["No, it tricks people", "Yes, it helps business", "Only small ones"]
+  answer: "No, it tricks people"
+  why: "Don't use AI to hurt or trick people."
+- q: "What honest question can you ask yourself?"
+  options: ["Would I be comfortable if my teacher or family knew how I made this?", "Will anyone notice?", "How fast can I finish?"]
+  answer: "Would I be comfortable if my teacher or family knew how I made this?"
+  why: "If not, change how you use AI."
 :::
 
 :::tutor

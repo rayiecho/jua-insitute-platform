@@ -79,6 +79,18 @@ tasks:
   options: ["Select the data, then Insert, Chart", "Press Ctrl + S", "Click Share"]
   answer: "Select the data, then Insert, Chart"
   why: "Sheets draws the chart from the cells you selected."
+- q: "Which chart shows change over time, like sales each month?"
+  options: ["Line chart", "Pie chart", "Table"]
+  answer: "Line chart"
+  why: "Lines show going up or down over time."
+- q: "What should every chart have?"
+  options: ["A clear title", "Many colours", "No labels"]
+  answer: "A clear title"
+  why: "The title says what the chart shows."
+- q: "Before inserting a chart, what do you select?"
+  options: ["The data, with its headings", "Only one cell", "Nothing"]
+  answer: "The data, with its headings"
+  why: "Then Insert → Chart."
 :::
 
 :::tutor

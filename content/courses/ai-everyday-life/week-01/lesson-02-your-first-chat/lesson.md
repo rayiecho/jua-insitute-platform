@@ -84,6 +84,18 @@ tasks:
   options: ["No, most have a free version with limits", "Yes, always", "Only with cash"]
   answer: "No, most have a free version with limits"
   why: "Free versions are enough to learn."
+- q: "What do you tap after typing your question?"
+  options: ["Send (the arrow)", "New chat", "Settings"]
+  answer: "Send (the arrow)"
+  why: "The answer appears in a few seconds."
+- q: "Which uses the least data?"
+  options: ["Text chats", "Voice chats", "Sending photos"]
+  answer: "Text chats"
+  why: "Voice and photos use more data."
+- q: "What is a good first question to ask an AI?"
+  options: ["Something you already know a little about", "Your bank PIN", "Something nobody could check"]
+  answer: "Something you already know a little about"
+  why: "Then you can judge if the answer is good."
 :::
 
 :::tutor
