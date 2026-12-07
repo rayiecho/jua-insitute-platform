@@ -8,6 +8,7 @@ import { Logo } from '@/components/brand/Logo';
 import { ModeToggle } from './ModeToggle';
 import { NAV } from '@/content/site';
 import { isAdminEmail } from '@/lib/auth/admin-email';
+import { ScholarshipBar } from '@/components/access/ScholarshipBar';
 
 // One header for the whole site: the public pages from the content brief,
 // plus a clear way in for learners (the learning app lives behind "Learner login").
@@ -33,6 +34,8 @@ export function SiteHeader() {
   const active = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 
   return (
+    <>
+    {!path.startsWith('/financial-aid') && <ScholarshipBar href={signedIn ? '/dashboard/access' : '/financial-aid'} />}
     <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <Link href="/" onClick={() => setOpen(false)} aria-label="Jua Institute home">
@@ -100,5 +103,6 @@ export function SiteHeader() {
         </nav>
       )}
     </header>
+    </>
   );
 }

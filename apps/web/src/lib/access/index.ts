@@ -29,6 +29,9 @@ export type AccessSettings = RuleSettings & {
   momo_name: string;
   /** Per course slug: the last week of each paid block, e.g. { "web-basics": [4, 6] }. */
   instalment_blocks: Record<string, number[]>;
+  /** One-time welcome: learners who joined before transition_from have every week (that has opened) until transition_until. */
+  transition_from: string;
+  transition_until: string;
 };
 
 export const ACCESS_DEFAULTS: AccessSettings = {
@@ -57,6 +60,8 @@ export const ACCESS_DEFAULTS: AccessSettings = {
   momo_number: '',
   momo_name: '',
   instalment_blocks: {},
+  transition_from: '',
+  transition_until: '',
 };
 
 const num = (x: unknown, d: number, min = 0, max = Infinity) => (Number.isFinite(Number(x)) && x !== '' && x !== null ? Math.min(max, Math.max(min, Number(x))) : d);
@@ -98,6 +103,8 @@ export function cleanSettings(v: Record<string, unknown>): AccessSettings {
     momo_number: str(v.momo_number),
     momo_name: str(v.momo_name),
     instalment_blocks: blocks,
+    transition_from: Date.parse(String(v.transition_from ?? '')) ? String(v.transition_from) : '',
+    transition_until: Date.parse(String(v.transition_until ?? '')) ? String(v.transition_until) : '',
   };
 }
 
@@ -196,6 +203,7 @@ export async function loadAccess(admin: Db, userId: string, courseId: string, op
     scholarshipTier: counts,
     reviewWaiting: !!application && ['submitted', 'under_review'].includes(application.status),
     blockEnds: settings.instalment_blocks[slug] ?? null,
+    openUntil: settings.transition_from && settings.transition_until && startedAt < Date.parse(settings.transition_from) ? Date.parse(settings.transition_until) : null,
   });
   return {
     ...access,

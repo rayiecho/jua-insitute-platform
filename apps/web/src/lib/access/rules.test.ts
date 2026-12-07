@@ -115,3 +115,11 @@ test('a short course with only free weeks is entirely free', () => {
   assert.equal(a.week(2).open, true);
   assert.equal(a.blocks.length, 0);
 });
+
+test('learners who joined before launch get a one-time open period, then the normal rules', () => {
+  const until = at(40);
+  assert.equal(computeAccess(base({ now: at(39), openUntil: until })).week(5).via, 'grace');
+  assert.equal(computeAccess(base({ now: at(41), openUntil: until })).week(5).open, false);
+  // It never opens a week before its date.
+  assert.equal(computeAccess(base({ now: at(10), openUntil: until })).week(3).reason, 'not_yet');
+});

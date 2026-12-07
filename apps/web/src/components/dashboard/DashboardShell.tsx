@@ -7,6 +7,7 @@ import { LogoMark } from '@/components/brand/Logo';
 import { useLearnerSession } from '@/lib/learner';
 import { ModeToggle } from '@/components/layout/ModeToggle';
 import { SignOutButton } from './SignOutButton';
+import { ScholarshipBar } from '@/components/access/ScholarshipBar';
 
 const NAV = [
   { href: '/dashboard', label: 'Overview', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
@@ -192,6 +193,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             )}
           </div>
         </header>
+        {!lesson && !path.startsWith('/dashboard/access') && <ScholarshipBar href="/dashboard/access" />}
         <main className={`flex-1 bg-background print:p-0 ${lesson ? '' : 'px-4 py-8 sm:px-6 md:px-8 md:py-10'}`}>{children}</main>
       </div>
     </div>

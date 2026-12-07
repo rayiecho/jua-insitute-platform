@@ -50,25 +50,25 @@ export async function AccessAdmin({ base, role, sp }: { base: string; role: 'adm
         ))}
       </nav>
       {sp.app ? (
-        <Review admin={admin} id={sp.app} base={base} role={role} settings={settings} />
+        <Review id={sp.app} base={base} role={role} settings={settings} />
       ) : tab === 'applications' ? (
-        <Applications admin={admin} base={base} sp={sp} settings={settings} />
+        <Applications base={base} sp={sp} settings={settings} />
       ) : tab === 'rounds' ? (
-        <Rounds admin={admin} />
+        <Rounds />
       ) : tab === 'payments' ? (
-        <Payments admin={admin} settings={settings} />
+        <Payments settings={settings} />
       ) : tab === 'fund' ? (
-        <Fund admin={admin} settings={settings} />
+        <Fund settings={settings} />
       ) : tab === 'referrals' ? (
-        <Referrals admin={admin} />
+        <Referrals />
       ) : tab === 'funnel' ? (
-        <Funnel admin={admin} />
+        <Funnel />
       ) : tab === 'learners' ? (
-        <HubLearners admin={admin} />
+        <HubLearners />
       ) : tab === 'settings' ? (
-        <Settings admin={admin} settings={settings} />
+        <Settings settings={settings} />
       ) : (
-        <Staff admin={admin} />
+        <Staff />
       )}
     </div>
   );
@@ -100,7 +100,8 @@ function SlotBar({ s }: { s: Awaited<ReturnType<typeof slots>> }) {
   );
 }
 
-async function Applications({ admin, base, sp, settings }: { admin: Db; base: string; sp: Sp; settings: AccessSettings }) {
+async function Applications({ base, sp, settings }: { base: string; sp: Sp; settings: AccessSettings }) {
+  const admin = createAdminClient();
   const round = await currentRound(admin);
   const s = round ? await slots(admin, round) : null;
   const status = sp.status ?? 'waiting';
@@ -198,7 +199,8 @@ async function scholarHealth(admin: Db, list: { id: string; user_id: string; cou
   return out;
 }
 
-async function Review({ admin, id, base, role, settings }: { admin: Db; id: string; base: string; role: 'admin' | 'reviewer'; settings: AccessSettings }) {
+async function Review({ id, base, role, settings }: { id: string; base: string; role: 'admin' | 'reviewer'; settings: AccessSettings }) {
+  const admin = createAdminClient();
   const { data: a } = await admin.from('scholarship_applications').select('*, course:courses(title, slug), round:scholarship_rounds(*), user:platform_users(first_name, last_name, email, created_at)').eq('id', id).maybeSingle();
   if (!a) return <p>Application not found.</p>;
   const u = one<{ first_name: string; last_name: string; email: string }>(a.user);
@@ -308,7 +310,8 @@ async function Review({ admin, id, base, role, settings }: { admin: Db; id: stri
 }
 
 // ------------------------------------------------------------------ rounds
-async function Rounds({ admin }: { admin: Db }) {
+async function Rounds() {
+  const admin = createAdminClient();
   const { data: rounds } = await admin.from('scholarship_rounds').select('*').order('opens_at', { ascending: false });
   const withSlots = await Promise.all((rounds ?? []).map(async (r) => ({ r: r as Round, s: await slots(admin, r as Round) })));
   const asDate = (iso: string) => new Date(iso).toISOString().slice(0, 10);
@@ -350,7 +353,8 @@ async function Rounds({ admin }: { admin: Db }) {
 }
 
 // ------------------------------------------------------------------ payments
-async function Payments({ admin, settings }: { admin: Db; settings: AccessSettings }) {
+async function Payments({ settings }: { settings: AccessSettings }) {
+  const admin = createAdminClient();
   const [{ data: pending }, { data: funding }, { data: recent }] = await Promise.all([
     admin.from('manual_payments').select('id, method, code, amount, currency, created_at, course:courses(title), user:platform_users(first_name, last_name, email)').eq('status', 'pending').order('created_at'),
     admin.from('course_funding').select('user_id, course_id, user:platform_users(first_name, last_name, email), course:courses(title)').limit(300),
@@ -445,7 +449,8 @@ async function Payments({ admin, settings }: { admin: Db; settings: AccessSettin
 }
 
 // ------------------------------------------------------------------ the fund
-async function Fund({ admin, settings }: { admin: Db; settings: AccessSettings }) {
+async function Fund({ settings }: { settings: AccessSettings }) {
+  const admin = createAdminClient();
   const { data: rows } = await admin.from('fund_ledger').select('amount_usd, created_at, payment:payments(amount, currency, user:platform_users(first_name, last_name), course:courses(title))').order('created_at', { ascending: false }).limit(500);
   const total = (rows ?? []).reduce((s, r) => s + Number(r.amount_usd), 0);
   return (
@@ -479,7 +484,8 @@ async function Fund({ admin, settings }: { admin: Db; settings: AccessSettings }
 }
 
 // ------------------------------------------------------------------ referrals
-async function Referrals({ admin }: { admin: Db }) {
+async function Referrals() {
+  const admin = createAdminClient();
   const [{ data: marketers }, { data: codes }, { data: refs }, { data: comms }, { data: pays }] = await Promise.all([
     admin.from('marketers').select('*').order('created_at'),
     admin.from('referral_codes').select('code, user_id, marketer_id'),
@@ -547,7 +553,8 @@ async function Referrals({ admin }: { admin: Db }) {
 }
 
 // ------------------------------------------------------------------ funnel
-async function Funnel({ admin }: { admin: Db }) {
+async function Funnel() {
+  const admin = createAdminClient();
   const old = await oldProgramIds(admin);
   const { data: courses } = await admin.from('courses').select('id, title').eq('status', 'live');
   const s = await accessSettings(admin);
@@ -615,7 +622,8 @@ async function Funnel({ admin }: { admin: Db }) {
 }
 
 // ------------------------------------------------------------------ hub learners
-async function HubLearners({ admin }: { admin: Db }) {
+async function HubLearners() {
+  const admin = createAdminClient();
   const { data: users } = await admin.from('platform_users').select('id, first_name, last_name, email, hub_learner').order('created_at', { ascending: false }).limit(500);
   const s = await accessSettings(admin);
   return (
@@ -638,7 +646,8 @@ async function HubLearners({ admin }: { admin: Db }) {
 }
 
 // ------------------------------------------------------------------ settings
-async function Settings({ admin, settings }: { admin: Db; settings: AccessSettings }) {
+async function Settings({ settings }: { settings: AccessSettings }) {
+  const admin = createAdminClient();
   const old = await oldProgramIds(admin);
   const { data: courses } = await admin.from('courses').select('id, slug, title, weeks:course_weeks(week_number)').eq('status', 'live');
   const list = (courses ?? []).filter((c) => !old.has(c.id)).map((c) => ({ slug: c.slug, title: c.title, weeks: Math.max(1, ...((c.weeks ?? []) as { week_number: number }[]).map((w) => w.week_number)) }));
@@ -707,7 +716,8 @@ async function Settings({ admin, settings }: { admin: Db; settings: AccessSettin
 }
 
 // ------------------------------------------------------------------ staff
-async function Staff({ admin }: { admin: Db }) {
+async function Staff() {
+  const admin = createAdminClient();
   const { data: staff } = await admin.from('staff_roles').select('*').order('created_at');
   return (
     <div className="space-y-6">

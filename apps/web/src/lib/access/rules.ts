@@ -44,6 +44,8 @@ export type AccessInput = {
   reviewWaiting?: boolean;
   /** Optional: the last week of each paid block for this course, e.g. [4, 6, 8]. */
   blockEnds?: number[] | null;
+  /** Optional: weeks that need access stay open until this time (the one-time welcome for learners who joined before the model began). */
+  openUntil?: number | null;
 };
 
 export type Block = { index: number; fromWeek: number; toWeek: number; amountUsd: number; dueAt: number; paid: boolean };
@@ -133,6 +135,7 @@ export function computeAccess(i: AccessInput): Access {
     if (!b) return { ...base, open: true, reason: null, via: 'covered' };
     if (b.paid) return { ...base, open: true, reason: null, via: 'covered' };
     if (paid > 0 && i.now < b.dueAt + s.grace_days * DAY) return { ...base, open: true, reason: null, via: 'grace' };
+    if (i.openUntil && i.now < i.openUntil) return { ...base, open: true, reason: null, via: 'grace' };
     if (i.reviewWaiting && n === gateWeek && i.now < gateOpensAt + s.review_extension_days * DAY) return { ...base, open: true, reason: null, via: 'review' };
     return { ...base, open: false, reason: 'access', via: null };
   };

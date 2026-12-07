@@ -41,18 +41,21 @@ export default function AboutPage() {
             <div className="mt-6 space-y-6 font-serif text-xl leading-relaxed text-ink sm:text-2xl">
               <Reveal delay={60}>
                 <p>
-                  In my village, 20 shillings buys about 250 MB of data. It&rsquo;s gone in minutes. For many young people that&rsquo;s a day&rsquo;s earnings, spent on a
+                  In Ogwedhi, 20 shillings buys about 250 MB of data. It&rsquo;s gone in minutes. For many young people here, that&rsquo;s a day&rsquo;s earnings spent on a
                   few minutes online.
                 </p>
               </Reveal>
               <Reveal delay={120}>
                 <p>
-                  I grew up there. Today, as a university student, I have a laptop and internet every day. My friends and neighbours back home have neither. The few digital
-                  hubs that exist are in town, and they expect you to bring your own laptop.
+                  Most young people in the village have never owned a laptop. The few digital hubs that exist are in town, a costly trip away, and they expect learners to
+                  bring their own computer.
                 </p>
               </Reveal>
               <Reveal delay={180}>
-                <p className="text-amber">So we built Jua: learning that comes to the village. No trip to town, no internet bundle, no heavy device.</p>
+                <p className="text-amber">
+                  So Jua came to the village. In Ogwedhi, young people now walk into our learning hub, sit at a computer and learn digital skills with an AI tutor. No trip to
+                  town, no internet bundle, no heavy device. Just learning, close to home.
+                </p>
               </Reveal>
             </div>
             <Reveal delay={240}>
