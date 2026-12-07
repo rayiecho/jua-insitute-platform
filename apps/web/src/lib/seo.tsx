@@ -11,7 +11,7 @@ export const PUBLIC_PAGES: { path: string; title: string; about: string; priorit
   { path: '/hubs', title: 'Hubs', about: 'Our first hub in Ogwedhi village, Muhoroni, Kisumu County, and how a village can get a Jua hub.', priority: 0.8 },
   { path: '/support', title: "Build Jua's Headquarters", about: 'The plan and full budget for Jua Institute headquarters near Muhoroni, and how to contribute.', priority: 0.9 },
   { path: '/get-involved', title: 'Get involved', about: 'Partner, sponsor, volunteer or donate equipment.', priority: 0.7 },
-  { path: '/financial-aid', title: 'Jua Foundation Scholarships', about: 'Each course is US$50, the first 2 weeks free, paid at once or in 3 parts. Jua Foundation Scholarships cover all, 80% or 50% of tuition.', priority: 0.8 },
+  { path: '/financial-aid', title: 'Jua Foundation Scholarships', about: 'One US$50 Jua fee opens every course, paid at once or in 3 parts, with the first 2 weeks free. Jua Foundation Scholarships cover all, 80% or 50% of the fee.', priority: 0.8 },
   { path: '/careers', title: 'Careers', about: 'Open roles: Digital Marketing Lead (commission or volunteer, online), Curriculum & Quality Lead (online) and Hub Coordinator & Facilitator (Ogwedhi hub and online), all part-time.', priority: 0.8 },
   { path: '/apply', title: 'Volunteer', about: 'Always open: volunteer and stipend facilitators, mentors, coaches and social media managers, online or at a hub.', priority: 0.8 },
   { path: '/faq', title: 'FAQ', about: 'Answers about who can learn, cost, the AI tutor and getting a hub.', priority: 0.7 },

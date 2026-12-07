@@ -12,6 +12,8 @@ import { accessSettings, kes as kesFmt, rwf as rwfFmt, usd as usdFmt } from '@/l
 import { tierName, tierShort } from '@/lib/access/scholarships';
 import { TIER_PCT, type Tier } from '@/lib/access/rules';
 import { T } from '@/content/access-text';
+import { admissionReady } from '@/lib/access/admission';
+import { isAdminEmail } from '@/lib/auth/admin-email';
 import { signatories, type DocKind, type Signatory } from '@/lib/portal/signatory';
 
 export const dynamic = 'force-dynamic';
@@ -119,6 +121,11 @@ export default async function DocumentPage({ params }: { params: Promise<{ kind:
       admin.from('courses').select('slug, title').eq('status', 'live'),
     ]);
     if (!first) notFound();
+    // Issued once the Jua fee is paid (in full or a first part) or a scholarship is awarded.
+    const adm = await admissionReady(admin, learner.id, { staff: isAdminEmail(learner.email) });
+    if (!adm.ready) redirect('/dashboard/access');
+    const acc = adm.access;
+    const dueParts = acc ? acc.blocks.filter((x) => !x.paid) : [];
     const doc = await issue(admin, learner.id, 'admission', 'letter', 'Admission letter');
     if (!doc) notFound();
     body = (
@@ -146,6 +153,25 @@ export default async function DocumentPage({ params }: { params: Promise<{ kind:
           ))}
         </ul>
         <p className="mt-4">You may join any of them, and any program we open later, from your dashboard. Each ends with a final project, a final test and a Jua certificate.</p>
+        {acc && acc.ready && acc.status !== 'staff' && (
+          <Sec t="Your Jua fee">
+            <table className="w-full text-[14px]">
+              <tbody>
+                <Row k="Jua fee (every course)" v={usdFmt(acc.priceUsd)} />
+                {adm.award && <Row k="Jua Foundation Scholarship" v={`${tierName(adm.award.tier)}: ${TIER_PCT[adm.award.tier]}% of the fee (${usdFmt(Math.round(acc.priceUsd * TIER_PCT[adm.award.tier]) / 100)})`} />}
+                {acc.status === 'hub' && <Row k="Hub learner" v="Free during the pilot at the Ogwedhi hub" />}
+                <Row k="Paid so far" v={usdFmt(Math.round(acc.paidUsd * 100) / 100)} />
+                <Row k="Still to pay" v={acc.remainingUsd > 0.01 ? `${usdFmt(acc.remainingUsd)} (about ${kesFmt(acc.remainingUsd * acc.settings.usd_to_kes)} or ${rwfFmt(acc.remainingUsd * acc.settings.usd_to_rwf)})` : 'Nothing: fully covered'} />
+                {acc.remainingUsd > 0.01 &&
+                  dueParts.map((x) => (
+                    <Row key={x.index} k={`Pay by ${longDate(new Date(x.dueAt).toISOString())}`} v={`${usdFmt(x.amountUsd)} · opens ${x.fromWeek === x.toWeek ? `week ${x.fromWeek}` : `weeks ${x.fromWeek}–${x.toWeek}`}${x.index === acc.blocks.length - 1 ? ' and the certificate' : ''}`} />
+                  ))}
+              </tbody>
+            </table>
+            {acc.remainingUsd > 0.01 && <p className="mt-2">Pay at once or by each date above, from Dashboard → Access &amp; scholarships (M-Pesa or MTN MoMo). A part paid late keeps {acc.settings.grace_days} days of grace.</p>}
+            {adm.award && <p className="mt-2">Your scholarship award letter is in Documents &amp; certificates.</p>}
+          </Sec>
+        )}
         <p className="mt-3">You can study at any time, practise on the screen, ask the AI tutor, join live classes and book a facilitator.</p>
         <p className="mt-3">Please keep your student number safe and use it whenever you write to us. By studying with Jua you agree to follow our Terms, to do your own work, and to treat other learners with respect.</p>
         <p className="mt-3">Welcome to Jua Institute. We look forward to seeing you grow.</p>
@@ -165,7 +191,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ kind:
     const roundName = (Array.isArray(app.round) ? app.round[0] : (app.round as { name: string } | null))?.name;
     const covered = Math.round(price * TIER_PCT[tier]) / 100;
     const toPay = Math.max(0, Math.round((price - covered) * 100) / 100);
-    const doc = await issue(admin, learner.id, 'award', app.id, `Jua Foundation Scholarship: ${course}`);
+    const doc = await issue(admin, learner.id, 'award', app.id, 'Jua Foundation Scholarship award letter');
     if (!doc) notFound();
     body = (
       <Paper office="Jua Foundation Scholarships · Administration Office" stamp="administration" word="AWARDED" code={doc.code} at={doc.issued_at} signers={signedBy('award')}>
@@ -181,10 +207,10 @@ export default async function DocumentPage({ params }: { params: Promise<{ kind:
         {tier === 'full' && <p className="mt-2">As a Full Scholarship holder, you are a <b>{T.foundingScholar}</b>.</p>}
         <table className="mt-4 w-full text-[14px]">
           <tbody>
-            <Row k="Course" v={course} />
+            <Row k="Applied from" v={course} />
             {roundName && <Row k="Round" v={roundName} />}
-            <Row k="Tuition" v={usdFmt(price)} />
-            <Row k="Scholarship covers" v={`${TIER_PCT[tier]}% of tuition (${usdFmt(covered)})`} />
+            <Row k="Jua fee (every course)" v={usdFmt(price)} />
+            <Row k="Scholarship covers" v={`${TIER_PCT[tier]}% of the fee (${usdFmt(covered)})`} />
             <Row k="You pay" v={toPay > 0 ? `${usdFmt(toPay)} (about ${kesFmt(toPay * s.usd_to_kes)} or ${rwfFmt(toPay * s.usd_to_rwf)}), at once or in parts` : 'Nothing: your tuition is fully covered'} />
           </tbody>
         </table>
@@ -206,7 +232,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ kind:
             {T.keepRule(s.scholar_week_deadline_weeks)} If you are inactive for {s.scholar_inactive_weeks} weeks, we will remind you first; after that the scholarship may be paused so another learner can use it. Your progress is never deleted.
           </p>
         </Sec>
-        <p className="mt-4">This scholarship covers tuition for {course} only. Congratulations, and keep learning: we look forward to giving you your Certificate of Completion.</p>
+        <p className="mt-4">This scholarship covers the Jua fee, which opens every Jua course. Congratulations, and keep learning: we look forward to giving you your Certificate of Completion. Your admission letter is in Documents &amp; certificates.</p>
         <p className="mt-5">Yours sincerely,</p>
       </Paper>
     );

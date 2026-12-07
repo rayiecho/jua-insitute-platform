@@ -120,9 +120,10 @@ export function ChatWidget() {
         hidden={!open && (coding || path.startsWith('/dashboard/code'))}
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? 'Close chat' : 'Open chat'}
-        className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-lg ring-1 ring-border transition-transform hover:scale-105"
+        className="fixed bottom-7 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-lg ring-1 ring-border transition-transform hover:scale-105"
       >
         <LogoMark className="h-9 w-9" />
+        <span className="absolute -bottom-[18px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink px-2 py-[1px] text-[10px] font-bold leading-tight text-gold shadow">Jua AI</span>
       </button>
     </>
   );

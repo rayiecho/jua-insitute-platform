@@ -35,7 +35,7 @@ export default async function ScholarshipsPage() {
             <span className="inline-flex rounded-full bg-gold px-3 py-1 text-sm font-semibold text-ink">Jua Foundation Scholarships</span>
             <h1 className="mt-6 max-w-3xl font-serif text-4xl font-semibold leading-[1.1] sm:text-6xl">Money should not stop you learning.</h1>
             <p className="mt-6 max-w-2xl text-lg text-white/75 sm:text-xl">
-              Each Jua course costs {money(price)}, paid at once or in up to {s.max_instalments} parts. The first {s.free_weeks} weeks are free for everyone. To keep going from week {s.free_weeks + 1}, apply for a Jua Foundation Scholarship or pay.
+              One Jua fee of {money(price)} opens every Jua course, paid at once or in up to {s.max_instalments} parts. Start with one course: its first {s.free_weeks} weeks are free. To keep going from week {s.free_weeks + 1} and to join more courses, apply for a Jua Foundation Scholarship or pay the fee.
             </p>
             {left && (
               <p className="mt-4 text-white/80">
@@ -105,7 +105,7 @@ export default async function ScholarshipsPage() {
           <div className="rounded-[2rem] bg-ink p-8 text-white sm:p-10">
             <p className="font-serif text-2xl font-semibold">Paying yourself</p>
             <p className="mt-3 text-white/75">
-              Pay {money(price)} at once, or in {s.max_instalments} parts: each part opens the next weeks, and the last part opens the final weeks and your Certificate of Completion. Pay by M-Pesa or MTN MoMo from Dashboard → Access &amp; scholarships, then type the
+              Pay the Jua fee of {money(price)} once for every course, at once or in {s.max_instalments} parts: each part opens the next weeks, and the last part opens the final weeks and your Certificate of Completion. Once the fee is covered you can join any other course too, and your admission letter is ready. Pay by M-Pesa or MTN MoMo from Dashboard → Access &amp; scholarships, then type the
               transaction code. Your receipt appears in your Documents once it is confirmed. A part paid late gets {s.grace_days} days of grace, and your progress is never deleted.
             </p>
           </div>

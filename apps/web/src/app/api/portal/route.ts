@@ -4,6 +4,7 @@ import { getSessionUser, isAdmin, rateLimited } from '@/lib/auth/guards';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { AI_AT_ONCE, SLOT_MIN, aiSlots, facilitatorSlots } from '@/lib/portal/booking';
 import { fullName, notify, one, profileOf, tryEmail, type Cv } from '@/lib/portal/core';
+import { canJoin } from '@/lib/access';
 
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
@@ -135,6 +136,8 @@ export async function POST(request: Request) {
     case 'enrol': {
       const { data: course } = await admin.from('courses').select('id').eq('id', text(b.course_id, 40)).eq('status', 'live').maybeSingle();
       if (!course) return bad('This course is not open.', 404);
+      const may = await canJoin(admin, uid, course.id, { staff: isAdmin(user.email) });
+      if (!may.ok) return bad(may.message, 402);
       const { error } = await admin.from('enrollments').upsert({ user_id: uid, course_id: course.id }, { onConflict: 'user_id,course_id', ignoreDuplicates: true });
       return error ? bad('We could not enrol you.', 500) : ok();
     }

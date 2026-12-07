@@ -4,7 +4,7 @@ import { ActionButton } from '@/components/portal/ui';
 import { CheckCircle, LessonTypeIcon, LockIcon } from '@/components/learn/LessonType';
 import { portalLearner } from '@/lib/portal/core';
 import { courseOrder } from '@/lib/learn/progress';
-import { loadAccess } from '@/lib/access';
+import { canJoin, loadAccess } from '@/lib/access';
 import { isAdmin } from '@/lib/auth/guards';
 import { GetAccessCard, day } from '@/components/access/GetAccess';
 import { T } from '@/content/access-text';
@@ -24,6 +24,7 @@ export default async function PortalCourse({ params }: { params: Promise<{ slug:
   ]);
   if (course.status !== 'live' && !enr) notFound();
   const access = enr ? await loadAccess(admin, learner.id, course.id, { staff: isAdmin(user.email) }) : null;
+  const may = enr ? null : await canJoin(admin, learner.id, course.id, { staff: isAdmin(user.email) });
   const nowWeek = access ? Math.max(1, ...weeks.map((w) => w.week_number).filter((n) => access.week(n).opensAt <= Date.now())) : 1;
   const finished = new Set((done ?? []).map((d) => d.node_id));
   const firstOpen = flat.findIndex((n) => !finished.has(n.id));
@@ -51,7 +52,16 @@ export default async function PortalCourse({ params }: { params: Promise<{ slug:
           </div>
         ) : (
           <div className="mt-5">
-            <ActionButton url="/api/portal" action="enrol" extra={{ course_id: course.id }} label="Join this course" className="rounded-full bg-gold px-6 py-2.5 text-sm font-semibold text-ink disabled:opacity-50" />
+            {may && !may.ok ? (
+              <div className="max-w-xl rounded-2xl bg-white/10 p-4 text-sm">
+                <p>{may.message}</p>
+                <Link href="/dashboard/access" className="mt-3 inline-block rounded-full bg-gold px-5 py-2 font-semibold text-ink">
+                  Pay the fee or apply for a scholarship
+                </Link>
+              </div>
+            ) : (
+              <ActionButton url="/api/portal" action="enrol" extra={{ course_id: course.id }} label="Join this course" className="rounded-full bg-gold px-6 py-2.5 text-sm font-semibold text-ink disabled:opacity-50" />
+            )}
           </div>
         )}
       </div>

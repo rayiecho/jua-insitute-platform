@@ -25,8 +25,9 @@ export async function afterPayment(admin: Db, paymentId: string) {
   const s = await accessSettings(admin);
   const paidUsd = toUsd(Number(p.amount), p.currency, s);
   const [{ data: fund }, { data: apps }, { data: ref }] = await Promise.all([
-    admin.from('course_funding').select('price_usd, founding').eq('user_id', p.user_id).eq('course_id', p.course_id).maybeSingle(),
-    admin.from('scholarship_applications').select('status, tier_awarded').eq('user_id', p.user_id).eq('course_id', p.course_id).in('status', ['awarded', 'accepted']),
+    // One Jua fee for every course: the price and any scholarship belong to the learner.
+    admin.from('course_funding').select('price_usd, founding').eq('user_id', p.user_id).not('price_usd', 'is', null).limit(1).maybeSingle(),
+    admin.from('scholarship_applications').select('status, tier_awarded').eq('user_id', p.user_id).in('status', ['awarded', 'accepted']),
     admin.from('referrals').select('code, referral_codes(marketer_id)').eq('user_id', p.user_id).maybeSingle(),
   ]);
   // Full price: the standard price, not the founding offer, and no scholarship.

@@ -7,6 +7,7 @@
 export const T = {
   // ---- the free weeks and the path
   welcome: 'Learn digital skills at your own pace. Your first 2 weeks are free.',
+  oneFee: 'One Jua fee of US$50 opens every course. Before you pay, you study one course.',
   freeBanner: (week: number, free: number, days: number) => `Free: week ${week} of ${free} · ${days === 1 ? '1 day' : `${days} days`} left`,
   freeOver: 'Your free weeks are over. Your progress is saved.',
   opens: (date: string) => `Opens ${date}`,
@@ -15,7 +16,7 @@ export const T = {
 
   // ---- getting access from week 3
   getAccessTitle: (week: number) => `Get access from week ${week}`,
-  getAccessBody: (free: number) => `Weeks 1 to ${free} are free. To keep going after that, choose one:`,
+  getAccessBody: (free: number) => `Weeks 1 to ${free} are free. One Jua fee opens the rest of this course and every other course. Choose one:`,
   optApply: 'Apply for a Jua Foundation Scholarship',
   optApplyHint: 'Full, 80% or 50% of the course paid for you',
   optPayFull: 'Pay in full',
@@ -59,7 +60,7 @@ export const T = {
   reminder10: 'Your free weeks end in 4 days. Apply for a Jua Foundation Scholarship, or choose how to pay, so you can keep learning.',
   reminder13: 'Your free weeks end tomorrow. Apply for a Jua Foundation Scholarship or choose how to pay today. Your progress is saved.',
   received: 'Thank you! Your application is with us. We will tell you here and by email when it is decided.',
-  awardTitle: (tier: string, course: string) => `Congratulations! You have been awarded a Jua Foundation Scholarship (${tier}) for ${course}.`,
+  awardTitle: (tier: string, _course?: string) => `Congratulations! You have been awarded a Jua Foundation Scholarship (${tier}) towards your Jua fee, for every Jua course.`,
   awardAccept: (days: number) => `Please accept within ${days} days. If you don't, the scholarship goes to the next learner.`,
   acceptButton: 'Accept my scholarship',
   accepted: 'You accepted your scholarship. Keep learning every week!',
@@ -84,10 +85,10 @@ export const T = {
     doing: ['In school', 'Finished school, looking for work', 'Informal work (jua kali)', 'Employed', 'Running a small business', 'Other'],
     q4: 'How do you usually get internet?',
     internet: ['My own phone data', 'A shared phone', 'The Jua hub', 'A cyber café', 'Wi-Fi at school or work'],
-    q5: 'Roughly how much can you afford for this course?',
+    q5: 'Roughly how much can you afford towards the Jua fee?',
     afford: ['Nothing', 'About US$10', 'About US$25', 'The full US$50'],
     q6: 'Which scholarship are you applying for?',
-    q7: 'Why do you want to finish this course, and how will you use it?',
+    q7: 'Why do you want to study with Jua, and how will you use what you learn?',
     q7hint: 'Write a few sentences, or record a short voice note.',
     q8: 'I will complete my weekly lessons and practice, and I will tell two friends about Jua.',
     q9: 'Referral code (optional)',
@@ -109,7 +110,7 @@ export const T = {
     waiting: 'Thank you! We are checking your payment. It usually takes a few hours. You will get a notification.',
     notSet: 'Payment numbers are being set up. Please check again soon, or pay at the Ogwedhi hub.',
     online: 'Pay online (M-Pesa or card)',
-    paidAll: 'Everything for this course is paid. Thank you!',
+    paidAll: 'Your Jua fee is fully paid: every course is open. Thank you!',
     receipt: 'Your receipt is in Documents & certificates.',
   },
 

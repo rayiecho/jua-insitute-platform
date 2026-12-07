@@ -10,6 +10,19 @@ Scholarships, and Practice System" and the owner's three answers:
 3. The new model applies to **everyone**, including learners who joined before 6 December 2026.
    (The old rule "enrolled before fees began = free" is removed.)
 
+## Update 7 December 2026: one Jua fee for every course
+
+The owner clarified: **US$50 is one Jua fee that opens every course**, not a price per course.
+- Before the fee is covered (paid in full, or a scholarship with nothing left to pay, hub, staff), a learner
+  studies **one course**; joining another is refused with a link to pay or apply (`canJoin` in lib/access).
+- Weeks still open per course from the day the learner joined it; week 3+ needs an access status, which is
+  now the learner's (payments, the fixed price and the scholarship are summed across all courses).
+- One scholarship application per learner (the course it was sent from is kept for reporting).
+- The **admission letter** is issued once the learner has an access status (a payment or a scholarship
+  awarded). Scholars' admission letters show the award, what is still owed and the pay-by dates; the
+  **award letter** is also downloadable from Documents. Letters already issued stay valid.
+- Learners who joined before launch get one week of open access (until 14 Dec 2026) before the gate applies.
+
 ## What exists and is reused
 
 | Exists | Reused for |

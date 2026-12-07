@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { canJoin } from '@/lib/access';
+import { isAdmin } from '@/lib/auth/guards';
 
 // Called two places: when a learner clicks "Start the program" (courseId
 // only) and on every lesson page view (courseId + nodeId, updates the
@@ -45,6 +47,9 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ id: existing.id });
   }
+
+  const may = await canJoin(admin, userId, courseId, { staff: isAdmin(user.email) });
+  if (!may.ok) return NextResponse.json({ error: may.message, needsFee: true }, { status: 402 });
 
   const { data: created, error } = await admin
     .from('enrollments')

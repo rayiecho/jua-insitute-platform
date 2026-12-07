@@ -13,7 +13,7 @@ import { AcceptAward, PaySection, WithdrawApplication } from '@/components/acces
 
 export const dynamic = 'force-dynamic';
 
-/** Access to each course: what is free, what happens after week 2, and what the learner can do about it. */
+/** The Jua fee (one fee, every course): what is free, what happens after week 2, and what the learner can do about it. */
 export default async function AccessPage({ searchParams }: { searchParams: Promise<{ ref?: string; course?: string; plan?: string }> }) {
   const { admin, learner, user } = await portalLearner('/dashboard/access');
   const sp = await searchParams;
@@ -30,7 +30,9 @@ export default async function AccessPage({ searchParams }: { searchParams: Promi
   return (
     <div className="max-w-3xl">
       <h1 className="font-serif text-3xl font-semibold text-ink">My course access</h1>
-      <p className="mt-1 text-ink/65">{T.welcome} After that, a {T.scholarshipName} or a payment opens the rest of the course.</p>
+      <p className="mt-1 text-ink/65">
+        {T.welcome} {T.oneFee} A {T.scholarshipName} can cover all, 80% or 50% of it.
+      </p>
       {back === 'paid' && <p className="mt-5 rounded-2xl bg-emerald-50 px-4 py-3 font-semibold text-emerald-800">Payment received. Thank you! {T.pay.receipt}</p>}
       {back === 'pending' && <p className="mt-5 rounded-2xl bg-gold/15 px-4 py-3 text-ink">We are waiting for the payment to be confirmed. If you paid by M-Pesa, this can take a minute: refresh this page shortly.</p>}
       {back === 'failed' && <p className="mt-5 rounded-2xl bg-red-50 px-4 py-3 text-red-800">The payment did not go through. You were not charged. You can try again below.</p>}
@@ -38,9 +40,7 @@ export default async function AccessPage({ searchParams }: { searchParams: Promi
       {list.length > 0 && !list[0].ready && <p className="mt-5 rounded-2xl bg-gold/15 px-4 py-3 text-ink">Scholarships and payments open very soon. Your first 2 weeks are open now.</p>}
 
       <div className="mt-6 space-y-6">
-        {shown.map((a) => (
-          <CourseCard key={a.course.id} a={a} open={a === focus || shown.length === 1} plan={sp.plan === 'parts' ? 'parts' : 'full'} online={online} />
-        ))}
+        {shown[0] && <CourseCard a={shown[0]} open plan={sp.plan === 'parts' ? 'parts' : 'full'} online={online} courses={list.map((x) => ({ title: x.course.title, gate: x.status === 'free_only' ? x.gateOpensAt : null }))} />}
       </div>
 
       {code && (
@@ -72,7 +72,7 @@ function StatusPill({ a }: { a: CourseAccess }) {
   return <span className={`rounded-full px-3 py-1 text-sm font-semibold ${tone}`}>{label}</span>;
 }
 
-function CourseCard({ a, open, plan, online }: { a: CourseAccess; open: boolean; plan: 'full' | 'parts'; online: boolean }) {
+function CourseCard({ a, open, plan, online, courses }: { a: CourseAccess; open: boolean; plan: 'full' | 'parts'; online: boolean; courses: { title: string; gate: number | null }[] }) {
   const app = a.application;
   const st = app?.status ?? 'none';
   const due = nextAmountUsd(a, plan);
@@ -81,8 +81,9 @@ function CourseCard({ a, open, plan, online }: { a: CourseAccess; open: boolean;
     <article id={a.course.slug} className={`scroll-mt-24 rounded-3xl border bg-white p-5 sm:p-6 ${open ? 'border-gold ring-2 ring-gold/30' : 'border-border'}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-serif text-xl font-semibold text-ink">{a.course.title}</h2>
-          <p className="text-sm text-ink/55">Course price {localPrices(a.priceUsd, a.settings)}</p>
+          <h2 className="font-serif text-xl font-semibold text-ink">Your Jua fee</h2>
+          <p className="text-sm text-ink/55">{localPrices(a.priceUsd, a.settings)} · one fee for every course</p>
+          <p className="mt-1 text-sm text-ink/70">Studying: {courses.map((c) => c.title).join(', ')}</p>
         </div>
         <StatusPill a={a} />
       </div>

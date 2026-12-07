@@ -1,5 +1,6 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { oldProgramIds } from '@/lib/courses/old';
+import { canJoin } from '@/lib/access';
 
 // Runs once per learner, right after their email is confirmed real — either
 // via the magic-link click (AuthHashHandler → /api/auth/complete-verification)
@@ -100,7 +101,12 @@ export async function provisionAndVerify(
 
   let redirectTo: string | null = null;
 
-  if (application) {
+  // Before the Jua fee is covered a learner studies one course (lib/access): a second application
+  // waits until they pay, and they are sent to Access & scholarships instead.
+  const mayJoin = application ? await canJoin(admin, user.id, application.course_id) : { ok: true as const };
+  if (application && !mayJoin.ok) redirectTo = '/dashboard/access';
+
+  if (application && mayJoin.ok) {
     await admin.from('enrollment_applications').update({ status: 'verified' }).eq('id', application.id);
 
     // A placement quiz (see /assess, /api/enroll-application) may have

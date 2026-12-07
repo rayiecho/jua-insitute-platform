@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { computeAccess, type Access, type RuleSettings, type Tier } from './rules';
+import { oldProgramIds } from '@/lib/courses/old';
 
 /**
  * A learner's access to a course, from the database (see rules.ts for the rules themselves and
@@ -166,21 +167,26 @@ export async function expireOffers(admin: Db, filter: { userId?: string } = {}) 
   await q;
 }
 
-/** Where one learner stands in one course. */
+/**
+ * Where one learner stands in one course. The Jua fee is ONE fee for every course: payments,
+ * the fixed price and the scholarship belong to the learner, not to a course. Weeks still open
+ * per course, from the day the learner joined that course.
+ */
 export async function loadAccess(admin: Db, userId: string, courseId: string, opts: { staff?: boolean; now?: number } = {}): Promise<CourseAccess> {
   const now = opts.now ?? Date.now();
   await expireOffers(admin, { userId }).catch(() => undefined);
-  const [settings, { data: course }, { data: weeks }, { data: enr }, me, fund, apps, { data: pays }, manual] = await Promise.all([
+  const [settings, { data: course }, { data: weeks }, { data: enr }, me, fundAll, apps, { data: pays }, manual] = await Promise.all([
     accessSettings(admin),
     admin.from('courses').select('id, slug, title').eq('id', courseId).maybeSingle(),
     admin.from('course_weeks').select('week_number').eq('course_id', courseId).order('week_number', { ascending: false }).limit(1),
     admin.from('enrollments').select('enrolled_at').eq('user_id', userId).eq('course_id', courseId).maybeSingle(),
     admin.from('platform_users').select('hub_learner').eq('id', userId).maybeSingle(),
-    admin.from('course_funding').select('price_usd, founding, instalments').eq('user_id', userId).eq('course_id', courseId).maybeSingle(),
-    admin.from('scholarship_applications').select('id, status, tier_requested, tier_awarded, offer_expires_at, accepted_at, submitted_at, decided_at, reviewer_note, answers, round_id, created_at').eq('user_id', userId).eq('course_id', courseId).order('created_at', { ascending: false }).limit(5),
-    admin.from('payments').select('amount, currency').eq('user_id', userId).eq('course_id', courseId).eq('voided', false),
-    admin.from('manual_payments').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('course_id', courseId).eq('status', 'pending'),
+    admin.from('course_funding').select('course_id, price_usd, founding, instalments, updated_at').eq('user_id', userId).order('updated_at', { ascending: false }),
+    admin.from('scholarship_applications').select('id, status, tier_requested, tier_awarded, offer_expires_at, accepted_at, submitted_at, decided_at, reviewer_note, answers, round_id, created_at, course_id').eq('user_id', userId).order('created_at', { ascending: false }).limit(10),
+    admin.from('payments').select('amount, currency').eq('user_id', userId).not('course_id', 'is', null).eq('voided', false),
+    admin.from('manual_payments').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('status', 'pending'),
   ]);
+  const fund = { error: fundAll.error, data: ((fundAll.data ?? []) as { price_usd: number | null; founding: boolean; instalments: number }[]).find((f) => f.price_usd != null) ?? fundAll.data?.[0] ?? null };
   const ready = !missing(apps.error) && !missing(me.error) && !missing(fund.error);
   const list = (apps.data ?? []) as Application[];
   const application = list.find((a) => LIVE.includes(a.status)) ?? list[0] ?? null;
@@ -237,4 +243,27 @@ export function nextAmountUsd(a: { remainingUsd: number; owedUsd: number; paidUs
   const per = a.owedUsd / a.blocks.length;
   const partsPaid = Math.floor((a.paidUsd + 0.01) / per);
   return Math.min(r2(a.remainingUsd), Math.ceil((per * (partsPaid + 1) - a.paidUsd) * 100 - 1e-6) / 100);
+}
+
+/** Paid in full, a scholarship with nothing left to pay, a hub learner or staff: every course is open. */
+export const feeCovered = (a: Pick<CourseAccess, 'status' | 'remainingUsd'>) => a.status === 'staff' || a.status === 'hub' || (a.status !== 'free_only' && a.remainingUsd <= 0.01);
+/** Has an access status at all (some payment, or an accepted or offered scholarship): admission letter time. */
+export const hasAccessStatus = (a: Pick<CourseAccess, 'status'>) => a.status !== 'free_only';
+
+/** The learner's standing across Jua, read through their first course. Null if they have no course yet. */
+export async function learnerAccess(admin: Db, userId: string, opts: { staff?: boolean } = {}) {
+  const [{ data: enr }, old] = await Promise.all([admin.from('enrollments').select('course_id, enrolled_at').eq('user_id', userId).order('enrolled_at'), oldProgramIds(admin)]);
+  const first = (enr ?? []).find((e) => !old.has(e.course_id));
+  return first ? loadAccess(admin, userId, first.course_id, opts) : null;
+}
+
+/** Before the Jua fee is covered, a learner studies one course; after it, every course. */
+export async function canJoin(admin: Db, userId: string, courseId: string, opts: { staff?: boolean } = {}): Promise<{ ok: true } | { ok: false; message: string }> {
+  if (opts.staff) return { ok: true };
+  const [{ data: enr }, old] = await Promise.all([admin.from('enrollments').select('course_id').eq('user_id', userId), oldProgramIds(admin)]);
+  const mine = (enr ?? []).filter((e) => !old.has(e.course_id));
+  if (!mine.length || mine.some((e) => e.course_id === courseId)) return { ok: true };
+  const a = await loadAccess(admin, userId, mine[0].course_id, opts);
+  if (!a.ready || feeCovered(a)) return { ok: true };
+  return { ok: false, message: 'Before you pay the Jua fee, you can study one course. Pay the fee once, or get a Jua Foundation Scholarship, and every course opens.' };
 }

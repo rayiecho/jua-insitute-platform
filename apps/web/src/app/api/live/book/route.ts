@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { requireUser } from '@/lib/auth/guards';
+import { isAdmin, requireUser } from '@/lib/auth/guards';
 import { slotsForLearner } from '@/lib/live/slots';
+import { canJoin } from '@/lib/access';
 
 /**
  * Book (instant classes) or request (approval classes) a seat in an open course's class with a
@@ -21,6 +22,8 @@ export async function POST(request: Request) {
   if (slot.my_status === 'approved' || slot.my_status === 'requested') return NextResponse.json({ ok: true, status: slot.my_status });
   if (slot.seats_taken >= slot.capacity) return NextResponse.json({ error: 'This class is full. Choose another time.' }, { status: 409 });
 
+  const may = await canJoin(admin, user.id, slot.course_id, { staff: isAdmin(user.email) });
+  if (!may.ok) return NextResponse.json({ error: may.message }, { status: 402 });
   const status = slot.booking_mode === 'instant' ? 'approved' : 'requested';
   const now = new Date().toISOString();
   const { error } = await admin

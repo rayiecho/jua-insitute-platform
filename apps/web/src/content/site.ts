@@ -42,7 +42,7 @@ export const SITE = {
     computers: 4,
     learnersPerDay: '20 to 40',
     sessionMinutes: 15,
-    cost: 'US$50 per course, first week free, scholarships available',
+    cost: 'One US$50 Jua fee opens every course; first 2 weeks free; scholarships available',
   },
 };
 
@@ -96,7 +96,7 @@ export const FAQS = [
   },
   {
     q: 'How much does it cost?',
-    a: 'Each course costs US$50 (about KES 6,500), paid at once or in 3 parts. The first 2 weeks of every course are free. To continue from week 3, apply for a Jua Foundation Scholarship (Full, 80% or 50% of tuition) or pay. See /financial-aid.',
+    a: 'One Jua fee of US$50 (about KES 6,500) opens every Jua course, paid at once or in 3 parts. Start with one course: its first 2 weeks are free. To continue from week 3 and to join more courses, pay the fee or get a Jua Foundation Scholarship (Full, 80% or 50% of the fee). See /financial-aid.',
   },
   {
     q: 'Do I need my own phone, laptop or internet?',

@@ -1,5 +1,8 @@
 import Link from 'next/link';
 import { courseRecords, issue, longDate, portalLearner, profileOf, receiptNo, studentNo } from '@/lib/portal/core';
+import { admissionReady } from '@/lib/access/admission';
+import { isAdmin } from '@/lib/auth/guards';
+import { tierName } from '@/lib/access/scholarships';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,12 +31,13 @@ const Group = ({ t, children }: { t: string; children: React.ReactNode }) => (
 
 /** Everything the learner can download. */
 export default async function DocumentsPage() {
-  const { admin, learner } = await portalLearner('/dashboard/documents');
+  const { admin, learner, user } = await portalLearner('/dashboard/documents');
   const [records, profile, { data: payments }] = await Promise.all([
     courseRecords(admin, learner.id),
     profileOf(admin, learner.id),
     admin.from('payments').select('id, receipt_no, description, amount, currency, paid_on').eq('user_id', learner.id).eq('voided', false).order('created_at', { ascending: false }),
   ]);
+  const adm = await admissionReady(admin, learner.id, { staff: isAdmin(user.email) });
   const earned = records.filter((r) => r.certificateId);
   for (const r of earned) await issue(admin, learner.id, 'certificate', r.courseId, `Certificate: ${r.title}`);
   return (
@@ -65,7 +69,18 @@ export default async function DocumentsPage() {
             ))}
           <Group t="Student ID and admission">
             <Doc href="/document/id/card" title="Student ID card" sub="Front and back, ready to print" />
-            <Doc href="/document/admission/letter" title="Admission letter" sub="Shows that you may study all Jua programs" />
+            {adm.ready ? (
+              <Doc href="/document/admission/letter" title="Admission letter" sub={adm.award ? `With your ${tierName(adm.award.tier)}` : 'Shows that you may study all Jua programs'} />
+            ) : (
+              <div className="rounded-2xl border border-dashed border-border bg-white p-4 text-sm text-ink/70">
+                <b className="block text-ink">Admission letter</b>
+                Ready from week 3, once your Jua fee is paid or a Jua Foundation Scholarship is awarded.{' '}
+                <Link href="/dashboard/access" className="font-semibold text-tan underline">
+                  How to get it
+                </Link>
+              </div>
+            )}
+            {adm.award && <Doc href={`/document/award/${adm.award.id}`} title="Scholarship award letter" sub={tierName(adm.award.tier)} />}
           </Group>
         </>
       )}

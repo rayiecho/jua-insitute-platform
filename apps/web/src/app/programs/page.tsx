@@ -162,7 +162,7 @@ export default async function ProgramsPage() {
             ))}
           </div>
           <p className="mt-6 text-center text-sm text-ink/60">
-            Each course is US$50 and the first 2 weeks are free. Jua Foundation Scholarships cover all, 80% or 50% of it:{' '}
+            One Jua fee of US$50 opens every course, and the first 2 weeks are free. Jua Foundation Scholarships cover all, 80% or 50% of it:{' '}
             <a href="/financial-aid" className="font-semibold text-tan underline">
               scholarships
             </a>
