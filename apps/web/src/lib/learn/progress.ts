@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { feeLocked } from '@/lib/fees';
+import { lessonWeekAccess } from '@/lib/access';
 import { isAdminEmail } from '@/lib/auth/admin-email';
 
 /**
@@ -51,8 +51,10 @@ export async function isUnlocked(admin: SupabaseClient, userId: string, nodeId: 
   if (i < 0) return { ok: false as const, reason: 'not_found' };
   const blocked = flat.slice(0, i).some((n) => !completed.has(n.id));
   if (blocked) return { ok: false as const, reason: 'locked' } as const;
-  // After the free week the course fee must be covered (lib/fees.ts). Staff are never charged.
+  // Weeks open one at a time from the learner's start date; after the free weeks they need an
+  // access status (lib/access). Staff are never charged and can look ahead.
   const { data: me } = await admin.from('platform_users').select('email').eq('id', userId).maybeSingle();
-  if (await feeLocked(admin, userId, node, { staff: isAdminEmail(me?.email) })) return { ok: false as const, reason: 'fee' } as const;
+  const week = await lessonWeekAccess(admin, userId, node, { staff: isAdminEmail(me?.email) });
+  if (!week.open) return { ok: false as const, reason: week.state?.reason === 'not_yet' ? ('not_yet' as const) : ('fee' as const) } as const;
   return { ok: true as const, courseId: node.course_id } as const;
 }

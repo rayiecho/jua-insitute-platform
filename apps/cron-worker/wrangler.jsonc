@@ -1,0 +1,9 @@
+{
+  // Calls the web app's daily jobs (award offers that expire, free-week reminders, inactive scholars).
+  // Secret (set with `wrangler secret put CRON_SECRET`, never in this file): the same CRON_SECRET as the web app.
+  "name": "jua-daily-jobs",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "triggers": { "crons": ["0 4 * * *"] },
+  "vars": { "SITE": "https://juainstitute.tech" }
+}

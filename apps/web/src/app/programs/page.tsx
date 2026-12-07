@@ -162,9 +162,9 @@ export default async function ProgramsPage() {
             ))}
           </div>
           <p className="mt-6 text-center text-sm text-ink/60">
-            Each course is US$50 and the first week is free. Scholarships cover 80% or all of it:{' '}
+            Each course is US$50 and the first 2 weeks are free. Jua Foundation Scholarships cover all, 80% or 50% of it:{' '}
             <a href="/financial-aid" className="font-semibold text-tan underline">
-              financial aid
+              scholarships
             </a>
             . Learners who already use a computer well can start with Google Workspace.
           </p>

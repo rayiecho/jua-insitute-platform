@@ -3,42 +3,28 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 import { Reveal } from '@/components/layout/Reveal';
 import { ButtonLink, Icon } from '@/components/site/blocks';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { FREE_WEEKS, feeSettings, kes, usd } from '@/lib/fees';
+import { accessSettings, kes, rwf, usd } from '@/lib/access';
+import { currentRound, slots } from '@/lib/access/scholarships';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
-  title: 'Financial aid and scholarships · Jua Institute',
-  description: 'Jua Institute financial aid: partial scholarships cover 80% of tuition plus a data stipend; full scholarships cover all tuition, transport to the hub and a stipend. Data support too. The first week of every course is free.',
+  title: 'Jua Foundation Scholarships · Jua Institute',
+  description: 'Every Jua course is US$50, paid at once or in 3 parts, and the first 2 weeks are free. Jua Foundation Scholarships cover all, 80% or 50% of tuition.',
   alternates: { canonical: '/financial-aid' },
 };
 
-/** Jua Institute Financial Aid: what each scholarship gives and how to apply. */
-export default async function FinancialAidPage() {
-  const s = await feeSettings(createAdminClient());
-  const partialPays = s.fee_usd - (s.fee_usd * s.partial_pct) / 100;
-  const amount = (k: number, what: string) => (k ? `${what}: ${kes(k)} a month` : what);
+/** Jua Foundation Scholarships: the access model, the tiers, the current round and how to apply. */
+export default async function ScholarshipsPage() {
+  const admin = createAdminClient();
+  const s = await accessSettings(admin);
+  const round = await currentRound(admin).catch(() => null);
+  const left = round ? await slots(admin, round).catch(() => null) : null;
+  const price = s.course_price_usd;
+  const money = (u: number) => `${usd(u)} (about ${kes(u * s.usd_to_kes)} or ${rwf(u * s.usd_to_rwf)})`;
   const CARDS = [
-    {
-      title: 'Partial scholarship',
-      tag: `${s.partial_pct}% of tuition`,
-      icon: 'grow',
-      gives: [`Covers ${s.partial_pct}% of tuition (${usd((s.fee_usd * s.partial_pct) / 100)} of ${usd(s.fee_usd)})`, `You pay ${usd(partialPays)} (about ${kes(partialPays * s.usd_to_kes)})`, amount(s.data_stipend_kes, 'A small data stipend')],
-      for: 'For learners who can pay a little.',
-    },
-    {
-      title: 'Full scholarship',
-      tag: 'All tuition and more',
-      icon: 'heart',
-      gives: ['Covers all tuition: you pay nothing', amount(s.transport_kes, 'Transport to the hub'), amount(s.full_stipend_kes, 'A stipend')],
-      for: 'For learners who cannot pay anything.',
-    },
-    {
-      title: 'Data support',
-      tag: 'Internet bundles',
-      icon: 'phone',
-      gives: [amount(s.data_stipend_kes, 'Help with internet bundles'), 'Apply on its own, if you can pay the tuition yourself'],
-      for: 'For learners who study online at home.',
-    },
+    { title: 'Full Scholarship', tag: '100% of tuition', icon: 'heart', gives: ['All tuition paid for you', 'You pay nothing', 'Holders are Jua Founding Scholars'], for: round ? `${round.cap_full} places in the ${round.name}` : 'Limited places each round' },
+    { title: 'Partial Scholarship, 80%', tag: '80% of tuition', icon: 'grow', gives: [`You pay 20%: ${money(price * 0.2)}`, 'Pay at once or in parts'], for: round ? `Partial places: ${round.cap_partial} in this round (80% and 50% together)` : 'Limited places each round' },
+    { title: 'Partial Scholarship, 50%', tag: '50% of tuition', icon: 'check', gives: [`You pay 50%: ${money(price * 0.5)}`, 'Pay at once or in parts'], for: 'For learners who can pay part of the fee' },
   ];
   return (
     <>
@@ -46,14 +32,19 @@ export default async function FinancialAidPage() {
       <main className="flex-1">
         <section className="relative overflow-hidden bg-ink text-white">
           <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
-            <span className="inline-flex rounded-full bg-gold px-3 py-1 text-sm font-semibold text-ink">Jua Institute Financial Aid</span>
+            <span className="inline-flex rounded-full bg-gold px-3 py-1 text-sm font-semibold text-ink">Jua Foundation Scholarships</span>
             <h1 className="mt-6 max-w-3xl font-serif text-4xl font-semibold leading-[1.1] sm:text-6xl">Money should not stop you learning.</h1>
             <p className="mt-6 max-w-2xl text-lg text-white/75 sm:text-xl">
-              Each Jua course costs {usd(s.fee_usd)} (about {kes(s.fee_usd * s.usd_to_kes)}). The first {FREE_WEEKS === 1 ? 'week is' : `${FREE_WEEKS} weeks are`} free for everyone. If you cannot pay it all, apply for a scholarship.
+              Each Jua course costs {money(price)}, paid at once or in up to {s.max_instalments} parts. The first {s.free_weeks} weeks are free for everyone. To keep going from week {s.free_weeks + 1}, apply for a Jua Foundation Scholarship or pay.
             </p>
+            {left && (
+              <p className="mt-4 text-white/80">
+                <b className="text-gold">{left.round.name}:</b> {left.full.left} of {left.full.cap} Full Scholarships and {left.partial.left} of {left.partial.cap} Partial Scholarships left.
+              </p>
+            )}
             <div className="mt-9 flex flex-wrap gap-3">
-              <ButtonLink href="/login?next=/dashboard/fees">
-                Apply for financial aid <Icon name="arrow" className="h-4 w-4" />
+              <ButtonLink href="/login?next=/dashboard/access">
+                Apply for a scholarship <Icon name="arrow" className="h-4 w-4" />
               </ButtonLink>
               <ButtonLink href="/programs" tone="outline-light">
                 See the courses
@@ -63,7 +54,7 @@ export default async function FinancialAidPage() {
         </section>
 
         <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-          <p className="text-sm font-bold uppercase tracking-[0.16em] text-tan">Three kinds of support</p>
+          <p className="text-sm font-bold uppercase tracking-[0.16em] text-tan">Three scholarships</p>
           <h2 className="mt-3 font-serif text-3xl font-semibold text-ink sm:text-4xl">Choose what you need</h2>
           <div className="mt-10 grid gap-6 lg:grid-cols-3">
             {CARDS.map((c, i) => (
@@ -95,10 +86,10 @@ export default async function FinancialAidPage() {
             <h2 className="mt-3 font-serif text-3xl font-semibold text-ink sm:text-4xl">From applying to learning</h2>
             <ol className="mt-10 grid gap-5 md:grid-cols-4">
               {[
-                ['Join a course', 'Make your free account and start. The first week is free, so you can see if the course is right for you.'],
-                ['Apply', 'Open Dashboard → Fees & financial aid and fill in the short form. It takes about five minutes.'],
-                ['Get your decision', 'We read every application. If you are awarded, you get an award letter in your dashboard that you can download.'],
-                ['Keep learning', 'Pay any part that is left by M-Pesa, bank or card, and the whole course opens, certificate included.'],
+                ['Start free', `Join a course. Weeks 1 and 2 are free: lessons, practice, quizzes and the AI tutor. A new week opens every 7 days.`],
+                ['Apply in weeks 1–2', 'Open Dashboard → Access & scholarships. The form takes about 5 minutes. No ID numbers, income or documents: how you learn in your free weeks counts most.'],
+                ['Get your decision', `A person reads every application. If you are awarded, you get an award letter to download. Accept it within ${s.offer_accept_days} days.`],
+                ['Keep learning', `Pay any part that is left, at once or in parts. Keep up every week: scholars finish each week within ${s.scholar_week_deadline_weeks} weeks of it opening.`],
               ].map(([t, d], i) => (
                 <li key={t} className="rounded-3xl border border-border bg-white p-6">
                   <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gold font-serif text-lg font-semibold text-ink">{i + 1}</span>
@@ -114,21 +105,21 @@ export default async function FinancialAidPage() {
           <div className="rounded-[2rem] bg-ink p-8 text-white sm:p-10">
             <p className="font-serif text-2xl font-semibold">Paying yourself</p>
             <p className="mt-3 text-white/75">
-              Prefer to pay the whole fee? Pay {kes(s.fee_usd * s.usd_to_kes)} by M-Pesa, bank or card, or {usd(s.fee_usd)} by card, from Dashboard → Fees &amp; financial aid. Payments go through Paystack, a secure payment service, and your
-              receipt appears in your Documents straight away. You can also pay at the Ogwedhi hub.
+              Pay {money(price)} at once, or in {s.max_instalments} parts: each part opens the next weeks, and the last part opens the final weeks and your Certificate of Completion. Pay by M-Pesa or MTN MoMo from Dashboard → Access &amp; scholarships, then type the
+              transaction code. Your receipt appears in your Documents once it is confirmed. A part paid late gets {s.grace_days} days of grace, and your progress is never deleted.
             </p>
           </div>
           <div className="rounded-[2rem] border border-border bg-white p-8 sm:p-10">
             <p className="font-serif text-2xl font-semibold text-ink">Good to know</p>
             <ul className="mt-4 space-y-3 text-ink/75">
               <li>
-                <b className="text-ink">Who can apply?</b> Any Jua learner who cannot pay the full fee.
+                <b className="text-ink">Who can apply?</b> Any Jua learner, during weeks 1 and 2 of their course. Places in each round are limited.
               </li>
               <li>
-                <b className="text-ink">Is my information private?</b> Only Jua staff read your application, to decide your award.
+                <b className="text-ink">Is my information private?</b> Only Jua staff read your application, to decide your scholarship.
               </li>
               <li>
-                <b className="text-ink">If I am not awarded?</b> You keep the free week, and you can still pay yourself.
+                <b className="text-ink">If I am not awarded?</b> You keep weeks 1 and 2 and everything you did in them. You can pay at once or in parts, and apply again in the next round.
               </li>
               <li>
                 <b className="text-ink">Questions?</b> Write to{' '}

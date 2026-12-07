@@ -4,7 +4,8 @@ import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import ReactMarkdown from 'react-markdown';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { feeLocked } from '@/lib/fees';
+import { lessonWeekAccess } from '@/lib/access';
+import { WeekGate } from '@/components/access/GetAccess';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { AssignmentPanel } from '@/components/tutor/AssignmentPanel';
 import { LessonHelpChat } from '@/components/tutor/LessonHelpChat';
@@ -283,25 +284,11 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
     );
   }
 
-  // Week 1 is free; after it, the course fee must be covered by a payment or a scholarship (lib/fees.ts).
-  if (user && !staff && (await feeLocked(createAdminClient(), user.id, node))) {
-    return shell(
-      <div className="mx-auto max-w-xl rounded-[2rem] border border-gold/60 bg-white px-8 py-14 text-center">
-        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gold/15 text-amber">
-          <LockIcon className="h-8 w-8" />
-        </span>
-        <h1 className="mt-5 font-serif text-2xl font-semibold text-ink">You have finished the free week</h1>
-        <p className="mt-2 text-ink/70">To carry on, pay the course fee, or apply for financial aid: a scholarship can cover 80% or all of it. If you have already applied, we will tell you as soon as it is decided.</p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link href={`/dashboard/fees?course=${node.course_id}`} className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 font-semibold text-ink hover:bg-amber hover:text-white">
-            Pay or apply for aid <Icon name="arrow" className="h-4 w-4" />
-          </Link>
-          <Link href="/financial-aid" className="inline-flex items-center rounded-full border border-ink/20 px-6 py-3 font-semibold text-ink">
-            About financial aid
-          </Link>
-        </div>
-      </div>,
-    );
+  // Weeks open one at a time from the learner's start date; weeks 1-2 are free, then an access
+  // status is needed (lib/access). A friendly gate instead of the lesson, never an error.
+  if (user && !staff) {
+    const wk = await lessonWeekAccess(createAdminClient(), user.id, node);
+    if (!wk.open && wk.access && wk.state && wk.weekNumber) return shell(<WeekGate a={wk.access} week={wk.weekNumber} reason={wk.state.reason === 'not_yet' ? 'not_yet' : 'access'} via={wk.state.via} />);
   }
 
   // Hub lessons (content/courses/**, loaded by scripts/load-content.mjs): rendered block by block.

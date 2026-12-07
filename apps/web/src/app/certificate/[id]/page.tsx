@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { computeResults, type ResultsConfig } from '@/lib/learn/results';
+import { loadAccess } from '@/lib/access';
+import { isAdminEmail } from '@/lib/auth/admin-email';
 import type { Block } from '@/lib/learn/blocks';
 import { LogoMark } from '@/components/brand/Logo';
 import { CertificateActions } from './CertificateActions';
@@ -23,12 +25,19 @@ async function load(id: string): Promise<Found | null> {
   if (!attempt) return null;
   const [{ data: node }, { data: user }] = await Promise.all([
     admin.from('curriculum_nodes').select('id, course_id, blocks, course:courses(title)').eq('id', attempt.node_id).maybeSingle(),
-    admin.from('platform_users').select('first_name, last_name').eq('id', attempt.user_id).maybeSingle(),
+    admin.from('platform_users').select('first_name, last_name, email').eq('id', attempt.user_id).maybeSingle(),
   ]);
   const cfg = ((node?.blocks ?? []) as Block[]).find((b) => b.type === 'results') as (ResultsConfig & { type: 'results' }) | undefined;
   if (!node || !cfg?.certificate) return null;
   const r = await computeResults(node.id, attempt.user_id, cfg, attempt.id);
   if (!r?.certificate?.earned) return null;
+  // The Certificate of Completion also needs the course covered: everything paid, a scholarship, hub or staff.
+  // A certificate already issued stays valid (progress and awards are never taken back).
+  const { data: given } = await admin.from('issued_documents').select('code').eq('user_id', attempt.user_id).eq('kind', 'certificate').eq('ref', node.course_id).maybeSingle();
+  if (!given) {
+    const access = await loadAccess(admin, attempt.user_id, node.course_id, { staff: isAdminEmail(user?.email) });
+    if (access.ready && !access.certificate) return null;
+  }
   const name = [user?.first_name, user?.last_name].filter(Boolean).join(' ').trim() || 'Jua learner';
   const course = (node.course as unknown as { title?: string } | null)?.title ?? r.certificate.title;
   // Recorded so the code can be checked at /verify (null until migration 0022).

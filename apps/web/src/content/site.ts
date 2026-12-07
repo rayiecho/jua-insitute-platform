@@ -96,7 +96,7 @@ export const FAQS = [
   },
   {
     q: 'How much does it cost?',
-    a: 'Each course costs US$50 (about KSh 6,500), and the first week is free. If you cannot pay it all, apply for financial aid: a partial scholarship covers 80% of tuition plus a small data stipend, and a full scholarship covers all tuition, transport to the hub and a stipend. You can also apply for data support. See /financial-aid.',
+    a: 'Each course costs US$50 (about KES 6,500), paid at once or in 3 parts. The first 2 weeks of every course are free. To continue from week 3, apply for a Jua Foundation Scholarship (Full, 80% or 50% of tuition) or pay. See /financial-aid.',
   },
   {
     q: 'Do I need my own phone, laptop or internet?',

@@ -7,6 +7,7 @@
     "build": "node scripts/copy-monaco.mjs && next build",
     "start": "next start",
     "lint": "eslint",
+    "test:access": "node --test src/lib/access/rules.test.ts",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"

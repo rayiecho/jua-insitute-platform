@@ -1,0 +1,232 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { computeAccess, type Access, type RuleSettings, type Tier } from './rules';
+
+/**
+ * A learner's access to a course, from the database (see rules.ts for the rules themselves and
+ * docs/access-and-scholarships-plan.md for the design). Settings live in app_integrations
+ * (key "access") and are edited at /admin/access/settings; the defaults below apply until then.
+ */
+type Db = SupabaseClient;
+
+export type AccessSettings = RuleSettings & {
+  founding_price_enabled: boolean;
+  founding_price_usd: number;
+  founding_price_limit: number;
+  scholarship_fund_share: number;
+  marketer_commission_share: number;
+  usd_to_kes: number;
+  usd_to_rwf: number;
+  offer_accept_days: number;
+  scholar_week_deadline_weeks: number;
+  scholar_inactive_weeks: number;
+  tutor_turns_per_day: number;
+  leaderboard: boolean;
+  mpesa_paybill: string;
+  mpesa_account: string;
+  mpesa_till: string;
+  mpesa_name: string;
+  momo_number: string;
+  momo_name: string;
+  /** Per course slug: the last week of each paid block, e.g. { "web-basics": [4, 6] }. */
+  instalment_blocks: Record<string, number[]>;
+};
+
+export const ACCESS_DEFAULTS: AccessSettings = {
+  free_weeks: 2,
+  course_price_usd: 50,
+  max_instalments: 3,
+  grace_days: 5,
+  hub_learners_free: true,
+  review_extension_days: 7,
+  founding_price_enabled: false,
+  founding_price_usd: 25,
+  founding_price_limit: 100,
+  scholarship_fund_share: 0.2,
+  marketer_commission_share: 0.2,
+  usd_to_kes: 130,
+  usd_to_rwf: 1450,
+  offer_accept_days: 3,
+  scholar_week_deadline_weeks: 2,
+  scholar_inactive_weeks: 3,
+  tutor_turns_per_day: 20,
+  leaderboard: false,
+  mpesa_paybill: '',
+  mpesa_account: '',
+  mpesa_till: '',
+  mpesa_name: '',
+  momo_number: '',
+  momo_name: '',
+  instalment_blocks: {},
+};
+
+const num = (x: unknown, d: number, min = 0, max = Infinity) => (Number.isFinite(Number(x)) && x !== '' && x !== null ? Math.min(max, Math.max(min, Number(x))) : d);
+const bool = (x: unknown, d: boolean) => (typeof x === 'boolean' ? x : d);
+const str = (x: unknown) => (typeof x === 'string' ? x.trim().slice(0, 80) : '');
+
+/** Clean any stored or submitted value into valid settings. */
+export function cleanSettings(v: Record<string, unknown>): AccessSettings {
+  const d = ACCESS_DEFAULTS;
+  const blocks: Record<string, number[]> = {};
+  if (v.instalment_blocks && typeof v.instalment_blocks === 'object') {
+    for (const [slug, ends] of Object.entries(v.instalment_blocks as Record<string, unknown>)) {
+      if (Array.isArray(ends)) blocks[slug.slice(0, 60)] = ends.map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 2);
+    }
+  }
+  return {
+    free_weeks: num(v.free_weeks, d.free_weeks, 0, 20),
+    course_price_usd: num(v.course_price_usd, d.course_price_usd, 0, 10_000),
+    max_instalments: Math.round(num(v.max_instalments, d.max_instalments, 1, 3)),
+    grace_days: num(v.grace_days, d.grace_days, 0, 60),
+    hub_learners_free: bool(v.hub_learners_free, d.hub_learners_free),
+    review_extension_days: num(v.review_extension_days, d.review_extension_days, 0, 60),
+    founding_price_enabled: bool(v.founding_price_enabled, d.founding_price_enabled),
+    founding_price_usd: num(v.founding_price_usd, d.founding_price_usd, 0, 10_000),
+    founding_price_limit: Math.round(num(v.founding_price_limit, d.founding_price_limit, 0, 100_000)),
+    scholarship_fund_share: num(v.scholarship_fund_share, d.scholarship_fund_share, 0, 1),
+    marketer_commission_share: num(v.marketer_commission_share, d.marketer_commission_share, 0, 1),
+    usd_to_kes: num(v.usd_to_kes, d.usd_to_kes, 1, 100_000),
+    usd_to_rwf: num(v.usd_to_rwf, d.usd_to_rwf, 1, 100_000),
+    offer_accept_days: num(v.offer_accept_days, d.offer_accept_days, 1, 30),
+    scholar_week_deadline_weeks: num(v.scholar_week_deadline_weeks, d.scholar_week_deadline_weeks, 1, 10),
+    scholar_inactive_weeks: num(v.scholar_inactive_weeks, d.scholar_inactive_weeks, 1, 20),
+    tutor_turns_per_day: Math.round(num(v.tutor_turns_per_day, d.tutor_turns_per_day, 0, 200)),
+    leaderboard: bool(v.leaderboard, d.leaderboard),
+    mpesa_paybill: str(v.mpesa_paybill),
+    mpesa_account: str(v.mpesa_account),
+    mpesa_till: str(v.mpesa_till),
+    mpesa_name: str(v.mpesa_name),
+    momo_number: str(v.momo_number),
+    momo_name: str(v.momo_name),
+    instalment_blocks: blocks,
+  };
+}
+
+export async function accessSettings(admin: Db): Promise<AccessSettings> {
+  const { data } = await admin.from('app_integrations').select('key, value').in('key', ['access', 'fees']);
+  const access = (data?.find((r) => r.key === 'access')?.value ?? {}) as Record<string, unknown>;
+  const fees = (data?.find((r) => r.key === 'fees')?.value ?? {}) as Record<string, unknown>;
+  // Before the access settings are first saved, carry over the price and rate set on the old fees page.
+  return cleanSettings({ course_price_usd: fees.fee_usd, usd_to_kes: fees.usd_to_kes, ...access });
+}
+
+/** US$ to local money. */
+export const usd = (n: number) => `US$${Number.isInteger(n) ? n : n.toFixed(2)}`;
+export const kes = (n: number) => `KES ${Math.round(n).toLocaleString('en-GB')}`;
+export const rwf = (n: number) => `RWF ${Math.round(n).toLocaleString('en-GB')}`;
+export const localPrices = (u: number, s: AccessSettings) => `${usd(u)} · ${kes(u * s.usd_to_kes)} · ${rwf(u * s.usd_to_rwf)}`;
+export function toUsd(amount: number, currency: string, s: AccessSettings) {
+  if (currency === 'USD') return amount;
+  if (currency === 'RWF') return amount / s.usd_to_rwf;
+  return amount / s.usd_to_kes;
+}
+
+export type Application = {
+  id: string;
+  status: string;
+  tier_requested: Tier | null;
+  tier_awarded: Tier | null;
+  offer_expires_at: string | null;
+  accepted_at: string | null;
+  submitted_at: string | null;
+  decided_at: string | null;
+  reviewer_note: string | null;
+  answers: Record<string, unknown>;
+  round_id: string | null;
+  created_at: string;
+};
+
+export type CourseAccess = Access & {
+  /** False before migration 0026 has been run. */
+  ready: boolean;
+  enrolled: boolean;
+  startedAt: number;
+  totalWeeks: number;
+  hub: boolean;
+  application: Application | null;
+  pendingManual: number;
+  funding: { price_usd: number | null; founding: boolean; instalments: number } | null;
+  settings: AccessSettings;
+  course: { id: string; slug: string; title: string };
+};
+
+const missing = (e: { code?: string; message?: string } | null) => !!e && (e.code === '42P01' || e.code === '42703' || e.code === 'PGRST205' || e.code === 'PGRST204' || /does not exist|schema cache/.test(e.message ?? ''));
+const LIVE = ['draft', 'submitted', 'under_review', 'awarded', 'accepted', 'paused', 'waitlisted'];
+
+/** An award offer not accepted in time goes back to the pool. */
+export async function expireOffers(admin: Db, filter: { userId?: string } = {}) {
+  let q = admin.from('scholarship_applications').update({ status: 'expired', updated_at: new Date().toISOString() }).eq('status', 'awarded').lt('offer_expires_at', new Date().toISOString());
+  if (filter.userId) q = q.eq('user_id', filter.userId);
+  await q;
+}
+
+/** Where one learner stands in one course. */
+export async function loadAccess(admin: Db, userId: string, courseId: string, opts: { staff?: boolean; now?: number } = {}): Promise<CourseAccess> {
+  const now = opts.now ?? Date.now();
+  await expireOffers(admin, { userId }).catch(() => undefined);
+  const [settings, { data: course }, { data: weeks }, { data: enr }, me, fund, apps, { data: pays }, manual] = await Promise.all([
+    accessSettings(admin),
+    admin.from('courses').select('id, slug, title').eq('id', courseId).maybeSingle(),
+    admin.from('course_weeks').select('week_number').eq('course_id', courseId).order('week_number', { ascending: false }).limit(1),
+    admin.from('enrollments').select('enrolled_at').eq('user_id', userId).eq('course_id', courseId).maybeSingle(),
+    admin.from('platform_users').select('hub_learner').eq('id', userId).maybeSingle(),
+    admin.from('course_funding').select('price_usd, founding, instalments').eq('user_id', userId).eq('course_id', courseId).maybeSingle(),
+    admin.from('scholarship_applications').select('id, status, tier_requested, tier_awarded, offer_expires_at, accepted_at, submitted_at, decided_at, reviewer_note, answers, round_id, created_at').eq('user_id', userId).eq('course_id', courseId).order('created_at', { ascending: false }).limit(5),
+    admin.from('payments').select('amount, currency').eq('user_id', userId).eq('course_id', courseId).eq('voided', false),
+    admin.from('manual_payments').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('course_id', courseId).eq('status', 'pending'),
+  ]);
+  const ready = !missing(apps.error) && !missing(me.error) && !missing(fund.error);
+  const list = (apps.data ?? []) as Application[];
+  const application = list.find((a) => LIVE.includes(a.status)) ?? list[0] ?? null;
+  const counts = application && ['awarded', 'accepted'].includes(application.status) && application.tier_awarded ? application.tier_awarded : null;
+  const funding = fund.error ? null : ((fund.data as CourseAccess['funding']) ?? null);
+  const startedAt = enr?.enrolled_at ? new Date(enr.enrolled_at).getTime() : now;
+  const totalWeeks = weeks?.[0]?.week_number ?? 1;
+  const hub = !!(me.data as { hub_learner?: boolean } | null)?.hub_learner;
+  const paidUsd = (pays ?? []).reduce((s, p) => s + toUsd(Number(p.amount), p.currency, settings), 0);
+  const slug = course?.slug ?? '';
+  const access = computeAccess({
+    now,
+    startedAt,
+    totalWeeks,
+    settings,
+    staff: opts.staff,
+    hub,
+    priceUsd: funding?.price_usd ?? null,
+    paidUsd,
+    scholarshipTier: counts,
+    reviewWaiting: !!application && ['submitted', 'under_review'].includes(application.status),
+    blockEnds: settings.instalment_blocks[slug] ?? null,
+  });
+  return {
+    ...access,
+    ready,
+    enrolled: !!enr,
+    startedAt,
+    totalWeeks,
+    hub,
+    application,
+    pendingManual: manual.count ?? 0,
+    funding,
+    settings,
+    course: { id: courseId, slug, title: course?.title ?? 'this course' },
+  };
+}
+
+/** Is this lesson's week open for this learner? (Order inside the week is checked by isUnlocked.) */
+export async function lessonWeekAccess(admin: Db, userId: string, node: { course_id: string; week_id: string | null }, opts: { staff?: boolean } = {}) {
+  if (!node.week_id) return { open: true as const, access: null, weekNumber: null };
+  const [{ data: week }, access] = await Promise.all([admin.from('course_weeks').select('week_number').eq('id', node.week_id).maybeSingle(), loadAccess(admin, userId, node.course_id, opts)]);
+  const n = week?.week_number ?? 1;
+  const state = access.week(n);
+  return { open: state.open, state, access, weekNumber: n };
+}
+
+/** What to pay next: everything left, or the next part (rounded up to the cent). */
+export function nextAmountUsd(a: { remainingUsd: number; owedUsd: number; paidUsd: number; blocks: unknown[] }, plan: 'full' | 'parts') {
+  const r2 = (n: number) => Math.round(n * 100) / 100;
+  if (a.remainingUsd <= 0.01) return 0;
+  if (plan === 'full' || a.blocks.length < 2) return r2(a.remainingUsd);
+  const per = a.owedUsd / a.blocks.length;
+  const partsPaid = Math.floor((a.paidUsd + 0.01) / per);
+  return Math.min(r2(a.remainingUsd), Math.ceil((per * (partsPaid + 1) - a.paidUsd) * 100 - 1e-6) / 100);
+}

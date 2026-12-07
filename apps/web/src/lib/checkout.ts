@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { verifyPayment } from '@/lib/paystack';
 import { feeSettings } from '@/lib/fees';
 import { notify, receiptNo } from '@/lib/portal/core';
+import { afterPayment } from '@/lib/access/money';
 
 /**
  * Settle a Paystack checkout once Paystack says it is paid: tuition becomes a payment (with a
@@ -42,6 +43,7 @@ export async function settleCheckout(admin: Db, reference: string): Promise<'pai
       .single();
     if (pay) {
       await admin.from('checkouts').update({ payment_id: pay.id }).eq('reference', reference);
+      await afterPayment(admin, pay.id).catch((e) => console.error('afterPayment', e));
       await notify(admin, row.user_id, 'Payment received', `Thank you. Receipt ${receiptNo(pay.receipt_no)} is ready to download.`, '/dashboard/documents');
     }
   }

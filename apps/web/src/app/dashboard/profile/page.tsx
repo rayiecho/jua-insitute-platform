@@ -1,15 +1,21 @@
 import { ActionButton, ActionForm, Field, PhotoPicker } from '@/components/portal/ui';
 import { field } from '@/components/portal/styles';
 import { courseRecords, portalLearner, profileOf, studentNo } from '@/lib/portal/core';
+import { T } from '@/content/access-text';
 
 export const dynamic = 'force-dynamic';
 
 export default async function ProfilePage() {
   const { admin, learner } = await portalLearner('/dashboard/profile');
-  const [profile, records] = await Promise.all([profileOf(admin, learner.id), courseRecords(admin, learner.id)]);
+  const [profile, records, founding] = await Promise.all([
+    profileOf(admin, learner.id),
+    courseRecords(admin, learner.id),
+    admin.from('scholarship_applications').select('id', { count: 'exact', head: true }).eq('user_id', learner.id).eq('status', 'accepted').eq('tier_awarded', 'full'),
+  ]);
   return (
     <div className="max-w-3xl">
       <h1 className="font-serif text-3xl font-semibold text-ink">My profile</h1>
+      {(founding.count ?? 0) > 0 && <p className="mt-2 inline-flex rounded-full bg-gold px-3 py-1 text-sm font-bold text-ink">★ {T.foundingScholar}</p>}
       <p className="mt-1 break-words text-ink/60">
         {learner.email}
         {profile ? ` · ${studentNo(profile)}` : ''}

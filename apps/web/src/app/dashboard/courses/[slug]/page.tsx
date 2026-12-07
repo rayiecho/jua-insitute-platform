@@ -4,13 +4,17 @@ import { ActionButton } from '@/components/portal/ui';
 import { CheckCircle, LessonTypeIcon, LockIcon } from '@/components/learn/LessonType';
 import { portalLearner } from '@/lib/portal/core';
 import { courseOrder } from '@/lib/learn/progress';
+import { loadAccess } from '@/lib/access';
+import { isAdmin } from '@/lib/auth/guards';
+import { GetAccessCard, day } from '@/components/access/GetAccess';
+import { T } from '@/content/access-text';
 
 export const dynamic = 'force-dynamic';
 
 /** One course inside the portal: every week and lesson, with what is done, open and locked. */
 export default async function PortalCourse({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const { admin, learner } = await portalLearner(`/dashboard/courses/${slug}`);
+  const { admin, learner, user } = await portalLearner(`/dashboard/courses/${slug}`);
   const { data: course } = await admin.from('courses').select('id, title, tagline, description, status').eq('slug', slug).maybeSingle();
   if (!course) notFound();
   const [{ weeks, flat }, { data: enr }, { data: done }] = await Promise.all([
@@ -19,6 +23,8 @@ export default async function PortalCourse({ params }: { params: Promise<{ slug:
     admin.from('lesson_completions').select('node_id').eq('user_id', learner.id),
   ]);
   if (course.status !== 'live' && !enr) notFound();
+  const access = enr ? await loadAccess(admin, learner.id, course.id, { staff: isAdmin(user.email) }) : null;
+  const nowWeek = access ? Math.max(1, ...weeks.map((w) => w.week_number).filter((n) => access.week(n).opensAt <= Date.now())) : 1;
   const finished = new Set((done ?? []).map((d) => d.node_id));
   const firstOpen = flat.findIndex((n) => !finished.has(n.id));
   const next = firstOpen >= 0 ? flat[firstOpen] : flat.at(-1);
@@ -49,17 +55,36 @@ export default async function PortalCourse({ params }: { params: Promise<{ slug:
           </div>
         )}
       </div>
+      {access && access.status === 'free_only' && (
+        <div className="mt-4 rounded-2xl bg-gold/15 px-5 py-3 font-semibold text-ink">
+          {access.freeDaysLeft > 0 ? T.freeBanner(Math.min(nowWeek, access.settings.free_weeks), access.settings.free_weeks, access.freeDaysLeft) : T.freeOver}
+          {!access.application && access.freeDaysLeft > 0 && access.freeDaysLeft <= 4 && <span className="mt-1 block text-sm font-normal">{access.freeDaysLeft <= 1 ? T.reminder13 : T.reminder10}</span>}
+        </div>
+      )}
+      {access && (
+        <div className="mt-4">
+          <GetAccessCard a={access} />
+        </div>
+      )}
       <div className="mt-8 space-y-4">
         {weeks.map((w) => {
           const list = flat.filter((n) => n.week_id === w.id);
           if (!list.length) return null;
           const d = list.filter((n) => finished.has(n.id)).length;
+          const ws = access?.week(w.week_number);
+          const weekNote = ws && !ws.open ? (ws.reason === 'not_yet' ? T.opens(day(ws.opensAt)) : T.weekLocked) : ws?.via === 'free' ? 'Free' : null;
           return (
             <details key={w.id} open={list.some((n) => n.id === next?.id)} className="rounded-3xl border border-border bg-white">
               <summary className="flex cursor-pointer items-center gap-3 px-5 py-4">
                 <span className="flex-1 font-serif text-lg font-semibold text-ink">
                   Week {w.week_number}: {w.title}
                 </span>
+                {weekNote && (
+                  <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${ws?.open ? 'bg-emerald-50 text-emerald-800' : 'bg-card text-ink/60'}`}>
+                    {!ws?.open && <LockIcon className="h-3.5 w-3.5" />}
+                    {weekNote}
+                  </span>
+                )}
                 <span className="text-sm text-ink/55">
                   {d}/{list.length}
                 </span>
@@ -67,7 +92,7 @@ export default async function PortalCourse({ params }: { params: Promise<{ slug:
               <ul className="divide-y divide-border border-t border-border">
                 {list.map((n) => {
                   const isDone = finished.has(n.id);
-                  const locked = !enr || (firstOpen >= 0 && flat.indexOf(n) > firstOpen);
+                  const locked = !enr || (firstOpen >= 0 && flat.indexOf(n) > firstOpen) || (!!ws && !ws.open);
                   const row = (
                     <span className={`flex items-center gap-3 px-5 py-3 ${locked ? 'text-ink/40' : 'text-ink'}`}>
                       <span className="flex h-7 w-7 items-center justify-center text-amber">{isDone ? <CheckCircle className="h-6 w-6" /> : locked ? <LockIcon /> : <LessonTypeIcon type={n.lesson_type} />}</span>

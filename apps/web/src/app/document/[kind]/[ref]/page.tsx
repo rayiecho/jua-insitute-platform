@@ -8,7 +8,10 @@ import { DownloadButtons } from '@/components/portal/Download';
 import { Qr } from '@/components/portal/Qr';
 import { courseRecords, fullName, issue, longDate, portalLearner, profileOf, receiptNo, studentNo } from '@/lib/portal/core';
 import { SITE } from '@/content/site';
-import { AID_KINDS, feeSettings, kes as kesFmt, usd as usdFmt, type Award } from '@/lib/fees';
+import { accessSettings, kes as kesFmt, rwf as rwfFmt, usd as usdFmt } from '@/lib/access';
+import { tierName, tierShort } from '@/lib/access/scholarships';
+import { TIER_PCT, type Tier } from '@/lib/access/rules';
+import { T } from '@/content/access-text';
 import { signatories, type DocKind, type Signatory } from '@/lib/portal/signatory';
 
 export const dynamic = 'force-dynamic';
@@ -150,20 +153,22 @@ export default async function DocumentPage({ params }: { params: Promise<{ kind:
       </Paper>
     );
   } else if (kind === 'award') {
-    // A financial aid award letter (lib/fees.ts), for the learner it was awarded to.
+    // A Jua Foundation Scholarship award letter (lib/access/scholarships.ts), for the learner it was awarded to.
     if (!/^[0-9a-f-]{36}$/i.test(ref)) notFound();
-    const { data: app } = await admin.from('aid_applications').select('id, course_id, kind, status, award, answers, decided_at, course:courses(title)').eq('id', ref).eq('user_id', learner.id).maybeSingle();
-    if (!app || app.status !== 'awarded' || !app.award) notFound();
-    const award = app.award as Award;
-    const s = await feeSettings(admin);
+    const { data: app } = await admin.from('scholarship_applications').select('id, course_id, status, tier_awarded, decided_at, offer_expires_at, accepted_at, round:scholarship_rounds(name), course:courses(title)').eq('id', ref).eq('user_id', learner.id).maybeSingle();
+    if (!app || !['awarded', 'accepted'].includes(app.status) || !app.tier_awarded) notFound();
+    const tier = app.tier_awarded as Tier;
+    const s = await accessSettings(admin);
+    const { data: fund } = await admin.from('course_funding').select('price_usd').eq('user_id', learner.id).eq('course_id', app.course_id).maybeSingle();
+    const price = Number(fund?.price_usd ?? s.course_price_usd);
     const course = (Array.isArray(app.course) ? app.course[0] : (app.course as { title: string } | null))?.title ?? 'your course';
-    const covered = Math.round(s.fee_usd * award.tuition_pct) / 100;
-    const toPay = Math.max(0, s.fee_usd - covered);
-    const doc = await issue(admin, learner.id, 'award', app.id, `Financial aid award: ${course}`);
+    const roundName = (Array.isArray(app.round) ? app.round[0] : (app.round as { name: string } | null))?.name;
+    const covered = Math.round(price * TIER_PCT[tier]) / 100;
+    const toPay = Math.max(0, Math.round((price - covered) * 100) / 100);
+    const doc = await issue(admin, learner.id, 'award', app.id, `Jua Foundation Scholarship: ${course}`);
     if (!doc) notFound();
-    const phone = (app.answers as { phone?: string } | null)?.phone;
     body = (
-      <Paper office="Financial Aid · Administration Office" stamp="administration" word="AWARDED" code={doc.code} at={doc.issued_at} signers={signedBy('award')}>
+      <Paper office="Jua Foundation Scholarships · Administration Office" stamp="administration" word="AWARDED" code={doc.code} at={doc.issued_at} signers={signedBy('award')}>
         <p className="text-right">{longDate(app.decided_at ?? doc.issued_at)}</p>
         <p className="mt-5">
           <b>{name}</b>
@@ -171,35 +176,37 @@ export default async function DocumentPage({ params }: { params: Promise<{ kind:
           Student number: {no}
         </p>
         <p className="mt-5">Dear {learner.first_name},</p>
-        <h1 className="mt-4 font-serif text-xl font-bold uppercase underline decoration-gold underline-offset-4">Financial aid award: {AID_KINDS[award.kind].title}</h1>
-        <p className="mt-4">
-          We are pleased to award you a <b>{AID_KINDS[award.kind].title.toLowerCase()}</b> for <b>{course}</b> at Jua Institute. This is what it gives you:
-        </p>
+        <h1 className="mt-4 font-serif text-xl font-bold uppercase underline decoration-gold underline-offset-4">Jua Foundation Scholarship: {tierName(tier)}</h1>
+        <p className="mt-4">{T.awardTitle(tierShort(tier), course)}</p>
+        {tier === 'full' && <p className="mt-2">As a Full Scholarship holder, you are a <b>{T.foundingScholar}</b>.</p>}
         <table className="mt-4 w-full text-[14px]">
           <tbody>
             <Row k="Course" v={course} />
-            <Row k="Tuition" v={usdFmt(s.fee_usd)} />
-            <Row k="Scholarship covers" v={award.tuition_pct ? `${award.tuition_pct}% of tuition (${usdFmt(covered)})` : 'Not tuition: this award is for data'} />
-            <Row k="You pay" v={toPay > 0 ? `${usdFmt(toPay)} (about ${kesFmt(toPay * s.usd_to_kes)})` : 'Nothing: your tuition is fully covered'} />
-            {award.data_stipend_kes > 0 && <Row k="Data stipend" v={`${kesFmt(award.data_stipend_kes)} a month`} />}
-            {award.transport_kes > 0 && <Row k="Transport to the hub" v={`${kesFmt(award.transport_kes)} a month`} />}
-            {award.stipend_kes > 0 && <Row k="Stipend" v={`${kesFmt(award.stipend_kes)} a month`} />}
+            {roundName && <Row k="Round" v={roundName} />}
+            <Row k="Tuition" v={usdFmt(price)} />
+            <Row k="Scholarship covers" v={`${TIER_PCT[tier]}% of tuition (${usdFmt(covered)})`} />
+            <Row k="You pay" v={toPay > 0 ? `${usdFmt(toPay)} (about ${kesFmt(toPay * s.usd_to_kes)} or ${rwfFmt(toPay * s.usd_to_rwf)}), at once or in parts` : 'Nothing: your tuition is fully covered'} />
           </tbody>
         </table>
-        {toPay > 0 && (
-          <Sec t="How to pay what is left">
+        {app.status === 'awarded' && (
+          <Sec t="Accept your scholarship">
             <p>
-              Sign in at juainstitute.tech and open <b>Dashboard → Fees &amp; financial aid</b>. Press <b>Pay</b> to pay {kesFmt(toPay * s.usd_to_kes)} by M-Pesa, bank or card, or {usdFmt(toPay)} by card, through Paystack. You can also
-              pay at the Ogwedhi hub. Your receipt appears in Documents as soon as the payment is confirmed, and the rest of the course opens.
+              Sign in at juainstitute.tech and open <b>Dashboard → Access &amp; scholarships</b>. Press <b>{T.acceptButton}</b>
+              {app.offer_expires_at ? ` by ${longDate(app.offer_expires_at)}` : ''}. If it is not accepted in time, the scholarship goes to the next learner.
             </p>
           </Sec>
         )}
-        {(award.data_stipend_kes > 0 || award.transport_kes > 0 || award.stipend_kes > 0) && (
-          <Sec t="Your stipends">
-            <p>Jua staff will contact you{phone ? ` on ${phone}` : ''} to arrange how your stipends are paid.</p>
+        {toPay > 0 && (
+          <Sec t="How to pay what is left">
+            <p>Open Dashboard → Access &amp; scholarships and pay by M-Pesa or MTN MoMo, at once or in parts. Your receipt appears in Documents once the payment is confirmed.</p>
           </Sec>
         )}
-        <p className="mt-4">This award is for {course} only. Congratulations, and keep learning: we look forward to giving you your certificate.</p>
+        <Sec t="Keeping your scholarship">
+          <p>
+            {T.keepRule(s.scholar_week_deadline_weeks)} If you are inactive for {s.scholar_inactive_weeks} weeks, we will remind you first; after that the scholarship may be paused so another learner can use it. Your progress is never deleted.
+          </p>
+        </Sec>
+        <p className="mt-4">This scholarship covers tuition for {course} only. Congratulations, and keep learning: we look forward to giving you your Certificate of Completion.</p>
         <p className="mt-5">Yours sincerely,</p>
       </Paper>
     );
