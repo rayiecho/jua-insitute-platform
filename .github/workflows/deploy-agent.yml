@@ -1,0 +1,68 @@
+# Deploys the live AI tutor (apps/agent) to LiveKit Cloud whenever it changes on master.
+#
+# Repository secrets needed (Settings → Secrets and variables → Actions), the same values as
+# LIVEKIT_URL / LIVEKIT_API_KEY / LIVEKIT_API_SECRET in apps/agent/.env.local:
+#   LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET
+# The tutor's own keys (Deepgram, Groq, Supabase…) stay in LiveKit Cloud (`lk agent update-secrets`);
+# a deploy does not change them, and .dockerignore keeps any .env file out of the image.
+name: Deploy AI tutor to LiveKit Cloud
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "apps/agent/**"
+      - ".github/workflows/deploy-agent.yml"
+  workflow_dispatch: {}
+
+# Never two tutor deploys at once; a newer push waits for the running one.
+concurrency:
+  group: deploy-agent
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/agent
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check the LiveKit secrets are set
+        env:
+          LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
+          LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+          LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+        run: |
+          for v in LIVEKIT_URL LIVEKIT_API_KEY LIVEKIT_API_SECRET; do
+            if [ -z "${!v}" ]; then echo "::error::Add the $v repository secret (see the top of this file)"; exit 1; fi
+          done
+
+      # A tutor that does not compile would break every live class: check before deploying.
+      - name: Install dependencies
+        working-directory: .
+        run: npm install --no-audit --no-fund
+
+      - name: Typecheck
+        run: npx tsc --noEmit -p .
+
+      - name: Install the LiveKit CLI (pinned)
+        working-directory: .
+        run: |
+          curl -sSL -o lk.tgz https://github.com/livekit/livekit-cli/releases/download/v2.20.1/lk_2.20.1_linux_amd64.tar.gz
+          tar -xzf lk.tgz lk
+          sudo mv lk /usr/local/bin/lk
+          lk --version
+
+      - name: Deploy
+        env:
+          LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
+          LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+          LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+        run: lk agent deploy --yes
