@@ -36,6 +36,7 @@ const NAV_GROUPS: { label: string | null; items: Item[] }[] = [
       { href: '/admin/certificates', label: 'Signatures', icon: 'check' },
       { href: '/admin/quizzes', label: 'Quizzes', icon: 'compass' },
       { href: '/admin/videos', label: 'Videos', icon: 'play' },
+      { href: '/admin/voice', label: 'Voice', icon: 'tutor' },
     ],
   },
   {

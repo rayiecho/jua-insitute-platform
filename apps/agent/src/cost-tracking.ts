@@ -38,6 +38,7 @@ export async function logSessionUsage(
   session: voice.AgentSession,
   roomName: string,
   sessionStartedAt: number,
+  extra: { settings: string | null; cachedChars: number } = { settings: null, cachedChars: 0 },
 ) {
   try {
     const { data: sessionRow } = await supabase
@@ -114,6 +115,12 @@ export async function logSessionUsage(
         });
       }
     }
+
+    // Which voice settings this session ran with (only when they differ from the old defaults), and
+    // the characters replayed from saved audio instead of synthesised again. Read by voice_cost_report.
+    const zero = { input_tokens: 0, output_tokens: 0, audio_duration_ms: 0, estimated_cost_usd: 0 };
+    if (extra.settings) rows.push({ session_id: sessionRow.id, usage_type: 'settings', provider: 'jua', model: extra.settings, characters_count: 0, ...zero });
+    if (extra.cachedChars) rows.push({ session_id: sessionRow.id, usage_type: 'tts_cached', provider: 'jua', model: 'phrase-cache', characters_count: extra.cachedChars, ...zero });
 
     await supabase.from('session_usage_log').insert(rows);
   } catch {

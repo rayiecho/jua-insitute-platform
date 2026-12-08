@@ -11,7 +11,6 @@ import {
   AgentSessionEventTypes,
 } from '@livekit/agents';
 import * as openai from '@livekit/agents-plugin-openai';
-import * as deepgram from '@livekit/agents-plugin-deepgram';
 import * as silero from '@livekit/agents-plugin-silero';
 import { TrackPublishOptions, TrackSource } from '@livekit/rtc-node';
 import { RoomServiceClient } from 'livekit-server-sdk';
@@ -27,6 +26,7 @@ import { ChatListener } from './chat-listener.js';
 import { Classroom, loadCoursePictures } from './classroom.js';
 import { supabase } from './supabase.js';
 import { SimliAvatarSession } from './simli-avatar.js';
+import { FIXED, PhraseCache, SHORT_REPLIES_RULE, changedFromDefaults, loadVoiceSettings, makeStt, makeTts, settingsLabel } from './providers.js';
 
 // Live classes are capped at 45 minutes — deliberately shorter than
 // course_weeks.live_session_duration_minutes' original 90, because Simli
@@ -145,6 +145,13 @@ export default defineAgent({
       },
     });
 
+    // Voice settings (Admin → Voice). Defaults reproduce the old behaviour exactly; see providers.ts.
+    const voiceSettings = await loadVoiceSettings();
+    console.log('[voice] settings', settingsLabel(voiceSettings));
+    const vad = await silero.VAD.load();
+    const tts = makeTts(voiceSettings);
+    const phrases = new PhraseCache(tts);
+
     const session = new voice.AgentSession({
       // Direct Deepgram STT. Previously routed through LiveKit's inference gateway
       // because this network (a dev machine on a "small"/mobile connection) had
@@ -155,7 +162,8 @@ export default defineAgent({
       // account/key successfully in production. If STT errors start showing up in
       // `railway logs`, that's the signal to revert to
       // `new inference.STT({ model: 'deepgram/nova-2', language: 'en' })`.
-      stt: new deepgram.STT({ model: 'nova-2', language: 'en' }),
+      // Default (stt_mode 'cloud', stt_cloud 'deepgram'): new deepgram.STT({ model: 'nova-2', language: 'en' }).
+      stt: makeStt(voiceSettings, vad),
       // TEMPORARY (smoke test): OpenAI billing is blocked, so this runs on Groq's
       // free tier via the OpenAI plugin's built-in Groq adapter (same plugin, just a
       // different backend — no separate @livekit/agents-plugin-groq needed). Reads
@@ -179,8 +187,9 @@ export default defineAgent({
       // Male voice (Deepgram's real, current Aura-2 catalog, verified 2026-08-18)
       // to match the male avatar face — "asteria" was a female voice, a
       // mismatch confirmed live once the avatar's face became visible.
-      tts: new deepgram.TTS({ model: 'aura-2-orpheus-en' }),
-      vad: await silero.VAD.load(),
+      // Default (tts_mode 'cloud'): new deepgram.TTS({ model: 'aura-2-orpheus-en' }).
+      tts,
+      vad,
       turnHandling: {
         interruption: { mode: 'vad', enabled: true }, // Section 4.2 — VAD interruption throttle
       },
@@ -225,7 +234,10 @@ export default defineAgent({
       chatListener.dispose();
       classroom.dispose();
       classTimers.forEach(clearTimeout);
-      void logSessionUsage(session, ctx.room.name ?? 'unknown-room', sessionStartedAt);
+      void logSessionUsage(session, ctx.room.name ?? 'unknown-room', sessionStartedAt, {
+        settings: changedFromDefaults(voiceSettings) ? settingsLabel(voiceSettings) : null,
+        cachedChars: phrases.savedChars,
+      });
     });
 
     // Real avatar (Simli) — see simli-avatar.ts for why this is a hand-port
@@ -283,7 +295,9 @@ export default defineAgent({
       agent: voice.Agent.create({
         instructions: `${opening.systemPrompt}
 
-${classroom.briefing()}`,
+${classroom.briefing()}${voiceSettings.short_replies ? `
+
+${SHORT_REPLIES_RULE}` : ''}`,
         tools: isProgrammingCourse
           ? { endClass: endClassTool, showCode, showSlide, ...classroom.tools() }
           : { endClass: endClassTool, showSlide, ...classroom.tools() },
@@ -314,13 +328,28 @@ ${classroom.briefing()}`,
     // into a frozen frame.
     classTimers = [
       setTimeout(() => {
-        void session.generateReply({
-          instructions:
-            "Let the learner know, briefly, that this session is wrapping up in about 3 minutes — don't cut off what you're doing abruptly, just work toward a natural stopping point.",
-        });
+        void (async () => {
+          if (voiceSettings.cached_phrases) {
+            // The fixed line is replayed from saved audio, then the tutor carries on in its own words.
+            await session.say(FIXED.windDown, { audio: await phrases.stream(FIXED.windDown) }).waitForPlayout();
+            session.generateReply({ instructions: "Without repeating the time warning, work toward a natural stopping point and sum up today's main idea in one or two sentences." });
+          } else {
+            session.generateReply({
+              instructions:
+                "Let the learner know, briefly, that this session is wrapping up in about 3 minutes — don't cut off what you're doing abruptly, just work toward a natural stopping point.",
+            });
+          }
+        })().catch((err) => console.error('[voice] wind-down line failed', err));
       }, WIND_DOWN_WARNING_MS),
       setTimeout(() => {
-        void endSession();
+        void (async () => {
+          if (voiceSettings.cached_phrases) {
+            await Promise.resolve(session.interrupt().await).catch(() => undefined);
+            await session.say(FIXED.goodbye, { audio: await phrases.stream(FIXED.goodbye), allowInterruptions: false }).waitForPlayout();
+          }
+        })()
+          .catch((err) => console.error('[voice] goodbye line failed', err))
+          .finally(() => void endSession());
       }, CLASS_DURATION_MS),
     ];
 

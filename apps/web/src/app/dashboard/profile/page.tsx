@@ -2,20 +2,31 @@ import { ActionButton, ActionForm, Field, PhotoPicker } from '@/components/porta
 import { field } from '@/components/portal/styles';
 import { courseRecords, portalLearner, profileOf, studentNo } from '@/lib/portal/core';
 import { T } from '@/content/access-text';
+import { BADGE, hasVoiceBadge } from '@/lib/voice';
 
 export const dynamic = 'force-dynamic';
 
 export default async function ProfilePage() {
   const { admin, learner } = await portalLearner('/dashboard/profile');
-  const [profile, records, founding] = await Promise.all([
+  const [profile, records, founding, voice] = await Promise.all([
     profileOf(admin, learner.id),
     courseRecords(admin, learner.id),
     admin.from('scholarship_applications').select('id', { count: 'exact', head: true }).eq('user_id', learner.id).eq('status', 'accepted').eq('tier_awarded', 'full'),
+    hasVoiceBadge(admin, learner.id),
   ]);
   return (
     <div className="max-w-3xl">
       <h1 className="font-serif text-3xl font-semibold text-ink">My profile</h1>
-      {(founding.count ?? 0) > 0 && <p className="mt-2 inline-flex rounded-full bg-gold px-3 py-1 text-sm font-bold text-ink">★ {T.foundingScholar}</p>}
+      {((founding.count ?? 0) > 0 || voice) && (
+        <div className="mt-2 flex flex-wrap gap-2">
+          {(founding.count ?? 0) > 0 && <p className="inline-flex rounded-full bg-gold px-3 py-1 text-sm font-bold text-ink">★ {T.foundingScholar}</p>}
+          {voice && (
+            <a href="/dashboard/voice" className="inline-flex rounded-full border border-amber/50 bg-white px-3 py-1 text-sm font-bold text-ink">
+              🎙 {BADGE}
+            </a>
+          )}
+        </div>
+      )}
       <p className="mt-1 break-words text-ink/60">
         {learner.email}
         {profile ? ` · ${studentNo(profile)}` : ''}

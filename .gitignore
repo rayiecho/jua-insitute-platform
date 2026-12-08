@@ -30,3 +30,7 @@ yarn-error.log*
 .vscode/*
 !.vscode/extensions.json
 *.tsbuildinfo
+data/voice-eval/audio/
+data/voice-eval/results/*.wav
+data/voice-eval/*.log
+__pycache__/
