@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { order, usePageSalt } from '@/lib/learn/shuffle';
 
 interface QuizQuestion {
   id: string;
@@ -32,6 +33,7 @@ export function QuizLesson({
 }) {
   const router = useRouter();
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const salt = usePageSalt(); // options in a shuffled order; answers keep their original position
   const [checked, setChecked] = useState<Record<string, Checked>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [result, setResult] = useState<{ correct: number; total: number; passed: boolean } | null>(null);
@@ -111,8 +113,9 @@ export function QuizLesson({
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-card text-sm">{i + 1}</span>
                 <span className="pt-0.5">{q.question}</span>
               </p>
-              <div className="mt-4 grid gap-2">
-                {q.options.map((option, idx) => {
+              <div className={`mt-4 grid gap-2 ${salt ? '' : 'invisible'}`}>
+                {order(q.options, `${salt}|${q.id}`).map((idx) => {
+                  const option = q.options[idx];
                   const chosen = answers[q.id] === idx;
                   const right = c && idx === c.correctIndex;
                   const wrong = c && chosen && !c.correct;

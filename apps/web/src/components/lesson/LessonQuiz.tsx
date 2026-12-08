@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { shuffled, usePageSalt } from '@/lib/learn/shuffle';
 
 type Feedback = { correct: boolean | null; answer: string | null; why: string | null };
 
@@ -21,7 +22,7 @@ export function LessonQuiz({
 }: {
   nodeId: string;
   blockIndex: number;
-  questions: { q: string; options: string[] }[];
+  questions: { q: string; options: string[]; survey?: boolean }[];
   signedIn: boolean;
   alreadyDone: boolean;
   nextHref: string | null;
@@ -36,6 +37,9 @@ export function LessonQuiz({
   const [result, setResult] = useState<{ score: number; total: number; passed: boolean; completed: boolean; project?: { done: number; need: number } | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const q = questions[i];
+  // Options are shown in a shuffled order (the written correct answer is usually first); each "Try again" reshuffles.
+  const salt = usePageSalt();
+  const [attempt, setAttempt] = useState(0);
 
   // Progress is kept on this device, so a refresh, a closed tab or a power cut
   // continues from the same question instead of starting again.
@@ -114,6 +118,7 @@ export function LessonQuiz({
   }
 
   function restart() {
+    setAttempt((n) => n + 1);
     setI(0);
     setChoice(null);
     setFeedback(null);
@@ -179,8 +184,8 @@ export function LessonQuiz({
       ) : (
         <div className="mt-5">
           <p className="font-serif text-xl font-semibold leading-snug text-ink sm:text-2xl">{q.q}</p>
-          <div className="mt-5 grid gap-3">
-            {q.options.map((o) => {
+          <div className={`mt-5 grid gap-3 ${salt ? '' : 'invisible'}`}>
+            {(q.survey ? q.options : shuffled(q.options, `${salt}|${attempt}|${q.q}`)).map((o) => {
               const picked = choice === o;
               const isAnswer = feedback?.answer === o;
               const wrongPick = feedback && picked && feedback.correct === false;

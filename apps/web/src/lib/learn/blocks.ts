@@ -7,7 +7,7 @@ import type { ResultsConfig } from './results';
 
 export type Media = { url?: string; diagram?: string; missing?: boolean };
 
-export type QuizQuestion = { q: string; options: string[]; answer?: string; why?: string };
+export type QuizQuestion = { q: string; options: string[]; answer?: string; why?: string; /** Unscored self-report (answer "none"): options keep their written order. */ survey?: boolean };
 
 export type Block =
   | { type: 'video'; script?: string; transcript?: string[] }
@@ -25,7 +25,7 @@ export type GlossaryEntry = { en: string; sw: string; rw?: string };
 /** What the browser may see: quiz answers and explanations stay on the server. */
 export function publicBlocks(blocks: Block[]): Block[] {
   return blocks.filter((b) => b.type !== 'practice').map((b) =>
-    b.type === 'quiz' ? { type: 'quiz', questions: b.questions.map((q) => ({ q: q.q, options: q.options.map(String) })) } : b,
+    b.type === 'quiz' ? { type: 'quiz', questions: b.questions.map((q) => ({ q: q.q, options: q.options.map(String), ...(q.answer === 'none' ? { survey: true } : {}) })) } : b,
   );
 }
 

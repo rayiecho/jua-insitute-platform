@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { T } from '@/content/access-text';
+import { shuffled, usePageSalt } from '@/lib/learn/shuffle';
 
 type Q = { key: string; kind: 'q'; week: number; lesson: string; q: string; options: string[] };
 type G = { key: string; kind: 'g'; week: number; lesson: string; en: string; sw: string; rw: string | null };
@@ -18,6 +19,7 @@ const send = async (body: Record<string, unknown>) => {
 export function PracticeRunner({ courseId, items, back, challengeWeek }: { courseId: string; items: PItem[]; back: string; challengeWeek?: number }) {
   const router = useRouter();
   const [i, setI] = useState(0);
+  const salt = usePageSalt(); // options in a shuffled order (see lib/learn/shuffle.ts)
   const [picked, setPicked] = useState<string | null>(null);
   const [result, setResult] = useState<{ right: boolean; answer: string; why: string | null } | null>(null);
   const [flipped, setFlipped] = useState(false);
@@ -81,8 +83,8 @@ export function PracticeRunner({ courseId, items, back, challengeWeek }: { cours
       {item.kind === 'q' ? (
         <div className="rounded-3xl border border-border bg-white p-5">
           <p className="font-serif text-xl font-semibold leading-snug text-ink">{item.q}</p>
-          <div className="mt-4 grid gap-2">
-            {item.options.map((o) => {
+          <div className={`mt-4 grid gap-2 ${salt ? '' : 'invisible'}`}>
+            {shuffled(item.options, `${salt}|${item.q}`).map((o) => {
               const isAnswer = result && o.trim().toLowerCase() === result.answer.trim().toLowerCase();
               const wrongPick = result && picked === o && !result.right;
               return (

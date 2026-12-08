@@ -5,6 +5,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 import { OtpVerifyForm } from '@/components/auth/OtpVerifyForm';
+import { order, usePageSalt } from '@/lib/learn/shuffle';
 
 const EDUCATION_LEVELS = ['High school', 'Undergraduate', 'Graduate', 'Working professional', 'Other'];
 const COMMITMENT_OPTIONS = ['2–4 hrs/week', '5–7 hrs/week', '8–10 hrs/week', '10+ hrs/week'];
@@ -20,6 +21,7 @@ type PlacementQuestion = { id: string; topic: string; question: string; options:
 // lib/placement/mapping.ts and lib/auth/provision.ts).
 export function AssessmentFlow({ courses }: { courses: Course[] }) {
   const router = useRouter();
+  const salt = usePageSalt(); // options in a shuffled order; answers keep their original position
   const [step, setStep] = useState<'program' | 'quiz' | 'details'>('program');
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [questions, setQuestions] = useState<PlacementQuestion[]>([]);
@@ -135,8 +137,8 @@ export function AssessmentFlow({ courses }: { courses: Course[] }) {
             <p className="font-medium text-ink">
               {i + 1}. {q.question}
             </p>
-            <div className="mt-3 flex flex-col gap-2">
-              {q.options.map((option, index) => (
+            <div className={`mt-3 flex flex-col gap-2 ${salt ? '' : 'invisible'}`}>
+              {order(q.options, `${salt}|${q.id}`).map((index) => ({ option: q.options[index], index })).map(({ option, index }) => (
                 <button
                   type="button"
                   key={index}
