@@ -115,11 +115,12 @@ Decide after Phase C numbers and after collecting Kenyan-English clips. If neede
 | Deepgram nova-3, "multi" mode | n/a | 91% (multi does not include Kiswahili) | 87% |
 | Groq Whisper large-v3-turbo (lesson microphone today) | 5% | 34% | 81% |
 | Groq Whisper large-v3 | 5% | 36% | 85% |
-| Local Whisper small, hub-class laptop CPU | 8% | 76% | 87% |
+| Local Whisper small, hub-class laptop CPU | 10% | 76% | 87% |
+| Local Whisper medium, same CPU (slower than real time: 1.1–1.3×) | 7% | 56% | 84% |
 
 - Cloud timings in that file include this office's mobile connection, so they measure our network more than the vendors.
 - Local times are real CPU times.
-- Whisper `medium` was still downloading when this was written. Run `python scripts/eval_stt.py local:medium` to add it. On this CPU it will run at about real time (too slow for live use), so it matters only if it fixes Kiswahili.
+- Whisper `medium` matches the cloud on English (7%) and is better on Kiswahili than `small` (56% vs 76%). But it runs slower than real time on this CPU (about 12–16 s for a 10–14 s clip), so it needs a graphics card for live use.
 
 **What this means**
 1. **Switch the live tutor to nova-3.** It is the same price, just as good at English, and it adds Kiswahili. Today a learner who answers in Kiswahili is not understood at all.

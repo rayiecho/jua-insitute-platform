@@ -52,8 +52,9 @@ All numbers are measured on the development laptop (Intel Core i5-1334U, 10 core
 
 | Task | Model | Speed on this laptop | Good enough? |
 |---|---|---|---|
-| Speech to text, English | Whisper small (int8) | 4.0 s for a 9.6 s clip (0.41× real time) | ✅ 8% word error, close to the cloud's 5–7% |
-| Speech to text, Kiswahili | Whisper small | 6.0 s for a 14 s clip | ❌ 76% word error. Kiswahili stays on the cloud (nova-3, 13%) until fine-tuning (Phase D) |
+| Speech to text, English | Whisper small (int8) | 4.0 s for a 9.6 s clip (0.41× real time) | ✅ 10% word error, close to the cloud's 5–7% |
+| Speech to text, English | Whisper medium (int8) | 11.9 s for a 9.6 s clip (1.2× real time) | ⚠️ 7% word error, as good as the cloud, but too slow without a graphics card |
+| Speech to text, Kiswahili | Whisper small / medium | 6.0 s / 16 s for a 14 s clip | ❌ 76% / 56% word error. Kiswahili stays on the cloud (nova-3, 13%) until fine-tuning (Phase D) |
 | Speech to text, Dholuo | any option | n/a | ❌ Nothing works yet: 81–92% word error everywhere, cloud included. This is the gap Common Voice contributions and Phase D address |
 | Text to speech, English | Piper en_US-ljspeech (public domain) | 1.9 s for 11 s of speech (0.18× real time), after a ~9 s warm-up once at start | ✅ |
 | Text to speech, Kiswahili | n/a | n/a | ❌ No Kiswahili voice is cleared for commercial use (docs/voice-licences.md) |
