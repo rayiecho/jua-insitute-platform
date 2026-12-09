@@ -24,16 +24,19 @@ export function TutorSessionRoom({
   learner,
   courseId,
   onLeave,
+  mode,
 }: {
   learner?: Learner;
   courseId?: string;
   onLeave?: () => void;
+  /** 'weekly': the learner's own minutes with the AI tutor this week, no booking. */
+  mode?: 'weekly';
 }) {
-  if (learner) return <Connector learner={learner} courseId={courseId} onLeave={onLeave} />;
-  return <LearnerGate>{(l) => <Connector learner={l} courseId={courseId} onLeave={onLeave} />}</LearnerGate>;
+  if (learner) return <Connector learner={learner} courseId={courseId} onLeave={onLeave} mode={mode} />;
+  return <LearnerGate>{(l) => <Connector learner={l} courseId={courseId} onLeave={onLeave} mode={mode} />}</LearnerGate>;
 }
 
-function Connector({ learner, courseId, onLeave }: { learner: Learner; courseId?: string; onLeave?: () => void }) {
+function Connector({ learner, courseId, onLeave, mode }: { learner: Learner; courseId?: string; onLeave?: () => void; mode?: 'weekly' }) {
   const [details, setDetails] = useState<ConnectionDetails | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -49,14 +52,15 @@ function Connector({ learner, courseId, onLeave }: { learner: Learner; courseId?
     fetch('/api/livekit-token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ firstName: learner.firstName, email: learner.email, courseId }),
+      body: JSON.stringify({ firstName: learner.firstName, email: learner.email, courseId, mode }),
     })
       .then(async (res) => {
         if (!res.ok) {
           const body = await res.json().catch(() => ({}));
           if (body.error === 'class_capacity_full') {
-            throw new Error("All live classes are full right now — only a couple can run at once. Try again shortly.");
+            throw new Error('The AI tutor is busy with other learners right now. Please try again in a few minutes.');
           }
+          if (body.error === 'week_used') throw new Error("You've used this week's time with the AI tutor. It opens again on Monday.");
           throw new Error(body.error ?? `Failed to fetch session token (${res.status})`);
         }
         return res.json() as Promise<ConnectionDetails>;
@@ -70,13 +74,18 @@ function Connector({ learner, courseId, onLeave }: { learner: Learner; courseId?
     return () => {
       cancelled = true;
     };
-  }, [learner.firstName, learner.email, courseId]);
+  }, [learner.firstName, learner.email, courseId, mode]);
 
   if (error) {
     return (
       <ClassroomShell>
         <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-4 px-6">
           <p className="text-sm text-red-600">{error}</p>
+          {onLeave && (
+            <button type="button" onClick={() => onLeave()} className="self-start text-sm font-semibold text-tan hover:text-ink">
+              ← Back
+            </button>
+          )}
         </main>
       </ClassroomShell>
     );

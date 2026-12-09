@@ -4,20 +4,21 @@ import { ActionButton, SlotPicker } from '@/components/portal/ui';
 import { one, portalLearner } from '@/lib/portal/core';
 import { LogoMark } from '@/components/brand/Logo';
 import { photoUrls } from '@/lib/portal/photos';
-import { aiSlots, facilitatorSlots, googleCalendarUrl } from '@/lib/portal/booking';
+import { facilitatorSlots, googleCalendarUrl } from '@/lib/portal/booking';
+import { tutorWeek } from '@/lib/tutor';
 
 export const dynamic = 'force-dynamic';
 const STATUS: Record<string, [string, string]> = { requested: ['Waiting for approval', 'bg-gold/25 text-ink'], approved: ['Approved', 'bg-emerald-50 text-emerald-800'], declined: ['Declined', 'bg-red-50 text-red-800'], cancelled: ['Cancelled', 'bg-ink/5 text-ink/60'] };
 
-/** Book a facilitator (who approves) or the AI tutor (booked at once). */
+/** Office hours: book a facilitator (who approves). The AI tutor needs no booking (/dashboard/tutor). */
 export default async function BookingsPage({ searchParams }: { searchParams: Promise<{ with?: string }> }) {
   const picked = (await searchParams).with;
   const { admin, learner } = await portalLearner('/dashboard/bookings');
-  const [{ data: mine, error: notReady }, { data: people }, { data: enr }, ai] = await Promise.all([
+  const [{ data: mine, error: notReady }, { data: people }, { data: enr }, week] = await Promise.all([
     admin.from('bookings').select('*, facilitator:facilitators(name, role)').eq('user_id', learner.id).order('starts_at', { ascending: false }).limit(30),
     admin.from('facilitators').select('id, name, role, bio, subjects, location').eq('active', true).order('name'),
     admin.from('enrollments').select('course:courses!inner(id, title, status)').eq('user_id', learner.id).eq('course.status', 'live'),
-    aiSlots(admin),
+    tutorWeek(admin, learner.id),
   ]);
   const courses = (enr ?? []).map((e) => one(e.course as unknown as { id: string; title: string } | { id: string; title: string }[])).filter((c): c is { id: string; title: string } => Boolean(c));
   const facs = await Promise.all((people ?? []).map(async (f) => ({ ...f, slots: await facilitatorSlots(admin, f.id) })));
@@ -80,8 +81,16 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
   return (
     <div className="max-w-6xl">
       <SectionTabs tabs={LEARNER_LIVE_TABS} />
-      <h1 className="font-serif text-3xl font-semibold text-ink">Book a session</h1>
-      <p className="mt-1 text-ink/60">Get help from a person or the AI tutor, at a time that works for you.</p>
+      <h1 className="font-serif text-3xl font-semibold text-ink">Office hours</h1>
+      <p className="mt-1 text-ink/60">15 minutes one-to-one with a facilitator, up to two a week. Your facilitator reads your notes from class and the AI tutor first, so you can go straight to what you need.</p>
+      <Link href="/dashboard/tutor" className="mt-6 flex flex-wrap items-center gap-4 rounded-3xl border border-border bg-ink p-5 text-white hover:border-gold">
+        <LogoMark className="h-12 w-12 shrink-0" />
+        <span className="min-w-0 flex-1">
+          <b className="block font-serif text-lg">AI tutor: {Math.floor(week.left / 60)} of {Math.round(week.limit / 60)} minutes left this week</b>
+          <span className="text-sm text-white/70">No booking needed. Start whenever you are ready.</span>
+        </span>
+        <span className="rounded-full bg-gold px-5 py-2 text-sm font-semibold text-ink">Open</span>
+      </Link>
       {upcoming.length > 0 && (
         <section className="mt-8">
           <h2 className="font-serif text-xl font-semibold text-ink">My sessions</h2>
@@ -102,7 +111,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
           <h2 className="font-serif text-2xl font-semibold text-ink">Meet your facilitators</h2>
           <p className="text-ink/60">Choose who you want to learn with, then pick a time.</p>
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {[{ id: 'ai', name: 'Jua AI tutor', role: 'Private voice class, booked at once', subjects: 'All courses', bio: null as string | null, n: ai.length }, ...facs.map((f) => ({ id: f.id as string, name: f.name as string, role: f.role as string, subjects: f.subjects as string | null, bio: f.bio as string | null, n: f.slots.length }))].map((c) => (
+            {[...facs.map((f) => ({ id: f.id as string, name: f.name as string, role: f.role as string, subjects: f.subjects as string | null, bio: f.bio as string | null, n: f.slots.length }))].map((c) => (
               <article key={c.id} className={`flex flex-col overflow-hidden rounded-3xl border bg-white ${picked === c.id ? 'border-gold ring-2 ring-gold/40' : 'border-border'}`}>
                 <div className="flex aspect-[4/3] items-center justify-center overflow-hidden bg-gradient-to-br from-ink via-ink to-amber">
                   {photos.get(c.id) ? (
@@ -121,20 +130,16 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
                   {c.bio && <p className="mt-2 line-clamp-4 text-sm text-ink/70">{c.bio}</p>}
                   <p className="mt-2 flex-1 text-xs text-ink/50">{c.n ? `${c.n} open times` : 'No open times now'}</p>
                   <Link href={`/dashboard/bookings?with=${c.id}#book`} scroll className="mt-4 rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-ink hover:bg-amber hover:text-white">
-                    Book a session
+                    Book an office hour
                   </Link>
                 </div>
               </article>
             ))}
           </div>
-          {(picked === 'ai' || chosen) && (
+          {chosen && (
             <div id="book" className="scroll-mt-24 rounded-3xl border border-gold bg-white p-6">
-              <h3 className="mb-4 font-serif text-xl font-semibold text-ink">Book {chosen ? chosen.name : 'the AI tutor'}</h3>
-              {chosen ? (
-                <SlotPicker key={chosen.id} slots={chosen.slots} extra={{ kind: 'human', facilitator_id: chosen.id }} submit={`Ask ${chosen.name.split(' ')[0]} for this time`} courses={courses} topicLabel="What do you want help with?" />
-              ) : (
-                <SlotPicker key="ai" slots={ai} extra={{ kind: 'ai' }} submit="Book the AI tutor" courses={courses} topicLabel="What do you want to learn?" />
-              )}
+              <h3 className="mb-4 font-serif text-xl font-semibold text-ink">Book an office hour with {chosen.name}</h3>
+              <SlotPicker key={chosen.id} slots={chosen.slots} extra={{ kind: 'human', facilitator_id: chosen.id }} submit={`Ask ${chosen.name.split(' ')[0]} for this time`} courses={courses} topicLabel="What do you want help with?" />
             </div>
           )}
         </section>

@@ -11,6 +11,7 @@ import { T } from '@/content/access-text';
  *  - award offers not accepted in time expire, and the learner is told;
  *  - reminders on day 10 and day 13 of the free weeks to apply or choose how to pay;
  *  - reminders to scholars inactive for scholar_inactive_weeks (staff decide any pause).
+ *  - class notes and AI tutor notes older than 240 days (the course and 6 months) are deleted.
  * Each message is sent once (checked against earlier notifications). Safe to run more than once.
  */
 const DAY = 86_400_000;
@@ -68,5 +69,13 @@ export async function GET(request: Request) {
     sent.inactive++;
   }
 
-  return NextResponse.json({ ok: true, ...sent });
+  // 4. Notes are kept for the course and 6 months after (migration 0028): older class notes (with
+  //    their lines) and AI tutor notes are deleted.
+  const keepFrom = new Date(Date.now() - 240 * DAY).toISOString();
+  const [{ count: oldClass }, { count: oldTutor }] = await Promise.all([
+    admin.from('class_notes').delete({ count: 'exact' }).lt('held_at', keepFrom),
+    admin.from('tutor_notes').delete({ count: 'exact' }).lt('created_at', keepFrom),
+  ]);
+
+  return NextResponse.json({ ok: true, ...sent, notes_deleted: (oldClass ?? 0) + (oldTutor ?? 0) });
 }

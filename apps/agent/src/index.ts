@@ -25,6 +25,7 @@ import { createTeachingScreenTools } from './teaching-screen.js';
 import { ChatListener } from './chat-listener.js';
 import { Classroom, loadCoursePictures } from './classroom.js';
 import { supabase } from './supabase.js';
+import { recordWeeklyUse, writeTutorNote } from './learning-loop.js';
 import { SimliAvatarSession } from './simli-avatar.js';
 import { FIXED, PhraseCache, SHORT_REPLIES_RULE, changedFromDefaults, loadVoiceSettings, makeStt, makeTts, settingsLabel } from './providers.js';
 
@@ -37,7 +38,6 @@ import { FIXED, PhraseCache, SHORT_REPLIES_RULE, changedFromDefaults, loadVoiceS
 // just the video) in case those ever drift apart.
 const CLASS_DURATION_MINUTES = 45;
 const CLASS_DURATION_MS = CLASS_DURATION_MINUTES * 60 * 1000;
-const WIND_DOWN_WARNING_MS = CLASS_DURATION_MS - 3 * 60 * 1000; // 3 min before the end
 
 // The endClass tool was firing after just a few minutes on ordinary
 // conversation (confirmed live 2026-08-18/19 via Railway logs — the model
@@ -62,6 +62,9 @@ export default defineAgent({
     let learnerId = 'unknown-learner';
     let courseId: string | undefined;
     let classSessionId: string | undefined;
+    // The weekly AI tutor (apps/web/src/app/api/livekit-token/route.ts, mode 'weekly'): a private
+    // session that may last at most the learner's minutes left this week.
+    let weekly: { weekStart: string; maxSeconds: number } | null = null;
     try {
       const parsed = JSON.parse(ctx.job.metadata || '{}');
       if (parsed && typeof parsed === 'object' && parsed.classSessionId) {
@@ -69,6 +72,9 @@ export default defineAgent({
       } else if (parsed && typeof parsed === 'object' && parsed.learnerId) {
         learnerId = parsed.learnerId;
         courseId = parsed.courseId ?? undefined;
+        if (parsed.weekly && typeof parsed.weekStart === 'string' && Number(parsed.maxSeconds) > 0) {
+          weekly = { weekStart: parsed.weekStart, maxSeconds: Number(parsed.maxSeconds) };
+        }
       } else {
         learnerId = ctx.job.metadata || 'unknown-learner';
       }
@@ -79,7 +85,10 @@ export default defineAgent({
     const isGroupClass = Boolean(classSessionId);
     const opening = isGroupClass
       ? await buildGroupOpeningContext(classSessionId!)
-      : await buildOpeningContext(learnerId, courseId); // Section 4.4
+      : await buildOpeningContext(learnerId, courseId, weekly ? { weeklyMinutes: Math.max(1, Math.round(weekly.maxSeconds / 60)) } : {}); // Section 4.4
+    // A weekly session ends when the learner's minutes for the week run out, and never after 45 minutes.
+    const classMs = weekly ? Math.min(CLASS_DURATION_MS, weekly.maxSeconds * 1000) : CLASS_DURATION_MS;
+    const windDownMs = Math.max(0, classMs - 3 * 60 * 1000); // 3 min before the end
 
     // Hoisted so the same LLM instance can also drive context compaction
     // (Section 4.3) below, instead of spinning up a second one.
@@ -238,6 +247,20 @@ export default defineAgent({
         settings: changedFromDefaults(voiceSettings) ? settingsLabel(voiceSettings) : null,
         cachedChars: phrases.savedChars,
       });
+      if (weekly) {
+        const seconds = Math.min((Date.now() - sessionStartedAt) / 1000, weekly.maxSeconds + 60);
+        const turns = session.history.items
+          .filter((i): i is llm.ChatMessage => i.type === 'message' && (i.role === 'user' || i.role === 'assistant'))
+          .map((m) => ({ role: m.role, text: m.textContent ?? '' }))
+          .filter((t) => t.text.trim());
+        void (async () => {
+          await recordWeeklyUse(learnerId, weekly!.weekStart, seconds);
+          await writeTutorNote({ learnerId, learnerName: '', courseId, room: ctx.room.name ?? '', seconds, turns });
+        })()
+          .catch((err) => console.error('[learning-loop] end of session failed', err))
+          // A private session has nobody left to teach: free the place for the next learner.
+          .finally(() => ctx.shutdown('weekly session closed'));
+      }
     });
 
     // Real avatar (Simli) — see simli-avatar.ts for why this is a hand-port
@@ -328,6 +351,8 @@ ${SHORT_REPLIES_RULE}` : ''}`,
     // into a frozen frame.
     classTimers = [
       setTimeout(() => {
+        // A weekly session shorter than 5 minutes has no time for a "3 minutes left" warning.
+        if (classMs < 5 * 60 * 1000) return;
         void (async () => {
           if (voiceSettings.cached_phrases) {
             // The fixed line is replayed from saved audio, then the tutor carries on in its own words.
@@ -340,7 +365,7 @@ ${SHORT_REPLIES_RULE}` : ''}`,
             });
           }
         })().catch((err) => console.error('[voice] wind-down line failed', err));
-      }, WIND_DOWN_WARNING_MS),
+      }, windDownMs),
       setTimeout(() => {
         void (async () => {
           if (voiceSettings.cached_phrases) {
@@ -350,7 +375,7 @@ ${SHORT_REPLIES_RULE}` : ''}`,
         })()
           .catch((err) => console.error('[voice] goodbye line failed', err))
           .finally(() => void endSession());
-      }, CLASS_DURATION_MS),
+      }, classMs),
     ];
 
     if (opening.preparedVideo) publishPreparedVideo(ctx.room, opening.preparedVideo);

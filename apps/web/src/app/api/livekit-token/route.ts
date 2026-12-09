@@ -1,7 +1,9 @@
 import { AccessToken, AgentDispatchClient, RoomServiceClient } from 'livekit-server-sdk';
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { getSessionUser } from '@/lib/auth/guards';
+import { getSessionUser, isAdmin } from '@/lib/auth/guards';
+import { canJoin } from '@/lib/access';
+import { MIN_START_SECONDS, isAiRoom, tutorSettings, tutorWeek } from '@/lib/tutor';
 
 const AGENT_NAME = 'ai-tutor'; // must match ServerOptions.agentName in apps/agent/src/index.ts
 
@@ -27,10 +29,11 @@ const JOIN_WINDOW_BEFORE_MINUTES = 10;
 // hint only used as a fallback if the learner somehow isn't resolvable to a
 // joinable class; the real source of truth is joinable.course_id.
 export async function POST(request: Request) {
-  const { firstName, email, courseId } = (await request.json()) as {
+  const { firstName, email, courseId, mode } = (await request.json()) as {
     firstName?: string;
     email?: string;
     courseId?: string;
+    mode?: string;
   };
   if (!firstName?.trim() || !email?.trim()) {
     return NextResponse.json({ error: 'firstName and email are required' }, { status: 400 });
@@ -58,6 +61,11 @@ export async function POST(request: Request) {
   const { data: enrollments } = await admin.from('enrollments').select('course_id').eq('user_id', learner.id);
   if (!enrollments || enrollments.length === 0) {
     return NextResponse.json({ error: 'not_enrolled' }, { status: 403 });
+  }
+
+  // The weekly AI tutor: no booking, a private room, as long as this week's minutes last.
+  if (mode === 'weekly') {
+    return weeklyTutor(admin, learner, enrollments.map((e) => e.course_id as string), courseId, isAdmin(sessionUser.email));
   }
 
   // Scheduled cohort classes: a learner can only join whichever
@@ -119,10 +127,11 @@ export async function POST(request: Request) {
   // classes' worth of token throughput, so LiveKit's cap is the binding one.
   // Rejoining a room this same learner is already in (a refresh, say) never
   // counts against the cap — only genuinely other concurrent classes do.
-  const MAX_CONCURRENT_CLASSES = 5;
+  // The limit itself is now a setting (Admin → Voice → AI tutor), and weekly tutor rooms count too.
+  const MAX_CONCURRENT_CLASSES = (await tutorSettings(admin)).at_once;
   const existingRooms = await roomServiceClient.listRooms();
   const otherActiveClasses = existingRooms.filter(
-    (r) => r.name.startsWith('class-') && r.name !== room && r.numParticipants > 0,
+    (r) => isAiRoom(r.name) && r.name !== room && r.numParticipants > 0,
   );
   if (otherActiveClasses.length >= MAX_CONCURRENT_CLASSES) {
     return NextResponse.json({ error: 'class_capacity_full' }, { status: 429 });
@@ -161,6 +170,55 @@ export async function POST(request: Request) {
     firstName: learner.first_name,
     lastName: learner.last_name,
     email: learner.email,
+  });
+}
+
+type Admin = ReturnType<typeof createAdminClient>;
+
+/**
+ * A private session with the AI tutor, from this week's minutes. Each start is its own room
+ * (tutor-<learner>-<time>), so a dropped connection never leaves a learner waiting for a tutor
+ * that has already left; the agent adds the time used to tutor_week_use when it ends.
+ */
+async function weeklyTutor(admin: Admin, learner: { id: string; first_name: string; last_name: string; email: string }, enrolled: string[], courseId: string | undefined, staff: boolean) {
+  let course = courseId && enrolled.includes(courseId) ? courseId : undefined;
+  if (!course) {
+    const { data: last } = await admin.from('enrollments').select('course_id').eq('user_id', learner.id).order('last_viewed_at', { ascending: false, nullsFirst: false }).limit(1).maybeSingle();
+    course = (last?.course_id as string | undefined) ?? enrolled[0];
+  }
+  const may = await canJoin(admin, learner.id, course, { staff });
+  if (!may.ok) return NextResponse.json({ error: may.message }, { status: 402 });
+
+  const cfg = await tutorSettings(admin);
+  const week = await tutorWeek(admin, learner.id, cfg);
+  if (week.left < MIN_START_SECONDS) return NextResponse.json({ error: 'week_used' }, { status: 403 });
+
+  const { LIVEKIT_API_KEY: apiKey, LIVEKIT_API_SECRET: apiSecret, LIVEKIT_URL: serverUrl } = process.env;
+  if (!apiKey || !apiSecret || !serverUrl) return NextResponse.json({ error: 'LiveKit server env vars are not configured' }, { status: 500 });
+  const rooms = new RoomServiceClient(serverUrl, apiKey, apiSecret);
+  const active = (await rooms.listRooms()).filter((r) => isAiRoom(r.name) && r.numParticipants > 0);
+  // Leaving an earlier tab open must not cost the learner a place.
+  const mine = active.filter((r) => r.name.startsWith(`tutor-${learner.id}-`));
+  for (const r of mine) await rooms.deleteRoom(r.name).catch(() => undefined);
+  if (active.length - mine.length >= cfg.at_once) return NextResponse.json({ error: 'class_capacity_full' }, { status: 429 });
+
+  const room = `tutor-${learner.id}-${Date.now().toString(36)}`;
+  await rooms.createRoom({ name: room, emptyTimeout: 120, maxParticipants: 2 });
+  const token = new AccessToken(apiKey, apiSecret, { identity: learner.id, name: learner.first_name, ttl: '15m' });
+  token.addGrant({ room, roomJoin: true, canPublish: true, canSubscribe: true });
+  await new AgentDispatchClient(serverUrl, apiKey, apiSecret).createDispatch(room, AGENT_NAME, {
+    metadata: JSON.stringify({ learnerId: learner.id, courseId: course, weekly: true, weekStart: week.week, maxSeconds: week.left }),
+  });
+  await ensureSessionCurriculumContext(room, learner.id, course);
+  return NextResponse.json({
+    token: await token.toJwt(),
+    serverUrl,
+    room,
+    identity: learner.id,
+    firstName: learner.first_name,
+    lastName: learner.last_name,
+    email: learner.email,
+    secondsLeft: week.left,
   });
 }
 

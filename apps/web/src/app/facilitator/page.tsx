@@ -64,7 +64,16 @@ export default async function FacilitatorPage({ searchParams }: { searchParams: 
       </header>
       <main className="mx-auto max-w-6xl px-5 py-10">
         <h1 className="font-serif text-3xl font-semibold text-ink">Hello, {me.name.split(' ')[0]}</h1>
-        <p className="mt-1 text-ink/60">All times are Kenya time. Learners book 30-minute sessions inside your hours, and nothing is fixed until you approve. Sessions happen here on Jua: open the room from your approved sessions.</p>
+        <p className="mt-1 text-ink/60">All times are Kenya time. Learners book 15-minute office hours inside your hours (two a week at most), and nothing is fixed until you approve. Office hours happen here on Jua: open the room from your approved sessions.</p>
+        <div className="mt-6 flex flex-wrap items-center gap-4 rounded-3xl border border-gold bg-white p-6">
+          <div className="min-w-0 flex-1">
+            <h2 className="font-serif text-xl font-semibold text-ink">Class notes for your Google Meet class</h2>
+            <p className="mt-1 text-sm text-ink/65">Jua listens to your weekly class and writes notes for every learner in the course. The AI tutor reads them too, so it carries on from what you taught.</p>
+          </div>
+          <Link href="/facilitator/class-notes" className={btn}>
+            Open class notes
+          </Link>
+        </div>
         <div className="mt-8">
           <WeekCalendar week={week} hours={hours ?? []} daysOff={(off ?? []).map((o) => o.day)} items={(rows ?? []).map((r) => ({ id: r.id, starts_at: r.starts_at, duration_minutes: r.duration_minutes, status: r.status, title: fullName(one(r.learner as Who | Who[]) ?? {}) || 'A learner', sub: r.topic }))} />
         </div>
@@ -108,6 +117,9 @@ export default async function FacilitatorPage({ searchParams }: { searchParams: 
                         </span>
                         <Link href={`/facilitator/meet/${r.id}`} className="rounded-full bg-gold px-4 py-1.5 text-sm font-semibold text-ink">
                           Open room
+                        </Link>
+                        <Link href={`/facilitator/learner/${r.user_id}`} className="text-sm font-semibold text-tan">
+                          Learner&apos;s notes
                         </Link>
                         {r.meeting_link && (
                           <a href={r.meeting_link} target="_blank" rel="noreferrer" className="text-sm font-semibold text-tan">

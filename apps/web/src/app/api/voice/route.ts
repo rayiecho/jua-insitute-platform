@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { cleanTutorSettings } from '@/lib/tutor';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getSessionUser, isAdmin, rateLimited } from '@/lib/auth/guards';
 import { staffRole } from '@/lib/auth/staff';
@@ -10,6 +11,7 @@ import { cleanVoiceSettings, isCvLang, kenyaDay } from '@/lib/voice';
  *                       { action: 'remove', id }               (own report, same day)
  *   facilitator/admin:  { action: 'confirm', id }              (a hub report from today)
  *   admin:              { action: 'settings', ...VoiceSettings }
+ *                       { action: 'tutor', weekly_minutes, at_once }   (the weekly AI tutor, lib/tutor.ts)
  * Reports are for recognition only: nothing here affects access, grades or scholarships.
  */
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
@@ -72,6 +74,14 @@ export async function POST(request: Request) {
     const { error } = await admin.from('app_integrations').upsert({ key: 'voice', value, updated_at: new Date().toISOString() });
     if (error) return bad('We could not save the settings.', 500);
     return NextResponse.json({ ok: true, message: 'Voice settings saved. The live tutor uses them from its next class.' });
+  }
+
+  if (b.action === 'tutor') {
+    if (!isAdmin(user.email) && (await staffRole(user.email)) !== 'admin') return bad('Not authorized.', 403);
+    const value = cleanTutorSettings(b);
+    const { error } = await admin.from('app_integrations').upsert({ key: 'tutor', value, updated_at: new Date().toISOString() });
+    if (error) return bad('We could not save the settings.', 500);
+    return NextResponse.json({ ok: true, message: `Saved: ${value.weekly_minutes} minutes a week, ${value.at_once} sessions at once.` });
   }
 
   return bad('Unknown action.');

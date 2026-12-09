@@ -55,7 +55,7 @@ Write in short, simple English even if people spoke Swahili, Kinyarwanda or anot
 - next_steps: what the learner should practise or do next, as was said.
 Use an empty list where there is nothing. Reply only with the JSON.`;
 
-async function write(transcript: string): Promise<Report | null> {
+export async function writeReport(transcript: string): Promise<Report | null> {
   const ok = (t: string | null) => {
     try {
       const r = JSON.parse(t ?? '') as Report;
@@ -110,7 +110,7 @@ export async function makeReport(a: { admin: Db; booking: { id: string; topic: s
     if (!mine?.length) return { ok: true, message: 'The report is being written.' };
   }
   const when = new Date(booking.starts_at).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Africa/Nairobi' });
-  const report = await write(`Topic: ${booking.topic}\nCourse: ${a.course ?? ''}\nFacilitator: ${a.fac?.name ?? ''}\nLearner: ${a.learnerName}\n\n${lines.map((l) => `${l.speaker}: ${l.text}`).join('\n').slice(0, 120_000)}`);
+  const report = await writeReport(`Topic: ${booking.topic}\nCourse: ${a.course ?? ''}\nFacilitator: ${a.fac?.name ?? ''}\nLearner: ${a.learnerName}\n\n${lines.map((l) => `${l.speaker}: ${l.text}`).join('\n').slice(0, 120_000)}`);
   if (!report) {
     await admin.from('meet_reports').update({ status: 'failed', updated_at: new Date().toISOString() }).eq('booking_id', booking.id);
     return { ok: false, message: 'The report could not be written just now. Please try again.' };

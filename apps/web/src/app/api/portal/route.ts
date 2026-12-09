@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getSessionUser, isAdmin, rateLimited } from '@/lib/auth/guards';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { AI_AT_ONCE, SLOT_MIN, aiSlots, facilitatorSlots } from '@/lib/portal/booking';
+import { AI_AT_ONCE, OFFICE_MIN, OFFICE_PER_WEEK, SLOT_MIN, aiSlots, facilitatorSlots } from '@/lib/portal/booking';
+import { kenyaWeekStart } from '@/lib/tutor';
 import { fullName, notify, one, profileOf, tryEmail, type Cv } from '@/lib/portal/core';
 import { canJoin } from '@/lib/access';
 
@@ -161,8 +162,15 @@ export async function POST(request: Request) {
       if (!starts) return bad('Please choose a day and a time.');
       const { data: enr } = await admin.from('enrollments').select('course_id').eq('user_id', uid).eq('course_id', courseId).maybeSingle();
       if (!enr) return bad('Please choose one of your courses.');
-      const { count } = await admin.from('bookings').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('kind', b.kind === 'ai' ? 'ai' : 'human').in('status', ['requested', 'approved']).gte('starts_at', new Date().toISOString());
-      if ((count ?? 0) >= 2) return bad('You already have two sessions coming. Please attend or cancel one first.', 409);
+      if (b.kind === 'ai') {
+        const { count } = await admin.from('bookings').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('kind', 'ai').in('status', ['requested', 'approved']).gte('starts_at', new Date().toISOString());
+        if ((count ?? 0) >= 2) return bad('You already have two sessions coming. Please attend or cancel one first.', 409);
+      } else if (Number.isFinite(Date.parse(starts))) {
+        // Office hours: two a Kenya week (Monday to Sunday).
+        const weekFrom = Date.parse(`${kenyaWeekStart(new Date(starts))}T00:00:00Z`) - 3 * 3600_000;
+        const { count } = await admin.from('bookings').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('kind', 'human').in('status', ['requested', 'approved']).gte('starts_at', new Date(weekFrom).toISOString()).lt('starts_at', new Date(weekFrom + 7 * 86_400_000).toISOString());
+        if ((count ?? 0) >= OFFICE_PER_WEEK) return bad(`You already have ${OFFICE_PER_WEEK} office hours that week. Choose a time in another week, or cancel one first.`, 409);
+      }
 
       if (b.kind === 'ai') {
         if (!(await aiSlots(admin)).includes(starts)) return bad('That time has just been taken. Please choose another.', 409);
@@ -188,9 +196,9 @@ export async function POST(request: Request) {
       const { data: fac } = await admin.from('facilitators').select('id, name, email').eq('id', text(b.facilitator_id, 40)).eq('active', true).maybeSingle();
       if (!fac) return bad('This facilitator is not available.', 404);
       if (!(await facilitatorSlots(admin, fac.id)).includes(starts)) return bad('That time has just been taken. Please choose another.', 409);
-      const { error } = await admin.from('bookings').insert({ user_id: uid, kind: 'human', facilitator_id: fac.id, course_id: courseId, topic, starts_at: starts, duration_minutes: SLOT_MIN });
+      const { error } = await admin.from('bookings').insert({ user_id: uid, kind: 'human', facilitator_id: fac.id, course_id: courseId, topic, starts_at: starts, duration_minutes: OFFICE_MIN });
       if (error) return bad(error.code === '23505' ? 'That time is taken, or you already have a session then.' : 'We could not book this. Please try again.', 409);
-      await tryEmail(fac.email, 'A learner asked for a session', `Hello ${fac.name},\n\n${fullName(me) || 'A learner'} asked for a session on ${when(starts)} (Kenya time).\n\nTopic: ${topic}\n\nApprove or decline it here: https://juainstitute.tech/facilitator`);
+      await tryEmail(fac.email, 'A learner asked for a session', `Hello ${fac.name},\n\n${fullName(me) || 'A learner'} asked for a 15-minute office hour on ${when(starts)} (Kenya time).\n\nBefore you meet, read what they covered with the AI tutor and in class: https://juainstitute.tech/facilitator/learner/${uid}\n\nTopic: ${topic}\n\nApprove or decline it here: https://juainstitute.tech/facilitator`);
       return ok(`Request sent to ${fac.name}. You will be told when it is approved.`);
     }
 

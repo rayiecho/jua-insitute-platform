@@ -25,6 +25,8 @@ export const ADMIN_LIVE_TABS = [
   { href: '/admin/facilitators', label: 'Facilitators & AI tutor' },
 ];
 export const LEARNER_LIVE_TABS = [
-  { href: '/dashboard/bookings', label: 'Book a session' },
+  { href: '/dashboard/tutor', label: 'AI tutor' },
+  { href: '/dashboard/bookings', label: 'Office hours' },
+  { href: '/dashboard/notes', label: 'My notes' },
   { href: '/dashboard/live', label: 'Group classes' },
 ];

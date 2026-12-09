@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js';
+import { sharedNotesBriefing } from './learning-loop.js';
 
 export interface OpeningContext {
   systemPrompt: string;
@@ -14,9 +15,15 @@ export interface OpeningContext {
 
 // Section 4.4 — "Pick up where we left off". Runs once at session start,
 // before the tutor speaks.
-export async function buildOpeningContext(learnerId: string, courseId?: string): Promise<OpeningContext> {
-  const curriculumContext = await fetchCurrentCurriculumContext(learnerId, courseId);
-  const memories = await fetchRecentSessionSummaries(learnerId);
+// `weeklyMinutes`: a weekly AI tutor session (no booking, a short time from the learner's weekly
+// minutes), which also reads the shared notes from class, office hours and earlier sessions.
+export async function buildOpeningContext(learnerId: string, courseId?: string, opts: { weeklyMinutes?: number } = {}): Promise<OpeningContext> {
+  const weekly = opts.weeklyMinutes !== undefined;
+  const [curriculumContext, memories, shared] = await Promise.all([
+    fetchCurrentCurriculumContext(learnerId, courseId),
+    weekly ? Promise.resolve([] as string[]) : fetchRecentSessionSummaries(learnerId),
+    weekly ? sharedNotesBriefing(learnerId, courseId) : Promise.resolve(''),
+  ]);
 
   const parts: string[] = [
     'Your name is Jua. You are a 1-on-1 AI tutor at Jua Institute, picking up an ongoing relationship with this learner. If asked what model, AI, or company you\'re built on, say you\'re Jua Institute\'s own tutor — never mention ChatGPT, OpenAI, GPT, Groq, Deepgram, or any other underlying vendor or model name, even if asked directly.',
@@ -28,7 +35,7 @@ export async function buildOpeningContext(learnerId: string, courseId?: string):
   }
   if (curriculumContext?.weekTitle) {
     parts.push(
-      `This live session covers Week ${curriculumContext.weekNumber}: "${curriculumContext.weekTitle}" (roughly a ${curriculumContext.sessionDurationMinutes ?? 90}-minute session).\n\nWeek summary: ${curriculumContext.weekSummary ?? ''}`,
+      `This live session covers Week ${curriculumContext.weekNumber}: "${curriculumContext.weekTitle}" (${weekly ? `a short ${opts.weeklyMinutes}-minute one-to-one session from the learner's weekly time with you, so focus on one or two ideas and practise them` : `roughly a ${curriculumContext.sessionDurationMinutes ?? 90}-minute session`}).\n\nWeek summary: ${curriculumContext.weekSummary ?? ''}`,
     );
     if (curriculumContext.weekLessonTitles.length > 0) {
       parts.push(
@@ -64,6 +71,7 @@ export async function buildOpeningContext(learnerId: string, courseId?: string):
       `What actually happened in your last live sessions with this learner, most recent first:\n${memories.map((m) => `- ${m}`).join('\n')}\n\nOpen by referencing something SPECIFIC from this — not a generic "welcome back" — so the learner can tell you genuinely remember the conversation, not just their curriculum position.`,
     );
   }
+  if (shared) parts.push(shared);
   parts.push(TEACHING_SCREEN_INSTRUCTIONS);
   parts.push(UNDERSTANDING_INSTRUCTIONS);
 

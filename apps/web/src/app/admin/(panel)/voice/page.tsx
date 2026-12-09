@@ -4,6 +4,7 @@ import { PageHeader } from '@/components/admin/ui';
 import { ActionForm, Field } from '@/components/portal/ui';
 import { field } from '@/components/portal/styles';
 import { CV_LANGS, voiceSettings } from '@/lib/voice';
+import { tutorSettings } from '@/lib/tutor';
 import { sessionSettings, summarise, type UsageRow } from '@/lib/voiceCost';
 
 export const dynamic = 'force-dynamic';
@@ -25,10 +26,11 @@ function Kpi({ label, value, sub }: { label: string; value: string; sub?: string
 export default async function AdminVoicePage() {
   await assertAdminPage();
   const admin = createAdminClient();
-  const [{ data: contrib, error: cErr }, { data: usage }, settings] = await Promise.all([
+  const [{ data: contrib, error: cErr }, { data: usage }, settings, tutor] = await Promise.all([
     admin.from('voice_contributions').select('user_id, language, recorded, validated, sentences, at_hub, confirmed_at, day'),
     admin.from('session_usage_log').select('session_id, usage_type, provider, model, input_tokens, output_tokens, characters_count, audio_duration_ms'),
     voiceSettings(admin),
+    tutorSettings(admin),
   ]);
   const rows = contrib ?? [];
   const learners = new Set(rows.map((r) => r.user_id)).size;
@@ -132,6 +134,21 @@ export default async function AdminVoicePage() {
             })}
           </tbody>
         </table>
+      </div>
+
+      <h2 className="mt-12 font-serif text-xl font-semibold text-ink">AI tutor time</h2>
+      <p className="mt-1 text-sm text-ink/60">Each learner&apos;s private time with the AI tutor, started without booking. It resets every Monday (Kenya time).</p>
+      <div className="mt-4 max-w-2xl rounded-2xl border border-border bg-white p-6">
+        <ActionForm url="/api/voice" action="tutor" submit="Save" keep>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Minutes per learner per week" hint="0 turns the weekly AI tutor off.">
+              <input name="weekly_minutes" type="number" min={0} max={300} defaultValue={tutor.weekly_minutes} className={field} />
+            </Field>
+            <Field label="AI sessions at the same time" hint="Your LiveKit plan's limit: Build (free) 5, Ship 20. Group AI classes count too.">
+              <input name="at_once" type="number" min={1} max={600} defaultValue={tutor.at_once} className={field} />
+            </Field>
+          </div>
+        </ActionForm>
       </div>
 
       <h2 className="mt-12 font-serif text-xl font-semibold text-ink">Voice settings</h2>
