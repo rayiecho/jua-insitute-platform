@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { btn, btnGhost, field } from '@/components/portal/styles';
 import { SunRise } from './SunRise';
 import {
-  AGREEMENTS, ATTEND, COHORT, EDUCATION, ESSAY_MAX, ESSAY_MIN, GROUP_TEXT, REFERRAL_ACK, REFERRAL_RULE, HEARD, HOURS, OCCUPATIONS, PAIRINGS, PLEDGE, SKILLS, VOICE_MAX_S, VOICE_MIN_S,
+  AGREEMENTS, ATTEND, COHORT, EDUCATION, ESSAY_MAX, ESSAY_MIN, GROUP_TEXT, REFERRAL_ACK, REFERRAL_RULE, HEARD, HOURS, OCCUPATIONS, PLEDGE, SKILLS, VOICE_MAX_S, VOICE_MIN_S,
   ageOn, words, type Screen,
 } from '@/content/programme';
 
@@ -147,9 +147,6 @@ export function ProgrammeApply({ questions, courses, places, group }: { question
     go(r.step ?? next);
   };
 
-  const beginner = f.computer_skills === 'never';
-  const title = (slug: string) => courses.find((c) => c.slug === slug)?.title ?? slug;
-  const pairs = useMemo(() => PAIRINGS.filter((p) => p.every((x) => courses.some((c) => c.slug === x))), [courses]);
   const age = f.dob ? ageOn(f.dob) : null;
   const essayWords = words(essay);
   const aid = funding.funding === 'aid';
@@ -367,19 +364,6 @@ export function ProgrammeApply({ questions, courses, places, group }: { question
           </Part>
 
           <Part t="Your programmes (up to 2)">
-            {beginner && <p className="rounded-2xl bg-gold/10 p-4 text-sm text-ink">Never used a computer? Start with IT Fundamentals, or pair it with English Level 1.</p>}
-            {pairs.length > 0 && (
-                <div className="text-sm">
-                  <p className="text-ink/65">Suggested pairings:</p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {pairs.map((p) => (
-                      <button key={p.join()} type="button" onClick={() => setProgrammes([...p])} className={`rounded-full px-3.5 py-1.5 font-semibold ${programmes.join() === p.join() ? 'bg-ink text-white' : 'bg-card text-ink ring-1 ring-border hover:ring-gold'}`}>
-                        {title(p[0])} + {title(p[1])}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-            )}
             <div className="grid gap-2 sm:grid-cols-2">
               {courses.map((c) => {
                 const on = programmes.includes(c.slug);

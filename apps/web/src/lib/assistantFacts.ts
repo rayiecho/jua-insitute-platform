@@ -2,7 +2,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { CONFIRM, FAQS, SITE } from '@/content/site';
 import { HIRING, ROLES, hiringOpen } from '@/content/roles';
 import { orderCourses } from '@/content/courses';
-import { COHORT, DATES, LEAVE, PAIRINGS, PHASES, TIERS, WEEKLY } from '@/content/programme';
+import { COHORT, DATES, LEAVE, PHASES, TIERS, WEEKLY } from '@/content/programme';
 
 let cached: { at: number; text: string } | null = null;
 
@@ -30,7 +30,7 @@ THE JUA PROGRAMME (/apply)
 A 3-month cohort, not just an online class: practical digital skills, coaching on the change the learner wants to make, and connections to scholarships, funders and opportunities. ${COHORT.name}: ${COHORT.datesLabel}. 100 places. Applications close ${COHORT.closesLabel}; decisions by ${COHORT.decisionsLabel}; orientation ${COHORT.orientationLabel}.
 ${PHASES.map(([w, p, d]) => `- ${w}, ${p}: ${d}`).join('\n')}
 Every week: ${WEEKLY.map(([, t, d]) => `${t}${d ? ` (${d.replace(/\.$/, '').toLowerCase()})` : ''}`).join('; ')}.
-Choose up to 2 programmes per cohort; each runs 8 weeks and ends with a capstone project in week 8. Never used a computer? Start with IT Fundamentals, or pair it with English Level 1. Suggested pairings: ${PAIRINGS.map((p) => p.join(' + ')).join('; ')}.
+Choose up to 2 programmes per cohort; each runs 8 weeks and ends with a capstone project in week 8.
 What learners leave with: ${LEAVE.map(([, t]) => t).join('; ')}. Jua opens doors but cannot promise admission, funding or jobs.
 Fee: US$50 (about KSh 6,500) for the full 3 months: classes, the platform, the AI tutor, mentoring and the certificate. Each cohort of 100: ${TIERS.map((t) => `${t.places} ${t.name} (pays ${t.pay.toLowerCase()})`).join('; ')}. Self-sponsored: US$25 at enrolment and US$25 by week 6, or in full; pay by M-Pesa or MTN MoMo. Scholarships go to applicants with real need and real commitment.
 How to apply: 4 quick questions suggest a funding option (a suggestion only, never the final award); then the full application with a 150–250 word essay (English or Kiswahili) or a 2–3 minute voice note. Self-sponsored: pay and get the admission letter straight away. Financial aid: a decision within 24–72 hours. Who should apply: young people aged 16–30 who can give at least 5 hours a week and attend one live class a week; no laptop or degree needed.

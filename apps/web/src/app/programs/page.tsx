@@ -5,7 +5,7 @@ import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { Reveal } from '@/components/layout/Reveal';
 import { ButtonLink, CtaBand, Icon, PageHero, Rays, SectionTitle } from '@/components/site/blocks';
-import { PAIRINGS, WEEKLY } from '@/content/programme';
+import { WEEKLY } from '@/content/programme';
 import { courseOrder } from '@/lib/learn/progress';
 import { JsonLd, courseJsonLd } from '@/lib/seo';
 import { courseLook, orderCourses } from '@/content/courses';
@@ -68,7 +68,6 @@ export default async function ProgramsPage() {
         <PageHero
           eyebrow="Programs"
           title="Choose up to 2 programmes per cohort. Each runs for 8 weeks and ends with a capstone project."
-          intro="Never used a computer? Start with IT Fundamentals, or pair it with English Level 1."
         >
           {/* Every course at a glance; each jumps to its full outline below. */}
           <nav aria-label="Our courses" className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -111,17 +110,6 @@ export default async function ProgramsPage() {
               </li>
             ))}
           </ol>
-          <div className="mt-8 rounded-[2rem] border border-border bg-white p-6 sm:p-8">
-            <p className="font-semibold text-ink">Never used a computer? Start with IT Fundamentals, or pair it with English Level 1.</p>
-            <p className="mt-4 text-sm font-semibold uppercase tracking-[0.12em] text-tan">Suggested pairings</p>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {PAIRINGS.filter((pr) => pr.every((x) => live.some((c) => c.slug === x))).map((pr) => (
-                <li key={pr.join()} className="rounded-full bg-card px-4 py-2 text-sm font-semibold text-ink ring-1 ring-border">
-                  {pr.map((x) => live.find((c) => c.slug === x)!.course.title).join(' + ')}
-                </li>
-              ))}
-            </ul>
-          </div>
         </section>
 
         {/* The programmes */}
