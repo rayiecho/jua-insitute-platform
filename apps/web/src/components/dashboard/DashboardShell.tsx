@@ -36,6 +36,9 @@ function Svg({ d, className = 'h-[18px] w-[18px]' }: { d: string; className?: st
 }
 
 /** The learner's home: dark sidebar, and a top bar with notifications and the profile menu. */
+import { AppRuntime } from '@/components/app/AppRuntime';
+import { InstallButton } from '@/components/app/InstallApp';
+
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState<'bell' | 'me' | null>(null);
@@ -92,6 +95,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen">
+      <AppRuntime />
       {open && <div className="fixed inset-0 z-40 bg-black/40 md:hidden" onClick={() => setOpen(false)} aria-hidden />}
       <aside className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col overflow-y-auto bg-ink px-4 py-6 transition-transform duration-200 md:sticky md:top-0 md:z-auto md:h-screen md:translate-x-0 print:hidden ${lesson ? 'md:w-[4.75rem] 2xl:w-64' : ''} ${open ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="flex items-center justify-between px-2">
@@ -133,6 +137,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <Svg d="M4 7h16M4 12h16M4 17h16" className="h-5 w-5" />
           </button>
           <p className="flex-1 truncate font-serif text-lg font-semibold text-ink">{current?.label ?? 'Student portal'}</p>
+          <InstallButton className="hidden sm:inline-flex" />
           {me?.staff && <ModeToggle className="hidden sm:inline-flex" />}
           <div ref={bar} className="relative flex items-center gap-2">
             <button type="button" onClick={openBell} aria-label={unread ? `Notifications, ${unread} new` : 'Notifications'} aria-expanded={menu === 'bell'} className="relative rounded-full p-2 text-ink hover:bg-card">

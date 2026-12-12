@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createBrowserSupabaseClient } from './supabase/client';
+import { clearOfflineData } from '@/components/app/AppRuntime';
 
 export interface Learner {
   id: string;
@@ -53,6 +54,8 @@ export function useLearnerSession(): { learner: Learner | null; loading: boolean
   async function signOut() {
     const supabase = createBrowserSupabaseClient();
     await supabase.auth.signOut();
+    // Shared hub computers: nothing of this learner stays on the device.
+    await clearOfflineData();
     setLearner(null);
   }
 

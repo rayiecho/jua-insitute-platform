@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
+import { cookieDomainFor } from './cookie-domain';
 
 // For Server Components / Route Handlers — reads/writes the real auth
 // session via cookies. Server Components can't set cookies (Next.js
@@ -7,8 +8,10 @@ import { cookies } from 'next/headers';
 // what actually keeps the session refreshed in that case.
 export async function createServerSupabaseClient() {
   const cookieStore = await cookies();
+  const domain = cookieDomainFor((await headers()).get('host'));
 
   return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    cookieOptions: domain ? { domain } : undefined,
     cookies: {
       getAll() {
         return cookieStore.getAll();

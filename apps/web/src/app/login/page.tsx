@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { APP_METADATA, APP_VIEWPORT } from '@/lib/app-meta';
 import { redirect } from 'next/navigation';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { isAdmin } from '@/lib/auth/guards';
@@ -8,7 +9,8 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 import { Rays } from '@/components/site/blocks';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Learner login · Jua Institute' };
+export const metadata = { ...APP_METADATA, title: 'Learner login · Jua Institute' };
+export const viewport = APP_VIEWPORT;
 
 /** The learners' way in. Already signed in? Straight to the dashboard. */
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
