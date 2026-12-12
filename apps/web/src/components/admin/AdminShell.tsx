@@ -30,10 +30,12 @@ const NAV_GROUPS: { label: string | null; items: Item[] }[] = [
   {
     label: 'Learning',
     items: [
+      { href: '/admin/studio', label: 'Content studio', icon: 'layers' },
       { href: '/admin/courses', label: 'Courses', icon: 'book' },
       { href: '/admin/lessons', label: 'Lessons', icon: 'layers' },
       { href: '/admin/classes', label: 'Live learning', icon: 'tutor', also: ['/admin/facilitators'] },
       { href: '/admin/submissions', label: 'Submissions', icon: 'check' },
+      { href: '/admin/mentors', label: 'Mentors & coaches', icon: 'users' },
       { href: '/admin/certificates', label: 'Signatures', icon: 'check' },
       { href: '/admin/quizzes', label: 'Quizzes', icon: 'compass' },
       { href: '/admin/videos', label: 'Videos', icon: 'play' },

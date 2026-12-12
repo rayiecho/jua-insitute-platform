@@ -6,23 +6,10 @@ import { usePathname, useRouter } from 'next/navigation';
 import { LogoMark } from '@/components/brand/Logo';
 import { useLearnerSession } from '@/lib/learner';
 import { ModeToggle } from '@/components/layout/ModeToggle';
-import { SignOutButton } from './SignOutButton';
-import { AccessBar } from '@/components/access/ScholarshipBar';
-
-const NAV = [
-  { href: '/dashboard', label: 'Overview', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
-  { href: '/dashboard/courses', label: 'Course library', icon: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20' },
-  { href: '/dashboard/progress', label: 'My progress', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
-  { href: '/dashboard/assignments', label: 'Assignments & feedback', icon: 'M9 12l2 2 4-4M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z' },
-  { href: '/dashboard/code', label: 'Code studio', icon: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16' },
-  { href: '/dashboard/bookings', label: 'Live sessions', icon: 'M7 3v4M17 3v4M4 8h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1zM9 14l2 2 4-4' },
-  { href: '/dashboard/community', label: 'Community', icon: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 12a2.5 2.5 0 1 0 0-5M2 20c0-4 3-6 6-6s6 2 6 6M16 15c3 0 5 2 5 5' },
-  { href: '/dashboard/voice', label: 'Give Your Voice', icon: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6' },
-  { href: '/dashboard/access', label: 'Access & scholarships', icon: 'M3 7h18v10H3zM7 12h.01M17 12h.01M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z' },
-  { href: '/dashboard/documents', label: 'Documents & certificates', icon: 'M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6' },
-  { href: '/dashboard/cv', label: 'My CV', icon: 'M4 5h16v14H4zM8 10.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0M7 16c.5-2 4.500-2 5 0M15 10h3M15 14h3' },
-  { href: '/dashboard/support', label: 'Support', icon: 'M21 12a8 8 0 0 1-11.500 7.200L4 21l1.800-5.500A8 8 0 1 1 21 12z' },
-];
+import { AppRuntime } from '@/components/app/AppRuntime';
+import { InstallButton } from '@/components/app/InstallApp';
+import { SITE_ORIGIN } from '@/lib/supabase/cookie-domain';
+import { BOTTOM, BOTTOM_LABEL, NAV_GROUPS, NAV_ITEMS, activeItem } from './nav';
 
 type Note = { id: string; title: string; body: string | null; href: string | null; read_at: string | null; created_at: string };
 type Me = { name: string; email: string; notifications: Note[]; facilitator: boolean; staff: boolean };
@@ -35,23 +22,42 @@ function Svg({ d, className = 'h-[18px] w-[18px]' }: { d: string; className?: st
   );
 }
 
-/** The learner's home: dark sidebar, and a top bar with notifications and the profile menu. */
-import { AppRuntime } from '@/components/app/AppRuntime';
-import { InstallButton } from '@/components/app/InstallApp';
+/** Low-data mode: lesson pictures and videos load only when tapped (kept on this device). */
+function useLowData() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    void Promise.resolve().then(() => {
+      const v = localStorage.getItem('jua-lowdata') === '1';
+      setOn(v);
+      document.documentElement.classList.toggle('lowdata', v);
+    });
+  }, []);
+  const toggle = () => {
+    const v = !on;
+    setOn(v);
+    localStorage.setItem('jua-lowdata', v ? '1' : '0');
+    document.documentElement.classList.toggle('lowdata', v);
+  };
+  return { on, toggle };
+}
 
+/**
+ * The Jua learning app (elearn.juainstitute.tech): a grouped sidebar on computers, a bottom tab bar
+ * on phones ("More" opens every tab), and a top bar with install, low data, notifications and account.
+ */
 export function DashboardShell({ children }: { children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
+  const [more, setMore] = useState(false);
   const [menu, setMenu] = useState<'bell' | 'me' | null>(null);
   const [me, setMe] = useState<Me | null>(null);
   const path = usePathname();
   const router = useRouter();
   const { signOut } = useLearnerSession();
   const bar = useRef<HTMLDivElement>(null);
-  // Lessons get a slim menu on smaller screens, so there is room to read.
+  const low = useLowData();
+  // Lessons get a slim sidebar on smaller computers and no bottom bar, so there is room to read.
   const lesson = path.startsWith('/learn/');
-  const isActive = (href: string) => (href === '/dashboard' ? path === '/dashboard' : path.startsWith(href) || (lesson && href === '/dashboard/courses') || (href === '/dashboard/bookings' && /^\/dashboard\/(live|meet)/.test(path)));
-  const slim = lesson ? 'md:hidden 2xl:inline-block' : '';
-  const current = NAV.find((n) => isActive(n.href));
+  const current = activeItem(path);
+  const slim = lesson ? 'md:hidden 2xl:inline' : '';
 
   useEffect(() => {
     let live = true;
@@ -91,55 +97,71 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       setMe((m) => m && { ...m, notifications: m.notifications.map((n) => ({ ...n, read_at: n.read_at ?? 'now' })) });
     }
   }
+  const logOut = async () => {
+    await signOut();
+    router.push('/login');
+  };
   const item = 'block w-full px-5 py-2.5 text-left text-sm font-medium hover:bg-card';
+
+  const sidebar = (
+    <nav className="mt-6 flex flex-col gap-5">
+      {NAV_GROUPS.map((g) => (
+        <div key={g.label}>
+          <p className={`px-3 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-white/35 ${slim}`}>{g.label}</p>
+          <div className="mt-1.5 flex flex-col gap-0.5">
+            {g.items.map((n) => {
+              const on = current?.href === n.href;
+              return (
+                <Link key={n.href} href={n.href} title={n.label} onClick={() => setMore(false)} className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${on ? 'bg-gold text-ink' : 'text-white/70 hover:bg-white/5 hover:text-white'}`}>
+                  <Svg d={n.icon} />
+                  <span className={slim}>{n.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+      {me?.facilitator && (
+        <a href={`${SITE_ORIGIN}/facilitator`} className="flex items-center gap-3 rounded-xl border border-gold/40 px-3 py-2.5 text-sm font-medium text-gold">
+          <Svg d="M7 3v4M17 3v4M4 8h16v12H4z" />
+          <span className={slim}>Facilitator area</span>
+        </a>
+      )}
+    </nav>
+  );
 
   return (
     <div className="flex min-h-screen">
       <AppRuntime />
-      {open && <div className="fixed inset-0 z-40 bg-black/40 md:hidden" onClick={() => setOpen(false)} aria-hidden />}
-      <aside className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col overflow-y-auto bg-ink px-4 py-6 transition-transform duration-200 md:sticky md:top-0 md:z-auto md:h-screen md:translate-x-0 print:hidden ${lesson ? 'md:w-[4.75rem] 2xl:w-64' : ''} ${open ? 'translate-x-0' : '-translate-x-full'}`}>
-        <div className="flex items-center justify-between px-2">
-          <Link href="/" className="flex items-center gap-2">
-            <LogoMark className="h-7 w-7" />
-            <span className={`font-serif text-base font-semibold text-white ${slim}`}>Jua Institute</span>
-          </Link>
-          <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="rounded-lg p-1.5 text-white/70 md:hidden">
-            <Svg d="M6 6l12 12M18 6L6 18" />
-          </button>
-        </div>
-        <span className={`ml-2 mt-2 w-fit rounded-full bg-white/10 px-2.5 py-0.5 text-[0.65rem] font-medium uppercase tracking-wide text-gold ${slim}`}>Student Portal</span>
-        <nav className="mt-7 flex flex-col gap-1">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} title={n.label} onClick={() => setOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${isActive(n.href) ? 'bg-gold text-ink' : 'text-white/70 hover:bg-white/5 hover:text-white'}`}>
-              <Svg d={n.icon} />
-              <span className={slim}>{n.label}</span>
-            </Link>
-          ))}
-          {me?.facilitator && (
-            <Link href="/facilitator" className="mt-2 flex items-center gap-3 rounded-xl border border-gold/40 px-3 py-2.5 text-sm font-medium text-gold">
-              <Svg d="M7 3v4M17 3v4M4 8h16v12H4z" />
-              <span className={slim}>Facilitator area</span>
-            </Link>
-          )}
-        </nav>
-        <div className={`mt-auto space-y-2 pt-6 ${slim}`}>
-          <Link href="/" className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-white/70 hover:bg-white/5 hover:text-white">
+      {/* Computers: the sidebar */}
+      <aside className={`sticky top-0 hidden h-screen shrink-0 flex-col overflow-y-auto bg-ink px-3 py-5 md:flex print:hidden ${lesson ? 'md:w-[4.5rem] 2xl:w-64' : 'w-64'}`}>
+        <Link href="/dashboard" className="flex items-center gap-2 px-2">
+          <LogoMark className="h-8 w-8" />
+          <span className={`font-serif text-lg font-semibold text-white ${slim}`}>Jua</span>
+          <span className={`ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-wide text-gold ${slim}`}>Learning</span>
+        </Link>
+        {sidebar}
+        <div className={`mt-auto space-y-1 pt-6 ${slim}`}>
+          <a href={SITE_ORIGIN} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-white/60 hover:bg-white/5 hover:text-white">
             <Svg d="M19 12H5M11 6l-6 6 6 6" />
-            Main website
-          </Link>
-          <SignOutButton />
+            juainstitute.tech
+          </a>
+          <button type="button" onClick={logOut} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-white/60 hover:bg-white/5 hover:text-white">
+            <Svg d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />
+            Log out
+          </button>
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-border bg-white/95 px-4 py-3 backdrop-blur sm:px-8 print:hidden">
-          <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" className="rounded-xl border border-border p-2 text-ink md:hidden">
-            <Svg d="M4 7h16M4 12h16M4 17h16" className="h-5 w-5" />
-          </button>
-          <p className="flex-1 truncate font-serif text-lg font-semibold text-ink">{current?.label ?? 'Student portal'}</p>
+        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-border bg-white/95 px-4 py-2.5 backdrop-blur sm:px-8 print:hidden" style={{ paddingTop: 'max(0.625rem, env(safe-area-inset-top))' }}>
+          <Link href="/dashboard" className="md:hidden" aria-label="Today">
+            <LogoMark className="h-8 w-8" />
+          </Link>
+          <p className="flex-1 truncate font-serif text-lg font-semibold text-ink">{current?.label ?? 'My learning'}</p>
           <InstallButton className="hidden sm:inline-flex" />
-          {me?.staff && <ModeToggle className="hidden sm:inline-flex" />}
-          <div ref={bar} className="relative flex items-center gap-2">
+          {me?.staff && <ModeToggle className="hidden lg:inline-flex" />}
+          <div ref={bar} className="relative flex items-center gap-1.5">
             <button type="button" onClick={openBell} aria-label={unread ? `Notifications, ${unread} new` : 'Notifications'} aria-expanded={menu === 'bell'} className="relative rounded-full p-2 text-ink hover:bg-card">
               <Svg d="M6 10a6 6 0 1 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20a2 2 0 0 0 4 0" className="h-6 w-6" />
               {unread > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[0.7rem] font-bold text-white">{unread}</span>}
@@ -165,42 +187,85 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               </div>
             )}
             {menu === 'me' && (
-              <div className="absolute right-0 top-12 w-64 overflow-hidden rounded-2xl border border-border bg-white shadow-xl">
+              <div className="absolute right-0 top-12 w-72 overflow-hidden rounded-2xl border border-border bg-white shadow-xl">
                 <div className="border-b border-border px-5 py-3">
                   <p className="truncate font-semibold text-ink">{me?.name || 'Add your name'}</p>
                   <p className="truncate text-sm text-ink/55">{me?.email}</p>
                 </div>
                 {me?.staff && (
-                  <div className="border-b border-border p-3 sm:hidden">
+                  <div className="border-b border-border p-3 lg:hidden">
                     <ModeToggle className="w-full" />
                   </div>
                 )}
+                <button type="button" onClick={low.toggle} className={`${item} flex items-center justify-between text-ink`}>
+                  <span>
+                    Low data mode
+                    <span className="block text-xs font-normal text-ink/55">Pictures and videos load only when you tap them</span>
+                  </span>
+                  <span className={`relative h-6 w-11 shrink-0 rounded-full ${low.on ? 'bg-emerald-600' : 'bg-border'}`}>
+                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow ${low.on ? 'left-[1.4rem]' : 'left-0.5'}`} />
+                  </span>
+                </button>
+                <Link href="/install" onClick={() => setMenu(null)} className={`${item} text-ink`}>
+                  ⬇ Get the app
+                </Link>
                 <Link href="/dashboard/profile" onClick={() => setMenu(null)} className={`${item} text-ink`}>
                   My profile
+                </Link>
+                <Link href="/dashboard/welcome" onClick={() => setMenu(null)} className={`${item} text-ink`}>
+                  Welcome tour
                 </Link>
                 <Link href="/dashboard/support" onClick={() => setMenu(null)} className={`${item} text-ink`}>
                   Support
                 </Link>
-                <Link href="/dashboard/profile#withdraw" onClick={() => setMenu(null)} className={`${item} text-amber`}>
-                  Withdraw from a course
-                </Link>
-                <button
-                  type="button"
-                  className={`${item} text-red-700`}
-                  onClick={async () => {
-                    await signOut();
-                    router.push('/');
-                  }}
-                >
+                <button type="button" className={`${item} text-red-700`} onClick={logOut}>
                   Log out
                 </button>
               </div>
             )}
           </div>
         </header>
-        {!lesson && !path.startsWith('/dashboard/access') && <AccessBar href="/dashboard/access" />}
-        <main className={`flex-1 bg-background print:p-0 ${lesson ? '' : 'px-4 py-8 sm:px-6 md:px-8 md:py-10'}`}>{children}</main>
+        <main className={`flex-1 bg-background print:p-0 ${lesson ? '' : 'px-4 pb-28 pt-6 sm:px-6 md:px-8 md:pb-12 md:pt-10'}`}>{children}</main>
       </div>
+
+      {/* Phones: the bottom tab bar */}
+      {!lesson && (
+        <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-white/95 backdrop-blur md:hidden print:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }} aria-label="Main">
+          {BOTTOM.map((href) => {
+            const n = NAV_ITEMS.find((x) => x.href === href)!;
+            const on = current?.href === href;
+            return (
+              <Link key={href} href={href} className={`flex flex-col items-center gap-0.5 py-2 text-[0.7rem] font-semibold ${on ? 'text-ink' : 'text-ink/50'}`}>
+                <span className={`flex h-8 w-12 items-center justify-center rounded-full ${on ? 'bg-gold' : ''}`}>
+                  <Svg d={n.icon} className="h-5 w-5" />
+                </span>
+                {BOTTOM_LABEL[href]}
+              </Link>
+            );
+          })}
+          <button type="button" onClick={() => setMore(true)} className={`flex flex-col items-center gap-0.5 py-2 text-[0.7rem] font-semibold ${current && !BOTTOM.includes(current.href) ? 'text-ink' : 'text-ink/50'}`}>
+            <span className={`flex h-8 w-12 items-center justify-center rounded-full ${current && !BOTTOM.includes(current.href) ? 'bg-gold' : ''}`}>
+              <Svg d="M4 6h16M4 12h16M4 18h16" className="h-5 w-5" />
+            </span>
+            More
+          </button>
+        </nav>
+      )}
+      {more && (
+        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal aria-label="All tabs">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setMore(false)} aria-hidden />
+          <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-[2rem] bg-ink px-4 pb-8 pt-4">
+            <div className="mx-auto mb-2 h-1.5 w-12 rounded-full bg-white/20" />
+            {sidebar}
+            <div className="mt-5 flex gap-2">
+              <InstallButton />
+              <button type="button" onClick={logOut} className="rounded-full border border-white/20 px-4 py-1.5 text-sm text-white/70">
+                Log out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

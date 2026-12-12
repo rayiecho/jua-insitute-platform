@@ -12,6 +12,8 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  // Learning media (videos, PDFs) uploaded in Admin → Content studio; public at https://media.juainstitute.tech
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "jua-learning-media" }],
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",

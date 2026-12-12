@@ -74,6 +74,15 @@ export default async function FacilitatorPage({ searchParams }: { searchParams: 
             Open class notes
           </Link>
         </div>
+        <div className="mt-4 flex flex-wrap items-center gap-4 rounded-3xl border border-border bg-white p-6">
+          <div className="min-w-0 flex-1">
+            <h2 className="font-serif text-xl font-semibold text-ink">Learners’ essays</h2>
+            <p className="mt-1 text-sm text-ink/65">Written answers from lessons, with the AI tutor’s feedback. Read them and add a line of your own.</p>
+          </div>
+          <Link href="/facilitator/essays" className={btn}>
+            Read essays
+          </Link>
+        </div>
         <div className="mt-8">
           <WeekCalendar week={week} hours={hours ?? []} daysOff={(off ?? []).map((o) => o.day)} items={(rows ?? []).map((r) => ({ id: r.id, starts_at: r.starts_at, duration_minutes: r.duration_minutes, status: r.status, title: fullName(one(r.learner as Who | Who[]) ?? {}) || 'A learner', sub: r.topic }))} />
         </div>

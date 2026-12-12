@@ -290,6 +290,12 @@ async function load(course) {
     }
 
     if (!approved) approved = new Map((await db('GET', 'curriculum_nodes?select=external_id,content_status&external_id=not.is.null')).map((r) => [r.external_id, r.content_status]));
+    // A lesson edited in Admin → Content studio belongs to the studio now: the file never overwrites it.
+    if (!studioOwned) studioOwned = new Set((await db('GET', 'curriculum_nodes?select=external_id&external_id=not.is.null&studio_edited_at=not.is.null').catch(() => [])).map((r) => r.external_id));
+    if (studioOwned.has(l.meta.id)) {
+      console.log(`  ↷ ${l.meta.id}  edited in the content studio: left as it is`);
+      continue;
+    }
     copyMedia(l, cfg);
     const folder = path.basename(l.dir).replace(/^lesson-\d+-/, '');
     const tutor = l.blocks.filter((b) => b.type === 'tutor').map((b) => b.text).join('\n\n');
@@ -346,6 +352,7 @@ async function load(course) {
 }
 
 let approved = null; // external_id → current status in the database
+let studioOwned = null; // external_ids edited in the content studio
 // ---------------------------------------------------------------- listening audio (English)
 // Every audio_text (and role-play script line) is spoken once with Deepgram and kept as an mp3
 // in apps/web/public/lesson-media/<prefix>/audio/, named by a hash of voice + text, so it is only

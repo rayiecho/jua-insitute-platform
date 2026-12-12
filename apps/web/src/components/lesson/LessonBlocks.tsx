@@ -1,6 +1,10 @@
 // Renders a hub lesson's blocks in order (docs/LESSON_CONTENT_SPEC.md section 4).
 // Server component: text is rendered here; only the interactive parts ship JavaScript.
 import ReactMarkdown from 'react-markdown';
+import { ResourceBlock } from './ResourceBlock';
+import { TapToLoad } from '@/components/app/LowData';
+import { EssayBlock } from './EssayBlock';
+import { PuzzleBlock } from './Puzzles';
 import remarkGfm from 'remark-gfm';
 import type { Block, GlossaryEntry } from '@/lib/learn/blocks';
 import { GlossWord } from './GlossWord';
@@ -58,7 +62,11 @@ function Picture({ block, staff }: { block: Extract<Block, { type: 'illustration
   let body: React.ReactNode;
   if (block.url) {
     // eslint-disable-next-line @next/next/no-img-element
-    body = <img src={block.url} alt={block.alt} loading="lazy" decoding="async" className="h-auto w-full" />;
+    body = (
+      <TapToLoad label="picture">
+        <img src={block.url} alt={block.alt} loading="lazy" decoding="async" className="h-auto w-full" />
+      </TapToLoad>
+    );
   } else if (block.diagram) {
     body = <Diagram name={block.diagram} className="h-auto w-full" />;
   } else if (!staff) {
@@ -145,6 +153,12 @@ export function LessonBlocks({
             return <ResultsBlock key={i} nodeId={nodeId} userId={userId} config={b} />;
           case 'share':
             return <ShareBlock key={i} text={b.text} />;
+          case 'resource':
+            return <ResourceBlock key={i} kind={b.kind} url={b.url} title={b.title} note={b.note} download={b.download !== false} />;
+          case 'essay':
+            return <EssayBlock key={i} nodeId={nodeId} blockIndex={i} prompt={b.prompt} min={b.min_words} max={b.max_words} guidance={b.guidance} signedIn={signedIn} />;
+          case 'puzzle':
+            return <PuzzleBlock key={i} puzzle={b} />;
           case 'code':
             return (
               <pre key={i}>

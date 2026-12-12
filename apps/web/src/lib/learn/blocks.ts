@@ -18,7 +18,21 @@ export type Block =
   /** Extra questions for the practice area only: never shown in the lesson, never sent to the browser. */
   | { type: 'practice'; questions: QuizQuestion[] }
   | ({ type: 'results' } & ResultsConfig)
-  | { type: 'share'; text?: string };
+  | { type: 'share'; text?: string }
+  /** A file or video from the media library (or a link / YouTube video), viewed in the lesson and downloadable. */
+  | { type: 'resource'; kind: ResourceKind; url: string; title?: string; note?: string; download?: boolean }
+  /** A written answer: AI feedback straight away, then a facilitator's review. */
+  | { type: 'essay'; prompt: string; min_words?: number; max_words?: number; guidance?: string }
+  /** A learning game. */
+  | ({ type: 'puzzle' } & Puzzle);
+
+export type ResourceKind = 'video' | 'youtube' | 'pdf' | 'audio' | 'image' | 'document' | 'link';
+export type Puzzle =
+  | { kind: 'wordsearch'; title?: string; instructions?: string; words: string[] }
+  | { kind: 'crossword'; title?: string; instructions?: string; entries: { answer: string; clue: string }[] }
+  | { kind: 'order'; title?: string; instructions?: string; items: string[] }
+  | { kind: 'match'; title?: string; instructions?: string; pairs: [string, string][] }
+  | { kind: 'gaps'; title?: string; instructions?: string; text: string };
 
 export type GlossaryEntry = { en: string; sw: string; rw?: string };
 

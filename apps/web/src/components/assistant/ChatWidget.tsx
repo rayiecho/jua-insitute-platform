@@ -65,7 +65,7 @@ export function ChatWidget() {
   return (
     <>
       {open && (
-        <div className="fixed bottom-24 right-6 z-50 flex h-[28rem] w-[22rem] max-w-[calc(100vw-3rem)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
+        <div className={`fixed ${path.startsWith("/dashboard") ? "bottom-40 md:bottom-24" : "bottom-24"} right-6 z-50 flex h-[28rem] w-[22rem] max-w-[calc(100vw-3rem)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl`}>
           <div className="flex items-center gap-2 border-b border-border px-4 py-3">
             <LogoMark className="h-6 w-6" />
             <div>
@@ -120,7 +120,7 @@ export function ChatWidget() {
         hidden={!open && (coding || path.startsWith('/dashboard/code'))}
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? 'Close chat' : 'Open chat'}
-        className="fixed bottom-7 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-lg ring-1 ring-border transition-transform hover:scale-105"
+        className={`fixed ${path.startsWith("/dashboard") ? "bottom-24 md:bottom-7" : "bottom-7"} right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-lg ring-1 ring-border transition-transform hover:scale-105`}
       >
         <LogoMark className="h-9 w-9" />
         <span className="absolute -bottom-[18px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink px-2 py-[1px] text-[10px] font-bold leading-tight text-gold shadow">Jua AI</span>
