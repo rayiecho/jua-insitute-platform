@@ -49,7 +49,7 @@ STUDENT DASHBOARD (/dashboard, after signing in)
 
 HIRING (/careers): ${hiringOpen() ? `open until ${HIRING.closesLabel}` : `closed on ${HIRING.closesLabel}`}. Roles: ${HIRING.roles.map((r) => `${r.title} (${r.tags.join(', ').toLowerCase()})`).join('; ')}. Apply on the page; shortlisted people are emailed from info@juainstitute.tech for a CV, then interviewed online, in Kisumu at the Ogwedhi hub, or in Kigali (venue shared on selection). Interviews happen as people apply.
 
-VOLUNTEER (/apply): always open, no closing date, reviewed as people apply.
+VOLUNTEER (/volunteer): always open, no closing date, reviewed as people apply.
 ${ROLES.map((r) => `- ${r.title} (${r.kind.toLowerCase()}, ${r.place.toLowerCase()}): ${r.text}`).join('\n')}
 Facilitators who have been added sign in and manage their hours at /facilitator.
 

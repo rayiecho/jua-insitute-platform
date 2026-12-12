@@ -1,6 +1,6 @@
 -- Jua Institute: applications to the Jua Programme (3-month cohorts). Safe to run more than once.
 --
--- Filled in on the public page /programme before the applicant has an account. One application per
+-- Filled in on the public page /apply before the applicant has an account. One application per
 -- person per cohort (by email); a repeated try is counted on the first application (repeat_attempts)
 -- so staff can see it. Staff review them in Admin → Programme applications.
 

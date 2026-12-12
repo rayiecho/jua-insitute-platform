@@ -1,5 +1,5 @@
 /**
- * The Jua Programme: 3-month cohorts with an application before the start. The words on /programme
+ * The Jua Programme: 3-month cohorts with an application before the start. The words on /apply
  * and the rules the application API checks both come from here, so they never disagree.
  */
 
@@ -134,7 +134,7 @@ export function programmeDecision(status: string, award: Tier | null, name: stri
     case 'disqualified':
       return {
         subject: `Your Jua Programme application`,
-        text: `${hi}Your application to the Jua Programme, ${COHORT.name}, has been disqualified because it did not follow the application rules (https://juainstitute.tech/programme#rules). If you believe this is a mistake, reply to this email and a person will look at it again.${end}`,
+        text: `${hi}Your application to the Jua Programme, ${COHORT.name}, has been disqualified because it did not follow the application rules (https://juainstitute.tech/apply#rules). If you believe this is a mistake, reply to this email and a person will look at it again.${end}`,
       };
     default:
       return null;

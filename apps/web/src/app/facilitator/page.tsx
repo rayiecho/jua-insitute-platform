@@ -30,7 +30,7 @@ export default async function FacilitatorPage({ searchParams }: { searchParams: 
       <main className="flex flex-1 flex-col items-center justify-center gap-4 bg-card px-6 py-24 text-center">
         <h1 className="font-serif text-3xl font-semibold text-ink">This page is for Jua facilitators</h1>
         <p className="max-w-md text-ink/65">You are signed in as {user.email}. If you are on the team, sign in with the email address Jua has for you.</p>
-        <Link href="/apply" className={btn}>
+        <Link href="/volunteer" className={btn}>
           Apply to join the team
         </Link>
       </main>

@@ -247,7 +247,7 @@ export default async function CareersPage({ searchParams }: { searchParams: Prom
                 <div className="py-10 text-center">
                   <p className="font-serif text-2xl font-semibold text-ink">Applications closed on {HIRING.closesLabel}.</p>
                   <p className="mt-2 text-ink/65">Thank you for your interest. Follow us to hear when we open new roles, or volunteer with us any time.</p>
-                  <Link href="/apply" className="mt-5 inline-block font-semibold text-tan underline">
+                  <Link href="/volunteer" className="mt-5 inline-block font-semibold text-tan underline">
                     Volunteer with Jua →
                   </Link>
                 </div>

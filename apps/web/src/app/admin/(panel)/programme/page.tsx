@@ -22,7 +22,7 @@ type App = {
 const answer = (key: string, v: string) => (QUICK.find((q) => q.key === key)?.a as readonly { v: string; l: string }[] | undefined)?.find((a) => a.v === v)?.l ?? v;
 const digits = (p: string | null) => (p ?? '').replace(/\D/g, '').slice(-9);
 
-/** Applications to the Jua Programme, from /programme. Staff decide the place and any scholarship. */
+/** Applications to the Jua Programme, from /apply. Staff decide the place and any scholarship. */
 export default async function ProgrammeApplicationsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await assertAdminPage();
   const sp = await searchParams;
@@ -53,8 +53,8 @@ export default async function ProgrammeApplicationsPage({ searchParams }: { sear
         description={
           <>
             {COHORT.name}, from{' '}
-            <a href="/programme" target="_blank" className="text-tan underline">
-              juainstitute.tech/programme
+            <a href="/apply" target="_blank" className="text-tan underline">
+              juainstitute.tech/apply
             </a>
             . Applications close {COHORT.closesLabel}; promised: a decision within 24–72 hours for financial aid. Choose the award and status, tick “Email the decision” and save.
           </>
@@ -141,7 +141,7 @@ export default async function ProgrammeApplicationsPage({ searchParams }: { sear
             </Panel>
           );
         })}
-        {!items.length && !error && <EmptyState title="No applications here" text="They arrive from juainstitute.tech/programme." />}
+        {!items.length && !error && <EmptyState title="No applications here" text="They arrive from juainstitute.tech/apply." />}
       </div>
       <UrlPager {...pager} noun="applications" boxed />
     </div>

@@ -9,7 +9,7 @@ const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slic
 const words = (s: string) => (s.match(/\S+/g) ?? []).length;
 const VOICE = new RegExp(`^programme/${COHORT.key}/[0-9a-f-]{36}\\.webm$`);
 
-/** Applications to the Jua Programme, from the public page /programme. Read by staff in Admin → Programme applications. */
+/** Applications to the Jua Programme, from the public page /apply. Read by staff in Admin → Programme applications. */
 export async function POST(request: Request) {
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   if (!programmeOpen()) return bad(`Applications for ${COHORT.name} closed on ${COHORT.closesLabel}.`);

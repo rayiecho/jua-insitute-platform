@@ -68,7 +68,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
             </div>
           </Panel>
         ))}
-        {!items.length && !error && <EmptyState title="No applications here" text="They arrive from juainstitute.tech/apply." />}
+        {!items.length && !error && <EmptyState title="No applications here" text="They arrive from juainstitute.tech/volunteer." />}
       </div>
       <UrlPager {...pager} noun="applications" boxed />
     </div>

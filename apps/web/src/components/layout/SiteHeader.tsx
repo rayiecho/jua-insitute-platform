@@ -11,11 +11,11 @@ import { isAdminEmail } from '@/lib/auth/admin-email';
 import { ScholarshipBar } from '@/components/access/ScholarshipBar';
 
 // One header for the whole site: the public pages from the content brief,
-// plus a clear way in for learners (the learning app lives behind "Learner login").
+// plus the way to apply for the Jua Programme.
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const path = usePathname();
-  // Signed-in learners get "My learning" instead of "Learner login".
+  // Signed-in learners see the scholarship bar link to their own access page.
   const [signedIn, setSignedIn] = useState(false);
   const [staff, setStaff] = useState(false);
   useEffect(() => {
@@ -28,9 +28,10 @@ export function SiteHeader() {
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => apply(session));
     return () => sub.subscription.unsubscribe();
   }, []);
-  // Staff get the My learning / Staff area switch instead.
-  const learnHref = signedIn ? '/dashboard' : '/login';
-  const learnLabel = signedIn ? 'My learning' : 'Learner login';
+  // The learner login button is hidden for now; its place goes to the Jua Programme application.
+  // Staff keep the My learning / Staff area switch.
+  const applyHref = '/apply#apply';
+  const applyLabel = 'Apply for Cohort 1 2027';
   const active = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 
   return (
@@ -42,7 +43,7 @@ export function SiteHeader() {
           <Logo />
         </Link>
 
-        <nav className="hidden items-center gap-1 text-sm font-medium lg:flex">
+        <nav className="hidden items-center gap-1 text-sm font-medium xl:flex">
           {NAV.map((l) => (
             <Link
               key={l.href}
@@ -53,14 +54,14 @@ export function SiteHeader() {
             </Link>
           ))}
           <Link href="/support" className={`ml-2 rounded-full px-4 py-2 font-semibold ${active('/support') ? 'bg-amber text-white' : 'bg-gold text-ink hover:bg-amber hover:text-white'}`}>
-            <span className="xl:hidden">Build Jua&apos;s HQ</span>
-            <span className="hidden xl:inline">Build Jua&apos;s Headquarters</span>
+            <span className="2xl:hidden">Build Jua&apos;s HQ</span>
+            <span className="hidden 2xl:inline">Build Jua&apos;s Headquarters</span>
           </Link>
           {staff ? (
             <ModeToggle className="ml-2" />
           ) : (
-            <Link href={learnHref} className="ml-2 rounded-full bg-ink px-4 py-2 font-semibold text-white hover:bg-ink/90">
-              {learnLabel}
+            <Link href={applyHref} className="ml-2 whitespace-nowrap rounded-full bg-ink px-4 py-2 font-semibold text-white hover:bg-ink/90">
+              {applyLabel}
             </Link>
           )}
         </nav>
@@ -70,7 +71,7 @@ export function SiteHeader() {
           onClick={() => setOpen((v) => !v)}
           aria-label={open ? 'Close menu' : 'Open menu'}
           aria-expanded={open}
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-ink lg:hidden"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-ink xl:hidden"
         >
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
             {open ? <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" /> : <path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16" />}
@@ -79,7 +80,7 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <nav className="flex flex-col gap-1 border-t border-border bg-white px-4 py-3 text-base font-medium lg:hidden">
+        <nav className="flex flex-col gap-1 border-t border-border bg-white px-4 py-3 text-base font-medium xl:hidden">
           <Link href="/support" onClick={() => setOpen(false)} className="mb-1 rounded-xl bg-gold px-4 py-3 font-semibold text-ink">
             Build Jua&apos;s Headquarters →
           </Link>
@@ -96,8 +97,8 @@ export function SiteHeader() {
           {staff ? (
             <ModeToggle className="mt-2" />
           ) : (
-            <Link href={learnHref} onClick={() => setOpen(false)} className="mt-2 rounded-xl bg-ink px-4 py-3 text-center font-semibold text-white">
-              {learnLabel}
+            <Link href={applyHref} onClick={() => setOpen(false)} className="mt-2 rounded-xl bg-ink px-4 py-3 text-center font-semibold text-white">
+              {applyLabel}
             </Link>
           )}
         </nav>
