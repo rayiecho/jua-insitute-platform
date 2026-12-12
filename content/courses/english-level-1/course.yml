@@ -4,12 +4,12 @@ slug_prefix: en1
 course:
   title: "English Level 1"
   tagline: "Speak, listen, read and write everyday English with confidence, online and on your phone."
-  description: "For beginners in Kenya and Rwanda learning online. In seven weeks you greet people and introduce yourself, spell your name and email, use numbers, prices, times and dates, talk about family, jobs and daily life, shop, describe your town, give directions, travel, write short messages and emails, and manage phone and video calls. Every lesson has listening with real audio, speaking practice the computer can hear, and feedback from Jua's AI tutor. It starts with a placement test that finds your level."
+  description: "For beginners in Kenya and Rwanda learning online. In eight weeks you greet people and introduce yourself, spell your name and email, use numbers, prices, times and dates, talk about family, jobs and daily life, shop, describe your town, give directions, travel, write short messages and emails, and manage phone and video calls. Every lesson has listening with real audio, speaking practice the computer can hear, and feedback from Jua's AI tutor. It starts with a placement test that finds your level."
   difficulty: "Beginner"
-last_week: 7
+last_week: 8
 weeks:
   0:
-    into_week: 1
+    into_week: 1          # the starting test and the welcome open week 1
   1:
     title: "Hello!"
     summary: "Greet people, introduce yourself, and spell your name and email."
@@ -26,8 +26,11 @@ weeks:
     title: "Places and travel"
     summary: "Describe your town, give and follow directions, and talk about transport."
   6:
+    title: "English for opportunities"
+    summary: "Introducing yourself, interviews, and simple emails and applications."
+  7:
     title: "English online"
     summary: "Ask and offer with can, write short messages and emails, and manage phone and video calls."
-  7:
-    title: "Project and check-up"
+  8:
+    title: "Capstone"
     summary: "Introduce yourself on video and by email, then see how much you've grown."

@@ -2,6 +2,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { CONFIRM, FAQS, SITE } from '@/content/site';
 import { HIRING, ROLES, hiringOpen } from '@/content/roles';
 import { orderCourses } from '@/content/courses';
+import { COHORT, DATES, LEAVE, PAIRINGS, PHASES, TIERS, WEEKLY } from '@/content/programme';
 
 let cached: { at: number; text: string } | null = null;
 
@@ -22,23 +23,34 @@ Use only the facts below. Never invent prices, dates, numbers, names, phone numb
 
 ABOUT JUA
 ${SITE.description} Our tagline: "${SITE.tagline}" "Jua" means sun in Swahili.${CONFIRM.campus.show ? ` ${CONFIRM.campus.text}` : ''}
-First hub: ${SITE.hub.location}. ${SITE.hub.computers} computers, ${SITE.hub.sessionMinutes}-minute sessions. People can also learn online from anywhere.
+First hub: ${SITE.hub.location}, home of Jua's weekly in-person class for learners near Ogwedhi. People can also learn online from anywhere.
 Building the headquarters: /support shows the plan and how to give.
+
+THE JUA PROGRAMME (/apply)
+A 3-month cohort, not just an online class: practical digital skills, coaching on the change the learner wants to make, and connections to scholarships, funders and opportunities. ${COHORT.name}: ${COHORT.datesLabel}. 100 places. Applications close ${COHORT.closesLabel}; decisions by ${COHORT.decisionsLabel}; orientation ${COHORT.orientationLabel}.
+${PHASES.map(([w, p, d]) => `- ${w}, ${p}: ${d}`).join('\n')}
+Every week: ${WEEKLY.map(([, t, d]) => `${t}${d ? ` (${d.replace(/\.$/, '').toLowerCase()})` : ''}`).join('; ')}.
+Choose up to 2 programmes per cohort; each runs 8 weeks and ends with a capstone project in week 8. Never used a computer? Start with IT Fundamentals, or pair it with English Level 1. Suggested pairings: ${PAIRINGS.map((p) => p.join(' + ')).join('; ')}.
+What learners leave with: ${LEAVE.map(([, t]) => t).join('; ')}. Jua opens doors but cannot promise admission, funding or jobs.
+Fee: US$50 (about KSh 6,500) for the full 3 months: classes, the platform, the AI tutor, mentoring and the certificate. Each cohort of 100: ${TIERS.map((t) => `${t.places} ${t.name} (pays ${t.pay.toLowerCase()})`).join('; ')}. Self-sponsored: US$25 at enrolment and US$25 by week 6, or in full; pay by M-Pesa or MTN MoMo. Scholarships go to applicants with real need and real commitment.
+How to apply: 4 quick questions suggest a funding option (a suggestion only, never the final award); then the full application with a 150–250 word essay (English or Kiswahili) or a 2–3 minute voice note. Self-sponsored: pay and get the admission letter straight away. Financial aid: a decision within 24–72 hours. Who should apply: young people aged 16–30 who can give at least 5 hours a week and attend one live class a week; no laptop or degree needed.
+Rules: one application per person (repeats are disqualified); write in your own words (no AI-written essays); tell the truth; keep your commitment.
+Key dates: ${DATES.map(([k, v]) => `${k}: ${v}`).join('; ')}. Next cohorts: June–August 2027 and October–December 2027.
+Admitted learners sign in at /login with the email they applied with.
 
 COURSES OPEN NOW
 ${list}
-IT Fundamentals is the first step; Google Workspace or Web Basics come next. The others can be taken at any time. Every lesson has a short video where available, practice on the screen, an AI tutor for questions and a short quiz (70% passes). Lessons open one after another. Each course starts with a starting test (English Level 1 with a placement test) and ends with a project, a final test and a certificate.
+IT Fundamentals is the first step; Google Workspace or Web Basics come next. The others can be taken at any time. Every lesson has a short video where available, practice on the screen, an AI tutor for questions and a short quiz (70% passes). Each week's lessons open on the cohort's weekly schedule. Each course starts with a starting test (English Level 1 with a placement test) and ends with a project, a final test and a certificate.
 
-FEES AND JUA FOUNDATION SCHOLARSHIPS (/financial-aid)
-One Jua fee of US$50 (about KES 6,500 or RWF 72,500) opens every Jua course; it is not per course. It can be paid at once or in up to 3 parts. Before paying, a learner studies one course. Courses open one week at a time from the day the learner joins. Weeks 1 and 2 are free: full lessons, practice, quizzes and the AI tutor. From week 3, and to join more courses, a learner needs a Jua Foundation Scholarship or to pay the fee. The admission letter is issued once the fee is paid or a scholarship is awarded; scholars' admission letters show their award and what they still pay, and by when. Scholarships: Full (100% of tuition; holders are Jua Founding Scholars), Partial 80% (learner pays US$10) and Partial 50% (learner pays US$25). Apply any time in weeks 1-2 in Dashboard → Access & scholarships; the form takes about 5 minutes and asks no ID numbers, income or documents. Effort in weeks 1-2 counts most. Places per round are limited; staff decide every application and an award must be accepted within 3 days. Scholars must keep up each week. Payment: M-Pesa or MTN MoMo (type the transaction code; staff confirm), or online when available. Progress is never deleted. Never promise an award, a job or accreditation; scholarships cover tuition only.
+FEES: see THE JUA PROGRAMME above. Learners who joined a course before the Jua Programme keep their access and scholarships in Dashboard → Access & scholarships.
 
 HOW TO JOIN
-1. Open the course page and choose "Start the program". 2. Fill in the short form. 3. Type the code we email you. Returning learners sign in at /login with their email and a code, no password. A signed-in learner joins more courses in Dashboard → Course library.
+Apply for the Jua Programme at /apply. Admitted learners get their sign-in link by email and sign in at /login with their email and a code, no password.
 
 STUDENT DASHBOARD (/dashboard, after signing in)
 - Course library and My progress: lessons, weeks and quiz scores.
 - Assignments & feedback.
-- Live sessions (one menu item, two tabs). Book a session: choose a person (who approves the request) or the AI tutor (booked at once), and a 30-minute time. Sessions with a person happen by video inside Jua: press Join on the session. Some facilitators also share a Google Meet link. With notes on, a written report of the session is emailed afterwards and kept under Live sessions. Approved sessions can be added to Google Calendar. Cancel there too. Group classes: group voice classes with the AI tutor.
+- Live learning: the private 20-minute AI tutor session each week (no booking), two 15-minute office hours a week with a facilitator (booked in Office hours), My notes (written notes of classes, AI tutor sessions and office hours), and group classes.
 - Code studio: practise HTML, CSS, JavaScript and Python (start from "Python practice", press Run to see print() output; answers for input() go in the Input box) in a real code editor (like VS Code) with the page showing beside the code; start from a ready project and download it as a .zip. Coding lessons use the same editor, with a Full screen button and "Copy to Code studio".
 - Community: post a challenge, question or win, and answer others. Only first names show.
 - Documents & certificates: certificates, transcript, one admission letter that covers all programs, fee receipts and student ID, each stamped. Open one and press Download. Anyone can check the code at /verify/CODE.

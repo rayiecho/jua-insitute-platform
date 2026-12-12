@@ -3,7 +3,22 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 import { Reveal } from '@/components/layout/Reveal';
 import { ButtonLink, Icon, Rays, SectionTitle } from '@/components/site/blocks';
 import { ProgrammeApply } from '@/components/programme/ProgrammeApply';
-import { COHORT, FEE, TIERS, programmeOpen } from '@/content/programme';
+import { COHORT, DATES, FEE, LEAVE, PHASES, SCREEN, TIERS, WEEKLY, guidanceLink, programmeOpen } from '@/content/programme';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { programmeSettings } from '@/lib/programme';
+import { paystackReady } from '@/lib/paystack';
+import { orderCourses } from '@/content/courses';
+
+/** Each visitor sees the answers of the screening questions in their own order. */
+function shuffled<T>(list: readonly T[]): T[] {
+  const a = [...list];
+  const r = crypto.getRandomValues(new Uint32Array(a.length));
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = r[i] % (i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
@@ -12,29 +27,10 @@ export const metadata = {
   alternates: { canonical: '/apply' },
 };
 
-const PHASES = [
-  ['Weeks 1–8', 'Build your skills', 'Learn practical digital skills with our AI tutor and facilitators: computers, Google Workspace, staying safe with money and phones online, AI for everyday life, English and web basics.'],
-  ['Weeks 9–12', 'Build your mission', "Work on the change you want to make. You're paired with a mentor from your field, and you build a realistic project, prototype or plan with real numbers."],
-  ['Graduation', 'Launch', 'Present your work at Demo Day, receive your Certificate of Completion, and join the Jua alumni network.'],
-];
-
-const WEEKLY = [
-  ['users', 'One live class', "In person at a Jua hub, or online if you're learning remotely."],
-  ['tutor', 'One AI tutor group class', 'Where you learn by talking and asking questions.'],
-  ['clock', 'Office hours', 'A 10–15 minute one-on-one with a facilitator when you need help.'],
-  ['laptop', 'The Jua learning platform', 'Lessons, practice and the AI tutor, available any time.'],
-];
-
-const LEAVE = [
-  ['road', 'Prepared for top university scholarships', "We guide strong graduates through applications to scholarships at leading universities. Committed graduates can receive a recommendation from Jua, showing that you've already proven your commitment and built something real."],
-  ['grow', 'A real project, ready to grow', 'You graduate with a prototype or plan built with your mentor, the kind of proof that opens doors.'],
-  ['handshake', 'Connections to funders and opportunities', 'We connect graduates with proven projects to funders, competitions, fellowships and programmes that back young changemakers.'],
-  ['globe', 'Opportunities within Jua and beyond', 'Graduates get first consideration for roles at Jua and are linked to internships, fellowships and opportunities across our network.'],
-  ['heart', 'Once Jua, always Jua', 'Our alumni stay part of the community for life: first to hear about opportunities, invited to our events, and eligible for selection to the Jua Yearly Summit each December.'],
-];
-
 const STEPS = [
-  ['Answer 4 quick questions', "We'll show you which funding option fits you best."],
+  ['Your details', 'Confirm your email with a 6-digit code, then tell us about yourself and choose up to 2 programmes.'],
+  ['Join the guidance group', 'Our Cohort 1 applications guidance group on WhatsApp, for updates, tips and answers while you apply.'],
+  ['Choose how you will fund it', "Self-sponsor, or apply for financial aid: answer 4 quick questions and we'll show you which funding option fits you best."],
   ['Complete your application', 'Including a short essay (or voice note) about your mission and commitment.'],
   ['Get your answer', "Self-sponsored: pay and receive your admission letter straight away. Financial aid: receive a decision within 24–72 hours. We'll let you know if there's any delay."],
   ['Get ready', `Orientation runs ${COHORT.orientationLabel}, and the programme starts ${COHORT.startsLabel}.`],
@@ -47,15 +43,6 @@ const RULES = [
   ['Tell the truth.', 'False information means your place or scholarship is withdrawn.'],
   ['Keep your commitment.', "Scholarships can be withdrawn for repeated missed weeks without explanation, dishonesty or disrespect. You'll always receive a warning first, except in cases of false information."],
 ];
-
-const DATES = [
-  ['Applications open', 'December 2026', false],
-  ['Applications close', COHORT.closesLabel, true],
-  ['Decisions sent', `By ${COHORT.decisionsLabel}`, false],
-  ['Orientation', `${COHORT.orientationLabel} 2027`, false],
-  ['Programme starts', COHORT.startsLabel, true],
-  ['Graduation', 'End of April 2027', false],
-] as const;
 
 const FAQ = [
   ['Is this just another online course?', "No. It's a 3-month cohort with live classes, an AI tutor, facilitators, a mentor for your mission, and opportunities after you graduate."],
@@ -71,6 +58,11 @@ export default async function ProgrammePage({ searchParams }: { searchParams: Pr
   // Join-the-team links from before (/apply?role=…) now belong to /volunteer.
   const { role } = await searchParams;
   if (role) redirect(`/volunteer?role=${encodeURIComponent(role)}#form`);
+  const admin = createAdminClient();
+  const [cfg, { data: live }] = await Promise.all([programmeSettings(admin), admin.from('courses').select('slug, title').eq('status', 'live')]);
+  const courses = orderCourses((live ?? []) as { slug: string; title: string }[]);
+  const questions = SCREEN.map((q) => ({ key: q.key, q: q.q, a: shuffled(q.a as readonly { v: string; l: string }[]) }));
+  const card = paystackReady();
   const open = programmeOpen();
   return (
     <>
@@ -87,7 +79,7 @@ export default async function ProgrammePage({ searchParams }: { searchParams: Pr
               The <b className="text-white">Jua Programme</b> gives young Africans practical digital skills, coaching on the change they want to make, and the connections to take it further: to scholarships, funders and opportunities.
             </p>
             <ul className="mt-8 flex flex-wrap gap-3 text-sm font-semibold">
-              {[`Cohort 1 begins ${COHORT.startsLabel}`, `${COHORT.places} places`, `Applications close ${COHORT.closesLabel}`].map((x) => (
+              {[`Cohort 1 begins ${COHORT.startsLabel}`, `${TIERS.reduce((n, t) => n + cfg.places[t.key], 0)} places`, `Applications close ${COHORT.closesLabel}`].map((x) => (
                 <li key={x} className="rounded-full bg-white/10 px-4 py-2 text-gold ring-1 ring-white/15">
                   {x}
                 </li>
@@ -141,7 +133,7 @@ export default async function ProgrammePage({ searchParams }: { searchParams: Pr
                     <Icon name={icon} className="h-5 w-5" />
                   </span>
                   <p className="mt-4 font-semibold text-ink">{t}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-ink/70">{d}</p>
+                  {d && <p className="mt-1 text-sm leading-relaxed text-ink/70">{d}</p>}
                 </li>
               ))}
             </ul>
@@ -168,7 +160,7 @@ export default async function ProgrammePage({ searchParams }: { searchParams: Pr
         </section>
 
         {/* 5. Fees and financial aid */}
-        <section className="bg-ink text-white">
+        <section id="fees" className="scroll-mt-16 bg-ink text-white">
           <div className="mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.2fr] lg:px-8">
             <div>
               <h2 className="font-serif text-3xl font-semibold leading-tight sm:text-4xl">Fees and financial aid</h2>
@@ -179,14 +171,14 @@ export default async function ProgrammePage({ searchParams }: { searchParams: Pr
 We never want money to decide who learns.
               </p>
               <p className="mt-4 text-white/75">
-                <b className="text-white">Self-sponsored?</b> Pay US$25 at enrolment and US$25 by week 6, or pay in full upfront. Pay by M-Pesa, MTN MoMo or card.
+                <b className="text-white">Self-sponsored?</b> Pay US$25 at enrolment and US$25 by week 6, or pay in full upfront. {card ? 'Pay by M-Pesa, MTN MoMo or card.' : 'Pay by M-Pesa or MTN MoMo (card payments coming soon).'}
               </p>
               <p className="mt-4 text-white/75">
                 <b className="text-white">Need financial aid?</b> Apply and tell us about your situation. Scholarships go to applicants with <b className="text-white">real need and real commitment</b>, and places are limited.
               </p>
             </div>
             <div className="overflow-hidden rounded-[2rem] bg-white text-ink">
-              <p className="bg-gold px-6 py-3 text-sm font-semibold">Each cohort of {COHORT.places} includes</p>
+              <p className="bg-gold px-6 py-3 text-sm font-semibold">Each cohort of {TIERS.reduce((n, t) => n + cfg.places[t.key], 0)} includes</p>
               <table className="w-full text-left">
                 <thead className="text-xs uppercase tracking-wider text-ink/50">
                   <tr>
@@ -201,7 +193,7 @@ We never want money to decide who learns.
                       <th scope="row" className="px-6 py-4 font-semibold">
                         {t.name}
                       </th>
-                      <td className="px-3 py-4 font-serif text-2xl font-semibold text-amber">{t.places}</td>
+                      <td className="px-3 py-4 font-serif text-2xl font-semibold text-amber">{cfg.places[t.key]}</td>
                       <td className="px-6 py-4 text-sm text-ink/75">{t.pay}</td>
                     </tr>
                   ))}
@@ -280,7 +272,7 @@ We never want money to decide who learns.
             </div>
             <div className="rounded-[2rem] border border-border bg-white p-6 sm:p-8">
               {open ? (
-                <ProgrammeApply />
+                <ProgrammeApply questions={questions} courses={courses} places={cfg.places} group={guidanceLink(cfg)} />
               ) : (
                 <p className="text-ink/75">
                   Applications for {COHORT.name} closed on {COHORT.closesLabel}. The next cohorts run June–August 2027 and October–December 2027. Write to{' '}

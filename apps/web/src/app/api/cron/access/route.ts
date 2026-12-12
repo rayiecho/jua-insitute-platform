@@ -5,6 +5,7 @@ import { tell } from '@/lib/access/money';
 import { tierName } from '@/lib/access/scholarships';
 import { oldProgramIds } from '@/lib/courses/old';
 import { T } from '@/content/access-text';
+import { programmeDaily } from '@/lib/programme';
 
 /**
  * Once a day (GitHub Actions, .github/workflows/daily-access.yml, with CRON_SECRET):
@@ -77,5 +78,7 @@ export async function GET(request: Request) {
     admin.from('tutor_notes').delete({ count: 'exact' }).lt('created_at', keepFrom),
   ]);
 
-  return NextResponse.json({ ok: true, ...sent, notes_deleted: (oldClass ?? 0) + (oldTutor ?? 0) });
+  // 5. The Jua Programme: offers not accepted in time, and second-instalment reminders.
+  const programme = await programmeDaily(admin).catch((e) => ({ error: (e as Error).message }));
+  return NextResponse.json({ ok: true, ...sent, notes_deleted: (oldClass ?? 0) + (oldTutor ?? 0), programme });
 }

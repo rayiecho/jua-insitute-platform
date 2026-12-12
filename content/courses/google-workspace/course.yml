@@ -1,38 +1,30 @@
 target_course: google-workspace
 slug_prefix: gws
+last_week: 8
 weeks:
   0:
-    into_week: 1
+    into_week: 1          # the starting test and the welcome open week 1
   1:
-    title: "Your Google account and Drive"
-    summary: "Sign in safely, keep your files in Google Drive, and share them safely."
+    title: "Drive + a CV in Docs"
+    summary: "Sign in safely, keep your files in Google Drive, and write and polish your CV and a job letter in Google Docs."
   2:
-    title: "Google Docs: your CV"
-    summary: "Write, format and polish your CV and a job letter in Google Docs."
-  3:
-    title: "Docs: working together"
+    title: "Docs collaboration"
     summary: "Use comments, suggestions, tables and pictures, and send your CV as a PDF."
-  4:
-    title: "First steps in Sheets"
+  3:
+    title: "Sheets basics"
     summary: "Meet Google Sheets, write your first formulas, then show your progress in a project and check-up."
+  4:
+    title: "Sheets for money + charts"
+    summary: "Format money in KSh, use AVERAGE, MIN and MAX, sort and filter, turn numbers into charts and use IF and colour alerts."
   5:
-    title: "Sheets for money and marks"
-    summary: "Format money in KSh, use AVERAGE, MIN and MAX, and sort and filter your records."
-  6:
-    title: "Sheets: charts and alerts"
-    summary: "Turn numbers into charts, use IF and colour alerts, and work on a sheet together."
-  7:
-    title: "Google Slides"
+    title: "Slides"
     summary: "Make, design and present a clear presentation for your group."
-  8:
-    title: "Gmail and Calendar"
-    summary: "Organise your email, plan meetings and invite people with reminders."
-  9:
-    title: "Google Forms"
-    summary: "Make a form, share it, read the answers and send them to Sheets."
-  10:
-    title: "Simple data analysis in Sheets"
+  6:
+    title: "Gmail, Calendar + Forms"
+    summary: "Organise your email, plan meetings with reminders, and make a form and read its answers in Sheets."
+  7:
+    title: "Data analysis"
     summary: "Count and add by group, summarise with pivot tables, and tell the story behind the numbers."
-  11:
-    title: "Capstone project"
-    summary: "Plan a real community project with every tool, then take the final test."
+  8:
+    title: "Capstone"
+    summary: "A community project with every tool, then the final test."

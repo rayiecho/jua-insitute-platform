@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { computeAccess, type Access, type RuleSettings, type Tier } from './rules';
 import { oldProgramIds } from '@/lib/courses/old';
+import { COHORT, cleanProgrammeSettings } from '@/content/programme';
 
 /**
  * A learner's access to a course, from the database (see rules.ts for the rules themselves and
@@ -186,6 +187,11 @@ export async function loadAccess(admin: Db, userId: string, courseId: string, op
     admin.from('payments').select('amount, currency').eq('user_id', userId).not('course_id', 'is', null).eq('voided', false),
     admin.from('manual_payments').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('status', 'pending'),
   ]);
+  // A Jua Programme learner (admitted): their chosen programmes open week by week from the cohort start.
+  const [{ data: prog }, { data: progCfg }] = await Promise.all([
+    admin.from('programme_applications').select('id, award, pay_plan, programmes').eq('user_id', userId).eq('status', 'admitted').order('created_at', { ascending: false }).limit(1).maybeSingle(),
+    admin.from('app_integrations').select('value').eq('key', 'programme').maybeSingle(),
+  ]);
   const fund = { error: fundAll.error, data: ((fundAll.data ?? []) as { price_usd: number | null; founding: boolean; instalments: number }[]).find((f) => f.price_usd != null) ?? fundAll.data?.[0] ?? null };
   const ready = !missing(apps.error) && !missing(me.error) && !missing(fund.error);
   const list = (apps.data ?? []) as Application[];
@@ -197,27 +203,48 @@ export async function loadAccess(admin: Db, userId: string, courseId: string, op
   const hub = !!(me.data as { hub_learner?: boolean } | null)?.hub_learner;
   const paidUsd = (pays ?? []).reduce((s, p) => s + toUsd(Number(p.amount), p.currency, settings), 0);
   const slug = course?.slug ?? '';
-  const access = computeAccess({
-    now,
-    startedAt,
-    totalWeeks,
-    settings,
-    staff: opts.staff,
-    hub,
-    priceUsd: funding?.price_usd ?? null,
-    paidUsd,
-    scholarshipTier: counts,
-    reviewWaiting: !!application && ['submitted', 'under_review'].includes(application.status),
-    blockEnds: settings.instalment_blocks[slug] ?? null,
-    openUntil: settings.transition_from && settings.transition_until && startedAt < Date.parse(settings.transition_from) ? Date.parse(settings.transition_until) : null,
-  });
+  const p = prog as { id: string; award: string | null; pay_plan: string | null; programmes: string[] | null } | null;
+  const cohort = !!p && (p.programmes ?? []).includes(slug);
+  // Programme payments are counted as staff confirmed them (in US$, see lib/programme.ts confirmPayment).
+  const progPaid = cohort ? ((await admin.from('programme_payments').select('amount_usd').eq('application_id', p!.id).eq('status', 'confirmed')).data ?? []).reduce((t, x) => t + Number(x.amount_usd), 0) : 0;
+  const access = cohort
+    ? computeAccess({
+        now,
+        // Weeks open on the cohort's schedule; the fee is the programme fee (US$50), paid at once or
+        // in 2 instalments (the second covers weeks 6–8), less any Jua Foundation Scholarship.
+        startedAt: Date.parse(COHORT.startsAt),
+        totalWeeks,
+        settings: { ...settings, free_weeks: 0, course_price_usd: 50, max_instalments: p!.award === 'self' && p!.pay_plan === 'two' ? 2 : 1, grace_days: cleanProgrammeSettings(progCfg?.value as Record<string, unknown> | null).grace_days, hub_learners_free: false },
+        staff: opts.staff,
+        hub: false,
+        priceUsd: 50,
+        paidUsd: progPaid,
+        scholarshipTier: p!.award === 'full' || p!.award === 'p80' || p!.award === 'p50' ? p!.award : null,
+        reviewWaiting: false,
+        blockEnds: [5],
+        openUntil: null,
+      })
+    : computeAccess({
+        now,
+        startedAt,
+        totalWeeks,
+        settings,
+        staff: opts.staff,
+        hub,
+        priceUsd: funding?.price_usd ?? null,
+        paidUsd,
+        scholarshipTier: counts,
+        reviewWaiting: !!application && ['submitted', 'under_review'].includes(application.status),
+        blockEnds: settings.instalment_blocks[slug] ?? null,
+        openUntil: settings.transition_from && settings.transition_until && startedAt < Date.parse(settings.transition_from) ? Date.parse(settings.transition_until) : null,
+      });
   return {
     ...access,
     ready,
     enrolled: !!enr,
-    startedAt,
+    startedAt: cohort ? Date.parse(COHORT.startsAt) : startedAt,
     totalWeeks,
-    hub,
+    hub: cohort ? false : hub,
     application,
     pendingManual: manual.count ?? 0,
     funding,

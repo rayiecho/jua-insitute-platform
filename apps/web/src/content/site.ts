@@ -43,7 +43,7 @@ export const SITE = {
     computers: 4,
     learnersPerDay: '20 to 40',
     sessionMinutes: 15,
-    cost: 'One US$50 Jua fee opens every course; first 2 weeks free; scholarships available',
+    cost: 'Learners at this hub join the Jua Programme: US$50 for 3 months, with scholarships available.',
   },
 };
 
@@ -97,7 +97,7 @@ export const FAQS = [
   },
   {
     q: 'How much does it cost?',
-    a: 'One Jua fee of US$50 (about KES 6,500) opens every Jua course, paid at once or in 3 parts. Start with one course: its first 2 weeks are free. To continue from week 3 and to join more courses, pay the fee or get a Jua Foundation Scholarship (Full, 80% or 50% of the fee). See /financial-aid.',
+    a: 'The Jua Programme fee is US$50 (about KSh 6,500) for the full 3 months: classes, the platform, the AI tutor, mentoring and your certificate. Each cohort of 100 includes 30 Jua Foundation Full Scholarships, 40 at 80% and 20 at 50%, and 10 self-sponsored places. Apply at /apply.',
   },
   {
     q: 'Do I need my own phone, laptop or internet?',

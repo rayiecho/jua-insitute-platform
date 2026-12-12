@@ -1,5 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin';
-import { BELIEFS, CONFIRM, FAQS, NUMBERS, SITE, STEPS } from '@/content/site';
+import { BELIEFS, CONFIRM, FAQS, SITE } from '@/content/site';
+import { COHORT, DATES, PHASES, TIERS, WEEKLY } from '@/content/programme';
 import { PHASE1, PHASE2, kes } from '@/content/support';
 import { PUBLIC_PAGES, SITE_URL } from '@/lib/seo';
 import { orderCourses } from '@/content/courses';
@@ -33,27 +34,28 @@ export async function GET() {
 
   const text = `# Jua Institute
 
-> Jua Institute (juainstitute.tech) brings AI-tutored learning to rural villages in Kenya. Learners walk into a Jua hub in their own village and learn on our computers with the Jua learning app and an AI tutor: no trip to town, no internet bundle, no laptop of their own. "Jua" means "sun" in Swahili.
+> Jua Institute (juainstitute.tech) runs the Jua Programme: 3-month cohorts that give young Africans practical digital skills, coaching on the change they want to make, and connections to scholarships, funders and opportunities. It started with a learning hub and an AI tutor in Ogwedhi village, Kisumu County, Kenya. "Jua" means "sun" in Swahili.
 
 ## Key facts
 - Name: Jua Institute (also "Jua"). Website: ${SITE_URL}
 - What it is: a rural education organisation running AI-tutored learning hubs, starting in Kenya.
-- First hub: ${SITE.hub.location}. ${SITE.hub.computers} computers, ${SITE.hub.learnersPerDay} learners a day, short ${SITE.hub.sessionMinutes}-minute sessions.
+- First hub: ${SITE.hub.location}, home of Jua's weekly in-person class for learners near Ogwedhi.
 - Founder: ${SITE.founder.name}, who grew up in rural Kisumu County and studies software engineering at African Leadership University (ALU). ${SITE.founder.url}
 ${CONFIRM.vision.show ? `- Vision: ${CONFIRM.vision.text}\n` : ''}- Goal: reach 1,000 underserved villages across Africa by 2040.
 ${CONFIRM.email.show ? `- Contact: ${CONFIRM.email.value}\n` : ''}${CONFIRM.socials.show ? CONFIRM.socials.links.map((l) => `- Official ${l.label}: ${l.href}\n`).join('') : ''}- Not to be confused with other organisations that use the word "Jua" in their names. Jua Institute is the Kenyan rural learning-hub organisation at juainstitute.tech.
 
-## In numbers
-${NUMBERS.map((n) => `- ${n.value} ${n.label}`).join('\n')}
-
-## How a Jua hub works
-${STEPS.map((s, i) => `${i + 1}. ${s.title}: ${s.text}`).join('\n')}
+## The Jua Programme (apply at ${SITE_URL}/apply)
+- ${COHORT.name}: ${COHORT.datesLabel}, 100 places. Applications close ${COHORT.closesLabel}.
+${PHASES.map(([w, p, d]) => `- ${w}, ${p}: ${d}`).join('\n')}
+- Every week: ${WEEKLY.map(([, t, d]) => `${t}${d ? ` (${d.replace(/\.$/, '').toLowerCase()})` : ''}`).join('; ')}.
+- Fee: US$50 for the full 3 months. Each cohort of 100: ${TIERS.map((t) => `${t.places} ${t.name}`).join(', ')}.
+- Key dates: ${DATES.map(([k, v]) => `${k}: ${v}`).join('; ')}.
 
 ## What we believe
 ${BELIEFS.map((b) => `- ${b}`).join('\n')}
 
 ## Courses
-Every lesson has a short video, hands-on practice on the screen, an AI tutor and a few quick questions. Learners can also book live classes taught by voice by the AI tutor. Each course ends with a final project, a final test and a Jua certificate.
+Choose up to 2 programmes per cohort. Each runs for 8 weeks and ends with a capstone project. Every lesson has a short video, hands-on practice on the screen, an AI tutor and a few quick questions; each week's lessons open on the cohort's weekly schedule.
 
 ${blocks.join('\n\n')}
 
@@ -61,10 +63,10 @@ ${blocks.join('\n\n')}
 Jua is raising funds to build its headquarters on 2 hectares near Muhoroni, Kisumu County: Jua's main hub and training centre, with a learning wing and computer lab, a school lab, a community water point, solar power and internet, and a learner canteen. Phase 1 goal: ${kes(PHASE1.reduce((s, r) => s + r[2], 0))}. Full headquarters: about ${kes(total)}. Full budget and how to help: ${SITE_URL}/support
 
 ## Student portal
-Signed-in learners have a dashboard with their courses and progress, bookings with human facilitators or the AI tutor, a learners' community, a CV builder, and stamped documents (certificates, transcripts, admission letters, receipts, student ID) that anyone can check at ${SITE_URL}/verify/<code>.
+Admitted learners have a dashboard with their programmes and progress, a private 20-minute AI tutor session each week, office hours with facilitators, notes of every class, a learners' community, a CV builder, and stamped documents (certificates, transcripts, admission letters, receipts, student ID) that anyone can check at ${SITE_URL}/verify/<code>.
 
 ## Join the team (always open)
-Apply at ${SITE_URL}/apply. Applications are reviewed as they come.
+Apply at ${SITE_URL}/volunteer. Applications are reviewed as they come.
 ${ROLES.map((r) => `- ${r.title} (${r.kind}, ${r.place}): ${r.text}`).join('\n')}
 
 ## Frequently asked questions

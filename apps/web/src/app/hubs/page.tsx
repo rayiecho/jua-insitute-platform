@@ -16,8 +16,7 @@ export default function HubsPage() {
   const rows: [string, string, string][] = [
     ['pin', 'Location', h.location],
     ['laptop', 'Equipment', `${h.computers} computers with the Jua learning app`],
-    ['users', 'Learners', `${h.learnersPerDay} a day`],
-    ['clock', 'Sessions', `${h.sessionMinutes} minutes each`],
+    ['users', 'Weekly class', "Home of Jua's weekly in-person class for learners near Ogwedhi."],
     ...(CONFIRM.hubHours.show ? ([['clock', 'Opening hours', CONFIRM.hubHours.value]] as [string, string, string][]) : []),
     ['heart', 'Cost to learners', h.cost],
   ];

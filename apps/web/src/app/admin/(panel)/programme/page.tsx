@@ -1,53 +1,80 @@
 import Link from 'next/link';
 import { UrlPager } from '@/components/admin/Pager';
 import { Badge, EmptyState, PageHeader, Panel, StatCard } from '@/components/admin/ui';
-import { ActionForm } from '@/components/portal/ui';
+import { ActionButton, ActionForm } from '@/components/portal/ui';
 import { field } from '@/components/portal/styles';
 import { pageOf } from '@/lib/admin/paging';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { longDate } from '@/lib/portal/core';
-import { COHORT, QUICK, TIERS, tierOf } from '@/content/programme';
+import { placesUsed, programmeSettings, type ProgrammeApp } from '@/lib/programme';
+import { ATTEND, COHORT, HOURS, SCREEN, SKILLS, SUGGESTIONS, TIERS, occupationLabel, screenLabel, tierOf } from '@/content/programme';
 
 export const dynamic = 'force-dynamic';
-const STATUSES = ['received', 'reviewing', 'shortlisted', 'awarded', 'admitted', 'waitlisted', 'declined', 'disqualified', 'withdrawn'];
-const TONE: Record<string, 'green' | 'amber' | 'red' | 'neutral' | 'dark'> = { received: 'amber', reviewing: 'amber', shortlisted: 'dark', awarded: 'green', admitted: 'green', waitlisted: 'neutral', declined: 'red', disqualified: 'red', withdrawn: 'neutral' };
 
-type App = {
-  id: string; name: string; email: string; phone: string | null; age: number | null; location: string | null; situation: string | null;
-  quick: Record<string, string>; suggested: string; requested: string; pay_plan: string | null; mission: string; commitment: string;
-  voice_path: string | null; status: string; award: string | null; repeat_attempts: number; note: string | null; created_at: string;
+const FILTERS: [string, string][] = [
+  ['waiting', 'To decide'],
+  ['offered', 'Offered'],
+  ['admitted', 'Admitted'],
+  ['awaiting_payment', 'Self: to pay'],
+  ['conditional', 'On condition'],
+  ['flagged', 'Flagged'],
+  ['waitlisted', 'Waiting list'],
+  ['declined', 'Declined'],
+  ['disqualified', 'Disqualified'],
+  ['not_admitted', 'Not admitted'],
+  ['expired', 'Offer expired'],
+  ['all', 'All sent'],
+  ['draft', 'Started, not sent'],
+];
+const TONE: Record<string, 'green' | 'amber' | 'red' | 'neutral' | 'dark'> = {
+  received: 'amber', reviewing: 'amber', shortlisted: 'dark', conditional: 'amber', awaiting_payment: 'amber', offered: 'dark', admitted: 'green',
+  waitlisted: 'neutral', declined: 'red', disqualified: 'red', not_admitted: 'neutral', withdrawn: 'neutral', expired: 'neutral',
 };
+const label = (s: string) => s.replace('_', ' ');
+const lbl = (list: readonly { v: string; l: string }[], v: string | null) => list.find((x) => x.v === v)?.l ?? v ?? '—';
+const isFlagged = (a: ProgrammeApp) => (a.flags?.length ?? 0) > 0 || a.repeat_attempts > 0;
 
-const answer = (key: string, v: string) => (QUICK.find((q) => q.key === key)?.a as readonly { v: string; l: string }[] | undefined)?.find((a) => a.v === v)?.l ?? v;
-const digits = (p: string | null) => (p ?? '').replace(/\D/g, '').slice(-9);
-
-/** Applications to the Jua Programme, from /apply. Staff decide the place and any scholarship. */
+/** Applications to the Jua Programme, from /apply. Staff decide the award; places per tier can't be over-allocated. */
 export default async function ProgrammeApplicationsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await assertAdminPage();
   const sp = await searchParams;
-  const show = sp.show ?? 'all';
+  const show = sp.show ?? 'waiting';
+  const route = sp.route ?? 'all';
   const admin = createAdminClient();
-  const { data, error } = await admin.from('programme_applications').select('*').eq('cohort', COHORT.key).order('created_at', { ascending: true }).limit(3000);
-  const all = (data ?? []) as App[];
-  const { items, pager } = pageOf(show === 'all' ? all : all.filter((a) => a.status === show), sp, '', 10);
-  const voices = new Map<string, string>();
-  await Promise.all(
-    items
-      .filter((a) => a.voice_path)
-      .map(async (a) => {
-        const { data: s } = await admin.storage.from('scholarship-voice').createSignedUrl(a.voice_path!, 3600);
-        if (s?.signedUrl) voices.set(a.id, s.signedUrl);
-      }),
+  const [{ data, error }, cfg, used, { data: pays }, { data: courses }] = await Promise.all([
+    admin.from('programme_applications').select('*').eq('cohort', COHORT.key).order('created_at', { ascending: true }).limit(3000),
+    programmeSettings(admin),
+    placesUsed(admin),
+    admin.from('programme_payments').select('id, application_id, amount, currency, amount_usd, method, reference, status, created_at').eq('cohort', COHORT.key).eq('status', 'pending').order('created_at'),
+    admin.from('courses').select('slug, title'),
+  ]);
+  const all = (data ?? []) as ProgrammeApp[];
+  const byId = new Map(all.map((a) => [a.id, a]));
+  const title = (slug: string) => courses?.find((c) => c.slug === slug)?.title ?? slug;
+  const match = (a: ProgrammeApp, f: string) => (f === 'all' ? a.status !== 'draft' : f === 'flagged' ? isFlagged(a) && a.status !== 'draft' : f === 'waiting' ? ['received', 'reviewing', 'shortlisted'].includes(a.status) : f === 'flagged' ? isFlagged(a) : a.status === f);
+  const routeOk = (a: ProgrammeApp) => route === 'all' || a.suggested === route;
+  const { items, pager } = pageOf(
+    all.filter((a) => match(a, show) && routeOk(a)),
+    sp,
+    '',
+    10,
   );
-  // The same phone on more than one application is worth a look (phones are often shared, so it is not proof).
-  const phones = new Map<string, number>();
-  for (const a of all) if (digits(a.phone)) phones.set(digits(a.phone), (phones.get(digits(a.phone)) ?? 0) + 1);
   const now = new Date().getTime();
-  const given = (k: string) => all.filter((a) => a.award === k && ['awarded', 'admitted'].includes(a.status)).length;
+
+  const signed = new Map<string, string>();
+  await Promise.all(
+    items.flatMap((a) =>
+      [a.voice_path, a.guardian_path].filter(Boolean).map(async (p) => {
+        const { data: s } = await admin.storage.from('scholarship-voice').createSignedUrl(p!, 3600);
+        if (s?.signedUrl) signed.set(p!, s.signedUrl);
+      }),
+    ),
+  );
+  const q = (k: string, v: string) => `/admin/programme?${new URLSearchParams({ show, route, [k]: v })}`;
 
   return (
-    <div className="w-full max-w-5xl">
+    <div className="w-full max-w-6xl">
       <PageHeader
         title="Programme applications"
         description={
@@ -56,37 +83,77 @@ export default async function ProgrammeApplicationsPage({ searchParams }: { sear
             <a href="/apply" target="_blank" className="text-tan underline">
               juainstitute.tech/apply
             </a>
-            . Applications close {COHORT.closesLabel}; promised: a decision within 24–72 hours for financial aid. Choose the award and status, tick “Email the decision” and save.
+            . Scholarship applicants were promised a decision within 24–72 hours. Choose the award, keep “Email the decision” ticked, and save.
           </>
         }
+        action={
+          <Link href="/admin/programme/settings" className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white">
+            Points &amp; settings
+          </Link>
+        }
       />
-      {error && <p className="mb-6 rounded-xl bg-red-50 p-4 text-sm text-red-800">The table is not set up yet. Run 0029_programme_applications.sql in the Supabase SQL editor.</p>}
+      {error && <p className="mb-6 rounded-xl bg-red-50 p-4 text-sm text-red-800">The tables are not set up yet. Run 0029 and 0030 (programme) in the Supabase SQL editor.</p>}
+
       <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <StatCard label="Applications" value={all.length} sublabel={`${all.filter((a) => ['received', 'reviewing'].includes(a.status)).length} waiting`} tone="dark" />
+        <StatCard label="Applications sent" value={all.filter((a) => a.status !== 'draft').length} sublabel={`${all.filter((a) => match(a, 'waiting')).length} to decide · ${all.filter((a) => a.status === 'draft').length} started`} tone="dark" />
         {TIERS.map((t) => (
-          <StatCard key={t.key} label={t.name.replace('Jua Foundation ', '')} value={`${given(t.key)} / ${t.places}`} sublabel={`${all.filter((a) => a.requested === t.key).length} asked for it`} />
+          <StatCard key={t.key} label={t.key === 'self' ? 'Self-sponsored' : `${t.short} scholarship`} value={`${Math.max(0, cfg.places[t.key] - used[t.key])} left`} sublabel={`${used[t.key]} of ${cfg.places[t.key]} places ${t.key === 'self' ? 'paid' : 'offered or admitted'}`} />
         ))}
       </div>
-      <div className="mb-5 flex flex-wrap gap-2">
-        {['all', ...STATUSES].map((s) => (
-          <Link key={s} href={s === 'all' ? '/admin/programme' : `/admin/programme?show=${s}`} className={`rounded-full px-4 py-1.5 text-sm font-semibold capitalize ${show === s ? 'bg-ink text-white' : 'bg-white text-ink/70 ring-1 ring-border'}`}>
-            {s} <span className="opacity-60">{s === 'all' ? all.length : all.filter((a) => a.status === s).length}</span>
+
+      {(pays ?? []).length > 0 && (
+        <Panel title={`Payments to confirm (${(pays ?? []).length})`} className="mb-6">
+          <ul className="divide-y divide-border">
+            {(pays ?? []).map((p) => {
+              const a = byId.get(p.application_id);
+              return (
+                <li key={p.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
+                  <span className="flex-1">
+                    <b>{a?.name ?? '—'}</b> · {p.method === 'momo' ? 'MTN MoMo' : p.method === 'card' ? 'Card (waiting for Paystack)' : 'M-Pesa'} <span className="font-mono">{p.reference}</span> · {p.currency} {Number(p.amount).toLocaleString('en-GB')} (US${p.amount_usd}) · {longDate(p.created_at)}
+                    {a && <span className="text-ink/55"> · {a.award ? tierOf(a.award)?.short : 'self-sponsored'}, {label(a.status)}</span>}
+                  </span>
+                  <ActionButton url="/api/admin/programme" action="payment" extra={{ payment_id: p.id, decision: 'confirm' }} label="Confirm received" ask="Have you checked that this payment arrived on the M-Pesa or MoMo statement?" />
+                  <ActionButton url="/api/admin/programme" action="payment" extra={{ payment_id: p.id, decision: 'reject' }} label="Not received" ask="Mark this payment as not received?" />
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+      )}
+
+      <div className="mb-3 flex flex-wrap gap-2">
+        {FILTERS.map(([k, l]) => (
+          <Link key={k} href={q('show', k)} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${show === k ? 'bg-ink text-white' : 'bg-white text-ink/70 ring-1 ring-border'}`}>
+            {l} <span className="opacity-60">{all.filter((a) => match(a, k) && routeOk(a)).length}</span>
           </Link>
         ))}
       </div>
+      <div className="mb-5 flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-ink/55">Suggested option:</span>
+        {[['all', 'Any'], ...Object.entries(SUGGESTIONS).map(([k, v]) => [k, v.title.replace(' Jua Foundation Scholarship', '')])].map(([k, l]) => (
+          <Link key={k} href={q('route', k)} className={`rounded-full px-3 py-1 font-semibold ${route === k ? 'bg-gold text-ink' : 'bg-white text-ink/65 ring-1 ring-border'}`}>
+            {l}
+          </Link>
+        ))}
+        <ActionForm url="/api/admin/programme" action="delay" submit="Send delay notice" keep className="ml-auto flex flex-wrap items-center gap-2">
+          <input name="until" required placeholder="They'll hear by… e.g. 20 January" aria-label="They will hear by" className={`${field} w-60 py-1.5 text-sm`} />
+        </ActionForm>
+      </div>
+
       <div className="space-y-4">
         {items.map((a) => {
           const hours = (now - new Date(a.created_at).getTime()) / 3_600_000;
+          const waiting = ['received', 'reviewing', 'shortlisted'].includes(a.status);
           return (
             <Panel
               key={a.id}
               title={
                 <span className="flex flex-wrap items-center gap-2">
                   {a.name}
-                  <Badge tone={TONE[a.status]}>{a.status}</Badge>
+                  <Badge tone={TONE[a.status] ?? 'neutral'}>{label(a.status)}</Badge>
+                  {a.award && <Badge tone="dark">{tierOf(a.award)?.short}</Badge>}
                   {a.repeat_attempts > 0 && <Badge tone="red">Tried to apply again ×{a.repeat_attempts}</Badge>}
-                  {(phones.get(digits(a.phone)) ?? 0) > 1 && <Badge tone="amber">Phone used on {phones.get(digits(a.phone))} applications</Badge>}
-                  {['received', 'reviewing'].includes(a.status) && a.requested !== 'self' && hours > 48 && <Badge tone="red">{Math.floor(hours)} h waiting</Badge>}
+                  {waiting && hours > 72 && <Badge tone="red">{Math.floor(hours)} h waiting</Badge>}
                 </span>
               }
               action={<span className="text-xs text-ink/50">{longDate(a.created_at)}</span>}
@@ -95,49 +162,95 @@ export default async function ProgrammeApplicationsPage({ searchParams }: { sear
                 <a href={`mailto:${a.email}`} className="text-tan">
                   {a.email}
                 </a>
-                {[a.phone, a.age && `${a.age} years`, a.location, a.situation].filter(Boolean).map((x) => ` · ${x}`).join('')}
+                {[a.phone, a.dob && `born ${a.dob}`, [(a as ProgrammeApp & { village?: string }).village, a.district, a.country].filter(Boolean).join(', '), occupationLabel((a as ProgrammeApp & { occupation?: string }).occupation ?? null), lbl(ATTEND, a.attend)].filter(Boolean).map((x) => ` · ${x}`).join('')}
               </p>
-              <p className="mt-2 text-sm">
-                Asked for <b>{tierOf(a.requested)?.name}</b>
-                {a.pay_plan === 'two' ? ' (2 instalments)' : ''}
-                {a.requested !== a.suggested && <span className="text-ink/60"> · suggested: {tierOf(a.suggested)?.name}</span>}
+              <p className="mt-1 text-sm text-ink/70">
+                {a.education} · computer skills: {lbl(SKILLS, a.computer_skills)} · {lbl(HOURS, a.hours)} a week · weekly class: {a.weekly_ok ? 'yes' : 'no'} · programmes: <b className="text-ink">{(a.programmes ?? []).map(title).join(' + ') || '—'}</b>
               </p>
-              <ul className="mt-2 grid gap-1 text-sm text-ink/65 sm:grid-cols-2">
-                {QUICK.map((q) => (
-                  <li key={q.key}>
-                    <span className="text-ink/45">{q.q}</span> {answer(q.key, a.quick?.[q.key] ?? '')}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-3 whitespace-pre-line text-ink/85">
-                <b>Mission: </b>
-                {a.mission || <i className="text-ink/50">(voice note)</i>}
-              </p>
-              {voices.get(a.id) && <audio controls preload="none" src={voices.get(a.id)} className="mt-2 w-full max-w-md" />}
-              <p className="mt-2 whitespace-pre-line text-ink/85">
-                <b>Commitment: </b>
-                {a.commitment}
-              </p>
-              <div className="mt-4 border-t border-border pt-4">
-                <ActionForm url="/api/admin/portal" action="programme" extra={{ id: a.id }} submit="Save" keep className="grid gap-3 sm:grid-cols-[160px_220px_1fr]">
-                  <select name="status" defaultValue={a.status} aria-label="Status" className={`${field} capitalize`}>
-                    {STATUSES.map((s) => (
-                      <option key={s}>{s}</option>
-                    ))}
-                  </select>
-                  <select name="award" defaultValue={a.award ?? a.requested} aria-label="Award" className={field}>
-                    {TIERS.map((t) => (
-                      <option key={t.key} value={t.key}>
-                        {t.name.replace('Jua Foundation ', '')}
-                      </option>
-                    ))}
-                  </select>
-                  <input name="note" aria-label="Staff note" placeholder="Staff note (the applicant does not see it)" defaultValue={a.note ?? ''} className={field} />
-                  <label className="flex items-center gap-2 text-sm text-ink/75 sm:col-span-3">
-                    <input type="checkbox" name="email" className="accent-amber" /> Email the decision (for awarded, admitted, waitlisted, declined or disqualified)
-                  </label>
-                </ActionForm>
+              {(a.flags?.length ?? 0) > 0 && (
+                <ul className="mt-2 space-y-1">
+                  {a.flags.map((f) => (
+                    <li key={f} className="rounded-lg bg-gold/15 px-3 py-1 text-sm font-semibold text-[#8a4f12]">
+                      ⚑ {f}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="mt-3 grid gap-3 rounded-2xl bg-card p-3 text-sm sm:grid-cols-[1fr_auto]">
+                <ul className="space-y-0.5 text-ink/75">
+                  {SCREEN.map((s) => (
+                    <li key={s.key}>
+                      <span className="text-ink/45">{s.q}</span> {screenLabel(s.key, a.quick?.[s.key] ?? '')} <b className="text-ink">({cfg.points[s.key]?.[a.quick?.[s.key] ?? ''] ?? '?'})</b>
+                    </li>
+                  ))}
+                </ul>
+                <div className="sm:text-right">
+                  <p className="font-serif text-3xl font-semibold text-ink">{a.points ?? '—'}</p>
+                  <p className="text-xs text-ink/55">points</p>
+                  <p className="mt-1 font-semibold text-ink">{SUGGESTIONS[a.suggested as keyof typeof SUGGESTIONS]?.title ?? a.suggested}</p>
+                  {a.pay_plan && <p className="text-xs text-ink/55">{a.pay_plan === 'two' ? '2 instalments' : 'pays in full'}</p>}
+                  <p className="text-xs text-ink/55">{(a as ProgrammeApp & { funding?: string }).funding === 'self' ? 'Chose to self-sponsor' : 'Applied for financial aid'}</p>
+                </div>
               </div>
+              {a.conditions?.length > 0 && (
+                <p className="mt-2 text-sm">
+                  On condition: {a.conditions.map((c) => (c === 'guardian' ? 'guardian consent' : '5 hours a week')).join(', ')}{' '}
+                  {a.conditions_met_at ? <b className="text-emerald-700">· met {longDate(a.conditions_met_at)}</b> : <b className="text-amber">· not yet met</b>}
+                  {a.guardian_path && signed.get(a.guardian_path) && (
+                    <a href={signed.get(a.guardian_path)} target="_blank" className="ml-2 font-semibold text-tan underline">
+                      Guardian consent ↗
+                    </a>
+                  )}
+                </p>
+              )}
+              {a.essay && <p className="mt-3 whitespace-pre-line text-ink/85">{a.essay}</p>}
+              {a.voice_path && signed.get(a.voice_path) && (
+                <div className="mt-2">
+                  <p className="text-sm text-ink/60">Voice note ({a.voice_seconds ?? '?'} s)</p>
+                  <audio controls preload="none" src={signed.get(a.voice_path)} className="mt-1 w-full max-w-md" />
+                </div>
+              )}
+              <p className="mt-2 text-xs text-ink/50">
+                Signed “{a.pledge_name}” · heard via {a.heard ?? '—'}
+                {a.referral ? ` · referral ${a.referral}` : ''}
+                {a.offer_expires_at && a.status === 'offered' ? ` · offer open until ${longDate(a.offer_expires_at)}` : ''}
+              </p>
+
+              {a.status !== 'withdrawn' && (
+                <div className="mt-4 border-t border-border pt-4">
+                  <ActionForm url="/api/admin/programme" action="decide" extra={{ id: a.id }} submit="Save" keep className="grid gap-3 sm:grid-cols-[230px_220px_1fr]">
+                    <select name="decision" defaultValue="note" aria-label="Decision" className={field}>
+                      <option value="note">Keep as it is (note only)</option>
+                      {waiting && <option value="reviewing">Reviewing</option>}
+                      {waiting && <option value="shortlisted">Shortlisted</option>}
+                      {!['admitted', 'awaiting_payment', 'conditional', 'not_admitted'].includes(a.status) && (
+                        <>
+                          <option value="full">Award: Full scholarship</option>
+                          <option value="p80">Award: 80% scholarship</option>
+                          <option value="p50">Award: 50% scholarship</option>
+                          <option value="waitlisted">Waiting list</option>
+                          <option value="declined">Declined</option>
+                        </>
+                      )}
+                      <option value="disqualified">Disqualified</option>
+                    </select>
+                    <select name="reason" defaultValue="" aria-label="Reason (if disqualified)" className={field}>
+                      <option value="">Reason (if disqualified)</option>
+                      <option value="repeat">A repeated application</option>
+                      <option value="unverified">Information that could not be verified</option>
+                    </select>
+                    <input name="note" aria-label="Staff note" placeholder="Staff note (the applicant does not see it)" defaultValue={a.note ?? ''} className={field} />
+                    <div className="flex flex-wrap gap-5 text-sm text-ink/75 sm:col-span-3">
+                      <label className="flex items-center gap-2">
+                        <input type="checkbox" name="verify_call" defaultChecked={a.verify_call} className="accent-amber" /> Verification call done (needed for a Full scholarship)
+                      </label>
+                      <label className="flex items-center gap-2">
+                        <input type="checkbox" name="email" defaultChecked className="accent-amber" /> Email the decision
+                      </label>
+                    </div>
+                  </ActionForm>
+                </div>
+              )}
             </Panel>
           );
         })}

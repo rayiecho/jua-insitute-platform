@@ -248,13 +248,24 @@ async function load(course) {
     [target] = await db('POST', 'courses', { slug: cfg.target_course, title: c.title, tagline: c.tagline ?? null, description: c.description, difficulty_level: c.difficulty ?? 'Beginner', status: 'hidden' });
     console.log(`  created course "${c.title}" (${cfg.target_course}), hidden until you make it live`);
   }
-  const weeks = await db('GET', `course_weeks?select=id,week_number,title,is_final_assessment&course_id=eq.${target.id}&order=week_number`);
+  const weeks = await db('GET', `course_weeks?select=id,week_number,title,summary,is_final_assessment&course_id=eq.${target.id}&order=week_number`);
   const weekByNumber = new Map(weeks.map((w) => [w.week_number, w]));
   const isFinal = (title) => /capstone|final project/i.test(title ?? '');
   // Weeks the course file names but the database does not have yet are created.
   for (const [no, w] of Object.entries(cfg.weeks ?? {})) {
     const n = Number(no);
-    if (!w?.title || weekByNumber.has(n)) continue;
+    if (!w?.title) continue;
+    // A week that exists takes the course file's title and summary, even before it has lessons
+    // (new weeks are placeholders until their lessons are written).
+    const have = weekByNumber.get(n);
+    if (have && (have.title !== w.title || (have.summary ?? '') !== (w.summary ?? '') || !!have.is_final_assessment !== isFinal(w.title))) {
+      if (APPLY) await db('PATCH', `course_weeks?id=eq.${have.id}`, { title: w.title, summary: w.summary ?? '', is_final_assessment: isFinal(w.title) }, 'return=minimal');
+      console.log(`  week ${n} ${APPLY ? 'renamed' : 'would be renamed'}: ${have.title} → ${w.title}`);
+      have.title = w.title;
+      have.summary = w.summary ?? '';
+      continue;
+    }
+    if (have) continue;
     const [created] = await db('POST', 'course_weeks', { course_id: target.id, week_number: n, title: w.title, summary: w.summary ?? '', is_final_assessment: isFinal(w.title) }, 'return=representation');
     weekByNumber.set(n, created);
     console.log(`  week ${n} created: ${w.title}`);

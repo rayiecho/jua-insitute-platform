@@ -1,6 +1,6 @@
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { Reveal } from '@/components/layout/Reveal';
-import { Icon, PageHero, SectionTitle } from '@/components/site/blocks';
+import { ButtonLink, Icon, PageHero, SectionTitle } from '@/components/site/blocks';
 import { InquiryForm } from '@/components/site/InquiryForm';
 import { CONFIRM } from '@/content/site';
 
@@ -47,6 +47,22 @@ export default async function GetInvolvedPage({ searchParams }: { searchParams: 
               </Reveal>
             ))}
           </div>
+        </section>
+
+        {/* Build Jua's Headquarters (moved here from the main menu) */}
+        <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="flex flex-wrap items-center justify-between gap-6 rounded-[2rem] bg-ink p-8 text-white sm:p-10">
+              <div className="max-w-2xl">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">Build Jua&apos;s Headquarters</p>
+                <h2 className="mt-3 font-serif text-3xl font-semibold">Help build Jua&apos;s home near Muhoroni.</h2>
+                <p className="mt-3 text-white/75">See the plan, the full budget and how to contribute.</p>
+              </div>
+              <ButtonLink href="/support">
+                Build Jua&apos;s Headquarters <Icon name="arrow" className="h-4 w-4" />
+              </ButtonLink>
+            </div>
+          </Reveal>
         </section>
 
         <section id="form" className="scroll-mt-20 border-t border-border bg-card">

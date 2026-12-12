@@ -17,7 +17,7 @@ import { InlineCodeRun } from '@/components/programs/InlineCodeRun';
 import { CheckCircle, LESSON_TYPE_LABEL, LessonTypeIcon, LockIcon } from '@/components/learn/LessonType';
 import { Icon } from '@/components/site/blocks';
 import { parseCanvasFields } from '@/lib/canvasFields';
-import { courseOrder, type FlatNode } from '@/lib/learn/progress';
+import { courseOrder, pretestBlocks, type FlatNode } from '@/lib/learn/progress';
 import { getSessionUser, isAdmin } from '@/lib/auth/guards';
 import { publicBlocks, type Block, type GlossaryEntry } from '@/lib/learn/blocks';
 import { KeyWords, LessonBlocks } from '@/components/lesson/LessonBlocks';
@@ -108,7 +108,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   const prevNode = currentIndex > 0 ? flat[currentIndex - 1] : null;
   const nextNode = currentIndex >= 0 && currentIndex < flat.length - 1 ? flat[currentIndex + 1] : null;
   // Same rule the server enforces when completing (lib/learn/progress.ts).
-  const lockedAt = (i: number) => (user ? flat.slice(0, i).some((n) => !completedIds.has(n.id)) : false);
+  const lockedAt = (i: number) => (user ? pretestBlocks(flat, i, completedIds) : false);
   const isLocked = lockedAt(currentIndex);
   const isComplete = completedIds.has(node.id);
   const courseDone = flat.filter((n) => completedIds.has(n.id)).length;

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { ActionButton } from '@/components/portal/ui';
 import { CheckCircle, LessonTypeIcon, LockIcon } from '@/components/learn/LessonType';
 import { portalLearner } from '@/lib/portal/core';
-import { courseOrder } from '@/lib/learn/progress';
+import { courseOrder, pretestBlocks } from '@/lib/learn/progress';
 import { canJoin, loadAccess } from '@/lib/access';
 import { isAdmin } from '@/lib/auth/guards';
 import { GetAccessCard, day } from '@/components/access/GetAccess';
@@ -102,7 +102,7 @@ export default async function PortalCourse({ params }: { params: Promise<{ slug:
               <ul className="divide-y divide-border border-t border-border">
                 {list.map((n) => {
                   const isDone = finished.has(n.id);
-                  const locked = !enr || (firstOpen >= 0 && flat.indexOf(n) > firstOpen) || (!!ws && !ws.open);
+                  const locked = !enr || pretestBlocks(flat, flat.indexOf(n), finished) || (!!ws && !ws.open);
                   const row = (
                     <span className={`flex items-center gap-3 px-5 py-3 ${locked ? 'text-ink/40' : 'text-ink'}`}>
                       <span className="flex h-7 w-7 items-center justify-center text-amber">{isDone ? <CheckCircle className="h-6 w-6" /> : locked ? <LockIcon /> : <LessonTypeIcon type={n.lesson_type} />}</span>

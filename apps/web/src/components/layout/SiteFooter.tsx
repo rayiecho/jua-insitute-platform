@@ -12,19 +12,17 @@ export function SiteFooter() {
           <p className="mt-3 text-sm text-white/55">{SITE.hub.shortLocation}</p>
         </div>
         <nav className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm text-white/70 content-start">
-          {[...NAV, { href: '/financial-aid', label: 'Scholarships' }, { href: '/careers', label: 'Careers' }, { href: '/volunteer', label: 'Volunteer' }].map((l) => (
+          {[...NAV, { href: '/apply', label: 'Apply for Cohort 1' }, { href: '/careers', label: 'Careers' }, { href: '/volunteer', label: 'Volunteer' }, { href: '/support', label: "Build Jua's Headquarters" }].map((l) => (
             <Link key={l.href} href={l.href} className="hover:text-white">
               {l.label}
             </Link>
           ))}
         </nav>
         <div className="text-sm text-white/70 space-y-2">
-          <Link href="/login" className="inline-block rounded-full border border-white/25 px-4 py-2 font-semibold text-white hover:bg-white/10">
-            Learner login
-          </Link>
+          {/* No public learner login for now: admitted learners get the sign-in link by email. */}
           <p>
-            <Link href="/about#intro-video" className="font-semibold text-gold hover:text-white">
-              ▶ Watch our intro video
+            <Link href="/support" className="font-semibold text-gold hover:text-white">
+              Help build Jua&apos;s headquarters →
             </Link>
           </p>
           {CONFIRM.email.show && (
@@ -48,7 +46,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-white/45 sm:px-6 lg:px-8">
-          <span>© {new Date().getFullYear()} Jua Institute</span>
+          <span>Jua Institute · Founded by Regan Ayiecho · Ogwedhi, Kisumu County, Kenya · © {new Date().getFullYear()}</span>
           <span className="flex gap-5">
             <Link href="/terms" className="hover:text-white">
               Terms

@@ -6,13 +6,19 @@ import { BELIEFS, CONFIRM, SITE } from '@/content/site';
 import { FounderName, FounderPhoto } from '@/components/site/Founder';
 import { IntroVideo, type IntroVideoData } from '@/components/site/IntroVideo';
 import intro from '@/content/intro-video.json';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { siteSettings } from '@/lib/site-settings';
 
 export const metadata = {
   title: 'Our story',
   description: 'Why Jua exists: learning that comes to the village. No trip to town, no internet bundle, no heavy device.',
 };
 
-export default function AboutPage() {
+export const dynamic = 'force-dynamic';
+
+export default async function AboutPage() {
+  // The intro video (old model) and the team are hidden for now: Admin → Public site.
+  const site = await siteSettings(createAdminClient());
   return (
     <>
       <SiteHeader />
@@ -20,7 +26,7 @@ export default function AboutPage() {
         <PageHero eyebrow="Our story" title="Learning that comes to the village." />
 
         {/* The intro video: what Jua is, what you get, the founder and the vision */}
-        {(intro as IntroVideoData).chapters.length > 0 && (
+        {site.show_intro_video && (intro as IntroVideoData).chapters.length > 0 && (
           <section id="intro-video" className="scroll-mt-24 border-b border-border bg-card">
             <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
               <Reveal>
@@ -122,6 +128,7 @@ export default function AboutPage() {
         </section>
 
         {/* Team */}
+        {site.show_team && (
         <section className="border-t border-border bg-card">
           <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
             <SectionTitle eyebrow="Team" title="The people behind Jua." />
@@ -174,6 +181,7 @@ export default function AboutPage() {
             </div>
           </div>
         </section>
+        )}
 
         <CtaBand
           title="Want Jua in your school or community?"

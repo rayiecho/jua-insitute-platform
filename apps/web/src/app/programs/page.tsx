@@ -5,15 +5,15 @@ import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { Reveal } from '@/components/layout/Reveal';
 import { ButtonLink, CtaBand, Icon, PageHero, Rays, SectionTitle } from '@/components/site/blocks';
-import { SITE } from '@/content/site';
+import { PAIRINGS, WEEKLY } from '@/content/programme';
 import { courseOrder } from '@/lib/learn/progress';
 import { JsonLd, courseJsonLd } from '@/lib/seo';
 import { courseLook, orderCourses } from '@/content/courses';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
-  title: 'Programs: courses in computers, work tools, websites, phones, AI and English',
-  description: 'Six courses, one path: start with IT Fundamentals, then Google Workspace or Web Basics, with everyday courses on phones, mobile money and safety, AI for everyday life, and English Level 1.',
+  title: 'Programs: computers, work tools, websites, phones, AI and English',
+  description: 'Choose up to 2 programmes per Jua Programme cohort. Each runs for 8 weeks and ends with a capstone project, followed by the mission phase with a mentor and graduation.',
 };
 
 /** A colour and app letter for each Workspace week, from its title. */
@@ -41,27 +41,17 @@ export default async function ProgramsPage() {
     orderCourses(rows ?? []).map(async (c, idx) => {
       if (!c.slug) return null;
       const p = courseLook(c.slug, idx);
-      const [order, { data: blocks }, { data: enrollment }] = await Promise.all([
+      const [order, { data: enrollment }] = await Promise.all([
         courseOrder(supabase, c.id),
-        supabase.from('curriculum_nodes').select('blocks, video_url').eq('course_id', c.id).not('external_id', 'is', null).neq('content_status', 'draft'),
         user ? supabase.from('enrollments').select('id').eq('user_id', user.id).eq('course_id', c.id).maybeSingle() : Promise.resolve({ data: null }),
       ]);
       const byWeek = new Map<string, typeof order.flat>();
       for (const n of order.flat) if (n.week_id) byWeek.set(n.week_id, [...(byWeek.get(n.week_id) ?? []), n]);
-      const teaching = order.weeks.filter((w) => !w.is_final_assessment);
-      const list = (blocks ?? []) as { blocks: { type: string }[] | null; video_url: string | null }[];
       return {
         ...p,
         course: c,
         weeks: order.weeks,
         byWeek,
-        openWeeks: order.weeks.filter((w) => (byWeek.get(w.id) ?? []).length),
-        comingWeeks: order.weeks.filter((w) => !(byWeek.get(w.id) ?? []).length),
-        teachingCount: teaching.length,
-        hasFinal: order.weeks.some((w) => w.is_final_assessment),
-        lessons: order.flat.length,
-        practice: list.reduce((n, r) => n + (r.blocks ?? []).filter((b) => b.type === 'try').length, 0),
-        videos: list.filter((r) => r.video_url).length,
         enrolled: Boolean(enrollment),
       };
     }),
@@ -77,8 +67,8 @@ export default async function ProgramsPage() {
         ))}
         <PageHero
           eyebrow="Programs"
-          title={`${["No", "One", "Two", "Three", "Four", "Five", "Six"][live.length] ?? live.length} course${live.length === 1 ? "" : "s"}. One path from your first click to real work.`}
-          intro="Start with IT Fundamentals, even if you have never touched a computer. Then go further for work, or learn everyday skills alongside. Pick a course to see what you will learn."
+          title="Choose up to 2 programmes per cohort. Each runs for 8 weeks and ends with a capstone project."
+          intro="Never used a computer? Start with IT Fundamentals, or pair it with English Level 1."
         >
           {/* Every course at a glance; each jumps to its full outline below. */}
           <nav aria-label="Our courses" className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -95,9 +85,7 @@ export default async function ProgramsPage() {
                   <span className="block text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-gold">{c.step}</span>
                   <span className="mt-0.5 block font-serif text-lg font-semibold leading-snug text-white">{c.course.title}</span>
                   {c.short && <span className="mt-1 hidden text-sm sm:block leading-snug text-white/65">{c.short}</span>}
-                  <span className="mt-2 block text-xs text-white/50">
-                    {c.weeks.length} weeks · {c.lessons} lessons{c.enrolled ? ' · You are enrolled' : ''}
-                  </span>
+                  <span className="mt-2 block text-xs text-white/50">8 weeks · capstone in week 8{c.enrolled ? ' · You are enrolled' : ''}</span>
                 </span>
                 <span className="mt-1 text-white/40 transition group-hover:translate-x-0.5 group-hover:text-gold" aria-hidden>
                   →
@@ -107,7 +95,36 @@ export default async function ProgramsPage() {
           </nav>
         </PageHero>
 
-        {/* The path: step 1 → step 2 */}
+        {/* How a cohort is built: weeks 1–8 programmes, 9–12 mission, then graduation */}
+        <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-20 lg:px-8">
+          <SectionTitle eyebrow="How it fits together" title="Each cohort is 3 months." />
+          <ol className="mt-8 grid gap-4 md:grid-cols-4">
+            {[
+              ['Weeks 1–8', 'Your chosen programmes (up to 2).'],
+              ['Week 8', 'The capstone week.'],
+              ['Weeks 9–12', 'The mission phase with a mentor.'],
+              ['Then', 'Graduation.'],
+            ].map(([k, v], i) => (
+              <li key={k} className={`rounded-3xl p-6 ${i === 3 ? 'bg-gold text-ink' : 'bg-ink text-white'}`}>
+                <p className={`text-xs font-bold uppercase tracking-[0.14em] ${i === 3 ? 'text-ink/70' : 'text-gold'}`}>{k}</p>
+                <p className="mt-2 font-serif text-xl font-semibold">{v}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-8 rounded-[2rem] border border-border bg-white p-6 sm:p-8">
+            <p className="font-semibold text-ink">Never used a computer? Start with IT Fundamentals, or pair it with English Level 1.</p>
+            <p className="mt-4 text-sm font-semibold uppercase tracking-[0.12em] text-tan">Suggested pairings</p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {PAIRINGS.filter((pr) => pr.every((x) => live.some((c) => c.slug === x))).map((pr) => (
+                <li key={pr.join()} className="rounded-full bg-card px-4 py-2 text-sm font-semibold text-ink ring-1 ring-border">
+                  {pr.map((x) => live.find((c) => c.slug === x)!.course.title).join(' + ')}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* The programmes */}
         <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
           <div className="grid gap-6 lg:grid-cols-2">
             {live.map((c, i) => (
@@ -126,26 +143,14 @@ export default async function ProgramsPage() {
                   </div>
                   <div className="flex flex-1 flex-col p-7 sm:p-9">
                     <span className="inline-flex w-fit items-center gap-2 rounded-full bg-gold/20 px-3 py-1 text-sm font-semibold text-ink">
-                      <span className="h-2 w-2 animate-pulse rounded-full bg-amber" /> Open now
+                      <span className="h-2 w-2 rounded-full bg-amber" /> 8 weeks · capstone in week 8
                     </span>
                     <h2 className="mt-4 font-serif text-3xl font-semibold leading-tight text-ink">{c.course.title}</h2>
                     {c.course.tagline && <p className="mt-2 text-lg text-ink/75">{c.course.tagline}</p>}
                     <p className="mt-3 leading-relaxed text-ink/65">{c.course.description}</p>
-                    <ul className="mt-5 flex flex-wrap gap-2 text-sm">
-                      {[
-                        `${c.teachingCount} weeks${c.hasFinal ? ' + final project' : ''}`,
-                        c.comingWeeks.length ? `${c.openWeeks.length} weeks open now (${c.lessons} lessons)` : `${c.lessons} lessons`,
-                        ...(c.practice ? [`${c.practice} hands-on practices`] : []),
-                        ...(c.videos ? [`${c.videos} lesson videos`] : []),
-                      ].map((x) => (
-                        <li key={x} className="rounded-full bg-card px-3 py-1.5 text-ink/80 ring-1 ring-border">
-                          {x}
-                        </li>
-                      ))}
-                    </ul>
                     <div className="mt-auto flex flex-wrap items-center gap-4 pt-7">
                       <ButtonLink href={`/programs/${c.slug}`} tone={i === 0 ? 'dark' : 'gold'}>
-                        {c.enrolled ? 'Continue learning' : i === 0 ? 'Start here' : 'See the course'} <Icon name="arrow" className="h-4 w-4" />
+                        {c.enrolled ? 'Continue learning' : 'See the programme'} <Icon name="arrow" className="h-4 w-4" />
                       </ButtonLink>
                       <a href={`#${c.anchor}`} className="font-semibold text-tan hover:text-ink">
                         Week by week ↓
@@ -162,11 +167,10 @@ export default async function ProgramsPage() {
             ))}
           </div>
           <p className="mt-6 text-center text-sm text-ink/60">
-            One Jua fee of US$50 opens every course, and the first 2 weeks are free. Jua Foundation Scholarships cover all, 80% or 50% of it:{' '}
-            <a href="/financial-aid" className="font-semibold text-tan underline">
-              scholarships
+            US$50 for the full 3-month programme, with Jua Foundation Scholarships covering 100%, 80% or 50%.{' '}
+            <a href="/apply" className="font-semibold text-tan underline">
+              Apply for Cohort 1 2027
             </a>
-            . Learners who already use a computer well can start with Google Workspace.
           </p>
         </section>
 
@@ -174,9 +178,22 @@ export default async function ProgramsPage() {
         <section className="border-y border-border bg-card">
           <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
             <SectionTitle eyebrow="How learning works" title="Learn it, try it, prove it." />
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-10 rounded-3xl bg-ink p-6 text-white sm:p-8">
+              <p className="font-serif text-2xl font-semibold">Every week you get</p>
+              <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {WEEKLY.map(([icon, t, d]) => (
+                  <li key={t} className="flex gap-3">
+                    <Icon name={icon} className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
+                    <span>
+                      <span className="block font-semibold">{t}</span>
+                      {d && <span className="text-sm text-white/65">{d}</span>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="mt-6 grid gap-5 sm:grid-cols-3">
               {[
-                ['pin', 'At the hub', `Short ${SITE.hub.sessionMinutes}-minute sessions on our computers, in your own village, with a facilitator nearby.`],
                 ['play', 'Watch and read', 'Every lesson has a short narrated video that shows each click, simple words, pictures and a Swahili meaning for new words.'],
                 ['grow', 'Practise for real', 'Hands-on practice inside each lesson: spot the scam, send an email, make a folder in Drive, add up the duka stock in Sheets, build a presentation.'],
                 ['check', 'See your growth', 'A starting test and a check-up show how far you have come, and your typing speed grows week by week.'],
@@ -200,9 +217,9 @@ export default async function ProgramsPage() {
         {live.map((c, ci) => (
           <section key={c.slug} id={c.anchor} className={`scroll-mt-24 ${ci % 2 ? 'border-y border-border bg-card/60' : ''}`}>
             <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-              <SectionTitle eyebrow={c.step} title={`${c.course.title}, week by week`} intro={c.comingWeeks.length ? 'The first weeks are open now. Each lesson opens once the one before it is done.' : 'Each lesson opens once the one before it is done.'} />
+              <SectionTitle eyebrow={c.step} title={`${c.course.title}, week by week`} intro="Each week's lessons open on the cohort's weekly schedule." />
               <div className={`mt-10 grid gap-5 ${Object.keys(c.weekCovers).length ? 'md:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3'}`}>
-                {c.openWeeks.map((w, i) => {
+                {c.weeks.map((w, i) => {
                   const lessons = c.byWeek.get(w.id) ?? [];
                   const cover = c.weekCovers[w.week_number];
                   const app = weekApp(w.title);
@@ -219,13 +236,13 @@ export default async function ProgramsPage() {
                             <span className="flex h-11 w-11 items-center justify-center rounded-xl text-sm font-bold text-white" style={{ background: w.is_final_assessment ? '#17140F' : app.c }}>
                               {w.is_final_assessment ? '★' : w.week_number}
                             </span>
-                            <span className="text-xs font-bold uppercase tracking-[0.14em] text-tan">{w.is_final_assessment ? 'Final project' : `Week ${w.week_number} · ${app.l}`}</span>
+                            <span className="text-xs font-bold uppercase tracking-[0.14em] text-tan">{w.is_final_assessment ? `Week ${w.week_number} · Capstone` : c.slug === 'google-workspace' ? `Week ${w.week_number} · ${app.l}` : `Week ${w.week_number}`}</span>
                           </div>
                         )}
                         <div className="flex flex-1 flex-col p-6 pt-4">
                           <h3 className="font-serif text-xl font-semibold text-ink">{w.title}</h3>
                           {w.summary && <p className="mt-1.5 text-sm leading-relaxed text-ink/65">{w.summary}</p>}
-                          <ol className="mt-4 space-y-1.5">
+                          <ol className={lessons.length ? 'mt-4 space-y-1.5' : 'hidden'}>
                             {lessons.map((l) => (
                               <li key={l.id} className="flex items-start gap-2.5 text-sm text-ink/85">
                                 <Icon name={l.lesson_type === 'quiz' ? 'check' : 'arrow'} className="mt-0.5 h-4 w-4 shrink-0 text-amber" />
@@ -239,28 +256,8 @@ export default async function ProgramsPage() {
                   );
                 })}
               </div>
-              {c.comingWeeks.length > 0 && (
-                <Reveal>
-                  <div className="mt-8 rounded-[1.5rem] border border-dashed border-border bg-card/60 p-6 sm:p-8">
-                    <div className="flex flex-wrap items-baseline justify-between gap-3">
-                      <h3 className="font-serif text-2xl font-semibold text-ink">
-                        Weeks {c.comingWeeks[0].week_number} to {c.comingWeeks.at(-1)!.week_number}{c.later ? `: ${c.later}` : ''}
-                      </h3>
-                      <span className="rounded-full bg-ink/5 px-3 py-1 text-xs font-semibold text-ink/60">Being written · open as learners reach them</span>
-                    </div>
-                    <ol className="mt-5 grid gap-x-8 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                      {c.comingWeeks.map((w) => (
-                        <li key={w.id} className="flex gap-3 text-sm text-ink/75">
-                          <span className="w-7 shrink-0 font-serif font-semibold text-tan">{w.is_final_assessment ? '★' : w.week_number}</span>
-                          {w.title}
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                </Reveal>
-              )}
               <div className="mt-8">
-                <ButtonLink href={`/programs/${c.slug}`}>{c.enrolled ? 'Continue learning' : `Start ${c.course.title}`}</ButtonLink>
+                <ButtonLink href={c.enrolled ? `/programs/${c.slug}` : '/apply'}>{c.enrolled ? 'Continue learning' : 'Apply for Cohort 1 2027'}</ButtonLink>
               </div>
             </div>
           </section>
