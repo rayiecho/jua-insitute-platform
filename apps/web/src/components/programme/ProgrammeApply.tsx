@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { btn, btnGhost, field } from '@/components/portal/styles';
 import { SunRise } from './SunRise';
 import {
-  AGREEMENTS, ATTEND, BEGINNER_SLUGS, COHORT, EDUCATION, ESSAY_MAX, ESSAY_MIN, GROUP_TEXT, HEARD, HOURS, OCCUPATIONS, PAIRINGS, PLEDGE, SKILLS, VOICE_MAX_S, VOICE_MIN_S,
+  AGREEMENTS, ATTEND, COHORT, EDUCATION, ESSAY_MAX, ESSAY_MIN, GROUP_TEXT, HEARD, HOURS, OCCUPATIONS, PAIRINGS, PLEDGE, SKILLS, VOICE_MAX_S, VOICE_MIN_S,
   ageOn, words, type Screen,
 } from '@/content/programme';
 
@@ -354,10 +354,7 @@ export function ProgrammeApply({ questions, courses, places, group }: { question
                   name="computer_skills"
                   value={f.computer_skills}
                   options={SKILLS}
-                  onChange={(v) => {
-                    setF({ ...f, computer_skills: v });
-                    if (v === 'never') setProgrammes((p) => p.filter((x) => BEGINNER_SLUGS.includes(x)));
-                  }}
+                  onChange={(v) => setF({ ...f, computer_skills: v })}
                 />
               </div>
             </div>
@@ -370,10 +367,8 @@ export function ProgrammeApply({ questions, courses, places, group }: { question
           </Part>
 
           <Part t="Your programmes (up to 2)">
-            {beginner ? (
-              <p className="rounded-2xl bg-gold/10 p-4 text-sm text-ink">Never used a computer? Start with IT Fundamentals, or pair it with English Level 1.</p>
-            ) : (
-              pairs.length > 0 && (
+            {beginner && <p className="rounded-2xl bg-gold/10 p-4 text-sm text-ink">Never used a computer? Start with IT Fundamentals, or pair it with English Level 1.</p>}
+            {pairs.length > 0 && (
                 <div className="text-sm">
                   <p className="text-ink/65">Suggested pairings:</p>
                   <div className="mt-2 flex flex-wrap gap-2">
@@ -384,12 +379,11 @@ export function ProgrammeApply({ questions, courses, places, group }: { question
                     ))}
                   </div>
                 </div>
-              )
             )}
             <div className="grid gap-2 sm:grid-cols-2">
               {courses.map((c) => {
                 const on = programmes.includes(c.slug);
-                const off = (beginner && !BEGINNER_SLUGS.includes(c.slug)) || (!on && programmes.length >= 2);
+                const off = !on && programmes.length >= 2;
                 return (
                   <label key={c.slug} className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm ${on ? 'border-gold bg-gold/10 text-ink' : off ? 'border-border bg-card text-ink/35' : 'cursor-pointer border-border bg-white text-ink/85 hover:border-gold/60'}`}>
                     <input type="checkbox" checked={on} disabled={off} onChange={() => toggle(c.slug)} className="accent-amber" />

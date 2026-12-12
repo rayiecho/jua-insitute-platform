@@ -5,8 +5,8 @@ weeks:
   0:
     into_week: 1          # the starting test and the welcome open week 1
   1:
-    title: "Drive + a CV in Docs"
-    summary: "Sign in safely, keep your files in Google Drive, and write and polish your CV and a job letter in Google Docs."
+    title: "Your Google account, Drive and your CV"
+    summary: "Sign in safely, organise and share files in Drive, then write and polish your CV and a job letter in Docs."
   2:
     title: "Docs collaboration"
     summary: "Use comments, suggestions, tables and pictures, and send your CV as a PDF."
@@ -14,14 +14,14 @@ weeks:
     title: "Sheets basics"
     summary: "Meet Google Sheets, write your first formulas, then show your progress in a project and check-up."
   4:
-    title: "Sheets for money + charts"
-    summary: "Format money in KSh, use AVERAGE, MIN and MAX, sort and filter, turn numbers into charts and use IF and colour alerts."
+    title: "Sheets for money, charts and alerts"
+    summary: "Format money, use quick formulas, sort and filter, make charts, add IF alerts and work on a sheet together."
   5:
     title: "Slides"
     summary: "Make, design and present a clear presentation for your group."
   6:
-    title: "Gmail, Calendar + Forms"
-    summary: "Organise your email, plan meetings with reminders, and make a form and read its answers in Sheets."
+    title: "Gmail, Calendar and Forms"
+    summary: "Organise your email, plan events with reminders, and collect answers with Google Forms that flow into Sheets."
   7:
     title: "Data analysis"
     summary: "Count and add by group, summarise with pivot tables, and tell the story behind the numbers."

@@ -27,7 +27,7 @@ weeks:
     summary: "Use variables, respond to clicks, and build a small price calculator."
   6:
     title: "Interactive pages"
-    summary: "Buttons, forms, and a simple calculator or order form."
+    summary: "Read what visitors type, make decisions with if and else, and build an order form that sends orders by WhatsApp."
   7:
     title: "Publishing"
     summary: "Organise your files, publish your site for free, and test and fix it."

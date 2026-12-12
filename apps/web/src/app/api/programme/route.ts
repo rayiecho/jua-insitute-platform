@@ -4,7 +4,7 @@ import { rateLimited } from '@/lib/auth/guards';
 import { paystackReady, startPayment, verifyPayment } from '@/lib/paystack';
 import { accessSettings } from '@/lib/access';
 import {
-  AGREEMENTS, ATTEND, BEGINNER_SLUGS, COHORT, EDUCATION, ESSAY_MIN, HEARD, HOURS, OCCUPATIONS, SCREEN, SKILLS, SUGGESTIONS, VOICE_MAX_S, VOICE_MIN_S,
+  AGREEMENTS, ATTEND, COHORT, EDUCATION, ESSAY_MIN, HEARD, HOURS, OCCUPATIONS, SCREEN, SKILLS, SUGGESTIONS, VOICE_MAX_S, VOICE_MIN_S,
   ageOn, guidanceLink, programmeOpen, screen, screenComplete, words, type Screen,
 } from '@/content/programme';
 import { sendEmail } from '@/lib/email/send';
@@ -153,7 +153,6 @@ export async function POST(request: Request) {
     const open = new Set((live ?? []).map((c) => c.slug as string));
     const programmes = [...new Set((Array.isArray(b.programmes) ? b.programmes : []).map((x) => text(x, 60)))].filter((x) => open.has(x));
     if (!programmes.length || programmes.length > 2) return bad('Please choose 1 or 2 programmes.');
-    if (skills === 'never' && (!programmes.includes('it-program') || programmes.some((x) => !BEGINNER_SLUGS.includes(x)))) return bad('If you have never used a computer, please choose IT Fundamentals, or IT Fundamentals with English Level 1.');
     const err = await update({
       name, phone: phone.replace(/[\s-]/g, ''), dob, age, country: text(b.country, 60), district: text(b.district, 80), village: text(b.village, 80),
       location: [text(b.village, 80), text(b.district, 80), text(b.country, 60)].join(', '),
