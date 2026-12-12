@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { btn, btnGhost, field } from '@/components/portal/styles';
 import { SunRise } from './SunRise';
 import {
-  AGREEMENTS, ATTEND, COHORT, EDUCATION, ESSAY_MAX, ESSAY_MIN, GROUP_TEXT, HEARD, HOURS, OCCUPATIONS, PAIRINGS, PLEDGE, SKILLS, VOICE_MAX_S, VOICE_MIN_S,
+  AGREEMENTS, ATTEND, COHORT, EDUCATION, ESSAY_MAX, ESSAY_MIN, GROUP_TEXT, REFERRAL_ACK, REFERRAL_RULE, HEARD, HOURS, OCCUPATIONS, PAIRINGS, PLEDGE, SKILLS, VOICE_MAX_S, VOICE_MIN_S,
   ageOn, words, type Screen,
 } from '@/content/programme';
 
@@ -13,7 +13,7 @@ type Course = { slug: string; title: string };
 type Sug = { suggestion: string; title: string; text: string };
 type Draft = {
   token: string; step: number; name: string; email: string; phone: string; dob: string; country: string; district: string; village: string; occupation: string;
-  education: string; computer_skills: string; attend: string; programmes: string[]; group_joined: boolean; funding: string; pay_plan: string; suggestion: Sug | null;
+  education: string; computer_skills: string; attend: string; programmes: string[]; group_joined: boolean; funding: string; pay_plan: string; refer_ack?: boolean; suggestion: Sug | null;
 };
 type R = { ok: boolean; error?: string; message?: string; url?: string; path?: string; outcome?: string; link?: string; group?: string; draft?: Draft; step?: number } & Partial<Sug>;
 
@@ -100,7 +100,7 @@ export function ProgrammeApply({ questions, courses, places, group }: { question
   const [f, setF] = useState({ name: '', phone: '', phone2: '', dob: '', country: 'Kenya', district: '', village: '', occupation: '', occupation_other: '', education: '', computer_skills: '', attend: '' });
   const [programmes, setProgrammes] = useState<string[]>([]);
   const [joined, setJoined] = useState(false);
-  const [funding, setFunding] = useState({ funding: '', pay_plan: 'full' });
+  const [funding, setFunding] = useState({ funding: '', pay_plan: 'full', refer_ack: false });
   const [s, setS] = useState<Screen>({});
   const [sug, setSug] = useState<Sug | null>(null);
   const [sun, setSun] = useState(false);
@@ -118,7 +118,7 @@ export function ProgrammeApply({ questions, courses, places, group }: { question
     setF({ name: x.name, phone: x.phone, phone2: x.phone, dob: x.dob, country: x.country || 'Kenya', district: x.district, village: x.village, occupation: occ, occupation_other: rest.join(':'), education: x.education, computer_skills: x.computer_skills, attend: x.attend });
     setProgrammes(x.programmes ?? []);
     setJoined(x.group_joined);
-    setFunding({ funding: x.funding, pay_plan: x.pay_plan || 'full' });
+    setFunding({ funding: x.funding, pay_plan: x.pay_plan || 'full', refer_ack: !!x.refer_ack });
     setSug(x.suggestion);
     store.set(x.token);
     setStep(Math.min(5, Math.max(1, x.step)));
@@ -442,6 +442,15 @@ export function ProgrammeApply({ questions, courses, places, group }: { question
             ]}
             onChange={(v) => setFunding({ ...funding, funding: v })}
           />
+          {funding.funding === 'aid' && (
+            <div className="space-y-3 rounded-2xl border-2 border-amber/40 bg-white p-4">
+              <p className="font-semibold text-ink">{REFERRAL_RULE}</p>
+              <label className="flex items-start gap-3 text-ink/85">
+                <input type="checkbox" checked={funding.refer_ack} onChange={(e) => setFunding({ ...funding, refer_ack: e.target.checked })} className="mt-1 accent-amber" />
+                <span>{REFERRAL_ACK}</span>
+              </label>
+            </div>
+          )}
           {funding.funding === 'self' && (
             <div>
               <p className="text-sm font-semibold text-ink">How will you pay the US$50?</p>
@@ -463,7 +472,7 @@ export function ProgrammeApply({ questions, courses, places, group }: { question
             <button type="button" onClick={() => go(2)} className={btnGhost}>
               ← Back
             </button>
-            <button type="button" disabled={busy || !funding.funding} onClick={() => save('funding', funding, funding.funding === 'self' ? 5 : 4)} className={btn}>
+            <button type="button" disabled={busy || !funding.funding || (funding.funding === 'aid' && !funding.refer_ack)} onClick={() => save('funding', funding, funding.funding === 'self' ? 5 : 4)} className={btn}>
               Save and continue →
             </button>
           </div>

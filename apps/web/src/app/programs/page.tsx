@@ -13,7 +13,7 @@ import { courseLook, orderCourses } from '@/content/courses';
 export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Programs: computers, work tools, websites, phones, AI and English',
-  description: 'Choose up to 2 programmes per Jua Programme cohort. Each runs for 8 weeks and ends with a capstone project, followed by the mission phase with a mentor and graduation.',
+  description: 'Choose up to 2 programmes per Jua Programme cohort. Each runs for 8 weeks and ends with a capstone project, followed by the mission phase with experienced mentors and coaches, and graduation.',
 };
 
 /** A colour and app letter for each Workspace week, from its title. */
@@ -102,7 +102,7 @@ export default async function ProgramsPage() {
             {[
               ['Weeks 1–8', 'Your chosen programmes (up to 2).'],
               ['Week 8', 'The capstone week.'],
-              ['Weeks 9–12', 'The mission phase with a mentor.'],
+              ['Weeks 9–12', 'The mission phase, with experienced mentors and coaches.'],
               ['Then', 'Graduation.'],
             ].map(([k, v], i) => (
               <li key={k} className={`rounded-3xl p-6 ${i === 3 ? 'bg-gold text-ink' : 'bg-ink text-white'}`}>

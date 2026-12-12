@@ -40,6 +40,10 @@ export const isTier = (k: unknown): k is Tier => TIERS.some((t) => t.key === k);
 
 /** What the screening suggests: 'full80' is "Full or 80%". */
 export type Suggestion = 'full80' | 'p80' | 'p50' | 'self';
+/** Scholarship recipients bring in new learners: shown when an applicant chooses financial aid, and acknowledged there. */
+export const REFERRAL_RULE = 'Jua Foundation Scholarship recipients are required to refer 2 to 3 new learners to Jua.';
+export const REFERRAL_ACK = 'I understand that if I receive a Jua Foundation Scholarship, I must refer 2 to 3 new learners to Jua.';
+
 export const GROUP_TEXT = 'Join our Cohort 1 applications guidance group for updates, tips and answers to your questions while you apply.';
 
 export const SUGGESTIONS: Record<Suggestion, { title: string; text: string }> = {
@@ -256,15 +260,15 @@ export const WEEKLY = [
 
 /** How a cohort runs (programme copy, section 3). */
 export const PHASES = [
-  ['Weeks 1–8', 'Build your skills', 'Learn practical digital skills with our AI tutor and facilitators: computers, Google Workspace, staying safe with money and phones online, AI for everyday life, English and web basics.'],
-  ['Weeks 9–12', 'Build your mission', "Work on the change you want to make. You're paired with a mentor from your field, and you build a realistic project, prototype or plan with real numbers."],
-  ['Graduation', 'Launch', 'Present your work at Demo Day, receive your Certificate of Completion, and join the Jua alumni network.'],
+  ['Weeks 1–8', 'Build your skills', 'Learn practical digital skills in the track you choose, with our AI tutor and facilitators.'],
+  ['Weeks 9–12', 'Build your mission', "Work on the change you want to make. You're connected to a pool of experienced mentors and coaches, and you build a realistic project, prototype or plan with real numbers."],
+  ['Graduation', 'Launch', 'Graduate with a working portfolio, including your prototyped project, ready for funding or for applying to prestigious universities. Receive your Certificate of Completion and join the Jua alumni network.'],
 ];
 
 /** What you leave with (programme copy, section 4). */
 export const LEAVE = [
   ['road', 'Prepared for top university scholarships', "We guide strong graduates through applications to scholarships at leading universities. Committed graduates can receive a recommendation from Jua, showing that you've already proven your commitment and built something real."],
-  ['grow', 'A real project, ready to grow', 'You graduate with a prototype or plan built with your mentor, the kind of proof that opens doors.'],
+  ['grow', 'A real project, ready to grow', 'You graduate with a working portfolio and a prototyped project, built with support from experienced mentors and coaches: the kind of proof that opens doors.'],
   ['handshake', 'Connections to funders and opportunities', 'We connect graduates with proven projects to funders, competitions, fellowships and programmes that back young changemakers.'],
   ['globe', 'Opportunities within Jua and beyond', 'Graduates get first consideration for roles at Jua and are linked to internships, fellowships and opportunities across our network.'],
   ['heart', 'Once Jua, always Jua', 'Our alumni stay part of the community for life: first to hear about opportunities, invited to our events, and eligible for selection to the Jua Yearly Summit each December.'],

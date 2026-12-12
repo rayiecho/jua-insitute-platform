@@ -24,7 +24,7 @@ function shuffled<T>(list: readonly T[]): T[] {
 export const dynamic = 'force-dynamic';
 export const metadata = {
   title: `Apply to the Jua Programme: ${COHORT.name} starts ${COHORT.startsLabel}`,
-  description: `A 3-month programme for young Africans: practical digital skills, live classes, an AI tutor, a mentor for your mission and connections to scholarships and funders. US$${FEE.usd}, with Jua Foundation Scholarships for 90 of 100 places. Apply by ${COHORT.closesLabel}.`,
+  description: `A 3-month programme for young Africans: practical digital skills, live classes, an AI tutor, experienced mentors and coaches for your mission, and connections to scholarships and funders. US$${FEE.usd}, with Jua Foundation Scholarships for 90 of 100 places. Apply by ${COHORT.closesLabel}.`,
   alternates: { canonical: '/apply' },
 };
 
@@ -46,7 +46,7 @@ const RULES = [
 ];
 
 const FAQ = [
-  ['Is this just another online course?', "No. It's a 3-month cohort with live classes, an AI tutor, facilitators, a mentor for your mission, and opportunities after you graduate."],
+  ['Is this just another online course?', "No. It's a 3-month cohort with live classes, an AI tutor, facilitators, experienced mentors and coaches for your mission, and opportunities after you graduate."],
   ['Do I need a laptop?', 'No. You can learn on your phone or at a Jua hub.'],
   ['What language is it taught in?', 'English, with Kiswahili support from the tutor and facilitators.'],
   ['Will I get a certificate?', 'Yes, a Jua Institute Certificate of Completion when you complete the programme and your final project.'],

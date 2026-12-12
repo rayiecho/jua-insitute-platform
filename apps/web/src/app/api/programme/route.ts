@@ -42,6 +42,7 @@ function draftOf(a: ProgrammeApp & Record<string, unknown>) {
     group_joined: !!a.group_joined_at,
     funding: (a.funding as string) ?? '',
     pay_plan: a.pay_plan ?? 'full',
+    refer_ack: !!(a.agreements as Record<string, unknown> | null)?.refer_ack,
     suggestion: a.funding === 'aid' && a.suggested && a.suggested !== 'self' ? { suggestion: a.suggested, ...SUGGESTIONS[a.suggested as keyof typeof SUGGESTIONS] } : null,
   };
 }
@@ -173,7 +174,9 @@ export async function POST(request: Request) {
     const funding = b.funding === 'self' ? 'self' : b.funding === 'aid' ? 'aid' : null;
     if (!funding) return bad('Please choose how you will fund your programme.');
     const self = funding === 'self';
-    const err = await update({ funding, pay_plan: self ? (b.pay_plan === 'two' ? 'two' : 'full') : null, ...(self ? { suggested: 'self', requested: 'self', quick: {}, points: null, flags: [] } : {}), draft_step: self ? step(5) : step(4) });
+    if (!self && b.refer_ack !== true) return bad('Please tick that you understand scholarship recipients must refer 2 to 3 new learners to Jua.');
+    const agreed = (a.agreements ?? {}) as Record<string, unknown>;
+    const err = await update({ funding, agreements: self ? agreed : { ...agreed, refer_ack: true }, pay_plan: self ? (b.pay_plan === 'two' ? 'two' : 'full') : null, ...(self ? { suggested: 'self', requested: 'self', quick: {}, points: null, flags: [] } : {}), draft_step: self ? step(5) : step(4) });
     return err ?? NextResponse.json({ ok: true, step: self ? 5 : 4 });
   }
 
@@ -198,6 +201,7 @@ export async function POST(request: Request) {
   if (!a.name || !a.dob || !a.programmes?.length) return bad('Please complete step 1, your details.');
   if (guidanceLink(cfg) && !a.group_joined_at) return bad('Please complete step 2, the guidance group.');
   if (a.funding !== 'self' && a.funding !== 'aid') return bad('Please complete step 3, funding.');
+  if (a.funding === 'aid' && !(a.agreements as Record<string, unknown> | null)?.refer_ack) return bad('Please go back to step 3 and tick that you will refer 2 to 3 new learners to Jua.');
   if (a.funding === 'aid' && (!a.suggested || a.suggested === 'self' || !a.quick || !screenComplete(a.quick as Screen))) return bad('Please answer the 4 quick questions first.');
 
   const hours = pick(b.hours, HOURS);
@@ -236,7 +240,7 @@ export async function POST(request: Request) {
     .from('programme_applications')
     .update({
       hours, weekly_ok: weeklyOk, essay: essay || null, voice_path: voicePath, voice_seconds: voiceSeconds, pledge_name: pledgeName,
-      agreements: Object.fromEntries(AGREEMENTS.map((x) => [x.key, true])),
+      agreements: { ...((a.agreements ?? {}) as Record<string, unknown>), ...Object.fromEntries(AGREEMENTS.map((x) => [x.key, true])) },
       heard: HEARD.includes(text(b.heard, 60)) ? text(b.heard, 60) : null,
       referral: text(b.referral, 40).toUpperCase() || null,
       flags, admission, conditions: admission === 'conditional' ? conditions : [], status, submitted_at: now, created_at: now, updated_at: now,

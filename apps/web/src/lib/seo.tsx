@@ -11,7 +11,7 @@ export const PUBLIC_PAGES: { path: string; title: string; about: string; priorit
   { path: '/hubs', title: 'Hubs', about: 'Our first hub in Ogwedhi village, Muhoroni, Kisumu County, and how a village can get a Jua hub.', priority: 0.8 },
   { path: '/support', title: "Build Jua's Headquarters", about: 'The plan and full budget for Jua Institute headquarters near Muhoroni, and how to contribute.', priority: 0.9 },
   { path: '/get-involved', title: 'Get involved', about: 'Partner, sponsor, volunteer or donate equipment.', priority: 0.7 },
-  { path: '/apply', title: 'The Jua Programme', about: 'Apply for Cohort 1 (starts 1 February 2027, applications close 15 January 2027): a 3-month programme of digital skills, live classes, an AI tutor and a mentored mission project. US$50, with Jua Foundation Scholarships for 90 of 100 places.', priority: 0.95 },
+  { path: '/apply', title: 'The Jua Programme', about: 'Apply for Cohort 1 (starts 1 February 2027, applications close 15 January 2027): a 3-month programme of digital skills, live classes, an AI tutor, and a mission project supported by experienced mentors and coaches. US$50, with Jua Foundation Scholarships for 90 of 100 places.', priority: 0.95 },
   { path: '/careers', title: 'Careers', about: 'Open roles: Digital Marketing Lead (commission or volunteer, online), Curriculum & Quality Lead (online), Hub Coordinator (Ogwedhi hub) and Facilitator (Ogwedhi hub and online), all part-time; paid, volunteer or internship.', priority: 0.8 },
   { path: '/volunteer', title: 'Volunteer', about: 'Always open: volunteer and stipend facilitators, mentors, coaches and social media managers, online or at a hub.', priority: 0.8 },
   { path: '/faq', title: 'FAQ', about: 'Answers about who can learn, cost, the AI tutor and getting a hub.', priority: 0.7 },
@@ -35,7 +35,7 @@ export function organizationJsonLd() {
         image: `${SITE_URL}/brand/jua-logo.jpg`,
         slogan: SITE.tagline,
         description:
-          'Jua Institute runs the Jua Programme: 3-month cohorts that give young Africans practical digital skills, a mentored mission project and connections to scholarships, funders and opportunities, with live classes, facilitators and an AI tutor. Its first hub is in Ogwedhi village, Muhoroni, Kisumu County, Kenya.',
+          'Jua Institute runs the Jua Programme: 3-month cohorts that give young Africans practical digital skills, a mission project supported by experienced mentors and coaches, and connections to scholarships, funders and opportunities, with live classes, facilitators and an AI tutor. Its first hub is in Ogwedhi village, Muhoroni, Kisumu County, Kenya.',
         foundingLocation: { '@type': 'Place', name: 'Ogwedhi, Muhoroni, Kisumu County, Kenya' },
         address: { '@type': 'PostalAddress', streetAddress: 'Ogwedhi', addressLocality: 'Muhoroni', addressRegion: 'Kisumu County', addressCountry: 'KE' },
         areaServed: [{ '@type': 'Country', name: 'Kenya' }, { '@type': 'Continent', name: 'Africa' }],
