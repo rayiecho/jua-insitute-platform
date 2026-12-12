@@ -8,6 +8,30 @@ type Page = { address: string; title: string; text: string; links?: string[] };
 type Result = { title: string; address: string; text: string; label?: string; safe: boolean; reason: string };
 type Search = { query_match: string[]; results: Result[] };
 type Tab = { history: string[]; query?: string };
+type FormField = { name: string; label: string; required?: boolean; kind?: 'file' | 'text' };
+type PracticeForm = { fields: FormField[] };
+
+/** A form field: a label around its input; a file field is a group (a label around a button would rename the button). */
+function Field({ file, children }: { file?: boolean; children: React.ReactNode }) {
+  const cls = 'block text-sm font-semibold text-ink';
+  return file ? (
+    <div role="group" className={cls}>
+      {children}
+    </div>
+  ) : (
+    <label className={cls}>{children}</label>
+  );
+}
+
+/** A field is properly filled: a real-looking date, a phone number, an email, or some text. */
+function fieldOk(f: FormField, v: string) {
+  const t = v.trim();
+  if (!t) return false;
+  if (/dob|birth/i.test(f.name + f.label)) return /^\d{4}-\d{2}-\d{2}$/.test(t);
+  if (/phone/i.test(f.name + f.label)) return t.replace(/\D/g, '').length >= 9;
+  if (/email/i.test(f.name + f.label)) return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t);
+  return t.split(/\s+/).length >= (/name/i.test(f.name) ? 2 : 1);
+}
 
 const norm = (s: string) => s.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '');
 
@@ -15,7 +39,15 @@ const norm = (s: string) => s.trim().toLowerCase().replace(/^https?:\/\//, '').r
  * A pretend web browser: tabs, Back, an address bar, a search page with results to judge.
  * Pages and search results come from the lesson file, so nothing real is opened.
  */
-export function BrowserSim({ instructions, start, tasks = [], pages = [], searches = [] }: { instructions?: string; start?: { home_page?: string }; tasks?: Task[]; pages?: Page[]; searches?: Search[] }) {
+export function BrowserSim({ instructions, start, tasks = [], pages = [], searches = [], practice_form }: { instructions?: string; start?: { home_page?: string }; tasks?: Task[]; pages?: Page[]; searches?: Search[]; practice_form?: PracticeForm }) {
+  const [form, setForm] = useState<Record<string, string>>({});
+  const [picker, setPicker] = useState<string | null>(null);
+  const [reference, setReference] = useState<string | null>(null);
+  const [refTyped, setRefTyped] = useState('');
+  const [site, setSite] = useState<Result | null>(null);
+  const fields = practice_form?.fields ?? [];
+  const requiredOk = fields.filter((f) => f.required && f.kind !== 'file').every((f) => fieldOk(f, form[f.name] ?? ''));
+  const fileOk = fields.filter((f) => f.kind === 'file').every((f) => !!form[f.name]);
   const searchHome = start?.home_page === 'search';
   const [open, setOpen] = useState(searchHome);
   const [tabs, setTabs] = useState<Tab[]>([{ history: [searchHome ? 'search' : 'blank'] }]);
@@ -38,6 +70,9 @@ export function BrowserSim({ instructions, start, tasks = [], pages = [], search
     if (c.startsWith('search_contains_all:')) return c.slice(20).split(',').every((w) => lastQuery.includes(w.trim().toLowerCase()));
     if (c === 'clicked_safe_result') return safeClicked >= tasks.slice(0, k + 1).filter((t) => t.check === 'clicked_safe_result').length;
     if (c.startsWith('tabs_open>=')) return tabs.length >= Number(c.slice(11));
+    if (c === 'form_required_complete') return requiredOk;
+    if (c === 'file_uploaded') return fileOk;
+    if (c === 'reference_saved') return !!reference && refTyped.trim().toUpperCase() === reference;
     return false;
   };
   useEffect(() => {
@@ -74,13 +109,18 @@ export function BrowserSim({ instructions, start, tasks = [], pages = [], search
     if (r.safe) {
       setSafeClicked((n) => n + 1);
       setVerdict({ text: `Good choice. ${r.reason}`, tone: 'good' });
+      // The official service opens its (practice) form.
+      if (practice_form) {
+        setSite(r);
+        go('form');
+      }
     } else setVerdict({ text: `Careful! ${r.reason}`, tone: 'bad' });
   }
 
   return (
     <PracticeFrame title="Practise with a browser" instructions={instructions} done={done >= tasks.length && tasks.length > 0}>
       <TaskList tasks={tasks} doneCount={done} />
-      <div className="relative mt-4 h-[440px] overflow-hidden rounded-2xl bg-gradient-to-br from-[#2b4a6b] to-[#1b2f45]">
+      <div className={`relative mt-4 ${current === 'form' ? 'h-[640px]' : 'h-[440px]'} overflow-hidden rounded-2xl bg-gradient-to-br from-[#2b4a6b] to-[#1b2f45]`}>
         {!open && (
           <button type="button" onDoubleClick={() => setOpen(true)} onClick={() => setMsg('Double-click the icon to open the browser.')} className="absolute left-4 top-4 flex w-24 flex-col items-center gap-1 rounded-lg p-2 text-center text-xs text-white hover:bg-white/10">
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-xl" aria-hidden>🌐</span>
@@ -135,6 +175,84 @@ export function BrowserSim({ instructions, start, tasks = [], pages = [], search
                     <p className="mt-3 text-ink/70">No results in this practice. Try the keywords from the step, for example: {searches[0]?.query_match.join(' ')}.</p>
                   )}
                   <Toast text={verdict?.text ?? null} tone={verdict?.tone} />
+                </div>
+              )}
+              {current === 'form' && site && (
+                <div>
+                  <p className="text-xs text-ink/55">🔒 {site.address}</p>
+                  <h3 className="mt-1 font-serif text-2xl font-semibold text-ink">{site.title.split(':')[0]}: practice application</h3>
+                  <p className="mt-1 text-sm text-amber">This is a practice form. Nothing is really sent.</p>
+                  {!reference ? (
+                    <form
+                      className="mt-4 space-y-3"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const missing = fields.find((f) => f.required && (f.kind === 'file' ? !form[f.name] : !fieldOk(f, form[f.name] ?? '')));
+                        if (missing) return setMsg(`Check “${missing.label}”: it is required${missing.kind === 'file' ? '' : ' and must be filled in correctly'}.`);
+                        setReference(`APP-${Math.floor(100000 + Math.random() * 900000)}`);
+                        setMsg('Submitted! Copy your reference number into the box.');
+                      }}
+                    >
+                      {fields.map((f) => (
+                        <Field key={f.name} file={f.kind === 'file'}>
+                          {f.label}
+                          {f.required && <span className="text-red-700"> *</span>}
+                          {f.kind === 'file' ? (
+                            <span className="mt-1 flex flex-wrap items-center gap-3 font-normal">
+                              <button type="button" onClick={() => setPicker(f.name)} className="rounded-lg border border-border bg-[#f6f1e8] px-3 py-1.5 text-sm">
+                                Choose file
+                              </button>
+                              <span className="text-ink/65">{form[f.name] ?? 'No file chosen'}</span>
+                            </span>
+                          ) : (
+                            <input
+                              type={/dob|birth/i.test(f.name + f.label) ? 'date' : /email/i.test(f.name) ? 'email' : /phone/i.test(f.name) ? 'tel' : 'text'}
+                              value={form[f.name] ?? ''}
+                              onChange={(e) => setForm({ ...form, [f.name]: e.target.value })}
+                              className={`mt-1 block w-full rounded-lg border-2 px-3 py-1.5 font-normal outline-none focus:border-gold ${form[f.name] && !fieldOk(f, form[f.name]) ? 'border-red-300' : 'border-border'}`}
+                            />
+                          )}
+                        </Field>
+                      ))}
+                      <button type="submit" className="rounded-full bg-[#1d4f91] px-6 py-2 text-sm font-semibold text-white">
+                        Submit
+                      </button>
+                    </form>
+                  ) : (
+                    <div className="mt-4 space-y-3">
+                      <p className="rounded-xl bg-emerald-50 p-4 text-emerald-900">
+                        Application received. Your reference number is <b className="select-all font-mono text-lg">{reference}</b>. Keep it safe: you need it to follow up.
+                      </p>
+                      <label className="block text-sm font-semibold text-ink">
+                        Type or paste your reference number here
+                        <input value={refTyped} onChange={(e) => setRefTyped(e.target.value)} className="mt-1 block w-full max-w-xs rounded-lg border-2 border-border px-3 py-1.5 font-mono font-normal uppercase outline-none focus:border-gold" />
+                      </label>
+                    </div>
+                  )}
+                  {picker && (
+                    <div className="mt-4 rounded-xl border-2 border-ink/70 bg-white p-3 shadow-lg">
+                      <p className="text-sm font-semibold text-ink">Open: Pictures</p>
+                      <div className="mt-2 grid grid-cols-3 gap-2 text-center text-xs">
+                        {['ID_photo.jpg', 'Holiday_beach.jpg', 'Football_team.jpg'].map((fn) => (
+                          <button
+                            key={fn}
+                            type="button"
+                            onClick={() => {
+                              if (fn !== 'ID_photo.jpg') return setMsg('That is not your ID photo. Choose ID_photo.jpg.');
+                              setForm({ ...form, [picker]: fn });
+                              setPicker(null);
+                            }}
+                            className="rounded-lg p-2 hover:bg-card"
+                          >
+                            <span className="block text-3xl" aria-hidden>
+                              🖼️
+                            </span>
+                            {fn}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
               {page && (

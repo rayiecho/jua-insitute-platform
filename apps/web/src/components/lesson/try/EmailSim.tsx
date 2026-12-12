@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { PracticeFrame, Toast } from './shared';
+import { PracticeFrame, TaskList, Toast } from './shared';
 
 type Check = { id: string; rule?: string; feedback_fail?: string };
 type Result = { id: string; ok: boolean; text: string };
@@ -267,9 +267,185 @@ function WriteAndReply({ task, checks, replyTask, success, onDone }: { task: { t
   );
 }
 
+/* ---------------------------------------------------------------- job adverts: real or scam, then apply with your CV */
+type Advert = { from: string; subject: string; body: string; answer?: 'real' | 'scam' };
+type JobTask = { id: string; text: string; check: string };
+
+const addressOf = (from: string) => (from.match(/<([^>]+@[^>]+)>/)?.[1] ?? (from.includes('@') ? from : '')).trim().toLowerCase();
+
+/** Is the application email well written? Greeting, 2+ sentences, a sign-off with a name, plus a phone or attachment line when the step asks. */
+export function applicationProblems(body: string, need: { phone?: boolean; attachLine?: boolean }) {
+  const ls = lines(body);
+  const out: string[] = [];
+  if (!GREETING.test(ls[0] ?? '')) out.push('Start with a greeting, like: Dear Sir or Madam,');
+  const middle = ls.slice(1, -2).join(' ');
+  if ((middle.match(/[.!?](\s|$)/g) ?? []).length < 2 || middle.split(/\s+/).filter(Boolean).length < 15) out.push('Write 2 to 4 sentences: the job you are applying for, and a little about you.');
+  // A sign-off in the last few lines, then a name after it (a phone number may follow the name).
+  const signAt = ls.map((l, i) => (SIGNOFF.test(l) ? i : -1)).filter((i) => i >= ls.length - 4 && i > 0).at(-1) ?? -1;
+  const named = signAt >= 0 && (/[a-z]{2,}/i.test(ls[signAt].replace(SIGNOFF, '').replace(/[,.\s]/g, '')) || ls.slice(signAt + 1).some((l) => /[a-z]{2,}/i.test(l)));
+  if (!named) out.push('Close with a sign-off and your name, like: Kind regards, Achieng Otieno');
+  if (need.phone && body.replace(/\D/g, '').length < 9) out.push('Add your phone number near your name, so the employer can call you.');
+  if (need.attachLine && !/attach/i.test(body)) out.push('Add a line about your CV, like: Please find my CV attached.');
+  return out;
+}
+
+function JobInbox({ inbox, attachments, tasks, onDone }: { inbox: Advert[]; attachments: string[]; tasks: JobTask[]; onDone: () => void }) {
+  const sorting = tasks.some((t) => t.check === 'adverts_sorted_correctly');
+  const real = inbox.find((a) => a.answer !== 'scam') ?? inbox[0];
+  const [marks, setMarks] = useState<Record<number, 'real' | 'scam'>>({});
+  const [openAd, setOpenAd] = useState<number | null>(sorting ? null : inbox.indexOf(real));
+  const [composing, setComposing] = useState(false);
+  const [mail, setMail] = useState({ to: '', subject: '', body: '' });
+  const [attached, setAttached] = useState<string[]>([]);
+  const [picker, setPicker] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [msg, setMsg] = useState<{ t: string; tone: 'good' | 'bad' | 'info' } | null>(null);
+  const need = { phone: tasks.some((t) => /phone/i.test(t.text)), attachLine: tasks.some((t) => /attachment line/i.test(t.text)) };
+  const sortedOk = inbox.every((a, i) => marks[i] === (a.answer ?? 'real'));
+  const subjectWord = (c: string) => c.slice('subject_contains:'.length).toLowerCase();
+  const check = (c: string) => {
+    if (c === 'adverts_sorted_correctly') return sortedOk;
+    if (c.startsWith('subject_contains:')) return sent && mail.subject.toLowerCase().includes(subjectWord(c));
+    if (c === 'email_checked') return sent;
+    if (c.startsWith('sent_with_attachment:')) return sent && attached.includes(c.slice(21));
+    return sent;
+  };
+  let doneCount = 0;
+  while (doneCount < tasks.length && check(tasks[doneCount].check)) doneCount++;
+
+  function send() {
+    const problems: string[] = [];
+    if (addressOf(mail.to) !== addressOf(real.from)) problems.push(`Send it to the employer's address in the advert: ${addressOf(real.from)}`);
+    for (const t of tasks) if (t.check.startsWith('subject_contains:') && !mail.subject.toLowerCase().includes(subjectWord(t.check))) problems.push(`Put "${t.check.slice(17)}" in the subject, with the job and your name. For example: Application for shop assistant – Achieng Otieno`);
+    if (mail.subject.trim().split(/\s+/).length < 3) problems.push('Make the subject clearer: the job title and your name.');
+    problems.push(...applicationProblems(mail.body, need));
+    for (const t of tasks) if (t.check.startsWith('sent_with_attachment:') && !attached.includes(t.check.slice(21))) problems.push(`Attach ${t.check.slice(21)} with the 📎 button before you send.`);
+    if (problems.length) return setMsg({ t: problems.join(' '), tone: 'bad' });
+    setSent(true);
+    setComposing(false);
+    setMsg({ t: 'Sent! Your application is on its way, with your CV attached.', tone: 'good' });
+    onDone();
+  }
+
+  return (
+    <div>
+      <TaskList tasks={tasks} doneCount={doneCount} />
+      <div className="mt-4 overflow-hidden rounded-2xl border-2 border-ink/80 bg-white shadow-lg">
+        <div className="flex items-center justify-between bg-ink px-4 py-2 text-sm text-white">
+          <span>Inbox</span>
+          {(!sorting || sortedOk) && !sent && (
+            <button type="button" onClick={() => setComposing(true)} className="rounded-full bg-gold px-3 py-1 text-xs font-semibold text-ink">
+              ✎ Compose
+            </button>
+          )}
+        </div>
+        <ul className="divide-y divide-border">
+          {inbox.map((a, i) => (
+            <li key={i} className="p-4">
+              <button type="button" onClick={() => setOpenAd(openAd === i ? null : i)} className="block w-full text-left">
+                <span className="block text-xs text-ink/55">{a.from}</span>
+                <span className="block font-semibold text-ink">{a.subject}</span>
+              </button>
+              {openAd === i && <p className="mt-2 rounded-xl bg-card p-3 text-ink/85">{a.body}</p>}
+              {sorting && (
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  {(['real', 'scam'] as const).map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => {
+                        setMarks({ ...marks, [i]: v });
+                        const right = v === (a.answer ?? 'real');
+                        setMsg(right ? { t: v === 'scam' ? 'Right: a real employer never asks you to pay to get a job.' : 'Right: a real business, a real address and a clear way to apply.', tone: 'good' } : { t: v === 'scam' ? 'Look again: this advert names a real shop, a place, a closing date and a business email.' : 'Careful! Asking for a fee, "no experience", huge pay and an unknown number are signs of a scam.', tone: 'bad' });
+                      }}
+                      className={`rounded-full px-4 py-1.5 text-sm font-semibold ${marks[i] === v ? (v === (a.answer ?? 'real') ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white') : 'bg-white text-ink ring-1 ring-border'}`}
+                    >
+                      {v === 'real' ? '✓ Real' : '⚠ Scam'}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+      {sorting && !sortedOk && Object.keys(marks).length === inbox.length && <Toast text="Not all of them are right yet. Read each advert again." tone="bad" />}
+      {composing && (
+        <div className="mt-4 overflow-hidden rounded-2xl border-2 border-ink/80 bg-white shadow-lg">
+          <div className="flex items-center justify-between bg-ink px-4 py-2 text-sm text-white">
+            <span>New message</span>
+            <button type="button" aria-label="Close" onClick={() => setComposing(false)}>
+              ✕
+            </button>
+          </div>
+          <div className="space-y-2 p-4">
+            <label className="flex items-center gap-3 text-sm">
+              <span className="w-16 shrink-0 font-semibold text-ink/70">To</span>
+              <input value={mail.to} onChange={(e) => setMail({ ...mail, to: e.target.value })} className={field} placeholder="name@example.com" autoCapitalize="off" spellCheck={false} />
+            </label>
+            <label className="flex items-center gap-3 text-sm">
+              <span className="w-16 shrink-0 font-semibold text-ink/70">Subject</span>
+              <input value={mail.subject} onChange={(e) => setMail({ ...mail, subject: e.target.value })} className={field} placeholder="Application for … – your name" />
+            </label>
+            <textarea value={mail.body} onChange={(e) => setMail({ ...mail, body: e.target.value })} rows={9} className={`${field} font-[inherit]`} placeholder={'Dear Sir or Madam,\n\n…\n\nKind regards,\nYour name\nYour phone'} />
+            {attached.length > 0 && (
+              <p className="flex flex-wrap gap-2 text-sm">
+                {attached.map((f) => (
+                  <span key={f} className="rounded-lg bg-card px-3 py-1 ring-1 ring-border">
+                    📄 {f}{' '}
+                    <button type="button" aria-label={`Remove ${f}`} onClick={() => setAttached(attached.filter((x) => x !== f))} className="ml-1 text-ink/50">
+                      ✕
+                    </button>
+                  </span>
+                ))}
+              </p>
+            )}
+            <div className="flex items-center justify-between gap-3">
+              <button type="button" onClick={() => setPicker(!picker)} className="rounded-lg px-2 py-1 text-sm font-semibold text-ink/70 hover:bg-card">
+                📎 Attach
+              </button>
+              <button type="button" onClick={send} className="rounded-full bg-gold px-6 py-2 font-semibold text-ink">
+                Send
+              </button>
+            </div>
+            {picker && (
+              <div className="rounded-xl border border-border bg-card p-3">
+                <p className="text-xs font-semibold text-ink/60">Documents</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {[...attachments, 'Holiday_photo.jpg', 'Shopping_list.txt'].map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => {
+                        if (!attachments.includes(f)) return setMsg({ t: `${f} is not your CV. Choose your CV file.`, tone: 'bad' });
+                        if (!attached.includes(f)) setAttached([...attached, f]);
+                        setPicker(false);
+                      }}
+                      className="rounded-lg bg-white px-3 py-2 text-sm ring-1 ring-border hover:ring-gold"
+                    >
+                      📄 {f}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+      {msg && <Toast text={msg.t} tone={msg.tone} />}
+    </div>
+  );
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function EmailSim(props: any) {
   const [done, setDone] = useState(false);
+  if (Array.isArray(props.inbox) && Array.isArray(props.tasks))
+    return (
+      <PracticeFrame title="Apply for a job by email" instructions={props.instructions} done={done}>
+        <JobInbox inbox={props.inbox} attachments={props.attachments_available ?? ['My_CV.pdf']} tasks={props.tasks} onDone={() => setDone(true)} />
+      </PracticeFrame>
+    );
   const mode = props.mode === 'create-account' ? 'create-account' : 'compose';
   return (
     <PracticeFrame title={mode === 'create-account' ? 'Create your practice email' : 'Write and send an email'} instructions={props.instructions} done={done}>

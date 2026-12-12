@@ -3,7 +3,7 @@
 import type { Block } from '@/lib/learn/blocks';
 import { LabelTheParts } from './try/LabelTheParts';
 import { MousePractice } from './try/MousePractice';
-import { TypingTrainer } from './try/TypingTrainer';
+import { TypingPassages, TypingTrainer } from './try/TypingTrainer';
 import { FileExplorerSim } from './try/FileExplorerSim';
 import { BrowserSim } from './try/BrowserSim';
 import { SpotTheScam } from './try/SpotTheScam';
@@ -63,11 +63,12 @@ export function TryBlock({ block, nodeId, country = 'KE' }: { block: Extract<Blo
     case 'mouse-practice':
       return <MousePractice instructions={b.instructions} levels={b.levels ?? []} />;
     case 'typing-trainer':
+      if (Array.isArray(b.passages)) return <TypingPassages instructions={b.instructions} passages={b.passages} tasks={b.tasks ?? []} nodeId={nodeId} />;
       return <TypingTrainer instructions={b.instructions} levels={b.levels ?? []} then={b.then} nodeId={nodeId} />;
     case 'file-explorer-sim':
       return <FileExplorerSim instructions={b.instructions} mode={b.mode} start={b.start} tasks={b.tasks} />;
     case 'browser-sim':
-      return <BrowserSim instructions={b.instructions} start={b.start} tasks={b.tasks} pages={b.pages} searches={b.searches} />;
+      return <BrowserSim instructions={b.instructions} start={b.start} tasks={b.tasks} pages={b.pages} searches={b.searches} practice_form={b.practice_form} />;
     case 'spot-the-scam':
       return <SpotTheScam instructions={b.instructions} messages={b.messages} labels={b.labels} />;
     case 'phone-security-sim':

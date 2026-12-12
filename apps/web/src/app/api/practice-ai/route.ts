@@ -24,6 +24,19 @@ Rules:
 - You can make mistakes: when facts or numbers matter, suggest checking with a trusted source.
 - If asked what model you are, say you are Jua's practice AI.`;
 
+const FEEDBACK_ONLY = `This learner is writing their own text (for example their mission paragraph). Give FEEDBACK ONLY:
+- Point to sentences that are unclear, too long, or missing something (the problem, why them, their idea, proof, the next step), and ask short questions that help them improve it.
+- NEVER rewrite, correct, complete or improve their text for them. Never write a new version, new sentences, or example sentences they could copy.
+- If they ask you to rewrite it or write it for them, say kindly that the words must be their own, and give feedback instead.
+- At most 6 short bullet points.`;
+const FEEDBACK_FALLBACK = 'I can only give feedback: the words must be your own. Read your paragraph again: does it say clearly what the problem is, why you care, your idea, one piece of proof, and your next step? Which sentence would a stranger find hardest to understand?';
+/** A reply that hands the learner a new version of their text. */
+function looksRewritten(reply: string) {
+  if (/here('s| is) (a |an |your )?(revised|rewritten|improved|better|new|polished|edited) (version|paragraph|draft|text)|revised version|rewritten version|improved version/i.test(reply)) return true;
+  // A long paragraph that is not questions or bullet points.
+  return reply.split(/\n\s*\n/).some((p) => !/^\s*([-*•]|\d+[.)])/.test(p) && (p.match(/\S+/g) ?? []).length >= 60 && !p.includes('?'));
+}
+
 async function groq(body: Record<string, unknown>) {
   // The chat model thinks before it answers: keep that short, and leave room for it, or a JSON answer
   // is cut off and refused. Two more tries, because a refused answer usually comes out right the next time.
@@ -59,6 +72,7 @@ export async function POST(request: Request) {
     previous?: string;
     request?: string;
     facts?: string;
+    feedback_only?: boolean;
   };
 
   try {
@@ -74,6 +88,15 @@ export async function POST(request: Request) {
           messages: [{ role: 'system', content: system }, ...msgs, { role: 'user', content: [{ type: 'text', text: last.content || 'What is in this photo?' }, { type: 'image_url', image_url: { url: b.image } }] }],
         });
         return NextResponse.json({ reply: reply.replace(/<think>[\s\S]*?<\/think>/g, '').trim() });
+      }
+      if (b.feedback_only) {
+        // The learner's own writing: feedback only. The AI must never write it for them.
+        const strict = `${system}\n\n${FEEDBACK_ONLY}`;
+        for (let i = 0; i < 2; i++) {
+          const reply = await groq({ model: CHAT_MODEL, max_tokens: 500, messages: [{ role: 'system', content: i ? `${strict}\nYour last answer rewrote the learner's text. Do not do that.` : strict }, ...msgs] });
+          if (!looksRewritten(reply)) return NextResponse.json({ reply });
+        }
+        return NextResponse.json({ reply: FEEDBACK_FALLBACK });
       }
       const reply = await groq({ model: CHAT_MODEL, max_tokens: 600, messages: [{ role: 'system', content: system }, ...msgs] });
       return NextResponse.json({ reply });

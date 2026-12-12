@@ -241,6 +241,7 @@ function ListenCore({ block, country, r, placement }: { block: ListenBlock; coun
     const next = { ...picked, [i]: o };
     setPicked(next);
     r.count('listening_correct', correct(next));
+    r.count('items_correct', correct(next));
     if (Object.keys(next).length === items.length) {
       r.fact('listening_answered');
       if (placement) {
@@ -378,7 +379,7 @@ function ListenCore({ block, country, r, placement }: { block: ListenBlock; coun
 }
 
 // ---------------------------------------------------------------- speak-sim
-type SpeakBlock = { mode?: string; phrases?: string[]; clocks?: string[]; script?: string[]; script_audio?: (string | null)[]; script_audio_ke?: (string | null)[]; instructions?: string };
+type SpeakBlock = { mode?: string; phrases?: string[]; clocks?: string[]; min_seconds?: number; max_seconds?: number; script?: string[]; script_audio?: (string | null)[]; script_audio_ke?: (string | null)[]; instructions?: string };
 const NUM = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'];
 function clockWords(t: string) {
   const [h, m] = t.split(':').map(Number);
@@ -411,6 +412,47 @@ function SpeakCore({ block, country, r, tasks }: { block: SpeakBlock; country: C
   const notePhrases = (all: string) => {
     for (const t of phraseChecks) if (t.check.slice(12).split('|').some((p) => all.toLowerCase().includes(p.toLowerCase()))) r.fact(t.check);
   };
+
+  // A short spoken introduction (English for opportunities): the right length, and the 5 parts.
+  if (mode === 'monologue') {
+    const min = block.min_seconds ?? 20;
+    const max = block.max_seconds ?? 60;
+    const PARTS: [string, RegExp][] = [
+      ['your name', /my name|call me|name is/i],
+      ['where you are from', /from|live in|i live/i],
+      ['what you do', /i work|i am a|i'm a|student|farmer|i sell|i study|i run|my job|business/i],
+      ['your skills', /i can|skills?|good at|able to|i know how/i],
+      ['your goal', /would like|want to|goal|hope to|dream|become|plan to/i],
+    ];
+    return (
+      <div>
+        <p className="text-sm text-ink/70">
+          Tap Speak and introduce yourself for {min} to {max} seconds: your name, where you are from, what you do, your skills and your goal. Then tap Stop.
+        </p>
+        <MicOrType
+          long
+          say={r.say}
+          placeholder="If your microphone does not work, type what you would say"
+          onAnswer={async (text, seconds, typed) => {
+            setHeard(text);
+            if (typed ? words(text).length >= 30 : seconds >= min && seconds <= max + 5) r.fact('recording_done');
+            else r.say(typed ? 'Say a little more: about 30 words or more.' : seconds < min ? `That was ${Math.round(seconds)} seconds. Say a little more: at least ${min} seconds.` : `That was ${Math.round(seconds)} seconds. Keep it shorter: under ${max} seconds.`, 'info');
+            let covered = PARTS.filter(([, re]) => re.test(text)).map(([n]) => n);
+            try {
+              const j = await ai<Record<string, boolean>>({ action: 'covers', topics: PARTS.map(([n]) => n).join(','), message: text });
+              covered = [...new Set([...covered, ...PARTS.map(([n]) => n).filter((n) => j[n])])];
+            } catch {
+              /* offline: the word rules above */
+            }
+            r.count('parts_covered', covered.length);
+            const missing = PARTS.map(([n]) => n).filter((n) => !covered.includes(n));
+            if (missing.length) r.say(`Good! You covered ${covered.length} of 5 parts. Also say: ${missing.join(', ')}.`, covered.length >= 4 ? 'good' : 'info');
+          }}
+        />
+        {heard !== null && <p className="mt-3 rounded-xl bg-card p-3 text-sm">We heard: &ldquo;{heard || '…'}&rdquo;</p>}
+      </div>
+    );
+  }
 
   if (mode === 'free') {
     return (

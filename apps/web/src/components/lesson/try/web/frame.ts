@@ -59,6 +59,44 @@ function harness() {
   (window as any).alert = (m: any) => note(`Message: ${m}`);
   (window as any).confirm = (m: any) => (note(`Question: ${m} (OK)`), true);
   (window as any).prompt = (m: any) => (note(`Question: ${m}`), '');
+  // Which elements listen for which events (for js_listener checks).
+  const listening: [EventTarget, string][] = [];
+  const addListener = EventTarget.prototype.addEventListener;
+  EventTarget.prototype.addEventListener = function (this: EventTarget, type: string, ...rest: any[]) {
+    listening.push([this, type]);
+    return (addListener as any).call(this, type, ...rest);
+  } as any;
+  // Where the page tried to go (window.open, location.href = … rewritten by keepInPage).
+  let opened: string[] = [];
+  const leave = (url: any) => {
+    const u = String(url ?? '');
+    opened.push(u);
+    if (/wa\.me|whatsapp/i.test(u)) {
+      let text = '';
+      try {
+        text = new URL(u, 'https://wa.me/').searchParams.get('text') ?? '';
+      } catch {
+        text = '';
+      }
+      const to = (u.match(/wa\.me\/(\d+)/) ?? [])[1];
+      note(`This would open WhatsApp${to ? ` to +${to}` : ''}${text ? ` with the message: “${text}”` : ''}`);
+      post({ type: 'jua-event', kind: 'whatsapp', url: u, text });
+    } else note(`This would open ${u}`);
+    return null;
+  };
+  (window as any).open = (url: any) => leave(url);
+  (window as any).__juaGo = (url: any) => leave(url);
+  Object.defineProperty(window, '__juaNav', { set: (url: any) => leave(url), configurable: true });
+  // The learner using their own page (real clicks and typing only, not the checks' test clicks).
+  ['click', 'input', 'change'].forEach((t) =>
+    document.addEventListener(
+      t,
+      (e) => {
+        if (e.isTrusted) post({ type: 'jua-event', kind: 'interact' });
+      },
+      true,
+    ),
+  );
   document.addEventListener(
     'click',
     (e) => {
@@ -67,7 +105,7 @@ function harness() {
       const href = a.getAttribute('href') ?? '';
       if (href.startsWith('#')) return;
       e.preventDefault();
-      if (/wa\.me|whatsapp/i.test(href)) note('This would open WhatsApp.');
+      if (/wa\.me|whatsapp/i.test(href)) leave(href);
       else if (href.startsWith('tel:')) note('This would open the phone app.');
       else note(`This link goes to ${href}`);
     },
@@ -203,6 +241,77 @@ function harness() {
     const changed = snap.some(([e, t]) => (e.textContent ?? '') !== t) || classes.some(([e, c]) => e.className !== c);
     return (changed || atLoad) && !errors.length;
   };
+  // ------------------------------------------------------------ JavaScript behaviour (Web Basics week 6)
+  const nameBox = () => (document.querySelector('#name') ?? document.querySelector('input:not([type=number])')) as HTMLInputElement | null;
+  const qtyBox = () => (document.querySelector('#qty') ?? document.querySelector('input[type=number]')) as HTMLInputElement | null;
+  const trigger = () => {
+    const withListener = listening.map(([t, type]) => (type === 'click' && t instanceof HTMLElement && t.matches('button, input[type=button], input[type=submit], a') ? t : null)).find(Boolean);
+    return (withListener ?? document.querySelector('button')) as HTMLElement | null;
+  };
+  const resultEl = () => document.querySelector('#result, #total, output, .result') as HTMLElement | null;
+  /** Fill in the form, press the button, and read what the page says (and where it tried to go). */
+  const tryWith = (name: string | null, qty: string | null) => {
+    const n = nameBox();
+    const k = qtyBox();
+    if (n && name !== null) {
+      n.value = name;
+      n.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    if (k && qty !== null) {
+      k.value = qty;
+      k.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    const out = resultEl();
+    if (out) out.textContent = '';
+    const before = document.body.innerText;
+    opened = [];
+    const errs = errors.length;
+    trigger()?.click();
+    const text = out ? out.textContent ?? '' : document.body.innerText.replace(before, '');
+    return { text: text.trim(), opened: [...opened], ok: errors.length === errs };
+  };
+  const behaviour = (what: string): boolean => {
+    const [kind, arg] = what.split(':');
+    switch (kind) {
+      case 'empty_name_message': {
+        const r = tryWith('', '3');
+        return r.ok && r.text.length > 2 && /name/i.test(r.text) && !r.opened.length;
+      }
+      case 'qty_min_message': {
+        const r = tryWith('Amina', '0');
+        return r.ok && r.text.length > 2 && /\b1\b|least|more than|valid|number/i.test(r.text) && !/free/i.test(r.text) && !r.opened.length;
+      }
+      case 'free_delivery_at': {
+        const at = Number(arg || 10);
+        const big = tryWith('Amina', String(at));
+        const small = tryWith('Amina', String(Math.max(1, at - 5)));
+        return big.ok && /free/i.test(big.text) && !/free/i.test(small.text) && small.text.length > 2;
+      }
+      case 'thank_by_name': {
+        const r = tryWith('Amina', '3');
+        return r.ok && r.text.includes('Amina') && /thank|asante|karibu/i.test(r.text);
+      }
+      case 'total_shown': {
+        const sel = document.querySelector('#product, select') as HTMLSelectElement | null;
+        if (sel && sel.options.length) {
+          sel.selectedIndex = 0;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        const price = Number(sel?.value ?? 60) || 60;
+        const r = tryWith('Amina', '3');
+        const all = `${r.text} ${r.opened.map((u) => decodeURIComponent(u)).join(' ')}`.replace(/,/g, '');
+        return r.ok && all.includes(String(price * 3));
+      }
+      case 'validation': {
+        const a = tryWith('', '3');
+        const b = tryWith('Amina', '0');
+        return a.ok && b.ok && a.text.length > 2 && b.text.length > 2 && !a.opened.length && !b.opened.length;
+      }
+      default:
+        return false;
+    }
+  };
+
   const run = (c: string): boolean => {
     // "name:arg", or "name>=N" with no colon (labels_match_inputs>=2).
     const ge = !c.includes(':') && /^([\w]+)(>=.*)$/.exec(c);
@@ -265,6 +374,18 @@ function harness() {
         return calcTest(arg);
       case 'js_feature_works':
         return featureWorks();
+      case 'js_listener': {
+        const [sel, type] = [arg.slice(0, arg.lastIndexOf(':')), arg.slice(arg.lastIndexOf(':') + 1)];
+        const el = q(sel)[0];
+        if (!el) return false;
+        return listening.some(([t, ty]) => t === el && ty === type) || typeof (el as any)[`on${type}`] === 'function';
+      }
+      case 'output_contains_input': {
+        const r = tryWith('Amina', '3');
+        return r.ok && r.text.includes('Amina');
+      }
+      case 'behaviour':
+        return behaviour(arg);
       case 'accessibility_basic_pass':
         return !!document.documentElement.getAttribute('lang') && q('img').every((i) => (i.getAttribute('alt') ?? '').trim().length > 0) && headingsInOrder() && contrastOk('body');
       default:
@@ -277,7 +398,7 @@ function harness() {
     if (typeof d.source === 'string') source = d.source;
     const results: Record<string, boolean> = {};
     // Checks that click things come last, so they do not change what the others see.
-    const order = [...d.checks].sort((a: string, b: string) => Number(/^(click|calc|js_feature|no_console)/.test(a)) - Number(/^(click|calc|js_feature|no_console)/.test(b)));
+    const order = [...d.checks].sort((a: string, b: string) => Number(/^(click|calc|js_feature|no_console|output_contains|behaviour)/.test(a)) - Number(/^(click|calc|js_feature|no_console|output_contains|behaviour)/.test(b)));
     for (const c of order) {
       try {
         results[c] = run(c);

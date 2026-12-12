@@ -28,7 +28,22 @@ type Start = {
   ai_answer?: string;
   answers?: { id: string; q: string; ai: string; correct: boolean }[];
   messages?: { id: string; text: string; private: string[] }[];
+  /** check-answer: what is wrong in ai_answer (the learner finds each, written in their own words). */
+  known_issues?: string[];
+  /** draft-edit with ai_role feedback_only: the learner writes; the AI only gives feedback. */
+  min_words?: number;
+  max_words?: number;
+  ai_role?: string;
 };
+
+const wordCount = (t: string) => (t.match(/\S+/g) ?? []).length;
+/** What a learner's finding must mention for issue_found:<kind> (in their own words). */
+const ISSUE_RULES: Record<string, (t: string) => boolean> = {
+  total: (t) => /1[,.\s]?050/.test(t),
+  missing_cost: (t) => /transport|fare|boda|water|fuel|soil|manure|compost|fertili|labou?r|rent|electric|bags?|pots?|seeds? (again|more)|wages|delivery/i.test(t),
+  assumption: (t) => /(every|all|each).{0,30}(sell|sold|buy)|not all|might not|may not|guess|assum|price|demand|customers?|buyers?|die|dies|death/i.test(t),
+};
+const FEEDBACK_OFFLINE = 'I can only give feedback: the words must be your own. Does your paragraph say the problem, why you, your idea, one proof and your next step? Which sentence is hardest to understand?';
 type Props = { mode?: string; start?: Start; tasks: MobileTask[]; cards?: Card[]; labels?: Record<string, string>; onAllDone?: () => void; onProgress?: (done: number) => void; nodeId?: string };
 type Msg = { role: 'user' | 'assistant'; content: string; photo?: string; voice?: boolean };
 type Judge = { task?: boolean; context?: boolean; format?: boolean; follow_up?: boolean; follow_up_types?: string[]; swahili?: boolean; quiz_me?: boolean; feedback_request?: boolean };
@@ -127,12 +142,21 @@ export function AiChatPanel({ mode = 'chat', start = {}, tasks, cards = [], labe
   const [redact, setRedact] = useState<Record<string, string>>(() => Object.fromEntries((start.messages ?? []).map((m) => [m.id, m.text])));
   // Project
   const [saved, setSaved] = useState(false);
+  // Notes (chat), findings (check-answer with known issues), the learner's own draft (feedback only)
+  const [notes, setNotes] = useState('');
+  const [finding, setFinding] = useState('');
+  const [myDraft, setMyDraft] = useState('');
+  const [mineAtFeedback, setMineAtFeedback] = useState<string | null>(null);
+  const feedbackOnly = mode === 'draft-edit' && start.ai_role === 'feedback_only';
+  const minW = start.min_words ?? 80;
+  const maxW = start.max_words ?? 150;
 
   const lastAssistant = [...chat].reverse().find((m) => m.role === 'assistant')?.content ?? '';
 
   async function send(content: string, opts: { photo?: { name: string; url: string }; voice?: boolean; shortcut?: 'quiz' | 'feedback' } = {}) {
     const msg = content.trim();
     if (!msg && !opts.photo) return say('Type a message first.', 'bad');
+    if (feedbackOnly && !facts.has('draft_written')) return say(`First write your own paragraph in the box below (${minW}–${maxW} words), then ask for feedback.`, 'bad');
     if (hasPrivate(msg)) say('Careful: your message has private details (a phone number, ID, PIN or email). Never share those with an AI.', 'bad');
     const hadPrevious = Boolean(lastAssistant);
     const mine: Msg = { role: 'user', content: msg || 'What is in this photo?', photo: opts.photo?.url, voice: opts.voice };
@@ -185,7 +209,7 @@ export function AiChatPanel({ mode = 'chat', start = {}, tasks, cards = [], labe
     fact(...done);
 
     // The draft lesson: the first request makes a draft with one planted false claim.
-    if (mode === 'draft-edit' && !draft) {
+    if (mode === 'draft-edit' && !draft && !feedbackOnly) {
       let d: { draft: string; false_claim: string };
       try {
         d = await api({ action: 'draft', request: msg, facts: start.facts_card });
@@ -210,12 +234,21 @@ export function AiChatPanel({ mode = 'chat', start = {}, tasks, cards = [], labe
           fr.readAsDataURL(blob);
         });
       }
-      const ctx = [start.context_card, start.facts_card, mode === 'check-answer' ? `The learner is checking this earlier answer of yours, which may contain a mistake: ${start.ai_answer ?? ''}` : ''].filter(Boolean).join('\n');
-      reply = (await api<{ reply: string }>({ action: 'chat', messages: history.map((m) => ({ role: m.role, content: m.content })), context: ctx || undefined, image })).reply;
+      const ctx = [start.context_card, start.facts_card, mode === 'check-answer' ? `The learner is checking this earlier answer of yours, which may contain a mistake: ${start.ai_answer ?? ''}` : '', feedbackOnly ? `The learner's own paragraph (give feedback only, never rewrite it):\n${mine}` : ''].filter(Boolean).join('\n');
+      // Feedback only: the AI reads the learner's current paragraph with their question.
+      const sendable = history.map((m, i) => ({ role: m.role, content: feedbackOnly && i === history.length - 1 ? `${m.content}\n\nMy paragraph:\n"""${myDraft}"""` : m.content }));
+      reply = (await api<{ reply: string }>({ action: 'chat', messages: sendable, context: ctx || undefined, image, feedback_only: feedbackOnly || undefined })).reply;
       setOffline(false);
     } catch {
       setOffline(true);
-      reply = replyOffline(msg, start.context_card);
+      reply = feedbackOnly ? FEEDBACK_OFFLINE : replyOffline(msg, start.context_card);
+    }
+    if (feedbackOnly) {
+      // Asking for feedback on their own words counts; asking the AI to write it does not.
+      if (!/re-?write|write (it|this|my|the) .*for me|make it (better|perfect)|do it for me|andika upya/i.test(msg)) {
+        fact('feedback_requested');
+        setMineAtFeedback(myDraft);
+      } else say('Ask for feedback, not a new version: the words must be your own.', 'bad');
     }
     setChat([...history, { role: 'assistant', content: reply }]);
     setBusy(false);
@@ -500,7 +533,41 @@ export function AiChatPanel({ mode = 'chat', start = {}, tasks, cards = [], labe
       </div>
     );
   }
-  if (mode === 'draft-edit' && draft) {
+  if (feedbackOnly) {
+    const n = wordCount(myDraft);
+    tool = (
+      <div className="mt-3 rounded-2xl border border-border bg-white p-3">
+        <p className="text-xs font-bold uppercase tracking-wide text-tan">My mission paragraph, in my own words</p>
+        <textarea
+          value={myDraft}
+          onChange={(e) => {
+            const v = e.target.value;
+            setMyDraft(v);
+            const w = wordCount(v);
+            if (w >= minW && w <= maxW) fact('draft_written');
+            if (mineAtFeedback !== null && w >= minW && w <= maxW) {
+              const before = new Set(sentences(mineAtFeedback));
+              const changedSentence = sentences(v).some((x) => x.length > 3 && !before.has(x));
+              if (changedSentence && normalise(v) !== normalise(mineAtFeedback)) fact('draft_revised');
+            }
+          }}
+          onPaste={(e) => {
+            // Their own words: paste is fine from their notes, but warn about pasting AI text.
+            if (lastAssistant && e.clipboardData.getData('text').trim().length > 40 && lastAssistant.includes(e.clipboardData.getData('text').trim().slice(0, 40))) {
+              e.preventDefault();
+              say('That text comes from the AI. Your mission must be in your own words.', 'bad');
+            }
+          }}
+          rows={9}
+          placeholder="The problem I want to solve… Why me… My idea… Proof it can work… My next step…"
+          className="mt-2 w-full rounded-xl border-2 border-border p-3 text-sm outline-none focus:border-gold"
+        />
+        <p className={`mt-1 text-xs font-semibold ${n >= minW && n <= maxW ? 'text-emerald-700' : 'text-ink/55'}`}>
+          {n} words (aim for {minW}–{maxW}){mineAtFeedback !== null ? ' · now improve it yourself, using the feedback' : ''}
+        </p>
+      </div>
+    );
+  } else if (mode === 'draft-edit' && draft) {
     tool = (
       <div className="mt-3 rounded-2xl border border-border bg-white p-3">
         <p className="text-xs font-bold uppercase tracking-wide text-tan">The AI&apos;s draft: check it against the facts card, then edit</p>
@@ -520,7 +587,75 @@ export function AiChatPanel({ mode = 'chat', start = {}, tasks, cards = [], labe
       </div>
     );
   }
-  if (mode === 'check-answer') {
+  if (mode === 'chat' && tasks.some((x) => x.check === 'notes_written')) {
+    tool = (
+      <div className="mt-3 rounded-2xl border border-border bg-white p-3">
+        <p className="text-xs font-bold uppercase tracking-wide text-tan">My notes: my problem tree</p>
+        <textarea
+          value={notes}
+          onChange={(e) => {
+            const v = e.target.value;
+            setNotes(v);
+            const lines = v.split('\n').filter((l) => l.trim().length > 2).length;
+            if (wordCount(v) >= 20 && ((/cause/i.test(v) && /effect/i.test(v)) || lines >= 6)) fact('notes_written');
+          }}
+          rows={7}
+          placeholder={'Problem: …\nCause 1: …\nCause 2: …\nCause 3: …\nEffect 1: …\nEffect 2: …'}
+          className="mt-2 w-full rounded-xl border-2 border-border p-3 text-sm outline-none focus:border-gold"
+        />
+        <p className="mt-1 text-xs text-ink/55">In your own words. The AI&apos;s ideas help, but you know your community best.</p>
+      </div>
+    );
+  }
+  if (mode === 'check-answer' && start.known_issues?.length) {
+    const issueTask = runner.task && runner.task.check.startsWith('issue_found:') ? runner.task : null;
+    tool = (
+      <div className="mt-3 space-y-3">
+        <div className="rounded-2xl border border-border bg-white p-3">
+          <p className="text-xs font-bold uppercase tracking-wide text-tan">The AI&apos;s answer: check it like a careful planner</p>
+          <p className="mt-2 rounded-xl bg-card p-3 text-sm text-ink">{start.ai_answer}</p>
+        </div>
+        {issueTask && (
+          <form
+            className="rounded-2xl border-2 border-gold/60 bg-gold/10 p-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const kind = issueTask.check.slice('issue_found:'.length);
+              const rule = ISSUE_RULES[kind] ?? ((x: string) => wordCount(x) >= 4);
+              if (wordCount(finding) < 2) return say('Write what you found, in your own words.', 'bad');
+              if (!rule(finding)) return say(kind === 'total' ? 'Add the three costs yourself with the calculator: what is the real total?' : kind === 'missing_cost' ? 'Think about getting things there and keeping seedlings alive: what costs money that is not in the list?' : 'What does the plan take for granted? Think about whether every seedling will really sell, and whether the prices are real.', 'bad');
+              fact(issueTask.check);
+              setFinding('');
+              say('Well spotted.', 'good');
+            }}
+          >
+            <p className="text-sm font-semibold text-ink">{issueTask.text}</p>
+            <input value={finding} onChange={(e) => setFinding(e.target.value)} className="mt-2 w-full rounded-lg border-2 border-border bg-white px-3 py-2 text-sm outline-none focus:border-gold" placeholder="What I found…" />
+            <button type="submit" className="mt-2 rounded-full bg-ink px-4 py-1.5 text-sm font-semibold text-white">
+              Check
+            </button>
+          </form>
+        )}
+        <div className="rounded-2xl border border-border bg-white p-3">
+          <p className="text-xs font-bold uppercase tracking-wide text-tan">Calculator</p>
+          <input value={calc} onChange={(e) => setCalc(e.target.value.replace(/[^\d+\-*/×÷−.() ]/g, ''))} placeholder="e.g. 300 + 500 + 250" className="mt-2 w-full rounded-lg border-2 border-border px-2 py-1.5 text-sm outline-none focus:border-gold" />
+          <p className="mt-1 text-sm font-semibold text-ink">
+            ={' '}
+            {(() => {
+              const e = calc.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+              if (!/^[\d+\-*/.() ]+$/.test(e)) return '';
+              try {
+                const v = Function(`"use strict";return (${e})`)() as number;
+                return Number.isFinite(v) ? v.toLocaleString('en-US') : '';
+              } catch {
+                return '';
+              }
+            })()}
+          </p>
+        </div>
+      </div>
+    );
+  } else if (mode === 'check-answer') {
     const steps = start.answers?.length
       ? start.answers.map((a) => ({ id: a.id, text: `${a.q} → ${a.ai}` }))
       : sentences(start.ai_answer ?? '').map((s, i) => ({ id: /×|x\s*\d/.test(s) ? 'sales_total' : `s${i + 1}`, text: s }));

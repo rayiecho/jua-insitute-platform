@@ -116,11 +116,21 @@ export function brokenLinks(files: Files, assets: string[]) {
 }
 
 /** Turns the files into one page for the preview frame: linked CSS and JS are put inline. */
+/**
+ * The practice page never leaves the editor: "location.href = …", "location.assign(…)" and
+ * "location.replace(…)" go to the harness instead (which shows where they would go, for example the
+ * WhatsApp message). Same number of lines, so errors still point at the learner's line.
+ */
+export const keepInPage = (js: string) =>
+  js
+    .replace(/\b(?:window\.)?location(?:\.href)?\s*=(?!=)/g, 'window.__juaNav =')
+    .replace(/\b(?:window\.)?location\.(?:assign|replace)\s*\(/g, 'window.__juaGo(');
+
 export function buildPage(files: Files, assetUrl: (name: string) => string | null, harness: string) {
   let html = files['index.html'] ?? (files['script.js'] !== undefined ? '<!DOCTYPE html><html><head><title>Console</title></head><body><p style="font-family:sans-serif;color:#555">Your script runs here. Look at the console below.</p><script src="script.js"></script></body></html>' : '<html><body></body></html>');
   // <link href="style.css"> → <style> (only when the name matches exactly, like a real server).
   html = html.replace(/<link\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>/gi, (tag, href) => (/stylesheet/i.test(tag) && files[href] !== undefined ? `${tag}<style data-file="${href}">\n${files[href]}\n</style>` : tag));
-  html = html.replace(/<script\b([^>]*)src\s*=\s*["']([^"']+)["']([^>]*)>\s*<\/script>/gi, (tag, a, src) => (files[src] !== undefined ? `<script data-file="${src}">\n${files[src]}\n<\/script>` : tag));
+  html = html.replace(/<script\b([^>]*)src\s*=\s*["']([^"']+)["']([^>]*)>\s*<\/script>/gi, (tag, a, src) => (files[src] !== undefined ? `<script data-file="${src}">\n${keepInPage(files[src])}\n<\/script>` : tag));
   html = html.replace(/\b(src|href)\s*=\s*["']([^"']+\.(?:jpe?g|png|webp|gif|svg))["']/gi, (tag, attr, ref) => {
     const url = assetUrl(ref);
     // The page shows the picture; checks still see the path the learner wrote (data-jua-src).

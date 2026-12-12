@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { PracticeFrame, Toast } from '../shared';
 import { AnswerBox, MONEY, SidePanel, fmt, useTaskRunner, weakPin, type MobileTask } from './shared';
+import { BudgetPlan, LoanCompare, type PlanStart } from './MoneyPlans';
 
 /**
  * money-sim: a pretend mobile money menu (M-Pesa in Kenya, MTN MoMo in Rwanda) with its
@@ -30,7 +31,7 @@ type ClassifyMsg = { from: string; text: string; answer: 'real' | 'fake' };
 type Props = { mode?: string; start?: Start; tasks: MobileTask[]; messages?: ClassifyMsg[]; country?: 'KE' | 'RW'; onAllDone?: () => void };
 type Sms = { from: string; text: string; official: boolean };
 
-const SCALED = ['records', 'business', 'close-day', 'chama'];
+const SCALED = ['records', 'business', 'close-day', 'chama', 'budget', 'loan-compare'];
 const SCAM_STEPS = ['Call customer care', 'Change your PIN', 'Keep the messages', 'Report to police', 'Warn your family'];
 
 function makeCode() {
@@ -779,6 +780,15 @@ export function MoneySim(props: Props & { instructions?: string; success?: strin
   // Rwanda learners see RWF amounts in the instructions too.
   const rw = props.country === 'RW' && SCALED.includes(props.mode ?? '');
   const scaledInstructions = rw ? props.instructions?.replace(/\d{1,3}(?:,\d{3})+|\d{3,}/g, (x) => fmt(Number(x.replace(/,/g, '')) * 10)) : props.instructions;
+  if (props.mode === 'budget' || props.mode === 'loan-compare') {
+    const Plan = props.mode === 'budget' ? BudgetPlan : LoanCompare;
+    return (
+      <PracticeFrame title={props.mode === 'budget' ? 'Plan your month' : 'Compare loan offers'} instructions={scaledInstructions} done={finished}>
+        <Plan start={props.start as PlanStart} tasks={props.tasks} country={props.country} onAllDone={() => setFinished(true)} />
+        {finished && props.success && <Toast text={props.success} tone="good" />}
+      </PracticeFrame>
+    );
+  }
   return (
     <PracticeFrame title={`Practice ${MONEY[props.country ?? 'KE'].service}`} instructions={scaledInstructions} done={finished}>
       <MoneySimPanel {...props} onAllDone={() => setFinished(true)} />

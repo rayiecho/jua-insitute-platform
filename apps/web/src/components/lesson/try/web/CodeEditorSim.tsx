@@ -24,7 +24,7 @@ const fileChoices = (t: MobileTask, files: Files) => {
   return files[want] !== undefined ? Object.keys(files) : undefined;
 };
 
-const SOURCE_CHECKS = /^(html_valid|css_rule|css_media|css_applied|no_broken_links|js_has|js_has_comment|answer_)/;
+const SOURCE_CHECKS = /^(html_valid|css_rule|css_media|css_applied|no_broken_links|js_has|js_has_comment|answer_|uses:|preview_interacted|whatsapp_link_opened)/;
 
 export function CodeEditorPanel({ mode = 'html', start = {}, tasks, nodeId, onAllDone, onProgress }: Props) {
   const key = `jua-code:${nodeId ?? 'preview'}:${Object.keys(start.files ?? {}).join(',')}`;
@@ -72,6 +72,8 @@ export function CodeEditorPanel({ mode = 'html', start = {}, tasks, nodeId, onAl
       }
       if (c === 'no_broken_links' && brokenLinks(files, assets.map((a) => a.name)).length === 0 && html) got.push(c);
       if (c.startsWith('js_has:') && js.includes(arg)) got.push(c);
+      // Comment lines do not count (a "// use Number()" hint is not using it); "https://" inside code does.
+      if (c.startsWith('uses:') && js.replace(/^\s*\/\/.*$/gm, '').includes(arg)) got.push(c);
       if (c === 'js_has_comment' && /\/\/|\/\*/.test(js.replace(/^\/\/ Mama Grace's Duka: a customer's bill\n/, '').replace(/^\/\/ Find the elements\n/, ''))) got.push(c);
     }
     return got;
@@ -100,6 +102,11 @@ export function CodeEditorPanel({ mode = 'html', start = {}, tasks, nodeId, onAl
         const mobile = checkPhone.current?.contentWindow;
         if (desktop && e.source === desktop && desk.length) desktop.postMessage({ type: 'jua-check', id: 'desk', checks: desk, source: pageNow.current }, '*');
         if (mobile && e.source === mobile && phone.length) mobile.postMessage({ type: 'jua-check', id: 'phone', checks: phone, source: pageNow.current }, '*');
+      }
+      // The learner using the page in the visible preview (never the hidden check frames).
+      if (d.type === 'jua-event' && e.source !== checkDesk.current?.contentWindow && e.source !== checkPhone.current?.contentWindow) {
+        const got = d.kind === 'whatsapp' ? ['whatsapp_link_opened', 'preview_interacted'] : ['preview_interacted'];
+        setFacts((x) => new Set([...x, ...got]));
       }
       if (d.type === 'jua-result') {
         const ok = Object.entries(d.results as Record<string, boolean>).filter(([, v]) => v).map(([k]) => k);

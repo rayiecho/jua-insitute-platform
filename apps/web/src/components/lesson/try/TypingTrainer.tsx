@@ -179,3 +179,144 @@ function SaveAs({ task, note, onSaved }: { task: SaveTask; note: string; onSaved
     </div>
   );
 }
+
+type PassageTask = { id: string; text: string; check: string };
+type PassageScore = { wpm: number; accuracy: number; digitErrors: number };
+
+/** Did the typing results meet one check? accuracy>=N (every passage), wpm>=N (average), numbers_exact:K (passage K, numbers typed right first time). */
+export function passageCheck(check: string, scores: PassageScore[], total: number) {
+  if (scores.length < total) return false;
+  let m = check.match(/^accuracy>=(\d+)$/);
+  if (m) return scores.every((s) => s.accuracy >= Number(m![1]));
+  m = check.match(/^wpm>=(\d+)$/);
+  if (m) return Math.round(scores.reduce((a, s) => a + s.wpm, 0) / scores.length) >= Number(m[1]);
+  m = check.match(/^numbers_exact:(\d+)$/);
+  if (m) return (scores[Number(m[1]) - 1]?.digitErrors ?? 1) === 0;
+  return true;
+}
+
+/** Typing for work: whole passages, then speed, accuracy and number checks (IT Fundamentals week 7). */
+export function TypingPassages({ instructions, passages, tasks, nodeId }: { instructions?: string; passages: string[]; tasks: PassageTask[]; nodeId?: string }) {
+  const [pi, setPi] = useState(0);
+  const [typed, setTyped] = useState('');
+  const [errors, setErrors] = useState(0);
+  const [digitErrors, setDigitErrors] = useState(0);
+  const [start, setStart] = useState<number | null>(null);
+  const [scores, setScores] = useState<PassageScore[]>([]);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const text = passages[pi];
+  const finished = pi >= passages.length;
+  const results = tasks.map((t) => passageCheck(t.check, scores, passages.length));
+  const allDone = finished && results.every(Boolean);
+
+  useEffect(() => {
+    if (!finished) input.current?.focus({ preventScroll: true });
+  }, [pi, finished]);
+
+  function onChange(v: string) {
+    if (!text) return;
+    if (!start) setStart(Date.now());
+    if (v.length > typed.length) {
+      const k = v.length - 1;
+      if (v[k] !== text[k]) {
+        setErrors((e) => e + 1);
+        if (/\d/.test(text[k] ?? '') || /\d/.test(v[k])) setDigitErrors((e) => e + 1);
+      }
+    }
+    setTyped(v.slice(0, text.length));
+    if (v === text) {
+      const minutes = Math.max((Date.now() - (start ?? Date.now())) / 60000, 1 / 60);
+      const score = { wpm: Math.round(text.length / 5 / minutes), accuracy: Math.max(0, Math.round(((text.length - errors) / text.length) * 100)), digitErrors };
+      const next = [...scores, score];
+      setScores(next);
+      if (next.length === passages.length) {
+        const avg = (k: 'wpm' | 'accuracy') => Math.round(next.reduce((a, s) => a + s[k], 0) / next.length);
+        savePractice(nodeId, 'typing-trainer', { wpm: avg('wpm'), accuracy: avg('accuracy') });
+      }
+      setTimeout(() => {
+        setPi((i) => i + 1);
+        setTyped('');
+        setErrors(0);
+        setDigitErrors(0);
+        setStart(null);
+      }, 700);
+    }
+  }
+
+  const again = () => {
+    setPi(0);
+    setScores([]);
+    setTyped('');
+    setErrors(0);
+    setDigitErrors(0);
+    setStart(null);
+  };
+
+  return (
+    <PracticeFrame title="Typing for work" instructions={instructions} done={allDone}>
+      <div className="mb-4 flex flex-wrap gap-2">
+        {passages.map((_, k) => (
+          <span key={k} className={`rounded-full px-3 py-1 text-xs font-bold ${k === pi ? 'bg-ink text-white' : k < pi ? 'bg-emerald-600 text-white' : 'bg-border text-ink/60'}`}>
+            Passage {k + 1}
+          </span>
+        ))}
+      </div>
+      {!finished && text && (
+        <>
+          <div onClick={() => input.current?.focus()} className="cursor-text rounded-3xl bg-ink p-6 font-mono text-xl leading-relaxed tracking-wide sm:text-2xl">
+            {text.split('').map((ch, i) => {
+              const t = typed[i];
+              const cls = t == null ? (i === typed.length ? 'border-b-4 border-gold text-white' : 'text-white/45') : t === ch ? 'text-emerald-300' : 'bg-red-500/40 text-red-200';
+              return (
+                <span key={i} className={cls}>
+                  {ch}
+                </span>
+              );
+            })}
+          </div>
+          <textarea
+            ref={input}
+            value={typed}
+            onChange={(e) => onChange(e.target.value)}
+            onPaste={(e) => e.preventDefault()}
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            aria-label={`Type: ${text}`}
+            className="mt-3 h-20 w-full resize-none rounded-2xl border-2 border-border p-3 font-mono text-lg text-ink outline-none focus:border-gold"
+            placeholder="Click here and start typing…"
+          />
+          <p className="mt-1 text-sm text-ink/55">Fix mistakes with Backspace: a passage is finished when it is typed exactly. {errors ? `${errors} mistake${errors > 1 ? 's' : ''} so far.` : ''}</p>
+        </>
+      )}
+      {finished && (
+        <div>
+          <div className="divide-y divide-border rounded-2xl border border-border">
+            {scores.map((s, k) => (
+              <div key={k} className="flex flex-wrap justify-between gap-2 px-4 py-2.5">
+                <span className="font-medium text-ink">Passage {k + 1}</span>
+                <span className="text-ink/65">
+                  {s.wpm} words a minute · {s.accuracy}% correct{/\d/.test(passages[k]) ? ` · numbers ${s.digitErrors ? `${s.digitErrors} mistake${s.digitErrors > 1 ? 's' : ''}` : 'all right'}` : ''}
+                </span>
+              </div>
+            ))}
+          </div>
+          <ul className="mt-4 space-y-2">
+            {tasks.map((t, k) => (
+              <li key={t.id} className={`flex gap-3 rounded-2xl px-3 py-2 ${results[k] ? 'bg-emerald-50 text-emerald-900' : 'bg-red-50 text-red-900'}`}>
+                <span aria-hidden>{results[k] ? '✓' : '✗'}</span>
+                {t.text}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-center font-serif text-xl font-semibold text-ink">{allDone ? 'Well typed: ready for work!' : 'Nearly there. Type the passages again to meet every goal.'}</p>
+          <div className="mt-3 text-center">
+            <button type="button" onClick={again} className="rounded-full border border-border px-5 py-2 text-sm font-semibold text-ink hover:border-gold">
+              Type them again
+            </button>
+          </div>
+        </div>
+      )}
+    </PracticeFrame>
+  );
+}
