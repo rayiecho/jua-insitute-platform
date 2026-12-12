@@ -16,7 +16,7 @@ function catInputToUtcIso(value: string): string {
 // Plain HTML form POST (see /admin/classes) — no client JS needed for the
 // admin scheduling flow. Redirects back to the list on success.
 export async function POST(request: Request) {
-  const { denied } = await requireAdmin();
+  const { denied } = await requireAdmin('learning');
   if (denied) return denied;
 
   const formData = await request.formData();

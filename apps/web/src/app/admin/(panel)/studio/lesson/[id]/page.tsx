@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 /** Edit one lesson in the content studio. */
 export default async function StudioLesson({ params }: { params: Promise<{ id: string }> }) {
-  await assertAdminPage();
+  await assertAdminPage('content');
   const { id } = await params;
   const admin = createAdminClient();
   const [{ data: n }, { data: versions }] = await Promise.all([

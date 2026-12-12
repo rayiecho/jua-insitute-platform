@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Headquarters fund · Jua admin' };
 
 export default async function FundraisingAdminPage() {
-  await assertAdminPage();
+  await assertAdminPage('finance');
   const f = await getFundraising();
   return (
     <div className="space-y-6">

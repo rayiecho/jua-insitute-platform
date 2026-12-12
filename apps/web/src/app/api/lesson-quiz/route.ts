@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { getSessionUser, isAdmin, rateLimited } from '@/lib/auth/guards';
+import { getSessionUser, rateLimited, staffAccess } from '@/lib/auth/guards';
+import { has } from '@/lib/auth/roles';
 import { QUIZ_PASS_MARK, isUnlocked } from '@/lib/learn/progress';
 import { gradeQuiz, type Block } from '@/lib/learn/blocks';
 import { stepsDone, stepsNeeded } from '@/lib/learn/project';
@@ -23,7 +24,7 @@ export async function POST(request: Request) {
   if (!node || !block || block.type !== 'quiz') return NextResponse.json({ error: 'Quiz not found' }, { status: 404 });
 
   const user = await getSessionUser();
-  if (node.content_status === 'draft' && !isAdmin(user?.email)) return NextResponse.json({ error: 'Quiz not found' }, { status: 404 });
+  if (node.content_status === 'draft' && !has(await staffAccess(user?.email), 'content')) return NextResponse.json({ error: 'Quiz not found' }, { status: 404 });
 
   if (body.mode === 'check') {
     const q = block.questions[body.question ?? -1];

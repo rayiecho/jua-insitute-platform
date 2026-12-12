@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 /** Conversations with info@juainstitute.tech: what people sent, and what Jua replied. */
 export default async function AdminInboxPage({ searchParams }: { searchParams: Promise<{ view?: string; to?: string }> }) {
-  await assertAdminPage();
+  await assertAdminPage('communications');
   const sp = await searchParams;
   const archived = sp.view === 'archived';
 

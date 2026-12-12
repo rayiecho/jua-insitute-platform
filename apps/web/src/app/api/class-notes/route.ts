@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { rateLimited } from '@/lib/auth/guards';
 import { makeClassReport, notesViewer } from '@/lib/notes';
+import { facilitatorContext } from '@/lib/facilitator';
 
 /**
  * Class notes for a facilitator's Google Meet class (facilitators and staff only):
@@ -26,6 +27,8 @@ export async function POST(request: Request) {
     if (!title) return bad('Please give the class a title, for example "Week 3: pricing".');
     const { data: course } = await admin.from('courses').select('id').eq('id', courseId).maybeSingle();
     if (!course) return bad('Please choose the course.');
+    const ctx = await facilitatorContext();
+    if (v.fac && !ctx?.courseIds.includes(courseId)) return bad('You can make class notes only for the programmes you teach.', 403);
     if (b.action === 'paste') {
       const body = text(b.text, 100_000);
       if (body.split(/\s+/).length < 40) return bad('Please paste more: at least a few sentences of what was taught.');

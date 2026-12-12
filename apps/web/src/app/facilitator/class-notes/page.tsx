@@ -1,10 +1,9 @@
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
-import { Logo } from '@/components/brand/Logo';
 import { ClassNotesRecorder } from '@/components/portal/ClassNotesRecorder';
 import { AI_WRITTEN, ReportBody } from '@/components/portal/ReportBody';
 import { ActionButton } from '@/components/portal/ui';
-import { notesViewer, type Report } from '@/lib/notes';
+import { type Report } from '@/lib/notes';
+import { facilitatorContext } from '@/lib/facilitator';
 import { one } from '@/lib/portal/core';
 
 export const dynamic = 'force-dynamic';
@@ -14,22 +13,16 @@ const STATUS: Record<string, string> = { recording: 'Taking notes', making: 'Bei
 
 /** Facilitators: notes of the weekly Google Meet class, for learners and the AI tutor. */
 export default async function ClassNotesPage() {
-  const v = await notesViewer();
-  if (!v) redirect('/login?next=/facilitator/class-notes');
-  if (!v.staff) redirect('/facilitator');
-  const [{ data: courses }, { data: notes }] = await Promise.all([
-    v.admin.from('courses').select('id, title').eq('status', 'live').order('title'),
-    v.admin.from('class_notes').select('id, title, held_at, status, source, report, course:courses(title), facilitator:facilitators(name)').order('held_at', { ascending: false }).limit(40),
-  ]);
+  const ctx = (await facilitatorContext())!;
+  const courses = ctx.courses;
+  const { data: notes } = ctx.courseIds.length
+    ? await ctx.admin.from('class_notes').select('id, title, held_at, status, source, report, course:courses(title), facilitator:facilitators(name)').in('course_id', ctx.courseIds).order('held_at', { ascending: false }).limit(40)
+    : { data: [] };
   return (
-    <div className="min-h-screen bg-[#f6f2ea]">
-      <header className="flex items-center gap-4 bg-ink px-5 py-4 sm:px-10">
-        <Logo light />
-        <Link href="/facilitator" className="ml-auto text-sm font-semibold text-gold">
-          ← My page
-        </Link>
-      </header>
-      <main className="mx-auto max-w-4xl space-y-8 px-5 py-10">
+    <div className="max-w-4xl space-y-8">
+      <Link href="/facilitator/classes" className="text-sm font-semibold text-tan hover:text-ink">
+        &larr; Classes
+      </Link>
         <div>
           <h1 className="font-serif text-3xl font-semibold text-ink">Class notes</h1>
           <p className="mt-1 text-ink/65">
@@ -39,7 +32,7 @@ export default async function ClassNotesPage() {
         </div>
         <section className="rounded-3xl border border-gold bg-white p-6">
           <h2 className="mb-4 font-serif text-xl font-semibold text-ink">New class</h2>
-          <ClassNotesRecorder courses={(courses ?? []) as { id: string; title: string }[]} />
+          {courses.length ? <ClassNotesRecorder courses={courses} /> : <p className="text-sm text-ink/60">Jua has not assigned you a programme yet. Class notes are written for the learners of a programme.</p>}
         </section>
         <section>
           <h2 className="font-serif text-xl font-semibold text-ink">Recent classes</h2>
@@ -71,7 +64,6 @@ export default async function ClassNotesPage() {
             ))}
           </ul>
         </section>
-      </main>
     </div>
   );
 }

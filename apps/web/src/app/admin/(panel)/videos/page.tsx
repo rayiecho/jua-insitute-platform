@@ -14,7 +14,7 @@ const YOUTUBE_NOTICE: Record<string, string> = {
 };
 
 export default async function AdminVideosPage({ searchParams }: { searchParams: Promise<{ youtube?: string; reason?: string }> }) {
-  await assertAdminPage();
+  await assertAdminPage('content');
   const sp = await searchParams;
 
   const supabase = createAdminClient();

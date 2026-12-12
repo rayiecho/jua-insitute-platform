@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { getSessionUser, isAdmin } from '@/lib/auth/guards';
+import { getSessionUser, staffAccess } from '@/lib/auth/guards';
+import { isStaffAccess } from '@/lib/auth/roles';
 import { LogoMark } from '@/components/brand/Logo';
 import { EmailAuthForm } from '@/components/auth/EmailAuthForm';
 import { SwitchAccountButton } from '@/components/admin/SwitchAccountButton';
@@ -15,7 +16,7 @@ export const metadata = { title: 'Staff sign-in · Jua Institute', robots: { ind
  */
 export default async function AdminLoginPage() {
   const user = await getSessionUser();
-  if (user && isAdmin(user.email)) redirect('/admin');
+  if (user && isStaffAccess(await staffAccess(user.email))) redirect('/admin');
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-ink px-4 py-16">

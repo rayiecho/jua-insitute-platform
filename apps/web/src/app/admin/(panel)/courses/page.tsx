@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Courses · Jua admin' };
 
 export default async function CoursesAdminPage() {
-  await assertAdminPage();
+  await assertAdminPage('content');
   const admin = createAdminClient();
   const [{ data: courses }, { data: nodes }, { data: weeks }, old] = await Promise.all([
     admin.from('courses').select('id, slug, title, tagline, status'),

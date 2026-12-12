@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { oldProgramIds } from '@/lib/courses/old';
-import { assertAdminPage } from '@/lib/auth/guards';
+import { redirect } from 'next/navigation';
+import { assertAdminPage, getSessionUser, staffAccess } from '@/lib/auth/guards';
+import { ROLES } from '@/lib/auth/roles';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { Badge, MiniBars, Panel, StatCard } from '@/components/admin/ui';
 
@@ -21,6 +23,12 @@ const ago = (iso: string) => {
 };
 
 export default async function AdminOverviewPage() {
+  // The overview shows numbers from every area: the super admin's. Other staff start at their first section.
+  const access = await staffAccess((await getSessionUser())?.email);
+  if (access && !access.super) {
+    const first = access.roles.flatMap((r) => ROLES[r].pages)[0];
+    if (first) redirect(first);
+  }
   await assertAdminPage();
   const db = createAdminClient();
   const since14 = new Date(Date.now() - 14 * 86400_000).toISOString();

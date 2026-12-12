@@ -14,7 +14,7 @@ const STATUSES = ['new', 'reviewing', 'interview', 'accepted', 'declined'];
 
 /** People who applied to join the team, reviewed as they come. */
 export default async function TeamPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  await assertAdminPage();
+  await assertAdminPage('admissions');
   const sp = await searchParams;
   const show = sp.show ?? 'all';
   const { data, error } = await createAdminClient().from('staff_applications').select('*').order('created_at', { ascending: false }).limit(1000);

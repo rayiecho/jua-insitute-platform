@@ -20,7 +20,7 @@ function Toggle({ name, on, label, hint }: { name: string; on: boolean; label: s
 
 /** Switches for sections of the public site that are hidden for now (kept, ready to show again). */
 export default async function SiteSettingsPage() {
-  await assertAdminPage();
+  await assertAdminPage('communications');
   const s = await siteSettings(createAdminClient());
   return (
     <div className="w-full max-w-3xl">

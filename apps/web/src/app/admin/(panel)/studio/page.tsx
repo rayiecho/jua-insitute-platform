@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 /** Content studio: every programme, its weeks and lessons, edited in the browser. */
 export default async function StudioPage() {
-  await assertAdminPage();
+  await assertAdminPage('content');
   const admin = createAdminClient();
   const [{ data: courses }, { data: weeks }, { data: nodes }, { count: media }] = await Promise.all([
     admin.from('courses').select('id, slug, title, status'),

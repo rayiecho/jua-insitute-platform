@@ -18,7 +18,7 @@ const Num = ({ name, value, label }: { name: string; value: number; label: strin
 
 /** Screening points, thresholds and places for the Jua Programme. Applicants never see the points. */
 export default async function ProgrammeSettingsPage() {
-  await assertAdminPage();
+  await assertAdminPage('admissions');
   const cfg = await programmeSettings(createAdminClient());
   return (
     <div className="w-full max-w-4xl">

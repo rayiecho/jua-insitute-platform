@@ -1,7 +1,8 @@
 import { portalLearner } from '@/lib/portal/core';
 import { ActionButton, ActionForm, Field } from '@/components/portal/ui';
 import { field } from '@/components/portal/styles';
-import { staffRole } from '@/lib/auth/staff';
+import { staffAccess } from '@/lib/auth/guards';
+import { has } from '@/lib/auth/roles';
 import { BADGE, CV_LANGS, cvUrl, kenyaDay } from '@/lib/voice';
 
 export const dynamic = 'force-dynamic';
@@ -35,10 +36,10 @@ export default async function VoicePage() {
   const today = kenyaDay();
   const [{ data: mine }, role, fac] = await Promise.all([
     admin.from('voice_contributions').select('id, day, language, recorded, validated, sentences, at_hub, confirmed_at').eq('user_id', learner.id).order('day', { ascending: false }).limit(30),
-    staffRole(user.email),
+    staffAccess(user.email),
     admin.from('facilitators').select('id').eq('email', (user.email ?? '').toLowerCase()).eq('active', true).maybeSingle(),
   ]);
-  const canConfirm = role === 'admin' || !!fac.data;
+  const canConfirm = has(role, ['learning', 'content']) || !!fac.data;
   const { data: hubToday } = canConfirm
     ? await admin.from('voice_contributions').select('id, language, recorded, validated, sentences, confirmed_at, user:platform_users(first_name, last_name)').eq('day', today).eq('at_hub', true).order('created_at')
     : { data: null };

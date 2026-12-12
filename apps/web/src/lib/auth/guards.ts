@@ -8,7 +8,10 @@ import { createServerSupabaseClient } from '@/lib/supabase/server';
  * because the service role bypasses the database's own row-level security.
  */
 
+import { cache } from 'react';
 import { ADMIN_EMAIL, isAdminEmail } from './admin-email';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { has, isRole, type Access, type Role } from './roles';
 export { ADMIN_EMAIL };
 
 export async function getSessionUser() {
@@ -34,12 +37,27 @@ export async function requireUser() {
   return { user, denied: null } as const;
 }
 
-/** The admin only. Returns the user, or a 401/403 response to send back. */
-export async function requireAdmin() {
+/** A person's staff access: the super admin (the owner), or the roles in staff_members. Null for everyone else. */
+export const staffAccess = cache(async (email: string | null | undefined): Promise<Access | null> => {
+  const e = (email ?? '').toLowerCase();
+  if (!e) return null;
+  if (isAdmin(e)) return { email: e, super: true, roles: [], name: null };
+  const { data, error } = await createAdminClient().from('staff_members').select('name, roles, active').eq('email', e).maybeSingle();
+  if (error || !data?.active) return null;
+  const roles = ((data.roles ?? []) as unknown[]).filter(isRole);
+  return roles.length ? { email: e, super: false, roles, name: data.name } : null;
+});
+
+/**
+ * Staff API routes. With no role named, only the super admin passes; otherwise the super admin
+ * and anyone holding one of the roles. Returns the user, or a 401/403 response to send back.
+ */
+export async function requireAdmin(need?: Role | Role[]) {
   const user = await getSessionUser();
-  if (!user) return { user: null, denied: NextResponse.json({ error: 'Please sign in.' }, { status: 401 }) } as const;
-  if (!isAdmin(user.email)) return { user: null, denied: NextResponse.json({ error: 'Not authorized.' }, { status: 403 }) } as const;
-  return { user, denied: null } as const;
+  if (!user) return { user: null, access: null, denied: NextResponse.json({ error: 'Please sign in.' }, { status: 401 }) } as const;
+  const access = await staffAccess(user.email);
+  if (!has(access, need)) return { user: null, access: null, denied: NextResponse.json({ error: 'Not authorized.' }, { status: 403 }) } as const;
+  return { user, access: access!, denied: null } as const;
 }
 
 /**
@@ -68,9 +86,9 @@ export function rateLimited(request: Request, key: string, max: number, windowMs
  * screen, but Next.js does not re-run layouts on client navigation, so each
  * page must also check before it reads any data.
  */
-export async function assertAdminPage() {
+export async function assertAdminPage(need?: Role | Role[]) {
   const user = await getSessionUser();
-  if (!user || !isAdmin(user.email)) {
+  if (!user || !has(await staffAccess(user.email), need)) {
     notFound();
   }
   return user!;

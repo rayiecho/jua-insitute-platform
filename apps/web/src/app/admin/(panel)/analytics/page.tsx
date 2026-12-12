@@ -41,7 +41,7 @@ export default async function AdminAnalyticsPage({
 }: {
   searchParams: Promise<{ from?: string; to?: string }>;
 }) {
-  await assertAdminPage();
+  await assertAdminPage('communications');
 
   const params = await searchParams;
   const admin = createAdminClient();

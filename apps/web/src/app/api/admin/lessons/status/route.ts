@@ -4,7 +4,7 @@ import { requireAdmin } from '@/lib/auth/guards';
 
 /** Staff review, many lessons at once: approve (reviewed) or take back (draft) a list of lessons. */
 export async function PATCH(request: Request) {
-  const { denied } = await requireAdmin();
+  const { denied } = await requireAdmin('content');
   if (denied) return denied;
   const { ids, status } = (await request.json().catch(() => ({}))) as { ids?: unknown; status?: string };
   if (!['draft', 'reviewed'].includes(status ?? '')) return NextResponse.json({ error: 'status must be draft or reviewed' }, { status: 400 });

@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 /** Every video, PDF, picture and file uploaded for lessons (Cloudflare R2, media.juainstitute.tech). */
 export default async function MediaPage() {
-  await assertAdminPage();
+  await assertAdminPage('content');
   const admin = createAdminClient();
   const [{ data: assets, error }, { data: courses }] = await Promise.all([admin.from('media_assets').select('*').order('created_at', { ascending: false }).limit(500), admin.from('courses').select('id, title').order('title')]);
   return (

@@ -8,7 +8,7 @@ import { sendEmail } from '@/lib/email/send';
 const BATCH = 12;
 
 export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const { denied } = await requireAdmin();
+  const { denied } = await requireAdmin('communications');
   if (denied) return denied;
   const { id } = await params;
   const admin = createAdminClient();

@@ -6,7 +6,7 @@ const STATUSES = new Set(['new', 'contacted', 'closed']);
 
 /** Admin: mark a website message as new / contacted / closed. */
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const { denied } = await requireAdmin();
+  const { denied } = await requireAdmin('communications');
   if (denied) return denied;
   const { id } = await params;
   const body = (await request.json().catch(() => ({}))) as { status?: string };

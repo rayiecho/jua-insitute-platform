@@ -6,7 +6,7 @@ const STATUSES = new Set(['new', 'read', 'replied', 'archived']);
 
 /** Admin: mark a conversation (its thread id) as new / read / replied / archived. Applies to the emails received in it. */
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const { denied } = await requireAdmin();
+  const { denied } = await requireAdmin('communications');
   if (denied) return denied;
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: 'Unknown conversation' }, { status: 400 });

@@ -6,7 +6,7 @@ import { checkWebrtcMinutesBudget } from '@/lib/livekitBudget';
 // Plain HTML form POST from /admin/classes/[id] — adds the checked learners
 // to this scheduled class session.
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const { denied } = await requireAdmin();
+  const { denied } = await requireAdmin('learning');
   if (denied) return denied;
 
   const { id } = await params;

@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 import { cleanTutorSettings } from '@/lib/tutor';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { getSessionUser, isAdmin, rateLimited } from '@/lib/auth/guards';
-import { staffRole } from '@/lib/auth/staff';
+import { getSessionUser, rateLimited } from '@/lib/auth/guards';
+import { staffAccess } from '@/lib/auth/guards';
+import { has } from '@/lib/auth/roles';
 import { cleanVoiceSettings, isCvLang, kenyaDay } from '@/lib/voice';
 
 /**
@@ -22,7 +23,7 @@ const count = (v: unknown) => {
 
 async function canConfirm(admin: ReturnType<typeof createAdminClient>, email: string | null | undefined) {
   if (!email) return false;
-  if ((await staffRole(email)) === 'admin') return true;
+  if (has(await staffAccess(email), ['learning', 'content'])) return true;
   const { data } = await admin.from('facilitators').select('id').eq('email', email.toLowerCase()).eq('active', true).maybeSingle();
   return !!data;
 }
@@ -64,7 +65,7 @@ export async function POST(request: Request) {
   }
 
   if (b.action === 'settings') {
-    if (!isAdmin(user.email) && (await staffRole(user.email)) !== 'admin') return bad('Not authorized.', 403);
+    if (!has(await staffAccess(user.email), 'content')) return bad('Not authorized.', 403);
     const value = cleanVoiceSettings({
       ...b,
       daily_stt_seconds: Number(b.daily_stt_minutes ?? 0) * 60,
@@ -77,7 +78,7 @@ export async function POST(request: Request) {
   }
 
   if (b.action === 'tutor') {
-    if (!isAdmin(user.email) && (await staffRole(user.email)) !== 'admin') return bad('Not authorized.', 403);
+    if (!has(await staffAccess(user.email), 'content')) return bad('Not authorized.', 403);
     const value = cleanTutorSettings(b);
     const { error } = await admin.from('app_integrations').upsert({ key: 'tutor', value, updated_at: new Date().toISOString() });
     if (error) return bad('We could not save the settings.', 500);

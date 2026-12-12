@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { provisionAndVerify } from '@/lib/auth/provision';
-import { isAdmin } from '@/lib/auth/guards';
+import { staffAccess } from '@/lib/auth/guards';
+import { isStaffAccess } from '@/lib/auth/roles';
 
 // Called by AuthHashHandler right after it establishes the session from the
 // magic-link hash (setSession) — this is the one place that actually marks
@@ -20,7 +21,7 @@ export async function POST() {
   }
 
   // The staff account skips learner set-up and always lands in the staff area.
-  if (isAdmin(user.email)) return NextResponse.json({ redirectTo: '/admin' });
+  if (isStaffAccess(await staffAccess(user.email))) return NextResponse.json({ redirectTo: '/admin' });
 
   const admin = createAdminClient();
 

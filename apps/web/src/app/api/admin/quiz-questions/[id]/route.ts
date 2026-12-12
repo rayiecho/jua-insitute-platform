@@ -6,7 +6,7 @@ import { requireAdmin } from '@/lib/auth/guards';
 // apps/web/src/app/admin/layout.tsx). Add real admin-role gating before
 // this is reachable by anyone other than the person who knows the URL.
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const { denied } = await requireAdmin();
+  const { denied } = await requireAdmin('content');
   if (denied) return denied;
 
   const { id } = await params;

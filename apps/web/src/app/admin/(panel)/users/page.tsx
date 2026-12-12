@@ -18,7 +18,7 @@ const FILTERS: { key: string; label: string }[] = [
 
 /** Every learner, how far they are, and who needs a nudge. */
 export default async function AdminLearnersPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  await assertAdminPage();
+  await assertAdminPage('learning');
   const sp = await searchParams;
   const show = sp.show ?? 'all';
   const { summaries } = await loadLearners(createAdminClient());

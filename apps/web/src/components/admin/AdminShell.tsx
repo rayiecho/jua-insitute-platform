@@ -7,6 +7,7 @@ import { Logo } from '@/components/brand/Logo';
 import { Icon } from '@/components/site/blocks';
 import { ModeToggle } from '@/components/layout/ModeToggle';
 import { AdminSignOutButton } from './AdminSignOutButton';
+import { canOpen, type Access } from '@/lib/auth/roles';
 
 type Item = { href: string; label: string; icon: string; also?: string[] };
 const NAV_GROUPS: { label: string | null; items: Item[] }[] = [
@@ -49,6 +50,7 @@ const NAV_GROUPS: { label: string | null; items: Item[] }[] = [
       { href: '/admin/site', label: 'Public site', icon: 'grid' },
       { href: '/admin/costs', label: 'Finance', icon: 'coins' },
       { href: '/admin/fundraising', label: 'Headquarters fund', icon: 'coins' },
+      { href: '/admin/staff', label: 'Staff & roles', icon: 'users' },
     ],
   },
 ];
@@ -84,14 +86,16 @@ function NavIcon({ name }: { name: string }) {
   return <Icon name={name} className="h-[18px] w-[18px]" />;
 }
 
-export function AdminShell({ email, counts = {}, children }: { email: string; counts?: Record<string, number>; children: React.ReactNode }) {
+export function AdminShell({ email, access, counts = {}, children }: { email: string; access?: Access; counts?: Record<string, number>; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  // Each person sees only the sections their roles open (the super admin sees everything).
+  const groups = NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => !access || canOpen(access, i.href)) })).filter((g) => g.items.length);
   const current = [...ALL].sort((a, b) => b.href.length - a.href.length).find((i) => isActive(pathname, i.href));
 
   const nav = (
     <nav className="mt-8 flex flex-1 flex-col gap-6">
-      {NAV_GROUPS.map((group) => (
+      {groups.map((group) => (
         <div key={group.label ?? 'top'}>
           {group.label && <p className="mb-2 px-3 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-white/35">{group.label}</p>}
           <div className="flex flex-col gap-0.5">

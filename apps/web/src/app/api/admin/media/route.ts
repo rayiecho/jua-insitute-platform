@@ -11,7 +11,7 @@ const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slic
  * Files go to R2 and are served from media.juainstitute.tech.
  */
 export async function POST(request: Request) {
-  const { user, denied } = await requireAdmin();
+  const { user, denied } = await requireAdmin('content');
   if (denied) return denied;
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const admin = createAdminClient();
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
 }
 
 export async function GET(request: Request) {
-  const { denied } = await requireAdmin();
+  const { denied } = await requireAdmin('content');
   if (denied) return denied;
   const q = new URL(request.url).searchParams;
   let query = createAdminClient().from('media_assets').select('*').order('created_at', { ascending: false }).limit(500);

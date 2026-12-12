@@ -8,7 +8,7 @@ import { exchangeCode } from '@/lib/youtube';
 export async function GET(request: Request) {
   const { origin, searchParams } = new URL(request.url);
   const back = (q: string) => NextResponse.redirect(`${origin}/admin/videos?youtube=${q}`);
-  const { user, denied } = await requireAdmin();
+  const { user, denied } = await requireAdmin('content');
   if (denied) return denied;
 
   const store = await cookies();

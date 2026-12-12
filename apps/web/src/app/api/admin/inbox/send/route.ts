@@ -8,7 +8,7 @@ import { INBOX_ADDRESS, sendEmail } from '@/lib/email/send';
  * Amazon SES and saved in the same conversation, so the other person's answer threads under it.
  */
 export async function POST(request: Request) {
-  const { user, denied } = await requireAdmin();
+  const { user, denied } = await requireAdmin('communications');
   if (denied) return denied;
   const body = (await request.json().catch(() => ({}))) as { replyToId?: string; to?: string; subject?: string; text?: string };
   const text = body.text?.trim();

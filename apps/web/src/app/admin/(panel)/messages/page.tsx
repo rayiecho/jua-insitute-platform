@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 /** Email many people at once: all learners, one course, applicants or the waitlist. */
 export default async function AdminMessagesPage() {
-  await assertAdminPage();
+  await assertAdminPage('communications');
   const admin = createAdminClient();
   const [old, { data: courses }, { data: history, error }] = await Promise.all([
     oldProgramIds(admin),

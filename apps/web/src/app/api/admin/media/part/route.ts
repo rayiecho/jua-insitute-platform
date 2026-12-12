@@ -4,7 +4,7 @@ import { mediaBucket } from '@/lib/media';
 
 /** One part (up to 8 MB) of a media upload: the raw bytes, with ?key=&uploadId=&part= in the address. */
 export async function PUT(request: Request) {
-  const { denied } = await requireAdmin();
+  const { denied } = await requireAdmin('content');
   if (denied) return denied;
   const q = new URL(request.url).searchParams;
   const key = q.get('key') ?? '';

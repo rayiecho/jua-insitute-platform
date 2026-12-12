@@ -24,7 +24,7 @@ function Kpi({ label, value, sub }: { label: string; value: string; sub?: string
 
 /** Give Your Voice (Common Voice) contributions, voice tutoring cost, and the voice settings. */
 export default async function AdminVoicePage() {
-  await assertAdminPage();
+  await assertAdminPage('content');
   const admin = createAdminClient();
   const [{ data: contrib, error: cErr }, { data: usage }, settings, tutor] = await Promise.all([
     admin.from('voice_contributions').select('user_id, language, recorded, validated, sentences, at_hub, confirmed_at, day'),

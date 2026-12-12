@@ -12,7 +12,7 @@ const TONE = { live: 'green', reviewed: 'green', draft: 'amber' } as const;
 
 /** One programme in the studio: its weeks and lessons, in order. */
 export default async function StudioCourse({ params }: { params: Promise<{ courseId: string }> }) {
-  await assertAdminPage();
+  await assertAdminPage('content');
   const { courseId } = await params;
   const admin = createAdminClient();
   const [{ data: course }, { data: weeks }, { data: nodes, error: nodesError }] = await Promise.all([

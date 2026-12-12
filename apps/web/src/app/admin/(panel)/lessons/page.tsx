@@ -5,7 +5,7 @@ import { PageHeader } from '@/components/admin/ui';
 import { LessonApprovals, type ApprovalCourse } from '@/components/admin/LessonApprovals';
 
 export default async function AdminLessonsPage() {
-  await assertAdminPage();
+  await assertAdminPage('content');
   const supabase = createAdminClient();
 
   const [{ data: courses }, { data: weeks }, { data: nodes }] = await Promise.all([

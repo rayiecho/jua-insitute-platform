@@ -21,6 +21,24 @@ export async function POST(request: Request) {
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
 
   switch (b.action) {
+    case 'message': {
+      // A short update to every learner in one of this facilitator's programmes.
+      const courseId = text(b.course_id, 40);
+      const title = text(b.title, 100);
+      const body = text(b.body, 1200);
+      if (!title || !body) return bad('Write a title and a message.');
+      const { data: teaches } = await admin.from('facilitator_courses').select('course_id').eq('facilitator_id', me.id).eq('course_id', courseId).maybeSingle();
+      if (!teaches) return bad('You can message only the programmes you teach.', 403);
+      const { data: enr } = await admin.from('enrollments').select('user_id').eq('course_id', courseId).limit(5000);
+      const ids = [...new Set((enr ?? []).map((e) => e.user_id as string))];
+      if (!ids.length) return bad('Nobody is in this programme yet.');
+      const { data: course } = await admin.from('courses').select('slug').eq('id', courseId).maybeSingle();
+      const { error } = await admin.from('notifications').insert(ids.map((user_id) => ({ user_id, title: `${me.name}: ${title}`, body, href: `/dashboard/courses/${course?.slug ?? ''}` })));
+      if (error) return bad('Not sent. Please try again.', 500);
+      await admin.from('facilitator_messages').insert({ facilitator_id: me.id, course_id: courseId, title, body, sent_to: ids.length });
+      return NextResponse.json({ ok: true, message: `Sent to ${ids.length} learner${ids.length === 1 ? '' : 's'}.` });
+    }
+
     case 'add_hours': {
       const start = mins(b.start);
       const end = mins(b.end);

@@ -3,7 +3,8 @@ import { cookies } from 'next/headers';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { provisionAndVerify } from '@/lib/auth/provision';
-import { isAdmin } from '@/lib/auth/guards';
+import { staffAccess } from '@/lib/auth/guards';
+import { isStaffAccess } from '@/lib/auth/roles';
 
 const NEXT_COOKIE = 'auth_next';
 
@@ -40,7 +41,7 @@ export async function GET(request: Request) {
   }
 
   // The staff account skips learner set-up and always lands in the staff area.
-  if (isAdmin(data.user.email)) {
+  if (isStaffAccess(await staffAccess(data.user.email))) {
     store.delete(NEXT_COOKIE);
     return NextResponse.redirect(`${origin}/admin`);
   }

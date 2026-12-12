@@ -7,7 +7,7 @@ const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slic
 
 /** Staff connect a learner's request to someone from the mentor and coach pool, or close it. */
 export async function POST(request: Request) {
-  const { denied } = await requireAdmin();
+  const { denied } = await requireAdmin('learning');
   if (denied) return denied;
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const id = text(b.id, 40);

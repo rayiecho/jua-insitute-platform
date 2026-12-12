@@ -38,7 +38,7 @@ const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ?
 
 /** Assignment work from learners: what needs attention first, each linked to the learner's full progress. */
 export default async function AdminSubmissionsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  await assertAdminPage();
+  await assertAdminPage('learning');
   const sp = await searchParams;
   const show = sp.show ?? 'all';
   const { data } = await createAdminClient()

@@ -12,7 +12,7 @@ const SITE = 'https://juainstitute.tech';
  * and answers { jobId, youtubeUrl } — the admin tables read the finished job.
  */
 export async function POST(request: Request) {
-  const { denied } = await requireAdmin();
+  const { denied } = await requireAdmin('content');
   if (denied) return denied;
   const body = (await request.json().catch(() => ({}))) as { nodeId?: string; slug?: string; privacy?: string };
   const privacy = (['public', 'unlisted', 'private'].includes(body.privacy ?? '') ? body.privacy : 'unlisted') as 'public' | 'unlisted' | 'private';

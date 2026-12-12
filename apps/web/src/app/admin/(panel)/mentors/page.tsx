@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 /** Mentors & coaches: learners' requests from the Mission builder, to connect with the pool. */
 export default async function MentorsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
-  await assertAdminPage();
+  await assertAdminPage('learning');
   const status = (await searchParams).status ?? 'open';
   const admin = createAdminClient();
   let q = admin.from('mentor_requests').select('id, kind, topic, message, status, matched_with, note, created_at, user:platform_users(first_name, last_name, email)').order('created_at', { ascending: false }).limit(200);

@@ -4,7 +4,7 @@ import { YOUTUBE_SCOPE, youtubeConfigured } from '@/lib/youtube';
 
 /** Staff: send the browser to Google to give Jua permission to upload to the channel. */
 export async function GET(request: Request) {
-  const { denied } = await requireAdmin();
+  const { denied } = await requireAdmin('content');
   if (denied) return denied;
   const { origin } = new URL(request.url);
   if (!youtubeConfigured()) return NextResponse.redirect(`${origin}/admin/videos?youtube=not-configured`);

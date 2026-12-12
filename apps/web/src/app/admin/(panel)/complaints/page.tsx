@@ -12,7 +12,7 @@ type Who = { id: string; first_name: string; last_name: string; email: string };
 
 /** Learners' complaints to answer, and the community page to keep safe. */
 export default async function ComplaintsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  await assertAdminPage();
+  await assertAdminPage('learning');
   const admin = createAdminClient();
   const [{ data }, { data: posts }, sp] = await Promise.all([
     admin.from('complaints').select('*, learner:platform_users(id, first_name, last_name, email)').order('created_at', { ascending: false }).limit(1000),

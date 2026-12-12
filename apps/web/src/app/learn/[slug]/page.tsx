@@ -18,7 +18,8 @@ import { CheckCircle, LESSON_TYPE_LABEL, LessonTypeIcon, LockIcon } from '@/comp
 import { Icon } from '@/components/site/blocks';
 import { parseCanvasFields } from '@/lib/canvasFields';
 import { courseOrder, pretestBlocks, type FlatNode } from '@/lib/learn/progress';
-import { getSessionUser, isAdmin } from '@/lib/auth/guards';
+import { getSessionUser, isAdmin, staffAccess } from '@/lib/auth/guards';
+import { has } from '@/lib/auth/roles';
 import { publicBlocks, type Block, type GlossaryEntry } from '@/lib/learn/blocks';
 import { KeyWords, LessonBlocks } from '@/components/lesson/LessonBlocks';
 import { LessonStatusBar } from '@/components/lesson/LessonStatusBar';
@@ -89,7 +90,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   // Same check as the admin area (also honours the local staff preview).
   // Staff who switched to My learning see the lesson as a learner does.
   const asLearner = (await cookies()).get('jua_mode')?.value === 'learning';
-  const staff = !asLearner && (isAdmin(user?.email) || isAdmin((await getSessionUser())?.email));
+  const staff = !asLearner && (isAdmin(user?.email) || has(await staffAccess((await getSessionUser())?.email), 'content'));
   // Lessons are for signed-in learners: progress, quizzes and the tutor all need to know who you are.
   if (!user && !staff) redirect(`/login?next=${encodeURIComponent(`/learn/${slug}`)}`);
   // A lesson still in review is visible to staff only.

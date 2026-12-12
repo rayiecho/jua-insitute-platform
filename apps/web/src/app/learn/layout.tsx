@@ -1,7 +1,8 @@
 import { cookies } from 'next/headers';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { DashboardShell } from '@/components/dashboard/DashboardShell';
-import { getSessionUser, isAdmin } from '@/lib/auth/guards';
+import { getSessionUser, staffAccess } from '@/lib/auth/guards';
+import { has } from '@/lib/auth/roles';
 import { APP_METADATA, APP_VIEWPORT } from '@/lib/app-meta';
 
 export const metadata = APP_METADATA;
@@ -10,6 +11,7 @@ export const viewport = APP_VIEWPORT;
 /** Lessons open inside the student portal, or inside the staff area for staff who are in staff mode. */
 export default async function LearnLayout({ children }: { children: React.ReactNode }) {
   const [user, jar] = await Promise.all([getSessionUser(), cookies()]);
-  if (isAdmin(user?.email) && jar.get('jua_mode')?.value !== 'learning') return <AdminShell email={user?.email ?? ''}>{children}</AdminShell>;
+  const access = await staffAccess(user?.email);
+  if (has(access, 'content') && jar.get('jua_mode')?.value !== 'learning') return <AdminShell email={user?.email ?? ''} access={access!}>{children}</AdminShell>;
   return <DashboardShell>{children}</DashboardShell>;
 }

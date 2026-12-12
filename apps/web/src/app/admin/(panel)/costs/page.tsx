@@ -93,7 +93,7 @@ function Breakdown({ title, rows, total, color }: { title: string; rows: { categ
 }
 
 export default async function FinancePage({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
-  await assertAdminPage();
+  await assertAdminPage('finance');
   const period = periodFor((await searchParams).p);
   const f = await loadFinance(createAdminClient(), period);
   const { totals, learners, breakEven: be } = f;

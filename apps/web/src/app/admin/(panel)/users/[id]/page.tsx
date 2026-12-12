@@ -13,7 +13,7 @@ const SUB_LABEL: Record<string, string> = { in_progress: 'Working on it', needs_
 
 /** One learner: progress week by week, quiz and practice results, typing speed, submissions, recent activity. */
 export default async function LearnerPage({ params }: { params: Promise<{ id: string }> }) {
-  await assertAdminPage();
+  await assertAdminPage('learning');
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const admin = createAdminClient();

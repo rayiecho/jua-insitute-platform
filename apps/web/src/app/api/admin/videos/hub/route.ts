@@ -12,7 +12,7 @@ const WORKFLOW = 'lesson-videos.yml';
  *   body { nodeIds: string[] }  or  { missing: true }  (every hub lesson without a video)
  */
 export async function POST(request: Request) {
-  const { denied } = await requireAdmin();
+  const { denied } = await requireAdmin('content');
   if (denied) return denied;
   const body = (await request.json().catch(() => ({}))) as { nodeIds?: string[]; missing?: boolean };
   const admin = createAdminClient();

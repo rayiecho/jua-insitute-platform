@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
-import { getSessionUser, isAdmin } from '@/lib/auth/guards';
+import { getSessionUser, staffAccess } from '@/lib/auth/guards';
+import { isStaffAccess } from '@/lib/auth/roles';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -10,7 +11,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const user = await getSessionUser();
 
   // Staff have their own sign-in page; nobody else ever sees the admin area.
-  if (!user || !isAdmin(user.email)) redirect('/admin/login');
+  const access = user ? await staffAccess(user.email) : null;
+  if (!user || !isStaffAccess(access)) redirect('/admin/login');
 
   // Small counts shown next to the menu items that need attention.
   const admin = createAdminClient();
@@ -32,6 +34,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <AdminShell
       email={user!.email ?? ''}
+      access={access!}
       counts={{
         '/admin/inquiries': messages.count ?? 0,
         '/admin/applications': applications.count ?? 0,

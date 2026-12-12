@@ -5,7 +5,7 @@ import { PHASE1_GOAL } from '@/content/support';
 
 /** Staff: set the headquarters progress bar on /support (raised, contributors, goal). */
 export async function PUT(request: Request) {
-  const { user, denied } = await requireAdmin();
+  const { user, denied } = await requireAdmin('finance');
   if (denied) return denied;
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const raised = Number(b.raised);

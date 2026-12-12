@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/guards';
+import type { Role } from '@/lib/auth/roles';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { notify, receiptNo, tryEmail } from '@/lib/portal/core';
 import { isPhoto, savePhoto } from '@/lib/portal/photos';
@@ -10,11 +11,30 @@ const bad = (error: string, status = 400) => NextResponse.json({ error }, { stat
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const done = (error: { message: string } | null, message = 'Saved.') => (error ? bad(error.message, 500) : NextResponse.json({ ok: true, message }));
 
+/** Who may do each action. Not listed (signatures, resetting a learner's work): the super admin only. */
+const ACTION_ROLE: Record<string, Role | Role[]> = {
+  application: 'admissions',
+  aid_decide: 'admissions',
+  site_settings: 'communications',
+  add_facilitator: 'learning',
+  facilitator_photo: 'learning',
+  facilitator_active: 'learning',
+  facilitator_courses: 'learning',
+  ai_hours: 'learning',
+  complaint: 'learning',
+  hide_post: 'learning',
+  hide_reply: 'learning',
+  review_project: 'learning',
+  fee_settings: 'finance',
+  payment: 'finance',
+  void_payment: 'finance',
+};
+
 /** Staff actions for the student portal. */
 export async function POST(request: Request) {
-  const { user, denied } = await requireAdmin();
-  if (denied) return denied;
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  const { user, denied } = await requireAdmin(ACTION_ROLE[String(b.action)]);
+  if (denied) return denied;
   const admin = createAdminClient();
   const id = text(b.id, 40);
 
@@ -29,6 +49,20 @@ export async function POST(request: Request) {
       // Public site switches (lib/site-settings.ts).
       const value = { show_stats: b.show_stats === 'on', show_team: b.show_team === 'on', show_intro_video: b.show_intro_video === 'on' };
       return done((await admin.from('app_integrations').upsert({ key: 'site', value, updated_at: new Date().toISOString() })).error, 'Saved. The public pages show the change straight away.');
+    }
+
+    case 'facilitator_courses': {
+      // The programmes a facilitator teaches: they see only those learners on their dashboard.
+      if (!id) return bad('Choose a facilitator.');
+      const { data: live } = await admin.from('courses').select('id');
+      const chosen = (live ?? []).map((c) => c.id as string).filter((c) => b[`course_${c}`] === 'on');
+      const del = await admin.from('facilitator_courses').delete().eq('facilitator_id', id);
+      if (del.error) return bad('Not saved. Has migration 0032 been run?', 500);
+      if (chosen.length) {
+        const { error } = await admin.from('facilitator_courses').insert(chosen.map((course_id) => ({ facilitator_id: id, course_id })));
+        if (error) return bad(error.message, 500);
+      }
+      return NextResponse.json({ ok: true, message: chosen.length ? `Saved: ${chosen.length} programme${chosen.length === 1 ? '' : 's'}.` : 'Saved: no programmes, so they see only learners who book them.' });
     }
 
     case 'add_facilitator': {

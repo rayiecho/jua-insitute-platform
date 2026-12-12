@@ -8,7 +8,7 @@ import { requireAdmin } from '@/lib/auth/guards';
  * `download=1` saves the file instead of showing it.
  */
 export async function GET(request: Request) {
-  const { denied } = await requireAdmin();
+  const { denied } = await requireAdmin('communications');
   if (denied) return denied;
   const url = new URL(request.url);
   const path = url.searchParams.get('path') ?? '';

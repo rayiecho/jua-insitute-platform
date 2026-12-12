@@ -14,13 +14,15 @@ type Who = { first_name: string; last_name: string; email: string };
 
 /** Who learners can book, when the AI tutor is open, and every coming session. */
 export default async function FacilitatorsPage() {
-  await assertAdminPage();
+  await assertAdminPage('learning');
   const admin = createAdminClient();
-  const [{ data: people }, { data: hours }, { data: rows }, ai] = await Promise.all([
+  const [{ data: people }, { data: hours }, { data: rows }, ai, { data: teaches }, { data: courses }] = await Promise.all([
     admin.from('facilitators').select('*').order('name'),
     admin.from('facilitator_hours').select('facilitator_id'),
     admin.from('bookings').select('id, kind, topic, starts_at, status, learner:platform_users(first_name, last_name, email), facilitator:facilitators(name)').in('status', ['requested', 'approved']).gte('starts_at', new Date().toISOString()).order('starts_at').limit(200),
     aiBooking(admin),
+    admin.from('facilitator_courses').select('facilitator_id, course_id'),
+    admin.from('courses').select('id, title, status').neq('status', 'hidden').order('title'),
   ]);
   const photos = await photoUrls(admin, people ?? []);
   return (
@@ -63,6 +65,24 @@ export default async function FacilitatorsPage() {
               </span>
               <span className="text-xs text-ink/50">{(hours ?? []).some((h) => h.facilitator_id === f.id) ? 'Hours set' : 'No hours yet'}</span>
               <ActionButton url="/api/admin/portal" action="facilitator_active" extra={{ id: f.id, active: !f.active }} label={f.active ? 'Pause' : 'Turn on'} />
+              <details className="basis-full rounded-2xl bg-card px-4 py-3">
+                <summary className="cursor-pointer text-sm font-semibold text-ink">
+                  Programmes they teach:{' '}
+                  <span className="font-normal text-ink/60">
+                    {(courses ?? []).filter((c) => (teaches ?? []).some((t) => t.facilitator_id === f.id && t.course_id === c.id)).map((c) => c.title).join(', ') || 'none yet (they see only learners who book them)'}
+                  </span>
+                </summary>
+                <ActionForm url="/api/admin/portal" action="facilitator_courses" extra={{ id: f.id }} submit="Save programmes" keep className="mt-3 space-y-3">
+                  <div className="flex flex-wrap gap-2">
+                    {(courses ?? []).map((c) => (
+                      <label key={c.id} className="flex cursor-pointer items-center gap-2 rounded-full border border-border bg-white px-3 py-1.5 text-sm has-[:checked]:border-gold has-[:checked]:bg-gold/15">
+                        <input type="checkbox" name={`course_${c.id}`} defaultChecked={(teaches ?? []).some((t) => t.facilitator_id === f.id && t.course_id === c.id)} className="accent-[#C97A2B]" />
+                        {c.title}
+                      </label>
+                    ))}
+                  </div>
+                </ActionForm>
+              </details>
             </li>
           ))}
           {!people?.length && <li className="py-3 text-sm text-ink/55">Nobody added yet.</li>}

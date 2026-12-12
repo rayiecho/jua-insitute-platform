@@ -5,7 +5,7 @@ import { parseAudience, resolveAudience } from '@/lib/email/audience';
 
 /** How many people a message would reach, before sending. */
 export async function POST(request: Request) {
-  const { user, denied } = await requireAdmin();
+  const { user, denied } = await requireAdmin('communications');
   if (denied) return denied;
   const audience = parseAudience((await request.json().catch(() => ({}))).audience);
   if (!audience) return NextResponse.json({ error: 'Choose who it goes to.' }, { status: 400 });

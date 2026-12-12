@@ -29,7 +29,7 @@ function plain(blocks: Block[]) {
 }
 
 export async function POST(request: Request) {
-  const { user, denied } = await requireAdmin();
+  const { user, denied } = await requireAdmin('content');
   if (denied) return denied;
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const admin = createAdminClient();

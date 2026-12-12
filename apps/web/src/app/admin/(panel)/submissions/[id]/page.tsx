@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 /** A learner's project files, read only, with the page they make. */
 export default async function SubmissionCodePage({ params }: { params: Promise<{ id: string }> }) {
-  await assertAdminPage();
+  await assertAdminPage('learning');
   const { id } = await params;
   const { data } = await createAdminClient().from('student_assignments_progress').select('current_code_state, learner:platform_users(first_name, last_name, email), assignment:course_assignments(title)').eq('id', id).maybeSingle();
   if (!data) notFound();

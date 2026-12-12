@@ -1,9 +1,7 @@
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
-import { Logo } from '@/components/brand/Logo';
 import { ActionForm } from '@/components/portal/ui';
 import { field } from '@/components/portal/styles';
-import { notesViewer } from '@/lib/notes';
+import { facilitatorContext } from '@/lib/facilitator';
 import { fullName, longDate, one } from '@/lib/portal/core';
 
 export const dynamic = 'force-dynamic';
@@ -13,27 +11,21 @@ type Row = { id: string; text: string; words: number; ai_feedback: { strengths?:
 
 /** Facilitators read learners' essays (with the AI tutor's feedback) and reply. */
 export default async function EssaysPage({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
-  const v = await notesViewer();
-  if (!v) redirect('/login?next=/facilitator/essays');
-  if (!v.staff) redirect('/facilitator');
+  const ctx = (await facilitatorContext())!;
   const show = (await searchParams).show === 'reviewed' ? 'reviewed' : 'submitted';
-  const { data, error } = await v.admin
+  // Only essays from the programmes this facilitator teaches.
+  const { data, error } = await ctx.admin
     .from('lesson_essays')
-    .select('id, text, words, ai_feedback, status, facilitator_feedback, created_at, block_index, learner:platform_users(first_name, last_name), node:curriculum_nodes(title, blocks, course:courses(title))')
+    .select('id, text, words, ai_feedback, status, facilitator_feedback, created_at, block_index, learner:platform_users(first_name, last_name), node:curriculum_nodes!inner(title, blocks, course_id, course:courses(title))')
     .eq('status', show)
+    .in('node.course_id', ctx.courseIds.length ? ctx.courseIds : ['00000000-0000-0000-0000-000000000000'])
     .order('created_at', { ascending: show === 'submitted' })
     .limit(60);
   const rows = (data ?? []) as Row[];
   return (
-    <div className="min-h-screen bg-[#f6f2ea]">
-      <header className="flex items-center gap-4 bg-ink px-5 py-4 sm:px-10">
-        <Logo light />
-        <Link href="/facilitator" className="ml-auto text-sm font-semibold text-gold">
-          ← My page
-        </Link>
-      </header>
-      <main className="mx-auto max-w-4xl px-5 py-10">
-        <h1 className="font-serif text-3xl font-semibold text-ink">Learners&apos; essays</h1>
+    <div>
+        <h1 className="font-serif text-3xl font-semibold text-ink">Marking: essays</h1>
+        <p className="mt-1 text-ink/60">Written answers from lessons in your programmes, with the AI tutor’s feedback. Read them and add a line of your own.</p>
         <div className="mt-4 flex gap-2">
           {(['submitted', 'reviewed'] as const).map((s) => (
             <Link key={s} href={`/facilitator/essays?show=${s}`} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${show === s ? 'bg-ink text-white' : 'bg-white text-ink/70 ring-1 ring-border'}`}>
@@ -70,7 +62,6 @@ export default async function EssaysPage({ searchParams }: { searchParams: Promi
           })}
           {!rows.length && !error && <p className="text-ink/60">{show === 'submitted' ? 'Nothing waiting. Well done!' : 'No replies yet.'}</p>}
         </div>
-      </main>
     </div>
   );
 }

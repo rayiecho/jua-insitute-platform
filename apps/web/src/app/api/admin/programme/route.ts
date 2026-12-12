@@ -12,7 +12,7 @@ const OPEN = ['received', 'reviewing', 'shortlisted', 'waitlisted', 'expired'];
 
 /** Staff actions on Jua Programme applications (Admin → Programme applications). */
 export async function POST(request: Request) {
-  const { user, denied } = await requireAdmin();
+  const { user, denied } = await requireAdmin('admissions');
   if (denied) return denied;
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const admin = createAdminClient();

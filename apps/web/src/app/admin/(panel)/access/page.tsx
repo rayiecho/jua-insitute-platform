@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 
 /** Access & Jua Foundation Scholarships: applications, rounds, payments, fund, referrals, funnel, settings. */
 export default async function AdminAccessPage({ searchParams }: { searchParams: Promise<{ tab?: string; app?: string; status?: string; course?: string }> }) {
-  await assertAdminPage();
+  await assertAdminPage(['admissions', 'finance']);
   const sp = await searchParams;
   return (
     <div>

@@ -5,7 +5,7 @@ import { assertAdminPage } from '@/lib/auth/guards';
 import { PageHeader, TableShell, Badge } from '@/components/admin/ui';
 
 export default async function AdminApplicationsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  await assertAdminPage();
+  await assertAdminPage('admissions');
 
   const supabase = createAdminClient();
 

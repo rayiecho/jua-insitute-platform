@@ -37,7 +37,7 @@ const isFlagged = (a: ProgrammeApp) => (a.flags?.length ?? 0) > 0 || a.repeat_at
 
 /** Applications to the Jua Programme, from /apply. Staff decide the award; places per tier can't be over-allocated. */
 export default async function ProgrammeApplicationsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  await assertAdminPage();
+  await assertAdminPage('admissions');
   const sp = await searchParams;
   const show = sp.show ?? 'waiting';
   const route = sp.route ?? 'all';

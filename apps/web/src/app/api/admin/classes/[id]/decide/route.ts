@@ -4,7 +4,7 @@ import { requireAdmin } from '@/lib/auth/guards';
 
 /** Admin approves or declines a learner's request for a seat (plain form POST from the class page). */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const { denied } = await requireAdmin();
+  const { denied } = await requireAdmin('learning');
   if (denied) return denied;
   const { id } = await params;
   const form = await request.formData();

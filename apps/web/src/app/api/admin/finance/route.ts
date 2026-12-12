@@ -5,7 +5,7 @@ import { DEFAULT_SETTINGS, EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '@/lib/f
 
 /** Staff: record money in or out (POST), remove an entry (DELETE ?id=), or save the rates and fee (PUT). */
 export async function POST(request: Request) {
-  const { user, denied } = await requireAdmin();
+  const { user, denied } = await requireAdmin('finance');
   if (denied) return denied;
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const kind = b.kind === 'income' ? 'income' : b.kind === 'expense' ? 'expense' : null;
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const { denied } = await requireAdmin();
+  const { denied } = await requireAdmin('finance');
   if (denied) return denied;
   const id = new URL(request.url).searchParams.get('id');
   if (!id) return NextResponse.json({ error: 'id is required' }, { status: 400 });
@@ -44,7 +44,7 @@ export async function DELETE(request: Request) {
 
 /** A monthly item that has stopped (e.g. moved hub): it keeps counting in past months only. */
 export async function PATCH(request: Request) {
-  const { denied } = await requireAdmin();
+  const { denied } = await requireAdmin('finance');
   if (denied) return denied;
   const b = (await request.json().catch(() => ({}))) as { id?: string; ends_on?: string };
   if (!b.id || !/^\d{4}-\d{2}-\d{2}$/.test(b.ends_on ?? '')) return NextResponse.json({ error: 'id and ends_on are required' }, { status: 400 });
@@ -54,7 +54,7 @@ export async function PATCH(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  const { denied } = await requireAdmin();
+  const { denied } = await requireAdmin('finance');
   if (denied) return denied;
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const num = (v: unknown, fallback: number) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : fallback);

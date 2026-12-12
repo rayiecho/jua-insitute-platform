@@ -12,7 +12,7 @@ const TOPIC: Record<string, string> = { partner: 'Partner', sponsor: 'Sponsor', 
 
 /** Every message sent through the public website's forms. */
 export default async function AdminInquiriesPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  await assertAdminPage();
+  await assertAdminPage('communications');
 
   const supabase = createAdminClient();
   const { data: rows, error } = await supabase.from('inquiries').select('*').order('created_at', { ascending: false }).limit(300);

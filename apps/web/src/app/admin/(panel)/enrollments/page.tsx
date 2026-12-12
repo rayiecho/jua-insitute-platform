@@ -19,7 +19,7 @@ const one = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? (v[0] ?? nu
 
 /** Who is enrolled in what, with each learner's progress. Open courses first; old programs kept apart. */
 export default async function AdminEnrollmentsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  await assertAdminPage();
+  await assertAdminPage('learning');
   const sp = await searchParams;
   const show = (sp.show === 'coming_soon' ? 'coming_soon' : 'live') as (typeof TABS)[number]['key'];
   const admin = createAdminClient();

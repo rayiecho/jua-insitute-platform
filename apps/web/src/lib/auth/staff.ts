@@ -1,20 +1,19 @@
 import { NextResponse } from 'next/server';
 import { notFound } from 'next/navigation';
-import { createAdminClient } from '@/lib/supabase/admin';
-import { getSessionUser, isAdmin } from './guards';
+import { getSessionUser, staffAccess } from './guards';
 
 /**
- * Staff roles for scholarships and access: the owner and anyone with role "admin" can do
- * everything; a "reviewer" can review and award scholarship applications (at /review).
+ * Scholarship roles (Access & scholarships, /review): "admin" is the super admin or anyone in
+ * Admissions & aid or Finance (payments are checked there); "reviewer" reviews and scores
+ * applications at /review. Built on the staff roles in lib/auth/roles.ts.
  */
 export type StaffRole = 'admin' | 'reviewer';
 
 export async function staffRole(email: string | null | undefined): Promise<StaffRole | null> {
-  if (!email) return null;
-  if (isAdmin(email)) return 'admin';
-  const { data, error } = await createAdminClient().from('staff_roles').select('role').eq('email', email.toLowerCase()).maybeSingle();
-  if (error) return null;
-  return (data?.role as StaffRole | undefined) ?? null;
+  const a = await staffAccess(email);
+  if (!a) return null;
+  if (a.super || a.roles.includes('admissions') || a.roles.includes('finance')) return 'admin';
+  return a.roles.includes('reviewer') ? 'reviewer' : null;
 }
 
 /** For API routes: a signed-in staff member with one of these roles. */

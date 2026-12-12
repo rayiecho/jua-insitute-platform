@@ -6,7 +6,7 @@ import { DeleteQuizQuestionButton } from '@/components/admin/DeleteQuizQuestionB
 import { PageHeader, Card } from '@/components/admin/ui';
 
 export default async function AdminQuizzesPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  await assertAdminPage();
+  await assertAdminPage('content');
 
   const supabase = createAdminClient();
 

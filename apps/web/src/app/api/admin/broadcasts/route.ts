@@ -6,7 +6,7 @@ import { emailConfigured } from '@/lib/email/send';
 
 /** Start a message to many people: saves it and its recipient list; sending happens in batches (./[id]/send). */
 export async function POST(request: Request) {
-  const { user, denied } = await requireAdmin();
+  const { user, denied } = await requireAdmin('communications');
   if (denied) return denied;
   if (!emailConfigured()) return NextResponse.json({ error: 'Email sending is not set up yet (AWS SES keys are missing).' }, { status: 503 });
   const body = (await request.json().catch(() => ({}))) as { audience?: unknown; audienceLabel?: string; subject?: string; text?: string };

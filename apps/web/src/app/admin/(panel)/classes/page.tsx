@@ -17,7 +17,7 @@ export default async function AdminClassesPage({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
-  await assertAdminPage();
+  await assertAdminPage('learning');
 
   const { error } = await searchParams;
   const admin = createAdminClient();
