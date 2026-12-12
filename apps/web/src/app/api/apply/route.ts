@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { rateLimited } from '@/lib/auth/guards';
-import { HIRING, ROLES, hiringOpen } from '@/content/roles';
+import { ENGAGEMENTS, HIRING, ROLES, hiringOpen } from '@/content/roles';
 
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
@@ -20,10 +20,11 @@ export async function POST(request: Request) {
     location: text(b.location, 120) || null,
     experience: text(b.experience, 2000),
     motivation: text(b.motivation, 2000),
-    availability: [text(b.interview, 60) && `Interview: ${text(b.interview, 60)}`, text(b.availability, 240)].filter(Boolean).join(' · ') || null,
+    availability: [ENGAGEMENTS.find((e) => e.v === b.engagement)?.l, text(b.interview, 60) && `Interview: ${text(b.interview, 60)}`, text(b.availability, 240)].filter(Boolean).join(' · ') || null,
     link: /^https?:\/\//.test(text(b.link, 300)) ? text(b.link, 300) : null,
   };
   const hiring = HIRING.roles.some((r) => r.key === row.role);
+  if (hiring && !ENGAGEMENTS.some((e) => e.v === b.engagement)) return NextResponse.json({ error: 'Please choose paid, volunteer or internship.' }, { status: 400 });
   if (hiring && !hiringOpen()) return NextResponse.json({ error: `Applications for this role closed on ${HIRING.closesLabel}. Thank you for your interest.` }, { status: 400 });
   if (!hiring && !ROLES.some((r) => r.key === row.role)) return NextResponse.json({ error: 'Please choose what you want to do.' }, { status: 400 });
   if (!row.name || !row.experience || !row.motivation) return NextResponse.json({ error: 'Please fill in your name, experience and reason.' }, { status: 400 });

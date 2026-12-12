@@ -5,7 +5,7 @@ import { ButtonLink, Icon } from '@/components/site/blocks';
 import { LogoMark } from '@/components/brand/Logo';
 import { ActionForm, Field } from '@/components/portal/ui';
 import { field } from '@/components/portal/styles';
-import { HIRING, hiringOpen } from '@/content/roles';
+import { ENGAGEMENTS, HIRING, hiringOpen } from '@/content/roles';
 import { CONFIRM, SITE } from '@/content/site';
 import { PHASE1_GOAL, WHATSAPP_GROUP } from '@/content/support';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -14,7 +14,7 @@ import { orderCourses } from '@/content/courses';
 export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Careers at Jua Institute: we are hiring',
-  description: `Jua Institute is hiring a Digital Marketing Lead, a Curriculum & Quality Lead and a Hub Coordinator & Facilitator. Part-time, online and at our Ogwedhi hub. Apply by ${HIRING.closesLabel}.`,
+  description: `Jua Institute is hiring a Digital Marketing Lead, a Curriculum & Quality Lead, a Hub Coordinator and a Facilitator. Part-time, online and at our Ogwedhi hub. Apply by ${HIRING.closesLabel}.`,
   alternates: { canonical: '/careers' },
 };
 
@@ -106,8 +106,8 @@ export default async function CareersPage({ searchParams }: { searchParams: Prom
         <section id="roles" className="scroll-mt-20 bg-card">
           <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
             <p className="text-sm font-bold uppercase tracking-[0.16em] text-tan">Open roles</p>
-            <h2 className="mt-3 font-serif text-3xl font-semibold text-ink sm:text-4xl">Three ways to join us</h2>
-            <div className="mt-10 grid gap-6 lg:grid-cols-3">
+            <h2 className="mt-3 font-serif text-3xl font-semibold text-ink sm:text-4xl">Four ways to join us</h2>
+            <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
               {HIRING.roles.map((r, i) => (
                 <Reveal key={r.key} delay={i * 80}>
                   <article className="flex h-full flex-col rounded-[2rem] border border-border bg-white p-7 shadow-sm">
@@ -199,6 +199,18 @@ export default async function CareersPage({ searchParams }: { searchParams: Prom
                         {HIRING.roles.map((r) => (
                           <option key={r.key} value={r.key}>
                             {r.title}
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+                    <Field label="I am applying as">
+                      <select name="engagement" required defaultValue="" className={field}>
+                        <option value="" disabled>
+                          Paid, volunteer or internship
+                        </option>
+                        {ENGAGEMENTS.map((e) => (
+                          <option key={e.v} value={e.v}>
+                            {e.l}
                           </option>
                         ))}
                       </select>

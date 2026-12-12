@@ -42,16 +42,33 @@ export const HIRING = {
     },
     {
       key: 'hub-coordinator',
-      title: 'Hub Coordinator & Facilitator',
-      tags: ['Part-time', 'In person at Ogwedhi', 'Online too'],
+      title: 'Hub Coordinator',
+      tags: ['Part-time', 'In person at Ogwedhi'],
       icon: 'building',
-      intro: 'Run the hub day to day and guide our learners.',
-      does: ['Run the Ogwedhi hub day to day', 'Guide learners through their lessons', 'Manage admissions, attendance, test results and certificates'],
+      intro: 'Run the Ogwedhi hub day to day.',
+      does: ['Run the Ogwedhi hub day to day', 'Manage admissions, attendance, test results and certificates'],
+      you: 'You are organised, dependable and comfortable with computers.',
+      note: '',
+    },
+    {
+      key: 'facilitator',
+      title: 'Facilitator',
+      tags: ['Part-time', 'In person at Ogwedhi', 'Online too'],
+      icon: 'users',
+      intro: 'Guide our learners through their programmes.',
+      does: ['Guide learners through their lessons', 'Lead the weekly live class, in person at the hub or online', 'Hold short one-to-one office hours with learners who need help'],
       you: 'You are patient with young people and comfortable with computers.',
       note: '',
     },
   ],
 } as const;
+/** How an applicant wants to work with us (asked on the careers form). */
+export const ENGAGEMENTS = [
+  { v: 'paid', l: 'Paid' },
+  { v: 'volunteer', l: 'Volunteer' },
+  { v: 'internship', l: 'Internship' },
+] as const;
+
 export const hiringOpen = (now = Date.now()) => now <= new Date(HIRING.closes).getTime();
 
 export const roleTitle = (key: string) => ROLES.find((r) => r.key === key)?.title ?? HIRING.roles.find((r) => r.key === key)?.title ?? key;
