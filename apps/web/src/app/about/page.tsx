@@ -4,6 +4,7 @@ import { Reveal } from '@/components/layout/Reveal';
 import { ButtonLink, CtaBand, Eyebrow, Icon, PageHero, SectionTitle } from '@/components/site/blocks';
 import { BELIEFS, CONFIRM, SITE } from '@/content/site';
 import { FounderName, FounderPhoto } from '@/components/site/Founder';
+import { HONESTY, Positioning } from '@/components/site/Positioning';
 import { IntroVideo, type IntroVideoData } from '@/components/site/IntroVideo';
 import intro from '@/content/intro-video.json';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -83,6 +84,17 @@ export default async function AboutPage() {
               </p>
             </div>
           </Reveal>
+        </section>
+
+        {/* Who we are: Regan's positioning statement (full) */}
+        <section id="who-we-are" className="scroll-mt-20 border-y border-border bg-card">
+          <div className="mx-auto max-w-4xl px-4 py-20 sm:px-6 lg:px-8">
+            <SectionTitle title="Who we are" />
+            <Reveal delay={80}>
+              <Positioning className="mt-8 space-y-5 text-lg leading-relaxed text-ink/80 sm:text-xl" />
+            </Reveal>
+            <p className="mt-8 text-sm italic text-ink/60">{HONESTY}</p>
+          </div>
         </section>
 
         {/* Mission and vision */}

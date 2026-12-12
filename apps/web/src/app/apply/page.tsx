@@ -3,6 +3,7 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 import { Reveal } from '@/components/layout/Reveal';
 import { ButtonLink, Icon, Rays, SectionTitle } from '@/components/site/blocks';
 import { ProgrammeApply } from '@/components/programme/ProgrammeApply';
+import { Positioning } from '@/components/site/Positioning';
 import { COHORT, DATES, FEE, LEAVE, PHASES, SCREEN, TIERS, WEEKLY, guidanceLink, programmeOpen } from '@/content/programme';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { programmeSettings } from '@/lib/programme';
@@ -99,14 +100,8 @@ export default async function ProgrammePage({ searchParams }: { searchParams: Pr
         {/* 2. What is it */}
         <section className="mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:px-8">
           <SectionTitle title="What is the Jua Programme?" />
-          <Reveal className="space-y-4 text-lg leading-relaxed text-ink/75">
-            <p>
-              Jua (Kiswahili for <i>sun</i>) started in a village. In Ogwedhi, Kisumu County, young people had talent but no laptops, no affordable data and nowhere nearby to learn. So we built a learning hub with an AI tutor, right in the village.
-            </p>
-            <p>
-              The Jua Programme brings that to you: <b className="text-ink">3 months</b> of guided learning with real facilitators, an AI tutor available whenever you need it, and a cohort of young changemakers learning alongside you.
-            </p>
-            <p className="font-serif text-2xl font-semibold text-ink">You won&apos;t just finish a course. You&apos;ll finish with skills, a project, and a next step.</p>
+          <Reveal>
+            <Positioning short />
           </Reveal>
         </section>
 

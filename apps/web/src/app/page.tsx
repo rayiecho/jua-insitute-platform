@@ -5,6 +5,7 @@ import { SunriseScene } from '@/components/site/SunriseScene';
 import { ButtonLink, CtaBand, Eyebrow, Icon, SectionTitle } from '@/components/site/blocks';
 import { NUMBERS, PROBLEMS, SITE } from '@/content/site';
 import { FounderName, FounderPhoto } from '@/components/site/Founder';
+import { HONESTY, Positioning } from '@/components/site/Positioning';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { siteSettings } from '@/lib/site-settings';
 import { programmeSettings } from '@/lib/programme';
@@ -79,6 +80,17 @@ export default async function Home() {
           </dl>
         </section>
         )}
+
+        {/* What is the Jua Programme? (Regan's positioning statement, short) */}
+        <section className="mx-auto grid max-w-7xl gap-10 px-4 pt-20 sm:px-6 lg:grid-cols-2 lg:px-8">
+          <SectionTitle title="What is the Jua Programme?" />
+          <Reveal>
+            <Positioning short />
+            <a href="/about#who-we-are" className="mt-5 inline-flex items-center gap-2 font-semibold text-tan hover:text-ink">
+              Who we are <Icon name="arrow" className="h-4 w-4" />
+            </a>
+          </Reveal>
+        </section>
 
         {/* No laptop? Code on your phone: Jua Code studio */}
         <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8">
@@ -178,6 +190,8 @@ export default async function Home() {
             ))}
           </div>
         </section>
+
+        <p className="mx-auto -mt-12 max-w-7xl px-4 pb-16 text-sm italic text-ink/60 sm:px-6 lg:px-8">{HONESTY}</p>
 
         {/* Fees and scholarships · Key dates */}
         <section className="mx-auto grid max-w-7xl gap-6 px-4 pb-20 sm:px-6 lg:grid-cols-[1.3fr_1fr] lg:px-8">
