@@ -14,7 +14,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   // Small counts shown next to the menu items that need attention.
   const admin = createAdminClient();
-  const [messages, applications, failedVideos, seatRequests, drafts, unreadEmails, teamNew, openComplaints, scholarApps, manualPays] = await Promise.all([
+  const [messages, applications, failedVideos, seatRequests, drafts, unreadEmails, teamNew, openComplaints, scholarApps, manualPays, programmeNew] = await Promise.all([
     admin.from('inquiries').select('id', { count: 'exact', head: true }).eq('status', 'new'),
     admin.from('enrollment_applications').select('id, course:courses!inner(status)', { count: 'exact', head: true }).eq('status', 'pending').neq('course.status', 'hidden'),
     // Only failures still unsolved: the lesson has no video yet and is shown to learners.
@@ -26,6 +26,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     admin.from('complaints').select('id', { count: 'exact', head: true }).eq('status', 'open'),
     admin.from('scholarship_applications').select('id', { count: 'exact', head: true }).in('status', ['submitted', 'under_review']),
     admin.from('manual_payments').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+    admin.from('programme_applications').select('id', { count: 'exact', head: true }).in('status', ['received', 'reviewing']),
   ]);
 
   return (
@@ -39,6 +40,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         '/admin/lessons': drafts.count ?? 0,
         '/admin/inbox': unreadEmails.count ?? 0,
         '/admin/team': teamNew.count ?? 0,
+        '/admin/programme': programmeNew.count ?? 0,
         '/admin/complaints': openComplaints.count ?? 0,
         '/admin/access': (scholarApps.count ?? 0) + (manualPays.count ?? 0),
       }}

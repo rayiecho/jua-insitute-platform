@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { notify, receiptNo, tryEmail } from '@/lib/portal/core';
 import { isPhoto, savePhoto } from '@/lib/portal/photos';
 import { AID_KINDS, awardFor, feeSettings, type AidKind } from '@/lib/fees';
+import { isTier, programmeDecision } from '@/content/programme';
 import { DOCS, OLD_KEY, SIGNATORIES_KEY, isSignature, signatories, type DocKind } from '@/lib/portal/signatory';
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
@@ -23,6 +24,26 @@ export async function POST(request: Request) {
       const status = text(b.status, 20);
       if (!['new', 'reviewing', 'interview', 'accepted', 'declined'].includes(status)) return bad('Choose a status.');
       return done((await admin.from('staff_applications').update({ status, note: text(b.note, 1500) || null }).eq('id', id)).error);
+    }
+
+    case 'programme': {
+      // A Jua Programme application: status, award, staff note, and (if ticked) the decision email.
+      const status = text(b.status, 20);
+      if (!['received', 'reviewing', 'shortlisted', 'awarded', 'admitted', 'waitlisted', 'declined', 'disqualified', 'withdrawn'].includes(status)) return bad('Choose a status.');
+      const award = isTier(b.award) ? b.award : null;
+      if (status === 'awarded' && !award) return bad('Choose the award.');
+      const final = ['awarded', 'admitted', 'waitlisted', 'declined', 'disqualified'].includes(status);
+      const now = new Date().toISOString();
+      const { data: app, error } = await admin
+        .from('programme_applications')
+        .update({ status, award: ['awarded', 'admitted'].includes(status) ? award : null, note: text(b.note, 1500) || null, updated_at: now, ...(final ? { decided_at: now } : {}) })
+        .eq('id', id)
+        .select('name, email, pay_plan')
+        .maybeSingle();
+      if (error || !app) return bad(error?.message ?? 'Application not found.', 500);
+      const mail = b.email === 'on' || b.email === true ? programmeDecision(status, award, app.name, app.pay_plan) : null;
+      if (mail) await tryEmail(app.email, mail.subject, mail.text);
+      return NextResponse.json({ ok: true, message: mail ? 'Saved, and the decision was emailed.' : 'Saved.' });
     }
 
     case 'add_facilitator': {
