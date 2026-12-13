@@ -10,7 +10,7 @@ const TOPICS = new Set(['partner', 'sponsor', 'volunteer', 'company', 'other']);
 const clean = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
 export async function POST(request: Request) {
-  if (rateLimited(request, 'inquiries', 5, 600000)) return NextResponse.json({ error: 'Too many requests. Please wait a moment and try again.' }, { status: 429 });
+  if (await rateLimited(request, 'inquiries', 5, 600000)) return NextResponse.json({ error: 'Too many requests. Please wait a moment and try again.' }, { status: 429 });
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const kind = clean(body.kind, 20);
   if (!KINDS.has(kind)) return NextResponse.json({ error: 'Unknown form.' }, { status: 400 });

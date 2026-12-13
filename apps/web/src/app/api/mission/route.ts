@@ -31,7 +31,7 @@ export async function POST(request: Request) {
     return error ? bad('Not saved: check your connection.', 500) : NextResponse.json({ ok: true });
   }
   if (b.action === 'request') {
-    if (rateLimited(request, 'mentor-request', 5, 60 * 60_000)) return bad('Too many requests. Please wait a while.', 429);
+    if (await rateLimited(request, 'mentor-request', 5, 60 * 60_000)) return bad('Too many requests. Please wait a while.', 429);
     const kind = b.kind === 'coach' ? 'coach' : 'mentor';
     const topic = text(b.topic, 120);
     const message = text(b.message, 2000);

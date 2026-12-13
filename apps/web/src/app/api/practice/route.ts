@@ -28,7 +28,7 @@ async function tutorReply(system: string, messages: { role: 'user' | 'assistant'
 }
 
 export async function POST(request: Request) {
-  if (rateLimited(request, 'practice', 240, 10 * 60_000)) return bad('Too many tries. Please wait a few minutes.', 429);
+  if (await rateLimited(request, 'practice', 240, 10 * 60_000)) return bad('Too many tries. Please wait a few minutes.', 429);
   const user = await getSessionUser();
   if (!user) return bad('Please sign in.', 401);
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;

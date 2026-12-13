@@ -12,7 +12,7 @@ import { isAdmin, rateLimited } from '@/lib/auth/guards';
 // body — a client-supplied userId would let anyone enroll as, or overwrite
 // the "current lesson" pointer for, any other learner.
 export async function POST(request: Request) {
-  if (rateLimited(request, 'enroll', 20, 600000)) return NextResponse.json({ error: 'Too many requests. Please wait a moment and try again.' }, { status: 429 });
+  if (await rateLimited(request, 'enroll', 20, 600000)) return NextResponse.json({ error: 'Too many requests. Please wait a moment and try again.' }, { status: 429 });
   const supabase = await createServerSupabaseClient();
   const {
     data: { user },

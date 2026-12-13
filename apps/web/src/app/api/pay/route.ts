@@ -20,7 +20,7 @@ async function signedIn() {
 }
 
 export async function POST(request: Request) {
-  if (rateLimited(request, 'pay', 20, 10 * 60_000)) return bad('Too many tries. Please wait a few minutes.', 429);
+  if (await rateLimited(request, 'pay', 20, 10 * 60_000)) return bad('Too many tries. Please wait a few minutes.', 429);
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const admin = createAdminClient();
   const origin = new URL(request.url).origin;

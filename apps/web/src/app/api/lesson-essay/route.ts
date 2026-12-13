@@ -12,7 +12,7 @@ const FEEDBACK = obj({ strengths: { type: 'array', items: { type: 'string' } }, 
 export async function POST(request: Request) {
   const user = await getSessionUser();
   if (!user) return bad('Please sign in.', 401);
-  if (rateLimited(request, 'lesson-essay', 10, 10 * 60_000)) return bad('Too many sends. Please wait a few minutes.', 429);
+  if (await rateLimited(request, 'lesson-essay', 10, 10 * 60_000)) return bad('Too many sends. Please wait a few minutes.', 429);
   const b = (await request.json().catch(() => ({}))) as { nodeId?: string; blockIndex?: number; text?: string };
   const admin = createAdminClient();
   const { data: node } = await admin.from('curriculum_nodes').select('id, title, blocks').eq('id', String(b.nodeId ?? '')).maybeSingle();

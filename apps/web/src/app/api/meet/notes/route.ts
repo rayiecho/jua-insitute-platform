@@ -8,7 +8,7 @@ const NOISE = /^(thank you( (so|very) much)?|thanks for watching|you|bye|okay|su
 
 /** A few seconds of one person's voice → text, kept with their name. The sound itself is never stored. */
 export async function POST(request: Request) {
-  if (rateLimited(request, 'meet-notes', 30, 60_000)) return NextResponse.json({ error: 'Too fast.' }, { status: 429 });
+  if (await rateLimited(request, 'meet-notes', 30, 60_000)) return NextResponse.json({ error: 'Too fast.' }, { status: 429 });
   const form = await request.formData().catch(() => null);
   const a = await meetAccess(String(form?.get('id') ?? ''), String(form?.get('as') ?? ''));
   if ('error' in a) return NextResponse.json({ error: a.error }, { status: a.status });

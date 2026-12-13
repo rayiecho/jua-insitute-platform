@@ -5,7 +5,7 @@ import { makeReport, meetAccess, roomName } from '@/lib/portal/meet';
 
 /** Writes the session report: by itself when the last person leaves ({ auto: true }), or when someone asks for it. */
 export async function POST(request: Request) {
-  if (rateLimited(request, 'meet-report', 10, 60_000)) return NextResponse.json({ error: 'Please wait a minute.' }, { status: 429 });
+  if (await rateLimited(request, 'meet-report', 10, 60_000)) return NextResponse.json({ error: 'Please wait a minute.' }, { status: 429 });
   const { id, as, auto } = (await request.json().catch(() => ({}))) as { id?: string; as?: string; auto?: boolean };
   const a = await meetAccess(id, as);
   if ('error' in a) return NextResponse.json({ error: a.error }, { status: a.status });

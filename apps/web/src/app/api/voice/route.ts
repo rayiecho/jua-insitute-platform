@@ -31,7 +31,7 @@ async function canConfirm(admin: ReturnType<typeof createAdminClient>, email: st
 export async function POST(request: Request) {
   const user = await getSessionUser();
   if (!user) return bad('Please sign in.', 401);
-  if (rateLimited(request, 'voice', 30, 10 * 60_000)) return bad('Too many requests. Try again in a few minutes.', 429);
+  if (await rateLimited(request, 'voice', 30, 10 * 60_000)) return bad('Too many requests. Try again in a few minutes.', 429);
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const admin = createAdminClient();
 

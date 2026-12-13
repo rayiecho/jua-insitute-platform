@@ -49,7 +49,7 @@ export async function GET() {
 export async function POST(request: Request) {
   const user = await signedIn();
   if (!user) return bad('Please sign in.', 401);
-  if (rateLimited(request, 'code-projects', 120, 60_000)) return bad('Saving too often. Wait a moment.', 429);
+  if (await rateLimited(request, 'code-projects', 120, 60_000)) return bad('Saving too often. Wait a moment.', 429);
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const admin = createAdminClient();
   const id = typeof b.id === 'string' ? b.id.slice(0, 40) : '';

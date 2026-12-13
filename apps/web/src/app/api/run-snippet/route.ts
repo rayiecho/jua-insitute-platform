@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   if (code.length > 20000) {
     return NextResponse.json({ error: 'Code is too long to run' }, { status: 400 });
   }
-  if (rateLimited(request, 'run-snippet', 60, 10 * 60_000)) {
+  if (await rateLimited(request, 'run-snippet', 60, 10 * 60_000)) {
     return NextResponse.json({ error: 'Too many runs at once. Wait a minute and try again.' }, { status: 429 });
   }
 

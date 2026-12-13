@@ -59,7 +59,7 @@ export async function POST(request: Request) {
   const { denied } = await requireUser();
   // Signed-in learners only (paid AI); the local lesson preview may use it without signing in.
   if (denied && process.env.NODE_ENV !== 'development') return denied;
-  if (rateLimited(request, 'practice-ai', 60, 10 * 60_000)) return NextResponse.json({ error: 'Too many messages at once. Take a short break and try again.' }, { status: 429 });
+  if (await rateLimited(request, 'practice-ai', 60, 10 * 60_000)) return NextResponse.json({ error: 'Too many messages at once. Take a short break and try again.' }, { status: 429 });
   if (!process.env.GROQ_API_KEY) return NextResponse.json({ error: 'The practice AI is not set up.' }, { status: 503 });
   const raw = await request.text();
   if (raw.length > 4_000_000) return NextResponse.json({ error: 'That is too big. Try a smaller photo.' }, { status: 413 });

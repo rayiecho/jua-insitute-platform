@@ -38,7 +38,7 @@ export async function GET() {
 export async function POST(request: Request) {
   const user = await signedIn();
   if (!user) return bad('Please sign in.', 401);
-  if (rateLimited(request, 'portal', 40, 60_000)) return bad('Too many requests. Wait a minute.', 429);
+  if (await rateLimited(request, 'portal', 40, 60_000)) return bad('Too many requests. Wait a minute.', 429);
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const admin = createAdminClient();
   const { data: me } = await admin.from('platform_users').select('id, first_name, last_name, email').eq('id', user.id).maybeSingle();

@@ -7,7 +7,7 @@ const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slic
 
 /** Applications to join the team. Public; read by staff in admin → Team applications. */
 export async function POST(request: Request) {
-  if (rateLimited(request, 'apply', 5, 10 * 60_000)) return NextResponse.json({ error: 'Too many applications. Please wait a few minutes.' }, { status: 429 });
+  if (await rateLimited(request, 'apply', 5, 10 * 60_000)) return NextResponse.json({ error: 'Too many applications. Please wait a few minutes.' }, { status: 429 });
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   // Bots fill every field; people never see this one.
   if (text(b.website, 100)) return NextResponse.json({ ok: true });

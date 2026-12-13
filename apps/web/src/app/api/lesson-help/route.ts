@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   // Paid AI: signed-in learners only, with sane limits on size and pace.
   const { denied } = await requireUser();
   if (denied) return denied;
-  if (rateLimited(request, 'lesson-help', 40, 10 * 60_000)) {
+  if (await rateLimited(request, 'lesson-help', 40, 10 * 60_000)) {
     return NextResponse.json({ error: 'Too many questions at once. Take a short break and try again.' }, { status: 429 });
   }
   if (messages.length > 30 || JSON.stringify(body).length > 60_000) {

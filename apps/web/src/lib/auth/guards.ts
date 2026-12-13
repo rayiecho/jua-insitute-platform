@@ -72,13 +72,14 @@ export async function requireAdmin(need?: Role | Role[]) {
 }
 
 /**
- * Best-effort per-visitor rate limit for public endpoints that cost money
- * (e.g. the website assistant's LLM calls). Kept in memory per Worker
- * instance: it will not stop a determined attacker across many instances,
- * but it stops a single page or script from hammering the endpoint.
+ * Per-visitor rate limit for public endpoints and ones that cost money (AI, email). Two layers:
+ * Cloudflare's rate limiter (shared by every copy of the site, per minute; wrangler.jsonc "ratelimits"),
+ * chosen by how many calls a minute the endpoint allows, and a per-copy memory window that also covers
+ * longer windows (for example 5 an hour). True means: refuse this request.
  */
+type Limiter = { limit(o: { key: string }): Promise<{ success: boolean }> };
 const buckets = new Map<string, { count: number; resetAt: number }>();
-export function rateLimited(request: Request, key: string, max: number, windowMs: number): boolean {
+export async function rateLimited(request: Request, key: string, max: number, windowMs: number): Promise<boolean> {
   const ip = request.headers.get('cf-connecting-ip') ?? request.headers.get('x-forwarded-for') ?? 'unknown';
   const id = `${key}:${ip}`;
   const now = Date.now();
@@ -86,10 +87,18 @@ export function rateLimited(request: Request, key: string, max: number, windowMs
   if (!b || b.resetAt < now) {
     buckets.set(id, { count: 1, resetAt: now + windowMs });
     if (buckets.size > 5000) for (const [k, v] of buckets) if (v.resetAt < now) buckets.delete(k);
-    return false;
+  } else if (++b.count > max) return true;
+  try {
+    const perMinute = (max * 60_000) / windowMs;
+    const name = perMinute <= 8 ? 'RL_STRICT' : perMinute <= 40 ? 'RL_NORMAL' : 'RL_LOOSE';
+    const { getCloudflareContext } = await import('@opennextjs/cloudflare');
+    const { env } = await getCloudflareContext({ async: true });
+    const limiter = (env as unknown as Record<string, Limiter | undefined>)[name];
+    if (limiter && !(await limiter.limit({ key: id })).success) return true;
+  } catch {
+    /* not on Cloudflare (local development): the memory window above applies */
   }
-  b.count++;
-  return b.count > max;
+  return false;
 }
 
 /**

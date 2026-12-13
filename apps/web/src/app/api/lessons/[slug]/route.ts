@@ -6,7 +6,7 @@ import { has } from '@/lib/auth/roles';
 // JSON equivalent of /learn/[slug] for clients that can't render the web page (the mobile app).
 // Paid content: only for a signed-in learner enrolled in the programme (or content staff), never drafts for learners.
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
-  if (rateLimited(request, 'lesson-json', 120, 60_000)) return NextResponse.json({ error: 'Too many requests.' }, { status: 429 });
+  if (await rateLimited(request, 'lesson-json', 120, 60_000)) return NextResponse.json({ error: 'Too many requests.' }, { status: 429 });
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: 'Please sign in.' }, { status: 401 });
   const { slug } = await params;

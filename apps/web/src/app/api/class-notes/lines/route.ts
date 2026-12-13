@@ -10,7 +10,7 @@ const NOISE = /^(thank you( (so|very) much)?|thanks for watching|you|bye|okay|su
  * The sound is sent to speech-to-text and never stored; only the words are kept.
  */
 export async function POST(request: Request) {
-  if (rateLimited(request, 'class-note-lines', 40, 60_000)) return NextResponse.json({ error: 'Too fast.' }, { status: 429 });
+  if (await rateLimited(request, 'class-note-lines', 40, 60_000)) return NextResponse.json({ error: 'Too fast.' }, { status: 429 });
   const v = await notesViewer();
   if (!v) return NextResponse.json({ error: 'Please sign in.' }, { status: 401 });
   if (!v.staff) return NextResponse.json({ error: 'Not allowed.' }, { status: 403 });

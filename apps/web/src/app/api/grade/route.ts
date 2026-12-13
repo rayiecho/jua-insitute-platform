@@ -20,7 +20,7 @@ import { buildGradingScript, runPython } from '@/lib/sandbox';
 // Business Model Canvas") skip the sandbox entirely and go straight to an
 // LLM review of the text against the instructions.
 export async function POST(request: Request) {
-  if (rateLimited(request, 'grade', 20, 3600000)) return NextResponse.json({ error: 'Too many requests. Please wait a moment and try again.' }, { status: 429 });
+  if (await rateLimited(request, 'grade', 20, 3600000)) return NextResponse.json({ error: 'Too many requests. Please wait a moment and try again.' }, { status: 429 });
   const authClient = await createServerSupabaseClient();
   const {
     data: { user },

@@ -13,7 +13,7 @@ import { stepsDone, stepsNeeded } from '@/lib/learn/project';
  *    Tests (lesson_type "quiz", e.g. the starting test) always complete: they measure, not gate.
  */
 export async function POST(request: Request) {
-  if (rateLimited(request, 'lesson-quiz', 60, 60_000)) return NextResponse.json({ error: 'Too many answers. Wait a minute.' }, { status: 429 });
+  if (await rateLimited(request, 'lesson-quiz', 60, 60_000)) return NextResponse.json({ error: 'Too many answers. Wait a minute.' }, { status: 429 });
   const body = (await request.json().catch(() => ({}))) as { nodeId?: string; blockIndex?: number; mode?: string; question?: number; choice?: string; choices?: (string | null)[] };
   if (!body.nodeId || typeof body.blockIndex !== 'number') return NextResponse.json({ error: 'nodeId and blockIndex are required' }, { status: 400 });
 

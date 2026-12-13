@@ -44,7 +44,7 @@ function cleanAnswers(a: Record<string, unknown>) {
 }
 
 export async function POST(request: Request) {
-  if (rateLimited(request, 'access', 60, 10 * 60_000)) return bad('Too many tries. Please wait a few minutes.', 429);
+  if (await rateLimited(request, 'access', 60, 10 * 60_000)) return bad('Too many tries. Please wait a few minutes.', 429);
   const user = await signedIn();
   if (!user) return bad('Please sign in.', 401);
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;

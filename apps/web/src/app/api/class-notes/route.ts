@@ -15,7 +15,7 @@ const bad = (error: string, status = 400) => NextResponse.json({ error }, { stat
 const text = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n);
 
 export async function POST(request: Request) {
-  if (rateLimited(request, 'class-notes', 20, 60_000)) return bad('Please wait a minute.', 429);
+  if (await rateLimited(request, 'class-notes', 20, 60_000)) return bad('Please wait a minute.', 429);
   const v = await notesViewer();
   if (!v) return bad('Please sign in.', 401);
   if (!v.staff) return bad('Only facilitators can make class notes.', 403);

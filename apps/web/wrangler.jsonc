@@ -14,6 +14,13 @@
   },
   // Learning media (videos, PDFs) uploaded in Admin → Content studio; public at https://media.juainstitute.tech
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "jua-learning-media" }],
+  // Rate limits shared by every copy of the site (per visitor, per minute). Used by rateLimited() in
+  // src/lib/auth/guards.ts. namespace_id values are this site's own (other workers keep theirs).
+  "ratelimits": [
+    { "name": "RL_STRICT", "namespace_id": "47101", "simple": { "limit": 8, "period": 60 } },
+    { "name": "RL_NORMAL", "namespace_id": "47102", "simple": { "limit": 40, "period": 60 } },
+    { "name": "RL_LOOSE", "namespace_id": "47103", "simple": { "limit": 180, "period": 60 } }
+  ],
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",

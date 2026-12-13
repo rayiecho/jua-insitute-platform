@@ -67,7 +67,7 @@ export async function POST(request: Request) {
 
   // ---------------------------------------------------------------- step 1: confirm the email with a 6-digit code
   if (b.action === 'send_code') {
-    if (rateLimited(request, 'programme-code', 6, 15 * 60_000)) return bad('Too many codes. Please wait a few minutes.', 429);
+    if (await rateLimited(request, 'programme-code', 6, 15 * 60_000)) return bad('Too many codes. Please wait a few minutes.', 429);
     const email = text(b.email, 200).toLowerCase();
     if (!EMAIL.test(email)) return bad('That email address does not look right.');
     const { data: existing } = await admin.from('programme_applications').select('id, status, repeat_attempts').eq('cohort', COHORT.key).eq('email', email).maybeSingle();
@@ -91,7 +91,7 @@ export async function POST(request: Request) {
   }
 
   if (b.action === 'verify_code') {
-    if (rateLimited(request, 'programme-verify', 15, 15 * 60_000)) return bad('Too many tries. Please wait a few minutes.', 429);
+    if (await rateLimited(request, 'programme-verify', 15, 15 * 60_000)) return bad('Too many tries. Please wait a few minutes.', 429);
     const email = text(b.email, 200).toLowerCase();
     const code = text(b.code, 10).replace(/\D/g, '');
     const { data: row } = await admin.from('programme_email_codes').select('code_hash, expires_at, attempts').eq('email', email).maybeSingle();
@@ -113,7 +113,7 @@ export async function POST(request: Request) {
 
   if (b.action === 'voice_url') {
     if (!(await draftBy(admin, b.draft))) return bad('Please confirm your email first.', 401);
-    if (rateLimited(request, 'programme-voice', 8, 10 * 60_000)) return bad('Too many tries. Please wait a few minutes.', 429);
+    if (await rateLimited(request, 'programme-voice', 8, 10 * 60_000)) return bad('Too many tries. Please wait a few minutes.', 429);
     const path = `programme/${COHORT.key}/${crypto.randomUUID()}.webm`;
     const { data, error } = await admin.storage.from('scholarship-voice').createSignedUploadUrl(path);
     if (error || !data) return bad('Voice notes are not available just now. Please write your essay instead.', 503);
@@ -196,7 +196,7 @@ export async function POST(request: Request) {
   if (b.action !== 'submit') return bad('Unknown action.');
 
   // ---------------------------------------------------------------- step 5: the application
-  if (rateLimited(request, 'programme', 6, 10 * 60_000)) return bad('Too many tries. Please wait a few minutes.', 429);
+  if (await rateLimited(request, 'programme', 6, 10 * 60_000)) return bad('Too many tries. Please wait a few minutes.', 429);
   if (text(b.website, 100)) return NextResponse.json({ ok: true, outcome: 'received', message: 'Thank you.' }); // bots
   if (!a.name || !a.dob || !a.programmes?.length) return bad('Please complete step 1, your details.');
   if (guidanceLink(cfg) && !a.group_joined_at) return bad('Please complete step 2, the guidance group.');
@@ -278,7 +278,7 @@ export async function POST(request: Request) {
 // ---------------------------------------------------------------- the applicant's offer page
 
 async function offer(request: Request, b: Record<string, unknown>, admin: ReturnType<typeof createAdminClient>) {
-  if (rateLimited(request, 'programme-offer', 20, 10 * 60_000)) return bad('Too many tries. Please wait a few minutes.', 429);
+  if (await rateLimited(request, 'programme-offer', 20, 10 * 60_000)) return bad('Too many tries. Please wait a few minutes.', 429);
   const app = await loadApp(admin, { token: text(b.token, 40) });
   if (!app) return bad('This link is not valid.', 404);
   const now = new Date().toISOString();

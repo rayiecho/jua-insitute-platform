@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   const { user, denied } = await requireUser();
   // Signed-in learners only (paid AI); the local lesson preview may use it without signing in.
   if (denied && process.env.NODE_ENV !== 'development') return denied;
-  if (rateLimited(request, 'transcribe', 40, 10 * 60_000)) return NextResponse.json({ error: 'Too many recordings at once. Take a short break.' }, { status: 429 });
+  if (await rateLimited(request, 'transcribe', 40, 10 * 60_000)) return NextResponse.json({ error: 'Too many recordings at once. Take a short break.' }, { status: 429 });
   if (!process.env.GROQ_API_KEY) return NextResponse.json({ error: 'Speech is not set up.' }, { status: 503 });
   const admin = user ? createAdminClient() : null;
   const settings = admin ? await voiceSettings(admin).catch(() => null) : null;

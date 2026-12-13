@@ -8,7 +8,7 @@ const NAME_OK = /^[\w-][\w.-]*\.(html|css|js)$/i;
 
 /** Saves a practice result (e.g. typing speed) for the signed-in learner. Used by the check-up results and course projects. */
 export async function POST(request: Request) {
-  if (rateLimited(request, 'practice-result', 30, 60_000)) return NextResponse.json({ error: 'Too many results' }, { status: 429 });
+  if (await rateLimited(request, 'practice-result', 30, 60_000)) return NextResponse.json({ error: 'Too many results' }, { status: 429 });
   const { user, denied } = await requireUser();
   if (denied) return denied;
   const b = (await request.json().catch(() => ({}))) as { nodeId?: string; sim?: string; data?: Record<string, unknown>; text?: string; url?: string; simulator?: boolean; needsLink?: boolean; files?: Record<string, unknown> };

@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'messages is required' }, { status: 400 });
   }
   // Public and paid per message: keep it to normal conversation sizes and pace.
-  if (rateLimited(request, 'assistant', 20, 10 * 60_000)) {
+  if (await rateLimited(request, 'assistant', 20, 10 * 60_000)) {
     return NextResponse.json({ error: 'Too many messages. Please wait a few minutes.' }, { status: 429 });
   }
   if (messages.length > 20 || messages.some((m) => typeof m?.content !== 'string' || m.content.length > 2000)) {
