@@ -252,9 +252,9 @@ export const words = (s: string) => (s.match(/\S+/g) ?? []).length;
 
 /** The weekly support every learner gets (round-2 brief, A5.1). */
 export const WEEKLY = [
-  ['users', 'One live class', 'In person at a Jua hub, or online.'],
-  ['tutor', 'A private 20-minute AI tutor session', ''],
-  ['clock', 'Two 15-minute office hours', 'With a facilitator.'],
+  ['users', 'Live classes with AI Tutor and Our Facilitator', 'In person at a Jua hub, or online.'],
+  ['tutor', 'Sessions of one on one coaching', ''],
+  ['clock', 'Office hours for guidance', ''],
   ['laptop', 'The learning platform', 'At any time.'],
 ] as const;
 
