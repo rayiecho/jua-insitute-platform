@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { pushInBackground, pushToUsers } from '@/lib/push';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { courseOrder } from '@/lib/learn/progress';
@@ -61,7 +62,24 @@ export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function notify(admin: Db, userId: string, title: string, body: string, href: string) {
   await admin.from('notifications').insert({ user_id: userId, title, body, href });
+  // The same notice pops up on every device where the learner turned alerts on (lib/push.ts).
+  await pushInBackground(pushToUsers(admin, [userId], { title, body, url: href }));
 }
+/** One notice to many learners: in the app, and as a pop-up on their devices. */
+export async function notifyMany(admin: Db, userIds: string[], title: string, body: string, href: string) {
+  const ids = [...new Set(userIds)];
+  for (let i = 0; i < ids.length; i += 500) await admin.from('notifications').insert(ids.slice(i, i + 500).map((user_id) => ({ user_id, title, body, href })));
+  await pushInBackground(pushToUsers(admin, ids, { title, body, url: href }));
+}
+
+/** The admitted learners (not in the recycle bin) enrolled in this programme, or in any programme when courseId is null. */
+export async function programmeLearners(admin: Db, courseId: string | null) {
+  let q = admin.from('enrollments').select('user_id, user:platform_users!inner(archived_at)').is('user.archived_at', null).limit(5000);
+  if (courseId) q = q.eq('course_id', courseId);
+  const { data } = await q;
+  return [...new Set((data ?? []).map((e) => e.user_id as string))];
+}
+
 /** Sends an email if sending is set up; a failed email never undoes the action. */
 export async function tryEmail(to: string, subject: string, text: string) {
   if (!emailConfigured()) return;

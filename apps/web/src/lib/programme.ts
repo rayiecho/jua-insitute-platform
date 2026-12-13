@@ -15,6 +15,11 @@ export const SITE_URL = 'https://juainstitute.tech';
 export const offerUrl = (token: string) => `${SITE_URL}/apply/offer/${token}`;
 export const letterUrl = (token: string) => `${SITE_URL}/apply/letter/${token}`;
 export const LOGIN_URL = `${SITE_URL}/login`;
+/** One-tap install of the Jua learning app (phone or computer); lessons opened there keep working offline. */
+export const INSTALL_URL = 'https://elearn.juainstitute.tech/install';
+const APP_LINE = `
+
+Get the Jua app on your phone or computer (one tap, and your lessons keep working offline): ${INSTALL_URL}`;
 
 export type ProgrammeApp = {
   id: string;
@@ -111,19 +116,19 @@ If you did not ask for this code, you can ignore this email.`),
   full: (a: ProgrammeApp) => ({
     subject: "Congratulations! You've been awarded a Jua Foundation Full Scholarship",
     text: sign(
-      `Hi ${first(a.name)}, congratulations! You've been admitted to the Jua Programme, ${COHORT.name}, with a Jua Foundation Full Scholarship: your programme fee of US$50 is fully covered. Your admission letter: ${letterUrl(a.token)}\n\nNext: accept your place within 3 days by clicking ${offerUrl(a.token)}, then join orientation from ${COHORT.orientationLabel}. The programme starts on ${COHORT.startsLabel}. This scholarship is a commitment: please attend your weekly class and complete your work. We're proud to have you.\n\nYour learner sign-in link: ${LOGIN_URL}`,
+      `Hi ${first(a.name)}, congratulations! You've been admitted to the Jua Programme, ${COHORT.name}, with a Jua Foundation Full Scholarship: your programme fee of US$50 is fully covered. Your admission letter: ${letterUrl(a.token)}\n\nNext: accept your place within 3 days by clicking ${offerUrl(a.token)}, then join orientation from ${COHORT.orientationLabel}. The programme starts on ${COHORT.startsLabel}. This scholarship is a commitment: please attend your weekly class and complete your work. We're proud to have you.\n\nYour learner sign-in link: ${LOGIN_URL}${APP_LINE}`,
     ),
   }),
   partial: (a: ProgrammeApp, tier: 'p80' | 'p50', kes: string) => ({
     subject: `Congratulations! You've been awarded a Jua Foundation ${tier === 'p80' ? '80%' : '50%'} Scholarship`,
     text: sign(
-      `Hi ${first(a.name)}, congratulations! You've been admitted to the Jua Programme, ${COHORT.name}, with a Jua Foundation ${tier === 'p80' ? '80%' : '50%'} Scholarship. You pay US$${tier === 'p80' ? 10 : 25} (about ${kes}), and we cover the rest. Your admission letter: ${letterUrl(a.token)}\n\nNext: accept your place and pay within 3 days at ${offerUrl(a.token)} by M-Pesa or MTN MoMo. Orientation runs ${COHORT.orientationLabel}, and the programme starts on ${COHORT.startsLabel}.\n\nYour learner sign-in link: ${LOGIN_URL}`,
+      `Hi ${first(a.name)}, congratulations! You've been admitted to the Jua Programme, ${COHORT.name}, with a Jua Foundation ${tier === 'p80' ? '80%' : '50%'} Scholarship. You pay US$${tier === 'p80' ? 10 : 25} (about ${kes}), and we cover the rest. Your admission letter: ${letterUrl(a.token)}\n\nNext: accept your place and pay within 3 days at ${offerUrl(a.token)} by M-Pesa or MTN MoMo. Orientation runs ${COHORT.orientationLabel}, and the programme starts on ${COHORT.startsLabel}.\n\nYour learner sign-in link: ${LOGIN_URL}${APP_LINE}`,
     ),
   }),
   selfWelcome: (a: ProgrammeApp, two: boolean) => ({
     subject: `Welcome to the Jua Programme, ${COHORT.name}!`,
     text: sign(
-      `Hi ${first(a.name)}, your payment has been received. Welcome to the Jua Programme! Your admission letter: ${letterUrl(a.token)}${two ? `\n\nYour second instalment of US$25 is due by ${COHORT.secondDueLabel}.` : ''}\n\nOrientation runs ${COHORT.orientationLabel}, and the programme starts on ${COHORT.startsLabel}. Your learner sign-in link: ${LOGIN_URL}`,
+      `Hi ${first(a.name)}, your payment has been received. Welcome to the Jua Programme! Your admission letter: ${letterUrl(a.token)}${two ? `\n\nYour second instalment of US$25 is due by ${COHORT.secondDueLabel}.` : ''}\n\nOrientation runs ${COHORT.orientationLabel}, and the programme starts on ${COHORT.startsLabel}. Your learner sign-in link: ${LOGIN_URL}${APP_LINE}`,
     ),
   }),
   conditional: (a: ProgrammeApp, conditions: string, by: string) => ({

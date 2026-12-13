@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/guards';
+import { notifyMany, programmeLearners } from '@/lib/portal/core';
 import { moveToBin } from '@/lib/recycle';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { MEDIA_ORIGIN, kindOf, mediaBucket, newKey } from '@/lib/media';
@@ -50,6 +51,11 @@ export async function POST(request: Request) {
       };
       const { data, error } = await admin.from('media_assets').insert(row).select('*').single();
       if (error) return bad(error.message, 500);
+      // From the Media library with "Tell learners" on: the programme's learners (or everyone's, for any programme) hear about it.
+      if (b.announce === true && row.in_library) {
+        const ids = await programmeLearners(admin, row.course_id);
+        if (ids.length) await notifyMany(admin, ids, `New resource: ${row.title}`, 'It is in Resources, ready to watch, read or download.', '/dashboard/resources');
+      }
       return NextResponse.json({ ok: true, asset: data });
     }
     case 'abort': {

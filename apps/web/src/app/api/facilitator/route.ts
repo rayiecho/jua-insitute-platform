@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { pushInBackground, pushToUsers } from '@/lib/push';
 import { moveToBin } from '@/lib/recycle';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getSessionUser } from '@/lib/auth/guards';
@@ -43,6 +44,7 @@ export async function POST(request: Request) {
       const { data: course } = await admin.from('courses').select('slug').eq('id', courseId).maybeSingle();
       const { error } = await admin.from('notifications').insert(ids.map((user_id) => ({ user_id, title: `${me.name}: ${title}`, body, href: `/dashboard/courses/${course?.slug ?? ''}` })));
       if (error) return bad('Not sent. Please try again.', 500);
+      await pushInBackground(pushToUsers(admin, ids, { title: `${me.name}: ${title}`, body, url: `/dashboard/courses/${course?.slug ?? ''}` }));
       await admin.from('facilitator_messages').insert({ facilitator_id: me.id, course_id: courseId, title, body, sent_to: ids.length });
       return NextResponse.json({ ok: true, message: `Sent to ${ids.length} learner${ids.length === 1 ? '' : 's'}.` });
     }

@@ -16,6 +16,7 @@ export function MediaLibrary({ initial, courses }: { initial: Asset[]; courses: 
   const [kind, setKind] = useState('all');
   const [q, setQ] = useState('');
   const [course, setCourse] = useState('');
+  const [announce, setAnnounce] = useState(true);
   const [copied, setCopied] = useState('');
   const input = useRef<HTMLInputElement>(null);
 
@@ -23,7 +24,7 @@ export function MediaLibrary({ initial, courses }: { initial: Asset[]; courses: 
     for (const f of Array.from(files)) {
       setQueue((x) => [...x, { name: f.name, pct: 0 }]);
       try {
-        const a = await uploadFile(f, { course_id: course || null }, (pct) => setQueue((x) => x.map((y) => (y.name === f.name ? { ...y, pct } : y))));
+        const a = await uploadFile(f, { course_id: course || null, announce }, (pct) => setQueue((x) => x.map((y) => (y.name === f.name ? { ...y, pct } : y))));
         setAssets((x) => [a, ...x]);
         setQueue((x) => x.filter((y) => y.name !== f.name));
       } catch (e) {
@@ -60,6 +61,10 @@ export function MediaLibrary({ initial, courses }: { initial: Asset[]; courses: 
               </option>
             ))}
           </select>
+          <label className="flex items-center gap-2 rounded-full bg-white px-3 py-2 text-sm text-ink ring-1 ring-border">
+            <input type="checkbox" checked={announce} onChange={(e) => setAnnounce(e.target.checked)} className="accent-[#C97A2B]" />
+            Tell learners (notification and pop-up)
+          </label>
         </div>
         <p className="mt-2 text-xs text-ink/55">Videos, PDFs, pictures, audio and documents. Large videos upload in parts, so a slow connection is fine.</p>
         <input ref={input} type="file" multiple hidden onChange={(e) => e.target.files && void upload(e.target.files)} />

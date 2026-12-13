@@ -1,5 +1,6 @@
 'use client';
 
+import { PushAlerts } from '@/components/app/PushAlerts';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -225,7 +226,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             )}
           </div>
         </header>
-        <main className={`flex-1 bg-background print:p-0 ${lesson ? '' : 'px-4 pb-28 pt-6 sm:px-6 md:px-8 md:pb-12 md:pt-10'}`}>{children}</main>
+        <main className={`flex-1 bg-background print:p-0 ${lesson ? '' : 'px-4 pb-28 pt-6 sm:px-6 md:px-8 md:pb-12 md:pt-10'}`}>
+          {!lesson && (
+            <div className="mx-auto max-w-6xl">
+              <PushAlerts />
+            </div>
+          )}
+          {children}
+        </main>
       </div>
 
       {/* Phones: the bottom tab bar */}

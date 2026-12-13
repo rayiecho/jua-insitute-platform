@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { moveToBin } from '@/lib/recycle';
 import { requireAdmin } from '@/lib/auth/guards';
+import { notifyMany, programmeLearners } from '@/lib/portal/core';
 import { createAdminClient } from '@/lib/supabase/admin';
 import type { Block } from '@/lib/learn/blocks';
 
@@ -118,7 +119,7 @@ export async function POST(request: Request) {
     }
     case 'save_lesson': {
       const id = text(b.id, 40);
-      const { data: cur } = await admin.from('curriculum_nodes').select('id, title, goal, blocks, content_status').eq('id', id).maybeSingle();
+      const { data: cur } = await admin.from('curriculum_nodes').select('id, title, goal, blocks, content_status, course_id, slug, week_id').eq('id', id).maybeSingle();
       if (!cur) return bad('Lesson not found.', 404);
       const blocks = (Array.isArray(b.blocks) ? b.blocks : []) as Block[];
       if (blocks.length > 200) return bad('Too many blocks.');
@@ -150,7 +151,17 @@ export async function POST(request: Request) {
           studio_edited_at: now,
         })
         .eq('id', id);
-      return error ? bad(error.message, 500) : NextResponse.json({ ok: true, message: status === 'draft' ? 'Saved as a draft (only staff see it).' : 'Saved and published to learners.' });
+      if (error) return bad(error.message, 500);
+      // A lesson that has just been published (it was a draft) is announced to that programme's learners.
+      let told = 0;
+      if (status === 'live' && cur.content_status === 'draft' && cur.week_id) {
+        const [{ data: course }, ids] = await Promise.all([admin.from('courses').select('title, status').eq('id', cur.course_id).maybeSingle(), programmeLearners(admin, cur.course_id)]);
+        if (course?.status === 'live' && ids.length) {
+          await notifyMany(admin, ids, `New in ${course.title}: ${title}`, 'A new lesson is ready for you.', `/learn/${cur.slug}`);
+          told = ids.length;
+        }
+      }
+      return NextResponse.json({ ok: true, message: status === 'draft' ? 'Saved as a draft (only staff see it).' : `Saved and published to learners.${told ? ` ${told} learner${told === 1 ? '' : 's'} told.` : ''}` });
     }
     case 'restore_version': {
       const { data: v } = await admin.from('curriculum_node_versions').select('*').eq('id', text(b.version_id, 40)).maybeSingle();

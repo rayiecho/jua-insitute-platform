@@ -14,7 +14,7 @@ async function post(url: string, body: object) {
 }
 
 /** Upload one file to the media library (R2), in 8 MB parts. */
-export async function uploadFile(file: File, meta: { title?: string; course_id?: string | null; in_library?: boolean }, onProgress: (pct: number) => void): Promise<Asset> {
+export async function uploadFile(file: File, meta: { title?: string; course_id?: string | null; in_library?: boolean; announce?: boolean }, onProgress: (pct: number) => void): Promise<Asset> {
   const mime = file.type || 'application/octet-stream';
   const { key, uploadId } = await post('/api/admin/media', { action: 'start', name: file.name, mime });
   const parts: { partNumber: number; etag: string }[] = [];

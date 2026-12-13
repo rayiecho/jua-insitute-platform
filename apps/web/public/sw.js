@@ -176,3 +176,41 @@ self.addEventListener('fetch', (event) => {
     );
   }
 });
+
+// ------------------------------------------------------------------ pop-up notifications (Web Push)
+// A push from Jua (src/lib/push.ts): show it like any app notification; a tap opens the page it is about.
+self.addEventListener('push', (event) => {
+  let m = { title: 'Jua Institute', body: 'You have something new.', url: '/dashboard', tag: 'jua' };
+  try {
+    if (event.data) m = { ...m, ...event.data.json() };
+  } catch {
+    /* not JSON: keep the friendly default */
+  }
+  event.waitUntil(
+    self.registration.showNotification(m.title, {
+      body: m.body,
+      icon: '/app/icon-192.png',
+      badge: '/app/icon-192.png',
+      tag: m.tag,
+      data: { url: m.url },
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || '/dashboard', self.location.origin).href;
+  event.waitUntil(
+    (async () => {
+      const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      for (const c of open) {
+        if (new URL(c.url).origin === self.location.origin && 'focus' in c) {
+          await c.focus();
+          if ('navigate' in c) await c.navigate(url).catch(() => undefined);
+          return;
+        }
+      }
+      await self.clients.openWindow(url);
+    })(),
+  );
+});
