@@ -156,17 +156,9 @@ export async function POST(request: Request) {
       const { error } = await admin.from('platform_users').update({ hub_learner: b.value === true }).eq('id', id);
       return error ? bad(error.message, 500) : NextResponse.json({ ok: true, message: b.value === true ? 'Marked as a hub learner.' : 'No longer a hub learner.' });
     }
-    case 'staff_add': {
-      const email = text(b.email, 200).toLowerCase();
-      const role = b.role === 'admin' ? 'admin' : 'reviewer';
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return bad('Type a valid email.');
-      const { error } = await admin.from('staff_roles').upsert({ email, role });
-      return error ? bad(error.message, 500) : NextResponse.json({ ok: true, message: `${email} is now a ${role}. They sign in at juainstitute.tech/review with this email.` });
-    }
-    case 'staff_remove': {
-      await admin.from('staff_roles').delete().eq('email', text(b.email, 200).toLowerCase());
-      return NextResponse.json({ ok: true });
-    }
+    case 'staff_add':
+    case 'staff_remove':
+      return bad('Staff are managed in Admin, Staff & roles now.');
   }
   return bad('Unknown action.');
 }

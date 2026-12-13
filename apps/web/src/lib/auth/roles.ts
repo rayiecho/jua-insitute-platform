@@ -29,10 +29,15 @@ export const ROLES = {
     about: 'The info@ inbox, messages to learners, website messages, the public site and visitor numbers.',
     pages: ['/admin/inbox', '/admin/messages', '/admin/inquiries', '/admin/site', '/admin/analytics'],
   },
+  facilitator: {
+    label: 'Facilitator',
+    about: 'Their own teaching area: learners in their programmes (assigned in Live learning → Facilitators), office hours, classes and class notes, marking, messages and their profile.',
+    pages: ['/facilitator'],
+  },
   reviewer: {
     label: 'Scholarship reviewer',
     about: 'Reviews and scores scholarship applications (at /review). No other staff pages.',
-    pages: [],
+    pages: ['/review'],
   },
 } as const;
 
@@ -55,4 +60,4 @@ export const canOpen = (a: Access | null, path: string) =>
   !!a && (a.super || a.roles.some((r) => (ROLES[r].pages as readonly string[]).some((p) => path === p || path.startsWith(`${p}/`))));
 
 /** Is this person staff with anything to open in the staff area? */
-export const isStaffAccess = (a: Access | null) => !!a && (a.super || a.roles.some((r) => r !== 'reviewer'));
+export const isStaffAccess = (a: Access | null) => !!a && (a.super || a.roles.length > 0);

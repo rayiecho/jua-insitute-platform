@@ -7,6 +7,9 @@ export const SITE_HOST = 'juainstitute.tech';
 export const APP_HOST = 'elearn.juainstitute.tech';
 export const SITE_ORIGIN = `https://${SITE_HOST}`;
 export const APP_ORIGIN = `https://${APP_HOST}`;
+/** The staff website: the admin area, facilitators and scholarship reviewers, with one sign-in. */
+export const ADMIN_HOST = 'admins.juainstitute.tech';
+export const ADMIN_ORIGIN = `https://${ADMIN_HOST}`;
 
 export function cookieDomainFor(host: string | null | undefined) {
   const h = (host ?? '').split(':')[0].toLowerCase();

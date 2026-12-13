@@ -26,12 +26,25 @@ function RoleBoxes({ on = [] }: { on?: string[] }) {
 /** Staff & roles: who can open which part of the staff area. Super admin only. */
 export default async function StaffPage() {
   await assertAdminPage();
-  const { data, error } = await createAdminClient().from('staff_members').select('email, name, roles, active, created_at').order('active', { ascending: false }).order('created_at');
-  const active = (data ?? []).filter((s) => s.active);
-  const past = (data ?? []).filter((s) => !s.active);
+  const db = createAdminClient();
+  const [{ data, error }, { data: facs }] = await Promise.all([
+    db.from('staff_members').select('email, name, roles, active, created_at').order('created_at'),
+    db.from('facilitators').select('email, name, active, created_at'),
+  ]);
+  // One list: staff roles, plus Facilitator for everyone with an active facilitator profile.
+  const people = new Map<string, { email: string; name: string | null; roles: string[]; active: boolean }>();
+  for (const m of data ?? []) people.set(m.email, { email: m.email, name: m.name, roles: m.active ? ((m.roles ?? []) as string[]).filter((r) => r !== 'facilitator') : [], active: m.active });
+  for (const f of facs ?? []) {
+    if (!f.active) continue;
+    const p = people.get(f.email) ?? { email: f.email, name: f.name, roles: [], active: true };
+    people.set(f.email, { ...p, name: p.name ?? f.name, roles: [...p.roles, 'facilitator'], active: true });
+  }
+  const all = [...people.values()].filter((p) => p.email !== ADMIN_EMAIL);
+  const active = all.filter((s) => s.active && s.roles.length);
+  const past = all.filter((s) => !s.active || !s.roles.length);
   return (
     <div className="w-full max-w-4xl">
-      <PageHeader title="Staff & roles" description="Give each person only the roles their work needs. Facilitators are added in Live learning → Facilitators; they have their own dashboard." />
+      <PageHeader title="Staff & roles" description="Everyone signs in at admins.juainstitute.tech and sees only what their roles open. Give each person only the roles their work needs." />
       {error && <EmptyState title="Not set up yet" text="Run migration 0032_staff_roles_and_facilitators.sql in Supabase first." />}
 
       <div className="mb-6 flex items-center gap-4 rounded-2xl bg-ink p-4 text-white">
@@ -72,7 +85,7 @@ export default async function StaffPage() {
 
       <section className="mt-8 rounded-3xl border border-border bg-card p-6">
         <h2 className="font-serif text-xl font-semibold text-ink">Add a staff member</h2>
-        <p className="mt-1 text-sm text-ink/60">They sign in at juainstitute.tech/admin/login with this email. We email them which roles they have.</p>
+        <p className="mt-1 text-sm text-ink/60">They sign in at admins.juainstitute.tech with this email. We email them which roles they have.</p>
         <div className="mt-4">
           <ActionForm url="/api/admin/staff" action="save" submit="Add staff member">
             <div className="grid gap-3 sm:grid-cols-2">

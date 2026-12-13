@@ -42,10 +42,15 @@ export const staffAccess = cache(async (email: string | null | undefined): Promi
   const e = (email ?? '').toLowerCase();
   if (!e) return null;
   if (isAdmin(e)) return { email: e, super: true, roles: [], name: null };
-  const { data, error } = await createAdminClient().from('staff_members').select('name, roles, active').eq('email', e).maybeSingle();
-  if (error || !data?.active) return null;
-  const roles = ((data.roles ?? []) as unknown[]).filter(isRole);
-  return roles.length ? { email: e, super: false, roles, name: data.name } : null;
+  const db = createAdminClient();
+  const [{ data, error }, { data: fac }] = await Promise.all([
+    db.from('staff_members').select('name, roles, active').eq('email', e).maybeSingle(),
+    // A facilitator (Admin -> Live learning -> Facilitators, or the Facilitator role) has the facilitator area.
+    db.from('facilitators').select('name').eq('email', e).eq('active', true).maybeSingle(),
+  ]);
+  const roles: Role[] = (!error && data?.active ? ((data.roles ?? []) as unknown[]).filter(isRole) : []).filter((r) => r !== 'facilitator');
+  if (fac) roles.push('facilitator');
+  return roles.length ? { email: e, super: false, roles, name: data?.name ?? fac?.name ?? null } : null;
 });
 
 /**

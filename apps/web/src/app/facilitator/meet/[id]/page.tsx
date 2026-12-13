@@ -10,7 +10,7 @@ export const metadata = { title: 'Session · Jua Institute', robots: { index: fa
 export default async function FacilitatorMeet({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await getSessionUser();
-  if (!user) redirect(`/login?next=/facilitator/meet/${id}`);
+  if (!user) redirect('/admin/login');
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const admin = createAdminClient();
   const { data: me } = await admin.from('facilitators').select('id').eq('email', (user.email ?? '').toLowerCase()).eq('active', true).maybeSingle();

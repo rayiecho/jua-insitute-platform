@@ -198,7 +198,7 @@ export async function POST(request: Request) {
       if (!(await facilitatorSlots(admin, fac.id)).includes(starts)) return bad('That time has just been taken. Please choose another.', 409);
       const { error } = await admin.from('bookings').insert({ user_id: uid, kind: 'human', facilitator_id: fac.id, course_id: courseId, topic, starts_at: starts, duration_minutes: OFFICE_MIN });
       if (error) return bad(error.code === '23505' ? 'That time is taken, or you already have a session then.' : 'We could not book this. Please try again.', 409);
-      await tryEmail(fac.email, 'A learner asked for a session', `Hello ${fac.name},\n\n${fullName(me) || 'A learner'} asked for a 15-minute office hour on ${when(starts)} (Kenya time).\n\nBefore you meet, read what they covered with the AI tutor and in class: https://juainstitute.tech/facilitator/learner/${uid}\n\nTopic: ${topic}\n\nApprove or decline it here: https://juainstitute.tech/facilitator`);
+      await tryEmail(fac.email, 'A learner asked for a session', `Hello ${fac.name},\n\n${fullName(me) || 'A learner'} asked for a 15-minute office hour on ${when(starts)} (Kenya time).\n\nBefore you meet, read what they covered with the AI tutor and in class: https://admins.juainstitute.tech/facilitator/learner/${uid}\n\nTopic: ${topic}\n\nApprove or decline it here: https://admins.juainstitute.tech/facilitator`);
       return ok(`Request sent to ${fac.name}. You will be told when it is approved.`);
     }
 

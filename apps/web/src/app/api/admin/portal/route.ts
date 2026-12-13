@@ -71,7 +71,7 @@ export async function POST(request: Request) {
       if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return bad('A name and a working email are needed.');
       const { error } = await admin.from('facilitators').upsert({ email, name, role: text(b.role, 60) || 'Facilitator', subjects: text(b.subjects, 200) || null, location: text(b.location, 120) || null, active: true }, { onConflict: 'email' });
       if (error) return bad(error.message, 500);
-      await tryEmail(email, 'Welcome to the Jua Institute team', `Hello ${name},\n\nYou have been added to Jua Institute as a ${text(b.role, 60) || 'Facilitator'}.\n\nSign in with this email address, then set the hours when learners can book you: https://juainstitute.tech/login?next=/facilitator`);
+      await tryEmail(email, 'Welcome to the Jua Institute team', `Hello ${name},\n\nYou have been added to Jua Institute as a ${text(b.role, 60) || 'Facilitator'}.\n\nSign in with this email address, then set the hours when learners can book you: https://admins.juainstitute.tech/admin/login`);
       return NextResponse.json({ ok: true, message: `${name} can now sign in at /facilitator.` });
     }
     case 'facilitator_photo': {

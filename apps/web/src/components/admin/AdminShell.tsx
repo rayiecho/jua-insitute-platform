@@ -9,9 +9,22 @@ import { ModeToggle } from '@/components/layout/ModeToggle';
 import { AdminSignOutButton } from './AdminSignOutButton';
 import { canOpen, type Access } from '@/lib/auth/roles';
 
-type Item = { href: string; label: string; icon: string; also?: string[] };
+/** teach: the facilitator's own area (Facilitator role). viewer: a look at it for staff who are not facilitators. */
+type Item = { href: string; label: string; icon: string; also?: string[]; teach?: boolean; viewer?: boolean };
 const NAV_GROUPS: { label: string | null; items: Item[] }[] = [
   { label: null, items: [{ href: '/admin', label: 'Overview', icon: 'grid' }] },
+  {
+    label: 'My teaching',
+    items: [
+      { href: '/facilitator', label: 'Today', icon: 'clock', teach: true },
+      { href: '/facilitator/learners', label: 'My learners', icon: 'users', also: ['/facilitator/learner'], teach: true },
+      { href: '/facilitator/office-hours', label: 'Office hours', icon: 'tutor', also: ['/facilitator/meet'], teach: true },
+      { href: '/facilitator/classes', label: 'Classes & notes', icon: 'play', also: ['/facilitator/class-notes'], teach: true },
+      { href: '/facilitator/essays', label: 'Marking', icon: 'check', teach: true },
+      { href: '/facilitator/messages', label: 'Messages', icon: 'send', teach: true },
+      { href: '/facilitator/profile', label: 'My profile', icon: 'users', teach: true },
+    ],
+  },
   {
     label: 'People',
     items: [
@@ -20,6 +33,7 @@ const NAV_GROUPS: { label: string | null; items: Item[] }[] = [
       { href: '/admin/programme', label: 'Programme applications', icon: 'inbox' },
       { href: '/admin/applications', label: 'Course applications', icon: 'inbox' },
       { href: '/admin/access', label: 'Access & scholarships', icon: 'coins' },
+      { href: '/review', label: 'Scholarship review', icon: 'check' },
       { href: '/admin/team', label: 'Team applications', icon: 'inbox' },
       { href: '/admin/complaints', label: 'Complaints & community', icon: 'mail' },
       { href: '/admin/waitlist', label: 'Waitlist', icon: 'clock' },
@@ -37,6 +51,7 @@ const NAV_GROUPS: { label: string | null; items: Item[] }[] = [
       { href: '/admin/classes', label: 'Live learning', icon: 'tutor', also: ['/admin/facilitators'] },
       { href: '/admin/submissions', label: 'Submissions', icon: 'check' },
       { href: '/admin/mentors', label: 'Mentors & coaches', icon: 'users' },
+      { href: '/facilitator', label: 'Facilitator view', icon: 'users', viewer: true, also: ['/facilitator/'] },
       { href: '/admin/certificates', label: 'Signatures', icon: 'check' },
       { href: '/admin/quizzes', label: 'Quizzes', icon: 'compass' },
       { href: '/admin/videos', label: 'Videos', icon: 'play' },
@@ -57,7 +72,7 @@ const NAV_GROUPS: { label: string | null; items: Item[] }[] = [
 const ALL = NAV_GROUPS.flatMap((g) => g.items);
 
 const under = (path: string, href: string) => path === href || path.startsWith(`${href}/`);
-const isActive = (path: string, href: string) => (href === '/admin' ? path === '/admin' : under(path, href) || !!ALL.find((i) => i.href === href)?.also?.some((h) => under(path, h)));
+const isActive = (path: string, i: Item) => (i.href === '/admin' || (i.teach && i.href === '/facilitator') ? path === i.href : under(path, i.href) || !!i.also?.some((h) => under(path, h)));
 
 /** Extra icons used only in admin (the rest come from the site's Icon set). */
 function NavIcon({ name }: { name: string }) {
@@ -90,8 +105,11 @@ export function AdminShell({ email, access, counts = {}, children }: { email: st
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   // Each person sees only the sections their roles open (the super admin sees everything).
-  const groups = NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => !access || canOpen(access, i.href)) })).filter((g) => g.items.length);
-  const current = [...ALL].sort((a, b) => b.href.length - a.href.length).find((i) => isActive(pathname, i.href));
+  const teacher = !!access?.roles.includes('facilitator');
+  const show = (i: Item) =>
+    i.teach ? teacher : i.viewer ? !teacher && !!access && (access.super || access.roles.includes('learning')) : !access || canOpen(access, i.href);
+  const groups = NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter(show) })).filter((g) => g.items.length);
+  const current = [...ALL].sort((a, b) => b.href.length - a.href.length).find((i) => isActive(pathname, i));
 
   const nav = (
     <nav className="mt-8 flex flex-1 flex-col gap-6">
@@ -100,7 +118,7 @@ export function AdminShell({ email, access, counts = {}, children }: { email: st
           {group.label && <p className="mb-2 px-3 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-white/35">{group.label}</p>}
           <div className="flex flex-col gap-0.5">
             {group.items.map((item) => {
-              const active = isActive(pathname, item.href);
+              const active = isActive(pathname, item);
               const n = counts[item.href] ?? 0;
               return (
                 <Link

@@ -11,7 +11,7 @@ export const metadata = { title: 'Scholarship review · Jua Institute', robots: 
 /** Staff who review Jua Foundation Scholarships (role "reviewer" or "admin" in staff_roles). */
 export default async function ReviewPage({ searchParams }: { searchParams: Promise<{ tab?: string; app?: string; status?: string; course?: string }> }) {
   const user = await getSessionUser();
-  if (!user) redirect('/login?next=/review');
+  if (!user) redirect('/admin/login');
   const role = await staffRole(user.email);
   if (!role) {
     return (

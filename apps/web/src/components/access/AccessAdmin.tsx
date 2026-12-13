@@ -717,25 +717,15 @@ async function Settings({ settings }: { settings: AccessSettings }) {
 
 // ------------------------------------------------------------------ staff
 async function Staff() {
-  const admin = createAdminClient();
-  const { data: staff } = await admin.from('staff_roles').select('*').order('created_at');
+  // Staff and their roles are managed in one place now: Admin -> Staff & roles (super admin only).
   return (
-    <div className="space-y-6">
-      <p className="text-sm text-ink/65">Reviewers review and award scholarship applications at juainstitute.tech/review. Admins there also see payments, the fund, referrals, the funnel and settings. Only you see the rest of the admin panel.</p>
-      <ul className="divide-y divide-border rounded-3xl border border-border bg-white text-sm">
-        {(staff ?? []).map((s) => (
-          <li key={s.email} className="flex items-center justify-between gap-2 px-4 py-3">
-            <span>
-              <b>{s.email}</b> · {s.role}
-            </span>
-            <Act body={{ action: 'staff_remove', email: s.email }} label="Remove" tone="red" confirm={`Remove ${s.email}?`} />
-          </li>
-        ))}
-        {!staff?.length && <li className="px-4 py-6 text-center text-ink/55">No other staff yet.</li>}
-      </ul>
-      <div className={card}>
-        <MiniForm action="staff_add" submit="Add" fields={[{ name: 'email', label: 'Email', type: 'email' }, { name: 'role', label: 'Role', options: ['reviewer', 'admin'], value: 'reviewer' }]} />
-      </div>
+    <div className={card}>
+      <p className="text-sm text-ink/70">
+        Scholarship reviewers and every other staff role are now managed in <b>Staff &amp; roles</b>. Give someone the <b>Scholarship reviewer</b> role to review at admins.juainstitute.tech/review, or <b>Admissions &amp; aid</b> for everything on this page.
+      </p>
+      <a href="/admin/staff" className="mt-3 inline-block rounded-full bg-ink px-5 py-2 text-sm font-semibold text-white">
+        Open Staff &amp; roles
+      </a>
     </div>
   );
 }
