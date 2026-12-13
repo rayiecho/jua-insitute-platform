@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo } from '@/components/brand/Logo';
@@ -12,10 +12,13 @@ import { ViewAsBar, ViewAsPicker } from './ViewAs';
 
 /** teach: the facilitator's own area (Facilitator role). viewer: a look at it for staff who are not facilitators. */
 type Item = { href: string; label: string; icon: string; also?: string[]; teach?: boolean; viewer?: boolean };
-const NAV_GROUPS: { label: string | null; items: Item[] }[] = [
-  { label: null, items: [{ href: '/admin', label: 'Overview', icon: 'grid' }] },
+/** The staff menu, in categories (like WordPress): hover a category for its pages; the current one stays open. */
+type Group = { label: string; icon: string; items: Item[] };
+const NAV_GROUPS: Group[] = [
+  { label: 'Dashboard', icon: 'grid', items: [{ href: '/admin', label: 'Overview', icon: 'grid' }] },
   {
     label: 'My teaching',
+    icon: 'tutor',
     items: [
       { href: '/facilitator', label: 'Today', icon: 'clock', teach: true },
       { href: '/facilitator/learners', label: 'My learners', icon: 'users', also: ['/facilitator/learner'], teach: true },
@@ -27,56 +30,73 @@ const NAV_GROUPS: { label: string | null; items: Item[] }[] = [
     ],
   },
   {
-    label: 'People',
+    label: 'Admissions',
+    icon: 'inbox',
     items: [
-      { href: '/admin/users', label: 'Learners', icon: 'users' },
-      { href: '/admin/enrollments', label: 'Enrolments', icon: 'book' },
       { href: '/admin/programme', label: 'Programme applications', icon: 'inbox' },
       { href: '/admin/applications', label: 'Course applications', icon: 'inbox' },
       { href: '/admin/access', label: 'Access & scholarships', icon: 'coins' },
       { href: '/review', label: 'Scholarship review', icon: 'check' },
       { href: '/admin/team', label: 'Team applications', icon: 'inbox' },
-      { href: '/admin/complaints', label: 'Complaints & community', icon: 'mail' },
       { href: '/admin/waitlist', label: 'Waitlist', icon: 'clock' },
-      { href: '/admin/inbox', label: 'Inbox (info@)', icon: 'mail' },
-      { href: '/admin/messages', label: 'Send to learners', icon: 'send' },
-      { href: '/admin/inquiries', label: 'Website messages', icon: 'mail' },
     ],
   },
   {
-    label: 'Learning',
+    label: 'Learners',
+    icon: 'users',
     items: [
-      { href: '/admin/studio', label: 'Content studio', icon: 'layers' },
-      { href: '/admin/courses', label: 'Courses', icon: 'book' },
-      { href: '/admin/lessons', label: 'Lessons', icon: 'layers' },
+      { href: '/admin/users', label: 'Learners', icon: 'users' },
+      { href: '/admin/enrollments', label: 'Enrolments', icon: 'book' },
       { href: '/admin/timetable', label: 'Timetable & groups', icon: 'clock' },
       { href: '/admin/classes', label: 'Live learning', icon: 'tutor', also: ['/admin/facilitators'] },
       { href: '/admin/submissions', label: 'Submissions', icon: 'check' },
       { href: '/admin/mentors', label: 'Mentors & coaches', icon: 'users' },
+      { href: '/admin/complaints', label: 'Complaints & community', icon: 'mail' },
       { href: '/facilitator', label: 'Facilitator view', icon: 'users', viewer: true, also: ['/facilitator/'] },
-      { href: '/admin/certificates', label: 'Signatures', icon: 'check' },
-      { href: '/admin/quizzes', label: 'Quizzes', icon: 'compass' },
-      { href: '/admin/videos', label: 'Videos', icon: 'play' },
-      { href: '/admin/voice', label: 'Voice', icon: 'tutor' },
     ],
   },
   {
-    label: 'Insights',
+    label: 'Content',
+    icon: 'layers',
     items: [
-      { href: '/admin/analytics', label: 'Visitors', icon: 'chart' },
+      { href: '/admin/studio', label: 'Content studio', icon: 'layers' },
+      { href: '/admin/courses', label: 'Courses', icon: 'book' },
+      { href: '/admin/lessons', label: 'Lessons', icon: 'layers' },
+      { href: '/admin/quizzes', label: 'Quizzes', icon: 'compass' },
+      { href: '/admin/videos', label: 'Videos', icon: 'play' },
+      { href: '/admin/voice', label: 'Voice', icon: 'tutor' },
+      { href: '/admin/certificates', label: 'Signatures', icon: 'check' },
+    ],
+  },
+  {
+    label: 'Communications',
+    icon: 'mail',
+    items: [
+      { href: '/admin/inbox', label: 'Inbox (info@)', icon: 'mail' },
+      { href: '/admin/messages', label: 'Send to learners', icon: 'send' },
+      { href: '/admin/inquiries', label: 'Website messages', icon: 'mail' },
       { href: '/admin/site', label: 'Public site', icon: 'grid' },
+      { href: '/admin/analytics', label: 'Visitors', icon: 'chart' },
+    ],
+  },
+  {
+    label: 'Finance',
+    icon: 'coins',
+    items: [
       { href: '/admin/costs', label: 'Finance', icon: 'coins' },
       { href: '/admin/fundraising', label: 'Headquarters fund', icon: 'coins' },
     ],
   },
   {
-    label: 'Workspace',
+    label: 'Settings',
+    icon: 'gear',
     items: [
       { href: '/admin/staff', label: 'Staff & roles', icon: 'users' },
       { href: '/admin/recycle-bin', label: 'Recycle bin', icon: 'trash' },
     ],
   },
 ];
+const ROLE_ICON: Record<Role, string> = { admissions: 'inbox', learning: 'users', content: 'layers', finance: 'coins', communications: 'mail', facilitator: 'tutor', reviewer: 'check' };
 const ALL = NAV_GROUPS.flatMap((g) => g.items);
 
 const under = (path: string, href: string) => path === href || path.startsWith(`${href}/`);
@@ -99,6 +119,12 @@ function NavIcon({ name }: { name: string }) {
     ),
     chart: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" {...p} />,
     trash: <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" {...p} />,
+    gear: (
+      <>
+        <circle cx="12" cy="12" r="3" {...p} />
+        <path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1" {...p} />
+      </>
+    ),
     coins: (
       <>
         <ellipse cx="12" cy="6" rx="7" ry="3" {...p} />
@@ -118,50 +144,83 @@ export function AdminShell({ email, access, counts = {}, children }: { email: st
   const show = (i: Item) =>
     i.teach ? teacher : i.viewer ? !teacher && !!access && (access.super || access.roles.includes('learning')) : !access || canOpen(access, i.href);
   // Staff who are not the super admin see one section per role, so every role they hold is plain to see.
-  const groups =
+  const groups: Group[] =
     access && !access.super
       ? [
-          { label: null, items: [{ href: '/admin', label: 'My home', icon: 'grid' } as Item] },
+          { label: 'My home', icon: 'grid', items: [{ href: '/admin', label: 'My home', icon: 'grid' } as Item] },
           ...access.roles.map((r: Role) => ({
             label: ROLES[r].label,
+            icon: ROLE_ICON[r],
             items: r === 'facilitator' ? ALL.filter((i) => i.teach) : ALL.filter((i) => !i.teach && !i.viewer && (ROLES[r].pages as readonly string[]).some((p) => i.href === p || i.href.startsWith(`${p}/`))),
           })),
-          { label: 'Workspace', items: ALL.filter((i) => i.href === '/admin/recycle-bin') },
+          { label: 'Workspace', icon: 'trash', items: ALL.filter((i) => i.href === '/admin/recycle-bin') },
         ].filter((g) => g.items.length)
       : NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter(show) })).filter((g) => g.items.length);
   const current = [...ALL].sort((a, b) => b.href.length - a.href.length).find((i) => isActive(pathname, i));
 
+  // Hovering a category (on a computer) opens its pages beside the menu; the current category stays open below.
+  const [fly, setFly] = useState<{ label: string; top: number } | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const keepFly = () => closeTimer.current && clearTimeout(closeTimer.current);
+  const dropFly = () => {
+    keepFly();
+    closeTimer.current = setTimeout(() => setFly(null), 150);
+  };
+  const sum = (g: Group) => g.items.reduce((n, i) => n + (counts[i.href] ?? 0), 0);
+  const link = (item: Item, sub = false) => {
+    const active = isActive(pathname, item);
+    const n = counts[item.href] ?? 0;
+    return (
+      <Link
+        key={item.href + item.label}
+        href={item.href}
+        onClick={() => {
+          setOpen(false);
+          setFly(null);
+        }}
+        className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${sub ? 'pl-10' : ''} ${active ? 'font-semibold text-gold' : 'text-white/70 hover:text-white'}`}
+      >
+        <span className="flex-1">{item.label}</span>
+        {n > 0 && <span className="min-w-6 rounded-full bg-gold px-1.5 py-0.5 text-center text-[0.7rem] font-bold text-ink">{n}</span>}
+      </Link>
+    );
+  };
   const nav = (
-    <nav className="mt-8 flex flex-1 flex-col gap-6">
-      {groups.map((group) => (
-        <div key={group.label ?? 'top'}>
-          {group.label && <p className="mb-2 px-3 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-white/35">{group.label}</p>}
-          <div className="flex flex-col gap-0.5">
-            {group.items.map((item) => {
-              const active = isActive(pathname, item);
-              const n = counts[item.href] ?? 0;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
-                    active ? 'bg-gold text-ink' : 'text-white/70 hover:bg-white/[0.06] hover:text-white'
-                  }`}
-                >
-                  <NavIcon name={item.icon} />
-                  <span className="flex-1">{item.label}</span>
-                  {n > 0 && (
-                    <span className={`min-w-6 rounded-full px-1.5 py-0.5 text-center text-[0.7rem] font-bold ${active ? 'bg-ink text-gold' : 'bg-gold text-ink'}`}>{n}</span>
-                  )}
-                </Link>
-              );
-            })}
+    <nav className="mt-8 flex flex-1 flex-col gap-1">
+      {groups.map((group) => {
+        const here = group.items.some((i) => isActive(pathname, i));
+        const single = group.items.length === 1;
+        const total = sum(group);
+        return (
+          <div
+            key={group.label}
+            onMouseEnter={(e) => {
+              if (here || single || window.innerWidth < 1024) return;
+              keepFly();
+              setFly({ label: group.label, top: e.currentTarget.getBoundingClientRect().top });
+            }}
+            onMouseLeave={dropFly}
+            className={here && !single ? 'rounded-xl bg-white/[0.05] pb-1' : ''}
+          >
+            <Link
+              href={group.items[0].href}
+              onClick={() => {
+                setOpen(false);
+                setFly(null);
+              }}
+              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${here ? 'bg-gold text-ink' : fly?.label === group.label ? 'bg-white/[0.08] text-white' : 'text-white/75 hover:bg-white/[0.06] hover:text-white'}`}
+            >
+              <NavIcon name={group.icon} />
+              <span className="flex-1">{single ? group.items[0].label : group.label}</span>
+              {total > 0 && <span className={`min-w-6 rounded-full px-1.5 py-0.5 text-center text-[0.7rem] font-bold ${here ? 'bg-ink text-gold' : 'bg-gold text-ink'}`}>{total}</span>}
+            </Link>
+            {here && !single && <div className="mt-1 flex flex-col">{group.items.map((i) => link(i, true))}</div>}
           </div>
-        </div>
-      ))}
+        );
+      })}
     </nav>
   );
+  const flyGroup = fly ? groups.find((g) => g.label === fly.label) : null;
 
   return (
     <div className="flex min-h-screen bg-[#f6f2ea]">
@@ -191,6 +250,17 @@ export function AdminShell({ email, access, counts = {}, children }: { email: st
         </div>
       </aside>
 
+      {flyGroup && (
+        <div
+          onMouseEnter={keepFly}
+          onMouseLeave={dropFly}
+          className="fixed left-72 z-[60] hidden min-w-56 rounded-r-xl bg-[#26211a] py-2 shadow-2xl lg:block"
+          style={{ top: fly!.top }}
+        >
+          <p className="px-4 pb-1 pt-1 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-gold">{flyGroup.label}</p>
+          {flyGroup.items.map((i) => link(i))}
+        </div>
+      )}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-border bg-white/90 px-4 py-3 backdrop-blur sm:px-8">
           <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" className="rounded-xl border border-border p-2 text-ink lg:hidden">
