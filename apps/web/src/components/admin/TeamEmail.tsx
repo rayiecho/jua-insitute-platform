@@ -20,7 +20,7 @@ const templates = (first: string, role: string, mode: string): T[] => [
     status: 'interview',
     subject: `Interview invitation: ${role} at Jua Institute`,
     link: 'Link to book or join the interview',
-    body: `Dear ${first},\n\nThank you for applying for the ${role} role at Jua Institute. We enjoyed reading your application and would like to invite you to a short ${mode === 'physical' ? 'interview in person' : 'online interview'}.\n\nPlease choose a time that suits you here:\n{link}\n\nThe conversation takes about 30 minutes. We will talk about your experience, why Jua, and how you would approach the role. Please reply to this email if none of the times work for you.\n\nWe look forward to speaking with you.\n\nWarm regards,\nThe Jua Institute team`,
+    body: `Dear ${first},\n\nThank you for applying for the ${role} role at Jua Institute. We enjoyed reading your application and would like to invite you to a short ${mode === 'physical' ? 'interview in person' : 'online interview'}.\n\nPlease choose a time that suits you here:\n{link}\n\nIf none of the times work for you, please reply to this email.\n\nWe look forward to speaking with you.\n\nWarm regards,\nThe Jua Institute team`,
   },
   {
     key: 'info',
@@ -35,14 +35,14 @@ const templates = (first: string, role: string, mode: string): T[] => [
     status: 'accepted',
     subject: `Welcome to Jua Institute: ${role}`,
     link: 'Link to the next step (onboarding form, agreement, or meeting)',
-    body: `Dear ${first},\n\nWe are delighted to offer you the ${role} role at Jua Institute. Thank you for your time through the process: we were impressed by your experience and by why you want to work with us.\n\nYour next step:\n{link}\n\nPlease reply to this email to confirm that you accept, or if you have any questions. We are excited to welcome you to the team.\n\nWarm regards,\nThe Jua Institute team`,
+    body: `Dear ${first},\n\nWe are delighted to offer you the ${role} role at Jua Institute. Thank you for your time and interest through the process.\n\nYour next step:\n{link}\n\nPlease reply to this email to confirm that you accept, or if you have any questions. We are excited to welcome you to the team.\n\nWarm regards,\nThe Jua Institute team`,
   },
   {
     key: 'decline',
     label: 'Not this time',
     status: 'declined',
     subject: `Your application for ${role} at Jua Institute`,
-    body: `Dear ${first},\n\nThank you for applying for the ${role} role at Jua Institute, and for your interest in our work.\n\nWe received many strong applications, and after careful review we will not be taking your application further this time. This was not an easy decision.\n\nWe would be glad to hear from you again when new roles open at juainstitute.tech/careers.\n\nWith our thanks and best wishes,\nThe Jua Institute team`,
+    body: `Dear ${first},\n\nThank you for applying for the ${role} role at Jua Institute, and for your interest in our work.\n\nAfter careful review, we will not be taking your application further this time.\n\nWe would be glad to hear from you again when new roles open at juainstitute.tech/careers.\n\nWith our thanks and best wishes,\nThe Jua Institute team`,
   },
   { key: 'blank', label: 'Write my own', status: '', subject: `Your application for ${role} at Jua Institute`, body: `Dear ${first},\n\n\n\nWarm regards,\nThe Jua Institute team` },
 ];
@@ -107,7 +107,12 @@ export function TeamEmail({ id, name, email, role, mode, status, canSend }: { id
       </div>
       <div className="mt-4 space-y-3">
         <input value={subject} onChange={(e) => setSubject(e.target.value)} aria-label="Subject" className={`${field} font-semibold`} />
-        {body.includes('{link}') && <input value={link} onChange={(e) => setLink(e.target.value)} placeholder={t.link ?? 'Link (https://…)'} aria-label="Link" className={field} />}
+        {body.includes('{link}') && (
+          <label className="block text-sm font-semibold text-ink/70">
+            {t.link ?? 'Link'} (it goes where {'{link}'} is in the message)
+            <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://…" aria-label="Link" className={`${field} mt-1 font-normal`} />
+          </label>
+        )}
         <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={12} aria-label="Message" className={`${field} font-[inherit] leading-relaxed`} />
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2 text-sm text-ink/70">
