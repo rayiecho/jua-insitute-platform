@@ -5,7 +5,8 @@ import { COHORT } from '@/content/programme';
  * - learners are grouped per programme, 20 at most in a group;
  * - each group has two 45-minute classes a week in weeks 1-8: one with its facilitator, one with the AI tutor;
  * - classes run Monday-Friday 17:00-21:00 and Saturday 09:00-17:00, Kenya time;
- * - each learner also has one 15-minute office hour with a facilitator and one 20-minute session with
+ * - each learner also has one 15-minute office hour with a facilitator every week, and one 20-minute
+ *   one-on-one coaching session with the AI tutor every MONTH (cut from weekly on 2026-12-13 to lower AI cost); was: one 20-minute session with
  *   the AI tutor every week, for all 12 weeks;
  * - nobody (learner or facilitator) is ever in two classes at once.
  */
@@ -14,7 +15,10 @@ export const CLASS_MIN = 45;
 export const CLASS_WEEKS = 8;
 export const COHORT_WEEKS = 12;
 export const OFFICE_HUMAN_MIN = 15;
-export const OFFICE_AI_MIN = 20;
+export const OFFICE_AI_MIN = 20; // per learner per month
+export const COHORT_MONTHS = 3;
+/** Class weeks in each of the two skills months (weeks 1-4, weeks 5-8). */
+export const CLASS_WEEKS_PER_MONTH = 4;
 /** Measured cost of one hour of live AI tutoring (scripts/voice_cost_report.mjs: US$1.42–1.98 per tutor-hour), rounded up. */
 export const AI_USD_PER_HOUR = 2;
 /** LiveKit Cloud's free plan: agent minutes a month (lib/livekitBudget.ts). */
@@ -132,11 +136,12 @@ export function capacity(o: { learners: number; avgProgrammes: number; facilitat
   const humanClassH = (groups * CLASS_MIN) / 60;
   const aiClassH = (groups * CLASS_MIN) / 60;
   const humanOfficeH = (o.learners * OFFICE_HUMAN_MIN) / 60;
-  const aiOfficeH = (o.learners * OFFICE_AI_MIN) / 60;
+  // AI one-on-one coaching is monthly; AI group classes are weekly in weeks 1-8.
+  const aiOfficeMonthH = (o.learners * OFFICE_AI_MIN) / 60;
   const humanWeekH = humanClassH + humanOfficeH;
-  const aiWeekMinSkills = (aiClassH + aiOfficeH) * 60;
-  const aiWeekMinMission = aiOfficeH * 60;
-  const aiTotalH = aiClassH * CLASS_WEEKS + aiOfficeH * COHORT_WEEKS;
+  const aiSkillsMonthH = aiClassH * CLASS_WEEKS_PER_MONTH + aiOfficeMonthH;
+  const aiMissionMonthH = aiOfficeMonthH;
+  const aiTotalH = aiClassH * CLASS_WEEKS + aiOfficeMonthH * COHORT_MONTHS;
   return {
     places,
     groups,
@@ -146,12 +151,13 @@ export function capacity(o: { learners: number; avgProgrammes: number; facilitat
     humanTotalH: humanClassH * CLASS_WEEKS + humanOfficeH * COHORT_WEEKS,
     facilitators: Math.max(1, Math.ceil(humanWeekH / Math.max(1, o.facilitatorHours))),
     aiClassH,
-    aiOfficeH,
-    aiWeekMinSkills,
-    aiWeekMinMission,
-    aiMonthMinPeak: Math.round(aiWeekMinSkills * 4.33),
+    aiOfficeMonthH,
+    aiSkillsMonthH,
+    aiMissionMonthH,
+    aiMonthMinPeak: Math.round(aiSkillsMonthH * 60),
     aiTotalH,
-    aiCostSkillsWeek: (aiWeekMinSkills / 60) * AI_USD_PER_HOUR,
+    aiCostSkillsMonth: aiSkillsMonthH * AI_USD_PER_HOUR,
+    aiCostMissionMonth: aiMissionMonthH * AI_USD_PER_HOUR,
     aiCostTotal: aiTotalH * AI_USD_PER_HOUR,
     slotsUsed: groups * 2,
     slotsFree: SLOTS.length - groups * 2,

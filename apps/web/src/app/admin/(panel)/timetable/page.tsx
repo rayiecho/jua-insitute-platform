@@ -61,7 +61,7 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
     <div className="w-full max-w-6xl space-y-8">
       <PageHeader
         title="Timetable & groups"
-        description={`Learners in the same programme are grouped (${GROUP_MAX} at most). Each group has a ${CLASS_MIN}-minute class with its facilitator and one with the AI tutor every week in weeks 1–${CLASS_WEEKS}, Monday–Friday 17:00–21:00 or Saturday 09:00–17:00 (Kenya time). Every learner also has a ${OFFICE_HUMAN_MIN}-minute office hour with a facilitator and a ${OFFICE_AI_MIN}-minute session with the AI tutor each week, all ${COHORT_WEEKS} weeks.`}
+        description={`Learners in the same programme are grouped (${GROUP_MAX} at most). Each group has a ${CLASS_MIN}-minute class with its facilitator and one with the AI tutor every week in weeks 1–${CLASS_WEEKS}, Monday–Friday 17:00–21:00 or Saturday 09:00–17:00 (Kenya time). Every learner also has a ${OFFICE_HUMAN_MIN}-minute office hour with a facilitator each week, and ${OFFICE_AI_MIN} minutes of one-on-one coaching with the AI tutor each month, for all ${COHORT_WEEKS} weeks.`}
       />
 
       {/* ---------------------------------------------------------------- planner */}
@@ -98,9 +98,9 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
 
         <h3 className="mt-6 text-sm font-bold uppercase tracking-[0.12em] text-ink/60">AI tutor</h3>
         <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Tile k="AI minutes a week" v={Math.round(plan.aiWeekMinSkills).toLocaleString('en-GB')} sub={`weeks 1–${CLASS_WEEKS}: ${n1(plan.aiClassH)} h of classes + ${n1(plan.aiOfficeH)} h of sessions; then ${Math.round(plan.aiWeekMinMission).toLocaleString('en-GB')} a week`} />
+          <Tile k="AI hours a month" v={`${n1(plan.aiSkillsMonthH)} h`} sub={`months 1–2: ${n1(plan.aiClassH * 4)} h of group classes + ${n1(plan.aiOfficeMonthH)} h of one-on-one; month 3: ${n1(plan.aiMissionMonthH)} h`} />
           <Tile k="AI hours, whole cohort" v={`${Math.round(plan.aiTotalH)} h`} sub={`${COHORT_WEEKS} weeks`} />
-          <Tile k="AI cost a week" v={usd(plan.aiCostSkillsWeek)} sub={`at about ${usd(AI_USD_PER_HOUR)} per tutor-hour (measured)`} />
+          <Tile k="AI cost a month" v={usd(plan.aiCostSkillsMonth)} sub={`months 1–2; month 3 about ${usd(plan.aiCostMissionMonth)}. At about ${usd(AI_USD_PER_HOUR)} per tutor-hour (measured)`} />
           <Tile k="AI cost, whole cohort" v={usd(plan.aiCostTotal)} sub="voice, speech and language model" />
         </div>
         {needLivekit && (

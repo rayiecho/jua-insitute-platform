@@ -63,7 +63,7 @@ ${blocks.join('\n\n')}
 Jua is raising funds to build its headquarters on 2 hectares near Muhoroni, Kisumu County: Jua's main hub and training centre, with a learning wing and computer lab, a school lab, a community water point, solar power and internet, and a learner canteen. Phase 1 goal: ${kes(PHASE1.reduce((s, r) => s + r[2], 0))}. Full headquarters: about ${kes(total)}. Full budget and how to help: ${SITE_URL}/support
 
 ## Student portal
-Admitted learners have a dashboard with their programmes and progress, a private 20-minute AI tutor session each week, office hours with facilitators, notes of every class, a learners' community, a CV builder, and stamped documents (certificates, transcripts, admission letters, receipts, student ID) that anyone can check at ${SITE_URL}/verify/<code>.
+Admitted learners have a dashboard with their programmes and progress, a private 20-minute AI tutor session each month, office hours with facilitators, notes of every class, a learners' community, a CV builder, and stamped documents (certificates, transcripts, admission letters, receipts, student ID) that anyone can check at ${SITE_URL}/verify/<code>.
 
 ## Join the team (always open)
 Apply at ${SITE_URL}/volunteer. Applications are reviewed as they come.

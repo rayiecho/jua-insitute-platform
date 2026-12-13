@@ -86,7 +86,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
       <Link href="/dashboard/tutor" className="mt-6 flex flex-wrap items-center gap-4 rounded-3xl border border-border bg-ink p-5 text-white hover:border-gold">
         <LogoMark className="h-12 w-12 shrink-0" />
         <span className="min-w-0 flex-1">
-          <b className="block font-serif text-lg">AI tutor: {Math.floor(week.left / 60)} of {Math.round(week.limit / 60)} minutes left this week</b>
+          <b className="block font-serif text-lg">AI tutor: {Math.floor(week.left / 60)} of {Math.round(week.limit / 60)} minutes left this month</b>
           <span className="text-sm text-white/70">No booking needed. Start whenever you are ready.</span>
         </span>
         <span className="rounded-full bg-gold px-5 py-2 text-sm font-semibold text-ink">Open</span>

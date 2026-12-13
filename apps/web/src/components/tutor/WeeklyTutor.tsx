@@ -8,7 +8,7 @@ import type { Learner } from '@/lib/learner';
 
 const mins = (s: number) => Math.floor(s / 60);
 
-/** This week's time with the AI tutor: start at any time, no booking, until the minutes are used. */
+/** This month's time with the AI tutor: start at any time, no booking, until the minutes are used. */
 export function WeeklyTutor({ learner, courses, secondsLeft, limitMinutes, opensAgain }: { learner: Learner; courses: { id: string; title: string }[]; secondsLeft: number; limitMinutes: number; opensAgain: string }) {
   const router = useRouter();
   const [course, setCourse] = useState(courses[0]?.id ?? '');
@@ -35,8 +35,8 @@ export function WeeklyTutor({ learner, courses, secondsLeft, limitMinutes, opens
       <div className="flex flex-wrap items-center gap-6 bg-ink p-6 text-white sm:p-8">
         <LogoMark className="h-16 w-16 shrink-0" />
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">Your AI tutor this week</p>
-          <p className="mt-1 font-serif text-3xl font-semibold">{usedUp ? 'All used this week' : `${left} of ${limitMinutes} minutes left`}</p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">Your AI tutor this month</p>
+          <p className="mt-1 font-serif text-3xl font-semibold">{usedUp ? 'All used this month' : `${left} of ${limitMinutes} minutes left`}</p>
           <div className="mt-3 h-2 max-w-md overflow-hidden rounded-full bg-white/15" aria-hidden>
             <div className="h-full rounded-full bg-gold" style={{ width: `${pct}%` }} />
           </div>
@@ -44,11 +44,11 @@ export function WeeklyTutor({ learner, courses, secondsLeft, limitMinutes, opens
       </div>
       <div className="space-y-4 p-6 sm:p-8">
         <p className="text-ink/75">
-          A private voice session with the Jua AI tutor. No booking: start whenever you are ready, and stop whenever you like. The time you use comes off this week&apos;s {limitMinutes} minutes, and
+          A private voice session with the Jua AI tutor. No booking: start whenever you are ready, and stop whenever you like. The time you use comes off this month&apos;s {limitMinutes} minutes, and
           it starts again every Monday. The tutor already knows what your facilitator taught in class and in office hours, so it carries on from there.
         </p>
         {usedUp ? (
-          <p className="rounded-2xl bg-card p-4 text-ink/75">You have used this week&apos;s time. It opens again on {opensAgain}. Your class notes and lessons are always open.</p>
+          <p className="rounded-2xl bg-card p-4 text-ink/75">You have used this month&apos;s time. It opens again on {opensAgain}. Your class notes and lessons are always open.</p>
         ) : (
           <div className="flex flex-wrap items-end gap-3">
             {courses.length > 1 && (

@@ -11,7 +11,7 @@ const START = [
   ['Install the app', 'One tap puts Jua on your phone or computer, and the lessons you open keep working offline.', '/install'],
   ['Check Today', 'Every week, Today shows what to do: your next lessons, your AI tutor time and your classes.', '/dashboard'],
   ['Open your programme', 'Learn week by week: lessons, practice, quizzes, essays and puzzles. Each week opens on the cohort schedule.', '/dashboard/courses'],
-  ['Talk with the AI tutor', 'Your private 20-minute session each week, with no booking. Book office hours with a facilitator when you need a person.', '/dashboard/tutor'],
+  ['Talk with the AI tutor', 'Your private 20-minute one-on-one coaching session each month, with no booking. Book office hours with a facilitator when you need a person.', '/dashboard/tutor'],
   ['Build your mission', 'In weeks 9–12, turn your idea into a plan with real numbers and a prototype, with mentors and coaches.', '/dashboard/mission'],
 ] as const;
 

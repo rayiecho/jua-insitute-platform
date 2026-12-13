@@ -141,7 +141,7 @@ export default async function AdminVoicePage() {
       <div className="mt-4 max-w-2xl rounded-2xl border border-border bg-white p-6">
         <ActionForm url="/api/voice" action="tutor" submit="Save" keep>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Minutes per learner per week" hint="0 turns the weekly AI tutor off.">
+            <Field label="Minutes per learner per month" hint="One-on-one coaching with the AI tutor, each calendar month. 0 turns it off.">
               <input name="weekly_minutes" type="number" min={0} max={300} defaultValue={tutor.weekly_minutes} className={field} />
             </Field>
             <Field label="AI sessions at the same time" hint="Your LiveKit plan's limit: Build (free) 5, Ship 20. Group AI classes count too.">

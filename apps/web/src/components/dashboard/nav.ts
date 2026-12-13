@@ -47,7 +47,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: 'Live',
-    items: [{ href: '/dashboard/tutor', label: 'Live learning', icon: I.live, also: /^\/dashboard\/(bookings|notes|live|meet)/, blurb: 'Your 20-minute AI tutor session, office hours, notes of every class, and group classes.' }],
+    items: [{ href: '/dashboard/tutor', label: 'Live learning', icon: I.live, also: /^\/dashboard\/(bookings|notes|live|meet)/, blurb: 'Your monthly 20-minute AI tutor session, office hours, notes of every class, and group classes.' }],
   },
   {
     label: 'Mission',

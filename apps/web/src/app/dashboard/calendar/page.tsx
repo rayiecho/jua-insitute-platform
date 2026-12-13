@@ -33,8 +33,9 @@ export default async function CalendarPage() {
       const t = weekStart(s, n).getTime();
       const topics = n <= 8 ? ((weeks ?? []) as { course_id: string; week_number: number; title: string }[]).filter((w) => w.week_number === n).map((w) => `${one((enr ?? []).find((e) => e.course_id === w.course_id)?.course as unknown as { title: string } | null)?.title ?? ''}: ${w.title}`) : [];
       items.push({ at: t, title: n === 9 ? 'Week 9: the mission phase begins' : `Week ${n} opens`, sub: n <= 8 ? topics.join(' · ') || undefined : 'Build your mission with mentors and coaches', tone: 'cohort' });
-      items.push({ at: t + 60_000, title: 'Your 20 minutes with the AI tutor start again', tone: 'tutor' });
     }
+    // The one-on-one AI tutor time is monthly: it starts again on the 1st of each month of the cohort.
+    for (const m of ['2027-02-01', '2027-03-01', '2027-04-01']) items.push({ at: Date.parse(`${m}T00:01:00+03:00`), title: 'Your 20 minutes of one-on-one coaching with the AI tutor start again', tone: 'tutor' });
     items.push({ at: weekStart(s, 13).getTime(), title: 'Graduation', sub: 'Present your working portfolio and receive your certificate', tone: 'cohort' });
     if (place.award === 'self' && place.payPlan === 'two') items.push({ at: Date.parse(COHORT.secondDueAt), title: 'Second instalment due: US$25', sub: 'Pay from Fees & access. 5 days of grace.', tone: 'money' });
   }

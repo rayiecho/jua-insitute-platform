@@ -1,8 +1,10 @@
 import type { Db } from '@/lib/portal/core';
 
 /**
- * The weekly AI tutor: every learner has `weekly_minutes` with the AI tutor each Kenya week
- * (Monday to Sunday), started whenever they like, no booking. Settings live in app_integrations,
+ * The AI tutor one-to-one: every learner has `weekly_minutes` with the AI tutor each Kenya calendar
+ * MONTH (decided 2026-12-13 to keep AI costs down; it was each week), started whenever they like, no
+ * booking. The setting keeps its old name. Usage is stored per month in tutor_week_use, keyed by the
+ * first day of the month. Settings live in app_integrations,
  * key 'tutor'. `at_once` is how many AI tutor sessions (and AI group classes) may run together:
  * LiveKit's free Build plan allows 5, the Ship plan 20.
  */
@@ -35,17 +37,29 @@ export function kenyaWeekEnds(d = new Date()): string {
   return new Date(Date.parse(`${kenyaWeekStart(d)}T00:00:00Z`) + 7 * 86_400_000 - EAT).toISOString();
 }
 
-/** This learner's AI tutor time this week, in seconds. */
+/** The first day (Kenya time) of the month of `d`, as YYYY-MM-DD. */
+export function kenyaMonthStart(d = new Date()): string {
+  const k = new Date(d.getTime() + EAT);
+  return new Date(Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), 1)).toISOString().slice(0, 10);
+}
+
+/** When this Kenya month ends (the 1st of next month, 00:00 Kenya time), as an ISO string. */
+export function kenyaMonthEnds(d = new Date()): string {
+  const k = new Date(d.getTime() + EAT);
+  return new Date(Date.UTC(k.getUTCFullYear(), k.getUTCMonth() + 1, 1) - EAT).toISOString();
+}
+
+/** This learner's AI tutor time this month, in seconds (`week` is the period key passed to the agent). */
 export async function tutorWeek(admin: Db, userId: string, s?: TutorSettings) {
   const cfg = s ?? (await tutorSettings(admin));
-  const week = kenyaWeekStart();
+  const week = kenyaMonthStart();
   const { data } = await admin.from('tutor_week_use').select('seconds').eq('user_id', userId).eq('week_start', week).maybeSingle();
   const used = data?.seconds ?? 0;
   const limit = cfg.weekly_minutes * 60;
   return { week, used, limit, left: Math.max(0, limit - used) };
 }
 
-/** Rooms that hold an AI tutor: group classes (class-…) and weekly sessions (tutor-…). */
+/** Rooms that hold an AI tutor: group classes (class-…) and one-to-one sessions (tutor-…). */
 export const isAiRoom = (name: string) => name.startsWith('class-') || name.startsWith('tutor-');
 
 /** Least time worth starting a session with. */
