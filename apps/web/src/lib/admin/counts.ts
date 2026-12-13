@@ -9,7 +9,8 @@ export async function staffCounts(): Promise<Record<string, number>> {
     // Only failures still unsolved: the lesson has no video yet and is shown to learners.
     admin.from('video_jobs').select('id, node:curriculum_nodes!inner(id)', { count: 'exact', head: true }).eq('status', 'failed').is('node.video_url', null).neq('node.lesson_type', 'quiz').neq('node.content_status', 'draft').not('node.external_id', 'is', null),
     admin.from('class_session_enrollments').select('id', { count: 'exact', head: true }).eq('status', 'requested'),
-    admin.from('curriculum_nodes').select('id', { count: 'exact', head: true }).eq('content_status', 'draft').not('external_id', 'is', null),
+    // Drafts waiting for review: lessons that are in a week (archived lessons have none, and are not waiting).
+    admin.from('curriculum_nodes').select('id', { count: 'exact', head: true }).eq('content_status', 'draft').not('external_id', 'is', null).not('week_id', 'is', null),
     admin.from('inbox_emails').select('id', { count: 'exact', head: true }).eq('status', 'new'),
     admin.from('staff_applications').select('id', { count: 'exact', head: true }).eq('status', 'new'),
     admin.from('complaints').select('id', { count: 'exact', head: true }).eq('status', 'open'),

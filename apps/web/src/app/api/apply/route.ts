@@ -29,7 +29,14 @@ export async function POST(request: Request) {
   if (!hiring && !ROLES.some((r) => r.key === row.role)) return NextResponse.json({ error: 'Please choose what you want to do.' }, { status: 400 });
   if (!row.name || !row.experience || !row.motivation) return NextResponse.json({ error: 'Please fill in your name, experience and reason.' }, { status: 400 });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email)) return NextResponse.json({ error: 'That email address does not look right.' }, { status: 400 });
-  const { error } = await createAdminClient().from('staff_applications').insert(row);
+  // One application per person per role: a second one (or a double click) is refused kindly.
+  const admin = createAdminClient();
+  const { data: earlier } = await admin.from('staff_applications').select('created_at').eq('email', row.email).eq('role', row.role).order('created_at', { ascending: false }).limit(1).maybeSingle();
+  if (earlier) {
+    const on = new Date(earlier.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Nairobi' });
+    return NextResponse.json({ error: `You already applied for this role on ${on}, so there is no need to apply again. We will write to you by email. If something has changed, reply to our email or write to info@juainstitute.tech.` }, { status: 409 });
+  }
+  const { error } = await admin.from('staff_applications').insert(row);
   if (error) {
     console.error('staff application failed', error.message);
     return NextResponse.json({ error: 'We could not send this right now. Please try again later.' }, { status: 500 });
