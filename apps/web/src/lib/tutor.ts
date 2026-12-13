@@ -53,9 +53,14 @@ export function kenyaMonthEnds(d = new Date()): string {
 export async function tutorWeek(admin: Db, userId: string, s?: TutorSettings) {
   const cfg = s ?? (await tutorSettings(admin));
   const week = kenyaMonthStart();
-  const { data } = await admin.from('tutor_week_use').select('seconds').eq('user_id', userId).eq('week_start', week).maybeSingle();
-  const used = data?.seconds ?? 0;
+  const { data, error } = await admin.from('tutor_week_use').select('seconds').eq('user_id', userId).eq('week_start', week).maybeSingle();
   const limit = cfg.weekly_minutes * 60;
+  // If the time cannot be counted, no time is given: the AI tutor costs money per minute (fail closed).
+  if (error) {
+    console.error('tutor_week_use unavailable', error.message);
+    return { week, used: limit, limit, left: 0 };
+  }
+  const used = data?.seconds ?? 0;
   return { week, used, limit, left: Math.max(0, limit - used) };
 }
 

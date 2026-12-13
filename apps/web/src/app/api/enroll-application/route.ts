@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { rateLimited } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { computeStartWeek } from '@/lib/placement/mapping';
 
@@ -14,6 +15,7 @@ import { computeStartWeek } from '@/lib/placement/mapping';
 // Scores are computed here, from questions re-fetched by id, never trusted
 // from the client, since this determines real enrollment placement.
 export async function POST(request: Request) {
+  if (rateLimited(request, 'enroll-application', 5, 600000)) return NextResponse.json({ error: 'Too many requests. Please wait a moment and try again.' }, { status: 429 });
   const body = await request.json();
   const {
     firstName,

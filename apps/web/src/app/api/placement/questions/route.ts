@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { rateLimited } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 // Serves the placement quiz for a chosen program. Deliberately never
@@ -7,6 +8,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 // quiz result determines real enrollment placement and must be graded
 // server-side only (see /api/enroll-application).
 export async function GET(request: Request) {
+  if (rateLimited(request, 'placement', 60, 60000)) return NextResponse.json({ error: 'Too many requests. Please wait a moment and try again.' }, { status: 429 });
   const { searchParams } = new URL(request.url);
   const courseId = searchParams.get('courseId');
 

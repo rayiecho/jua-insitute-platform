@@ -16,6 +16,23 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.join(__dirname, "../.."),
   },
+  // Security headers on every response (2026-12-13 hardening). Kept compatible with what the site uses:
+  // the camera and microphone (AI tutor, office hours), card payments, and pages shown inside our own sites.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=(), payment=(self), usb=(), interest-cohort=()" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self' https://*.juainstitute.tech; base-uri 'self'; object-src 'none'; form-action 'self' https://*.juainstitute.tech https://juainstitute.tech https://checkout.paystack.com https://*.paystack.co" },
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+        ],
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {

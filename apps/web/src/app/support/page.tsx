@@ -7,7 +7,7 @@ import { Reveal } from '@/components/layout/Reveal';
 import { Eyebrow, Icon, Rays } from '@/components/site/blocks';
 import { ContributeButton, ContributePanel, WhatsAppButton } from '@/components/site/Contribute';
 import { getFundraising } from '@/lib/fundraising';
-import { BUILD, CHANGES, GIFTS, OTHER_WAYS, PHASE1, PHASE2, PROMISES, SUPPORT_CONFIRM, SUPPORT_PHOTOS, kes } from '@/content/support';
+import { BUILD, CHANGES, GIFTS, HQ_DRAWINGS, HQ_DRAWINGS_PDF, OTHER_WAYS, PHASE1, PHASE2, PROMISES, SUPPORT_CONFIRM, SUPPORT_PHOTOS, kes } from '@/content/support';
 import { CONFIRM, SITE } from '@/content/site';
 
 export const dynamic = 'force-dynamic';
@@ -207,6 +207,38 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
                   </li>
                 ))}
               </ul>
+            </div>
+          </Reveal>
+        </Section>
+
+        {/* 3b. The drawings */}
+        <Section id="plans">
+          <Heading eyebrow="The plans" title="See what we're building." intro="Concept drawings of the headquarters and learning hub. Tap a drawing to open it full size." />
+          <div className="mt-10 grid gap-6 md:grid-cols-2">
+            {HQ_DRAWINGS.map((d, i) => (
+              <Reveal key={d.file} delay={(i % 2) * 70}>
+                <figure className="h-full overflow-hidden rounded-[1.75rem] border border-border bg-white">
+                  <a href={`/support/hq/${d.file}-full.webp`} target="_blank" rel="noreferrer" className="block bg-card" aria-label={`Open the ${d.title.toLowerCase()} full size`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/support/hq/${d.file}.webp`} alt={`Jua headquarters concept drawing: ${d.title}`} width={1600} height={1067} loading="lazy" decoding="async" className="h-auto w-full transition hover:opacity-95" />
+                  </a>
+                  <figcaption className="p-5">
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-tan">Sheet {i + 1} of 4</p>
+                    <p className="mt-1 font-serif text-xl font-semibold text-ink">{d.title}</p>
+                    <p className="mt-1 leading-relaxed text-ink/70">{d.text}</p>
+                  </figcaption>
+                </figure>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal>
+            <div className="mt-8 flex flex-wrap items-center gap-4 rounded-2xl bg-card px-5 py-4">
+              <a href={HQ_DRAWINGS_PDF} download className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white">
+                Download all four drawings (PDF, 1.1 MB)
+              </a>
+              <p className="min-w-0 flex-1 text-sm text-ink/60">
+                A concept design for fundraising, not for construction. Final drawings by a registered architect and structural engineer, with county planning approval and a registered contractor, come before any building.
+              </p>
             </div>
           </Reveal>
         </Section>

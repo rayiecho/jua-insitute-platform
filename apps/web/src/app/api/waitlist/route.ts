@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
+import { rateLimited } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 export async function POST(request: Request) {
+  if (rateLimited(request, 'waitlist', 10, 600000)) return NextResponse.json({ error: 'Too many requests. Please wait a moment and try again.' }, { status: 429 });
   const body = await request.json().catch(() => null);
   const email: string | undefined = body?.email?.trim().toLowerCase();
   const courseId: string | undefined = body?.courseId;

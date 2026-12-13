@@ -22,7 +22,8 @@ export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const store = await cookies();
   const next = decodeURIComponent(store.get(NEXT_COOKIE)?.value ?? '');
-  const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '';
+  // Only paths on this site: "/x" yes; "//evil.com" and "/\evil.com" (browsers read "\" as "/") no.
+  const safeNext = /^\/(?![/\\])/.test(next) ? next : '';
   // A failed staff sign-in goes back to the staff page, a learner's to the learner page.
   const loginPage = safeNext.startsWith('/admin') ? '/admin/login' : '/login';
   const fail = (msg: string) => NextResponse.redirect(`${origin}${loginPage}?authError=${encodeURIComponent(msg)}`);

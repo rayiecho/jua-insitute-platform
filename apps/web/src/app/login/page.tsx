@@ -16,7 +16,8 @@ export const viewport = APP_VIEWPORT;
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   // Where to go after signing in, e.g. the lesson someone tried to open. Only paths on this site.
   const asked = (await searchParams).next ?? '';
-  const next = asked.startsWith('/') && !asked.startsWith('//') ? asked : '/dashboard';
+  // Only paths on this site: "/x" yes; "//evil.com" and "/\evil.com" (browsers read "\" as "/") no.
+  const next = /^\/(?![/\\])/.test(asked) ? asked : '/dashboard';
   const supabase = await createServerSupabaseClient();
   const {
     data: { user },

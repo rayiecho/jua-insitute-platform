@@ -7,6 +7,7 @@ import { AuthErrorBanner } from "@/components/auth/AuthErrorBanner";
 import { ChatWidget } from "@/components/assistant/ChatWidget";
 import { PageTracker } from "@/components/analytics/PageTracker";
 import { NotInAdmin, PublicOnly } from "@/components/layout/PublicOnly";
+import { ApplyFloat } from "@/components/site/ApplyFloat";
 import { JsonLd, SITE_URL, organizationJsonLd } from "@/lib/seo";
 
 // Fonts ship with the site (src/app/fonts, SIL Open Font License) instead of being fetched
@@ -77,6 +78,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <PublicOnly>
           <SiteFooter />
+          <ApplyFloat />
         </PublicOnly>
         <NotInAdmin>
           <ChatWidget />

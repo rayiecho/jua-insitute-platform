@@ -92,3 +92,12 @@ export const PROMISES = [
 ];
 
 export const kes = (n: number) => `KSh ${n.toLocaleString('en-US')}`;
+
+/** The headquarters concept drawings (December 2026), in public/support/hq. Concept design for fundraising, not for construction. */
+export const HQ_DRAWINGS = [
+  { file: 'site-plan', title: 'Site plan', text: 'The 2-hectare compound: the main learning block, sports field, demo garden, canteen and shops, borehole and water kiosk, parking, and land kept for a future phase.' },
+  { file: 'floor-plan', title: 'Main learning block', text: 'Two computer labs of 30 seats, a multipurpose hall, reception, admin, mentoring and staff rooms, toilets, and a covered verandah: 520 m².' },
+  { file: 'elevation-materials', title: 'Front view and materials', text: 'Machine-cut stone, a solar roof, the gate and fence, the water tower and kiosk, and what each part is built from.' },
+  { file: 'cost-plan', title: 'Cost plan', text: 'Where every shilling goes, and the order we build in. Indicative figures, to be confirmed by a quantity surveyor.' },
+] as const;
+export const HQ_DRAWINGS_PDF = '/support/hq/Jua_HQ_Concept_Drawings.pdf';

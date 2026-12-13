@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { rateLimited } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 // Real page-view logging, nothing more — no third-party analytics vendor,
@@ -7,6 +8,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 // this can accept writes with no auth check the same way a public counter
 // would.
 export async function POST(request: Request) {
+  if (rateLimited(request, 'track', 120, 60000)) return NextResponse.json({ error: 'Too many requests. Please wait a moment and try again.' }, { status: 429 });
   const body = await request.json().catch(() => null);
   const { visitorId, path, referrer } = (body ?? {}) as { visitorId?: string; path?: string; referrer?: string };
 

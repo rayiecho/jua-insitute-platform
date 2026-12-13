@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { canJoin } from '@/lib/access';
-import { isAdmin } from '@/lib/auth/guards';
+import { isAdmin, rateLimited } from '@/lib/auth/guards';
 
 // Called two places: when a learner clicks "Start the program" (courseId
 // only) and on every lesson page view (courseId + nodeId, updates the
@@ -12,6 +12,7 @@ import { isAdmin } from '@/lib/auth/guards';
 // body — a client-supplied userId would let anyone enroll as, or overwrite
 // the "current lesson" pointer for, any other learner.
 export async function POST(request: Request) {
+  if (rateLimited(request, 'enroll', 20, 600000)) return NextResponse.json({ error: 'Too many requests. Please wait a moment and try again.' }, { status: 429 });
   const supabase = await createServerSupabaseClient();
   const {
     data: { user },

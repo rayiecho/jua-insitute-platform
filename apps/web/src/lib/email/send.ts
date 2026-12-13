@@ -109,6 +109,8 @@ export async function sendEmail(mail: OutgoingEmail): Promise<{ messageId: strin
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ Content: { Raw: { Data: b64(raw) } } }),
+    // A stuck connection must not hang the page that sends the email.
+    signal: AbortSignal.timeout(20_000),
   });
   const data = (await res.json().catch(() => ({}))) as { MessageId?: string; message?: string; Message?: string };
   if (!res.ok || !data.MessageId) throw new Error(`Amazon SES refused the email: ${data.message ?? data.Message ?? res.status}`);
