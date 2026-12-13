@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { mayLearn } from '@/lib/learnerGate';
 import { getSessionUser } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { assignmentAt } from '@/lib/submissions';
@@ -18,6 +19,7 @@ export async function GET(request: Request) {
 
 /** Save a draft (as the learner types) or hand the work in. */
 export async function POST(request: Request) {
+  if (!(await mayLearn())) return NextResponse.json({ error: 'Learning opens when you are admitted to the Jua Programme.' }, { status: 403 });
   const user = await getSessionUser();
   if (!user) return bad('Please sign in.', 401);
   const b = (await request.json().catch(() => ({}))) as { nodeId?: string; blockId?: string; text?: string; link?: string; action?: string };

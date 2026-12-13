@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { mayLearn } from '@/lib/learnerGate';
 import { rateLimited, requireUser } from '@/lib/auth/guards';
 import { EMAIL_SCHEMA, WRITING_SCHEMA, askClaude } from '@/lib/claude';
 
@@ -56,6 +57,7 @@ async function groq(body: Record<string, unknown>) {
 }
 
 export async function POST(request: Request) {
+  if (!(await mayLearn())) return NextResponse.json({ error: 'Learning opens when you are admitted to the Jua Programme.' }, { status: 403 });
   const { denied } = await requireUser();
   // Signed-in learners only (paid AI); the local lesson preview may use it without signing in.
   if (denied && process.env.NODE_ENV !== 'development') return denied;

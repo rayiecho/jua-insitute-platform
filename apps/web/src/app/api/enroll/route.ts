@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { mayLearn } from '@/lib/learnerGate';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { canJoin } from '@/lib/access';
@@ -12,6 +13,7 @@ import { isAdmin, rateLimited } from '@/lib/auth/guards';
 // body — a client-supplied userId would let anyone enroll as, or overwrite
 // the "current lesson" pointer for, any other learner.
 export async function POST(request: Request) {
+  if (!(await mayLearn())) return NextResponse.json({ error: 'Learning opens when you are admitted to the Jua Programme.' }, { status: 403 });
   if (await rateLimited(request, 'enroll', 20, 600000)) return NextResponse.json({ error: 'Too many requests. Please wait a moment and try again.' }, { status: 429 });
   const supabase = await createServerSupabaseClient();
   const {

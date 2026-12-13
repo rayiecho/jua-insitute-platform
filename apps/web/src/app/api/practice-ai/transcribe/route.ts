@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { mayLearn } from '@/lib/learnerGate';
 import { rateLimited, requireUser } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { VOICE_LIMIT_MESSAGE, addVoiceSeconds, voiceAllowance, voiceSettings } from '@/lib/voice';
@@ -8,6 +9,7 @@ import { VOICE_LIMIT_MESSAGE, addVoiceSeconds, voiceAllowance, voiceSettings } f
  * The daily limit (Admin → Voice, off by default) counts seconds of speech only; the learner can always type.
  */
 export async function POST(request: Request) {
+  if (!(await mayLearn())) return NextResponse.json({ error: 'Learning opens when you are admitted to the Jua Programme.' }, { status: 403 });
   const { user, denied } = await requireUser();
   // Signed-in learners only (paid AI); the local lesson preview may use it without signing in.
   if (denied && process.env.NODE_ENV !== 'development') return denied;

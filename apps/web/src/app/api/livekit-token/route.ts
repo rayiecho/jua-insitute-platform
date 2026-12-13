@@ -1,5 +1,6 @@
 import { AccessToken, AgentDispatchClient, RoomServiceClient } from 'livekit-server-sdk';
 import { NextResponse } from 'next/server';
+import { mayLearn } from '@/lib/learnerGate';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getSessionUser, isAdmin } from '@/lib/auth/guards';
 import { canJoin } from '@/lib/access';
@@ -29,6 +30,7 @@ const JOIN_WINDOW_BEFORE_MINUTES = 10;
 // hint only used as a fallback if the learner somehow isn't resolvable to a
 // joinable class; the real source of truth is joinable.course_id.
 export async function POST(request: Request) {
+  if (!(await mayLearn())) return NextResponse.json({ error: 'Learning opens when you are admitted to the Jua Programme.' }, { status: 403 });
   const { firstName, email, courseId, mode } = (await request.json()) as {
     firstName?: string;
     email?: string;

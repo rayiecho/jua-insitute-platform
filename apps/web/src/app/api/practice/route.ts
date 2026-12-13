@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { mayLearn } from '@/lib/learnerGate';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getSessionUser, isAdmin, rateLimited } from '@/lib/auth/guards';
 import { bumpDay, kenyaDay, practicePool, recordAnswer } from '@/lib/practice';
@@ -28,6 +29,7 @@ async function tutorReply(system: string, messages: { role: 'user' | 'assistant'
 }
 
 export async function POST(request: Request) {
+  if (!(await mayLearn())) return NextResponse.json({ error: 'Learning opens when you are admitted to the Jua Programme.' }, { status: 403 });
   if (await rateLimited(request, 'practice', 240, 10 * 60_000)) return bad('Too many tries. Please wait a few minutes.', 429);
   const user = await getSessionUser();
   if (!user) return bad('Please sign in.', 401);

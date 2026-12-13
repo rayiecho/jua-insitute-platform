@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { mayLearn } from '@/lib/learnerGate';
 import { askClaude } from '@/lib/claude';
 import { rateLimited, requireUser } from '@/lib/auth/guards';
 
@@ -10,6 +11,7 @@ import { rateLimited, requireUser } from '@/lib/auth/guards';
 // requested directly after a real learner scored 30/100 and didn't know
 // what to do next.
 export async function POST(request: Request) {
+  if (!(await mayLearn())) return NextResponse.json({ error: 'Learning opens when you are admitted to the Jua Programme.' }, { status: 403 });
   const body = await request.json().catch(() => null);
   const { messages, context } = (body ?? {}) as {
     messages?: { role: 'user' | 'assistant'; content: string }[];

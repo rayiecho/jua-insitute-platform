@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { mayLearn } from '@/lib/learnerGate';
 import { getSessionUser, rateLimited } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { askClaude, obj } from '@/lib/claude';
@@ -10,6 +11,7 @@ const FEEDBACK = obj({ strengths: { type: 'array', items: { type: 'string' } }, 
 
 /** A learner's essay in a lesson (essay block): saved, AI feedback, then a facilitator's review. */
 export async function POST(request: Request) {
+  if (!(await mayLearn())) return NextResponse.json({ error: 'Learning opens when you are admitted to the Jua Programme.' }, { status: 403 });
   const user = await getSessionUser();
   if (!user) return bad('Please sign in.', 401);
   if (await rateLimited(request, 'lesson-essay', 10, 10 * 60_000)) return bad('Too many sends. Please wait a few minutes.', 429);

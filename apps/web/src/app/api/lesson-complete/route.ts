@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { mayLearn } from '@/lib/learnerGate';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { requireUser } from '@/lib/auth/guards';
 import { isUnlocked } from '@/lib/learn/progress';
@@ -9,6 +10,7 @@ import { isUnlocked } from '@/lib/learn/progress';
 //  - lessons with an assignment complete only through grading (/api/grade);
 //  - quizzes complete only by passing (/api/quiz/complete).
 export async function POST(request: Request) {
+  if (!(await mayLearn())) return NextResponse.json({ error: 'Learning opens when you are admitted to the Jua Programme.' }, { status: 403 });
   const { user, denied } = await requireUser();
   if (denied) return denied;
 

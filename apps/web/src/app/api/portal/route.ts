@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { mayLearn } from '@/lib/learnerGate';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getSessionUser, isAdmin, rateLimited } from '@/lib/auth/guards';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
@@ -136,6 +137,7 @@ export async function POST(request: Request) {
     }
 
     case 'enrol': {
+    if (!(await mayLearn())) return NextResponse.json({ error: 'Learning opens when you are admitted to the Jua Programme.' }, { status: 403 });
       const { data: course } = await admin.from('courses').select('id').eq('id', text(b.course_id, 40)).eq('status', 'live').maybeSingle();
       if (!course) return bad('This course is not open.', 404);
       const may = await canJoin(admin, uid, course.id, { staff: isAdmin(user.email) });
@@ -156,6 +158,7 @@ export async function POST(request: Request) {
     }
 
     case 'book': {
+    if (!(await mayLearn())) return NextResponse.json({ error: 'Learning opens when you are admitted to the Jua Programme.' }, { status: 403 });
       const topic = text(b.topic, 160);
       const starts = text(b.starts_at, 40);
       const courseId = text(b.course_id, 40);

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { mayLearn } from '@/lib/learnerGate';
 import { requireUser, rateLimited } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { recordProject } from '@/lib/learn/project';
@@ -8,6 +9,7 @@ const NAME_OK = /^[\w-][\w.-]*\.(html|css|js)$/i;
 
 /** Saves a practice result (e.g. typing speed) for the signed-in learner. Used by the check-up results and course projects. */
 export async function POST(request: Request) {
+  if (!(await mayLearn())) return NextResponse.json({ error: 'Learning opens when you are admitted to the Jua Programme.' }, { status: 403 });
   if (await rateLimited(request, 'practice-result', 30, 60_000)) return NextResponse.json({ error: 'Too many results' }, { status: 429 });
   const { user, denied } = await requireUser();
   if (denied) return denied;

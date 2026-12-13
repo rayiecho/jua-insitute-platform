@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { mayLearn } from '@/lib/learnerGate';
 import { rateLimited } from '@/lib/auth/guards';
 import { isUnlocked } from '@/lib/learn/progress';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -20,6 +21,7 @@ import { buildGradingScript, runPython } from '@/lib/sandbox';
 // Business Model Canvas") skip the sandbox entirely and go straight to an
 // LLM review of the text against the instructions.
 export async function POST(request: Request) {
+  if (!(await mayLearn())) return NextResponse.json({ error: 'Learning opens when you are admitted to the Jua Programme.' }, { status: 403 });
   if (await rateLimited(request, 'grade', 20, 3600000)) return NextResponse.json({ error: 'Too many requests. Please wait a moment and try again.' }, { status: 429 });
   const authClient = await createServerSupabaseClient();
   const {
