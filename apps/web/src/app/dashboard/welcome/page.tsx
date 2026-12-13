@@ -3,13 +3,14 @@ import { LogoMark } from '@/components/brand/Logo';
 import { InstallButton } from '@/components/app/InstallApp';
 import { NAV_GROUPS } from '@/components/dashboard/nav';
 import { portalLearner } from '@/lib/portal/core';
+import { LearningRhythm } from '@/components/dashboard/LearningRhythm';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Welcome · Jua' };
 
 const START = [
   ['Install the app', 'One tap puts Jua on your phone or computer, and the lessons you open keep working offline.', '/install'],
-  ['Check Today', 'Every week, Today shows what to do: your next lessons, your AI tutor time and your classes.', '/dashboard'],
+  ['Check Today', 'Every week, Today shows what to do: your next lessons, your classes, your office hour and your AI coaching time.', '/dashboard'],
   ['Open your programme', 'Learn week by week: lessons, practice, quizzes, essays and puzzles. Each week opens on the cohort schedule.', '/dashboard/courses'],
   ['Talk with the AI tutor', 'Your private 20-minute one-on-one coaching session each month, with no booking. Book office hours with a facilitator when you need a person.', '/dashboard/tutor'],
   ['Build your mission', 'In weeks 9–12, turn your idea into a plan with real numbers and a prototype, with mentors and coaches.', '/dashboard/mission'],
@@ -33,6 +34,8 @@ export default async function WelcomePage() {
         </div>
         <p className="mt-5 max-w-2xl text-lg text-white/75">This is your learning app: everything for your Jua Programme in one place. Here is how it works, and what every tab is for.</p>
       </section>
+
+      <LearningRhythm />
 
       <section>
         <h2 className="font-serif text-2xl font-semibold text-ink">Start here</h2>

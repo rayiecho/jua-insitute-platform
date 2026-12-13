@@ -221,6 +221,8 @@ export async function enrol(admin: Db, app: ProgrammeApp, userId: string) {
 /** Admitted: account, enrolments, status. */
 export async function admit(admin: Db, app: ProgrammeApp) {
   const userId = await ensureAccount(admin, app);
+  // Someone admitted is never left in the recycle bin from an earlier sign-up.
+  if (userId) await admin.from('platform_users').update({ archived_at: null, archived_by: null }).eq('id', userId);
   if (userId) await enrol(admin, app, userId);
   const now = new Date().toISOString();
   await admin.from('programme_applications').update({ status: 'admitted', accepted_at: app.accepted_at ?? now, updated_at: now }).eq('id', app.id);

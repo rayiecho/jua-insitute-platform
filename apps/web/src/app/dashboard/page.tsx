@@ -4,6 +4,7 @@ import { tutorWeek } from '@/lib/tutor';
 import { cohortOf, dayLabel } from '@/lib/cohort';
 import { classEvents, learnerGroups } from '@/lib/groups';
 import { COHORT } from '@/content/programme';
+import { LearningRhythm } from '@/components/dashboard/LearningRhythm';
 
 export const dynamic = 'force-dynamic';
 
@@ -82,7 +83,7 @@ export default async function TodayPage() {
         <Link href="/dashboard/tutor" className="rounded-3xl border border-border bg-white p-5 transition hover:border-gold">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-tan">AI tutor this month</p>
           <p className="mt-2 font-serif text-3xl font-semibold text-ink">{tutorLeft != null ? `${tutorLeft} min` : '—'}</p>
-          <p className="text-sm text-ink/60">left of your private session · no booking</p>
+          <p className="text-sm text-ink/60">of one-on-one coaching left this month · no booking</p>
         </Link>
         <Link href="/dashboard/progress" className="flex items-center gap-4 rounded-3xl border border-border bg-white p-5 transition hover:border-gold">
           <Ring pct={total ? Math.round((done / total) * 100) : 0} label="of all lessons" />
@@ -96,6 +97,8 @@ export default async function TodayPage() {
           <p className="mt-1 text-sm text-ink/60">Open the mission builder →</p>
         </Link>
       </div>
+
+      <LearningRhythm compact />
 
       <section>
         <h2 className="font-serif text-2xl font-semibold text-ink">{weekN && weekN <= 8 ? `This week: week ${weekN}` : 'Continue learning'}</h2>

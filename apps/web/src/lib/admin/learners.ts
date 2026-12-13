@@ -62,7 +62,7 @@ export async function loadLearners(admin: Admin, onlyUserId?: string) {
     const q = admin.from(table).select(cols);
     return onlyUserId ? q.eq('user_id', onlyUserId) : q;
   };
-  const usersQ = admin.from('platform_users').select('id, first_name, last_name, email, created_at').order('created_at', { ascending: false });
+  const usersQ = admin.from('platform_users').select('id, first_name, last_name, email, created_at').is('archived_at', null).order('created_at', { ascending: false });
   const [{ data: users }, { data: enrollments }, { data: completions }, { data: attempts }, { data: practice }, { data: subs }, { data: courses }, { data: marker }, old] = await Promise.all([
     onlyUserId ? usersQ.eq('id', onlyUserId) : usersQ,
     scoped('enrollments', 'user_id, course_id, enrolled_at, last_viewed_at'),
