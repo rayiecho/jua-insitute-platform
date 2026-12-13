@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ActionButton, ActionForm, Field } from '@/components/portal/ui';
 import { field } from '@/components/portal/styles';
-import { WeekCalendar } from '@/components/portal/WeekCalendar';
+import { MiniWeek } from '@/components/portal/MiniWeek';
 import { NoProfile } from '@/components/facilitator/NoProfile';
 import { facilitatorContext } from '@/lib/facilitator';
 import { fullName, longDate, one } from '@/lib/portal/core';
@@ -40,10 +40,7 @@ export default async function OfficeHoursPage({ searchParams }: { searchParams: 
     <div>
         <h1 className="font-serif text-3xl font-semibold text-ink">Office hours</h1>
         <p className="mt-1 text-ink/60">All times are Kenya time. Learners book 15-minute office hours inside your hours (two a week at most), and nothing is fixed until you approve. Office hours happen here on Jua: open the room from your approved sessions.</p>
-        <div className="mt-8">
-          <WeekCalendar week={week} hours={hours ?? []} daysOff={(off ?? []).map((o) => o.day)} items={(rows ?? []).map((r) => ({ id: r.id, starts_at: r.starts_at, duration_minutes: r.duration_minutes, status: r.status, title: fullName(one(r.learner as Who | Who[]) ?? {}) || 'A learner', sub: r.topic }))} />
-        </div>
-        <div className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+        <div className="mt-6 grid gap-5 lg:grid-cols-2 xl:grid-cols-[1fr_1fr_19rem]">
           <div className="space-y-6">
             <section className={box}>
               <h2 className="font-serif text-xl font-semibold text-ink">Requests to answer ({asked.length})</h2>
@@ -174,6 +171,9 @@ export default async function OfficeHoursPage({ searchParams }: { searchParams: 
                 </ActionForm>
               </div>
             </section>
+          </div>
+          <div className="lg:col-span-2 xl:col-span-1">
+            <MiniWeek base="/facilitator/office-hours" week={week} hours={hours ?? []} daysOff={(off ?? []).map((o) => o.day)} items={(rows ?? []).map((r) => ({ id: r.id, starts_at: r.starts_at, status: r.status, title: fullName(one(r.learner as Who | Who[]) ?? {}) || 'A learner' }))} />
           </div>
         </div>
     </div>
