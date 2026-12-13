@@ -26,7 +26,8 @@ jobs:
       # `next` or `wrangler` otherwise (confirmed live 2026-08-22).
       - name: Install dependencies
         working-directory: .
-        run: npm install
+        # Retried: a passing network error from the npm registry once failed a whole deploy (2026-12-13).
+        run: npm install || (sleep 20 && npm install) || (sleep 45 && npm install)
 
       # package-lock.json was generated on Windows, so it only records the
       # win32-x64-msvc optional native binaries for lightningcss and
