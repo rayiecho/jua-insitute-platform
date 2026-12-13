@@ -49,6 +49,19 @@ export default async function AssignmentsPage() {
     if ((await isUnlocked(admin, user.id, n.id)).ok) todo.push(n);
   }
 
+  // Assignments handed in from lessons (Content studio assignment blocks), marked by facilitators.
+  const { data: lessonWork } = await admin
+    .from('lesson_submissions')
+    .select('id, block_id, status, submitted_at, score, feedback, updated_at, node:curriculum_nodes(title, slug, blocks, course:courses(title))')
+    .eq('user_id', user.id)
+    .order('updated_at', { ascending: false });
+  const WORK: Record<string, [string, string]> = {
+    draft: ['Started, not handed in', 'bg-gold/20 text-ink'],
+    submitted: ['Handed in, waiting to be marked', 'bg-blue-50 text-blue-800'],
+    returned: ['Another try asked for', 'bg-red-50 text-red-800'],
+    reviewed: ['Marked', 'bg-emerald-50 text-emerald-800'],
+  };
+
   return (
     <>
       <h1 className="font-serif text-3xl font-semibold text-ink">Assignments &amp; feedback</h1>
@@ -65,7 +78,39 @@ export default async function AssignmentsPage() {
         </article>
       ))}
 
-      {!todo.length && !current.length && (
+      {!!lessonWork?.length && (
+        <div className="mt-6 grid gap-4">
+          {lessonWork.map((w) => {
+            const node = one(w.node as unknown as { title: string; slug: string; blocks: { type: string; id?: string; title?: string; max_score?: number }[]; course: unknown } | null);
+            const blk = node?.blocks?.find((b) => b.type === 'assignment' && b.id === w.block_id);
+            const [label, tone] = WORK[w.status] ?? WORK.draft;
+            return (
+              <article key={w.id} className="rounded-3xl border border-border bg-white p-6">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-tan">
+                      {one(node?.course as { title: string } | null)?.title} · {node?.title}
+                    </p>
+                    <h2 className="mt-1 font-serif text-xl font-semibold text-ink">{blk?.title || 'Assignment'}</h2>
+                  </div>
+                  <span className={`rounded-full px-3 py-1 text-xs font-semibold ${tone}`}>
+                    {label}
+                    {w.score != null ? ` · ${w.score}${blk?.max_score ? `/${blk.max_score}` : ''}` : ''}
+                  </span>
+                </div>
+                {w.feedback && <p className="mt-3 whitespace-pre-line rounded-2xl bg-card p-4 text-sm text-ink/85">{w.feedback}</p>}
+                {node?.slug && (
+                  <Link href={`/learn/${node.slug}`} className="mt-4 inline-flex rounded-full bg-ink px-5 py-2 text-sm font-semibold text-white">
+                    Open the lesson →
+                  </Link>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {!todo.length && !current.length && !lessonWork?.length && (
         <div className="mt-8 rounded-3xl border border-dashed border-border bg-white px-8 py-14 text-center">
           <p className="font-serif text-xl font-semibold text-ink">Nothing here yet</p>
           <p className="mt-1 text-ink/60">Course projects and assignments appear here when you reach them.</p>

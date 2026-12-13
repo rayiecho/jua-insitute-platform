@@ -24,7 +24,7 @@ const NAV_GROUPS: Group[] = [
       { href: '/facilitator/learners', label: 'My learners', icon: 'users', also: ['/facilitator/learner'], teach: true },
       { href: '/facilitator/office-hours', label: 'Office hours', icon: 'tutor', also: ['/facilitator/meet'], teach: true },
       { href: '/facilitator/classes', label: 'Classes & notes', icon: 'play', also: ['/facilitator/class-notes'], teach: true },
-      { href: '/facilitator/essays', label: 'Marking', icon: 'check', teach: true },
+      { href: '/facilitator/essays', label: 'Marking', icon: 'check', also: ['/facilitator/assignments'], teach: true },
       { href: '/facilitator/messages', label: 'Messages', icon: 'send', teach: true },
       { href: '/facilitator/profile', label: 'My profile', icon: 'users', teach: true },
     ],

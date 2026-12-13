@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { STANDARD, lessonChecks, lessonScore, scoreTone, type QualityNode } from '@/lib/quality';
 import { notFound } from 'next/navigation';
 import { Badge, PageHeader } from '@/components/admin/ui';
 import { ActionButton, ActionForm } from '@/components/portal/ui';
@@ -18,7 +19,7 @@ export default async function StudioCourse({ params }: { params: Promise<{ cours
   const [{ data: course }, { data: weeks }, { data: nodes, error: nodesError }] = await Promise.all([
     admin.from('courses').select('id, title, slug, status').eq('id', courseId).maybeSingle(),
     admin.from('course_weeks').select('id, week_number, title, summary').eq('course_id', courseId).order('week_number'),
-    admin.from('curriculum_nodes').select('id, title, slug, week_id, sequence_order, content_status, studio_edited_at, blocks').eq('course_id', courseId).not('week_id', 'is', null).order('sequence_order').order('created_at'),
+    admin.from('curriculum_nodes').select('id, title, slug, goal, duration_min, video_url, lesson_type, week_id, sequence_order, content_status, studio_edited_at, blocks').eq('course_id', courseId).not('week_id', 'is', null).order('sequence_order').order('created_at'),
   ]);
   if (!course) notFound();
   if (nodesError)
@@ -35,6 +36,16 @@ export default async function StudioCourse({ params }: { params: Promise<{ cours
         ← Content studio
       </Link>
       <PageHeader title={course.title} description="Open a lesson to edit it. Drafts are seen only by staff; publish a lesson in its editor." />
+      {(() => {
+        const live = (nodes ?? []).filter((n) => n.content_status !== 'draft');
+        const scores = live.map((n) => lessonScore(lessonChecks(n as QualityNode)));
+        const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
+        return live.length ? (
+          <p className="mb-5 rounded-2xl bg-white px-4 py-3 text-sm text-ink/75 ring-1 ring-border">
+            <b className="text-ink">Quality:</b> average <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${scoreTone(avg)}`}>{avg}</span> · {scores.filter((x) => x >= STANDARD).length} of {live.length} published lessons meet the standard ({STANDARD}+). Hover a score to see what is missing; open the lesson for the full checklist.
+          </p>
+        ) : null;
+      })()}
       <div className="space-y-5">
         {(weeks ?? []).map((w) => {
           const ls = (nodes ?? []).filter((n) => n.week_id === w.id);
@@ -57,6 +68,16 @@ export default async function StudioCourse({ params }: { params: Promise<{ cours
                     <Link href={`/admin/studio/lesson/${n.id}`} className="min-w-[12rem] flex-1 font-semibold text-ink hover:text-tan">
                       {n.title}
                     </Link>
+                    {(() => {
+                      const checks = lessonChecks(n as QualityNode);
+                      const sc = lessonScore(checks);
+                      const missing = checks.filter((c) => !c.ok).map((c) => c.label);
+                      return (
+                        <span title={missing.length ? `Missing: ${missing.join(', ')}` : 'Meets the Jua standard'} className={`rounded-full px-2 py-0.5 text-xs font-bold ${scoreTone(sc)}`}>
+                          {sc}
+                        </span>
+                      );
+                    })()}
                     <span className="text-xs text-ink/45">{((n.blocks as unknown[]) ?? []).length} blocks</span>
                     <Badge tone={TONE[n.content_status as keyof typeof TONE] ?? 'neutral'}>{n.content_status}</Badge>
                     {n.studio_edited_at && <Badge tone="dark">studio</Badge>}

@@ -5,6 +5,7 @@ import { ResourceBlock } from './ResourceBlock';
 import { TapToLoad } from '@/components/app/LowData';
 import { EssayBlock } from './EssayBlock';
 import { PuzzleBlock } from './Puzzles';
+import { AssignmentBlock } from './AssignmentBlock';
 import remarkGfm from 'remark-gfm';
 import type { Block, GlossaryEntry } from '@/lib/learn/blocks';
 import { GlossWord } from './GlossWord';
@@ -159,6 +160,8 @@ export function LessonBlocks({
             return <EssayBlock key={i} nodeId={nodeId} blockIndex={i} prompt={b.prompt} min={b.min_words} max={b.max_words} guidance={b.guidance} signedIn={signedIn} />;
           case 'puzzle':
             return <PuzzleBlock key={i} puzzle={b} />;
+          case 'assignment':
+            return <AssignmentBlock key={i} nodeId={nodeId} blockId={b.id} title={b.title} instructions={b.instructions} submit={b.submit} files={b.files} maxScore={b.max_score} due={b.due} minWords={b.min_words} signedIn={signedIn} />;
           case 'code':
             return (
               <pre key={i}>

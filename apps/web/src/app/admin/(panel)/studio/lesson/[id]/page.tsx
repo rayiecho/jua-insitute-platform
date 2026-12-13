@@ -13,7 +13,7 @@ export default async function StudioLesson({ params }: { params: Promise<{ id: s
   const { id } = await params;
   const admin = createAdminClient();
   const [{ data: n }, { data: versions }] = await Promise.all([
-    admin.from('curriculum_nodes').select('id, title, goal, duration_min, content_status, slug, blocks, course_id, week:course_weeks(week_number, title), course:courses(title)').eq('id', id).maybeSingle(),
+    admin.from('curriculum_nodes').select('id, title, goal, duration_min, content_status, slug, blocks, video_url, lesson_type, course_id, week:course_weeks(week_number, title), course:courses(title)').eq('id', id).maybeSingle(),
     admin.from('curriculum_node_versions').select('id, saved_at, saved_by, title').eq('node_id', id).order('saved_at', { ascending: false }).limit(30),
   ]);
   if (!n) notFound();
@@ -26,7 +26,7 @@ export default async function StudioLesson({ params }: { params: Promise<{ id: s
         {week ? ` · Week ${week.week_number}: ${week.title}` : ''}
       </Link>
       <div className="mt-4">
-        <LessonEditor lesson={{ id: n.id, title: n.title, goal: n.goal ?? '', duration_min: n.duration_min, content_status: n.content_status ?? 'live', slug: n.slug, blocks: (n.blocks ?? []) as Block[] }} versions={versions ?? []} />
+        <LessonEditor lesson={{ id: n.id, title: n.title, goal: n.goal ?? '', duration_min: n.duration_min, content_status: n.content_status ?? 'live', slug: n.slug, blocks: (n.blocks ?? []) as Block[], video_url: n.video_url, lesson_type: n.lesson_type }} versions={versions ?? []} />
       </div>
     </div>
   );

@@ -2,10 +2,11 @@
 
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import type { Block, QuizQuestion, ResourceKind } from '@/lib/learn/blocks';
+import { STANDARD, lessonChecks, lessonScore, scoreTone } from '@/lib/quality';
+import type { Block, FileKind, QuizQuestion, ResourceKind, SubmitMode } from '@/lib/learn/blocks';
 import { MediaPicker, type Asset } from './StudioBits';
 
-type Lesson = { id: string; title: string; goal: string; duration_min: number | null; content_status: string; slug: string; blocks: Block[] };
+type Lesson = { id: string; title: string; goal: string; duration_min: number | null; content_status: string; slug: string; blocks: Block[] ; video_url?: string | null; lesson_type?: string | null };
 type Version = { id: string; saved_at: string; saved_by: string | null; title: string | null };
 
 const input = 'w-full rounded-xl border-2 border-border bg-white px-3 py-2 text-sm text-ink outline-none focus:border-gold';
@@ -27,6 +28,7 @@ const ADD: { label: string; make: () => Block; group: string }[] = [
   { group: 'Watch & files', label: 'Link', make: () => ({ type: 'resource', kind: 'link', url: '' }) },
   { group: 'Check & write', label: 'Quiz', make: () => ({ type: 'quiz', questions: [{ q: '', options: ['', ''], answer: '' }] }) },
   { group: 'Check & write', label: 'Essay', make: () => ({ type: 'essay', prompt: '', min_words: 80, max_words: 300 }) },
+  { group: 'Check & write', label: 'Assignment (marked by a facilitator)', make: () => ({ type: 'assignment', id: crypto.randomUUID(), title: '', instructions: '', submit: ['text'], files: 'any' }) },
   { group: 'Puzzles', label: 'Word search', make: () => ({ type: 'puzzle', kind: 'wordsearch', words: [] }) },
   { group: 'Puzzles', label: 'Crossword', make: () => ({ type: 'puzzle', kind: 'crossword', entries: [] }) },
   { group: 'Puzzles', label: 'Put in order', make: () => ({ type: 'puzzle', kind: 'order', items: [] }) },
@@ -39,7 +41,7 @@ function title(b: Block) {
   if (b.type === 'resource') return { video: 'Video', youtube: 'YouTube video', pdf: 'PDF', audio: 'Audio', image: 'Picture', document: 'Document', link: 'Link' }[b.kind];
   if (b.type === 'puzzle') return { wordsearch: 'Word search', crossword: 'Crossword', order: 'Put in order', match: 'Match pairs', gaps: 'Fill the gaps' }[b.kind];
   if (b.type === 'try') return `Practice: ${b.sim}`;
-  return { text: 'Text', tip: 'Tip', warning: 'Warning', code: 'Code', illustration: 'Picture', quiz: 'Quiz', essay: 'Essay', video: 'Lesson video', practice: 'Practice questions', results: 'Results', share: 'Share' }[b.type] ?? b.type;
+  return { text: 'Text', tip: 'Tip', warning: 'Warning', code: 'Code', illustration: 'Picture', quiz: 'Quiz', essay: 'Essay', assignment: 'Assignment', video: 'Lesson video', practice: 'Practice questions', results: 'Results', share: 'Share' }[b.type] ?? b.type;
 }
 
 /** Raw settings for blocks without a form (practice simulators, results…). */
@@ -170,6 +172,58 @@ function BlockForm({ block, onChange, pick }: { block: Block; onChange: (b: Bloc
           </div>
         </div>
       );
+    case 'assignment': {
+      const modes: [SubmitMode, string][] = [
+        ['text', 'Write it in the lesson (saved as they type)'],
+        ['file', 'Upload a file'],
+        ['link', 'Share a link (Google Doc, website, video…)'],
+      ];
+      const toggle = (m: SubmitMode) => {
+        const next = b.submit.includes(m) ? b.submit.filter((x) => x !== m) : [...b.submit, m];
+        if (next.length) onChange({ ...b, submit: next });
+      };
+      return (
+        <div className="space-y-3">
+          <input value={b.title} onChange={(e) => onChange({ ...b, title: e.target.value })} placeholder="Assignment title, for example: Plan a budget for your shop" className={input} />
+          <textarea value={b.instructions} onChange={(e) => onChange({ ...b, instructions: e.target.value })} rows={6} placeholder="What to do, step by step, and what a good piece of work includes" className={area} />
+          <div>
+            <p className="text-sm font-semibold text-ink/70">How learners hand it in (choose one or more)</p>
+            <div className="mt-1 flex flex-wrap gap-2">
+              {modes.map(([m, l]) => (
+                <label key={m} className={`flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${b.submit.includes(m) ? 'border-gold bg-gold/15 text-ink' : 'border-border bg-white text-ink/70'}`}>
+                  <input type="checkbox" checked={b.submit.includes(m)} onChange={() => toggle(m)} className="accent-amber" />
+                  {l}
+                </label>
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            {b.submit.includes('file') && (
+              <label className="text-sm text-ink/70">
+                Files allowed{' '}
+                <select value={b.files ?? 'any'} onChange={(e) => onChange({ ...b, files: e.target.value as FileKind })} className={`${input} w-auto`}>
+                  <option value="any">Any file</option>
+                  <option value="pdf">PDF only</option>
+                  <option value="image">Pictures only</option>
+                  <option value="document">Documents (PDF, Word, Excel, PowerPoint)</option>
+                </select>
+              </label>
+            )}
+            {b.submit.includes('text') && (
+              <label className="text-sm text-ink/70">
+                Fewest words <input type="number" min={0} value={b.min_words ?? ''} onChange={(e) => onChange({ ...b, min_words: e.target.value ? Number(e.target.value) : undefined })} className={`${input} w-24`} />
+              </label>
+            )}
+            <label className="text-sm text-ink/70">
+              Marked out of <input type="number" min={0} value={b.max_score ?? ''} onChange={(e) => onChange({ ...b, max_score: e.target.value ? Number(e.target.value) : undefined })} placeholder="no score" className={`${input} w-28`} />
+            </label>
+            <label className="text-sm text-ink/70">
+              Due <input value={b.due ?? ''} onChange={(e) => onChange({ ...b, due: e.target.value || undefined })} placeholder="for example: by the end of week 3" className={`${input} w-64`} />
+            </label>
+          </div>
+        </div>
+      );
+    }
     case 'puzzle': {
       const common = (
         <div className="grid gap-2 sm:grid-cols-2">
@@ -369,6 +423,28 @@ export function LessonEditor({ lesson, versions }: { lesson: Lesson; versions: V
           </a>
           {msg && <p className={`rounded-xl px-3 py-2 text-sm ${msg.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}`}>{msg.t}</p>}
         </div>
+        {(() => {
+          // The quality standard, checked live as the lesson is edited.
+          const checks = lessonChecks({ title: meta.title, goal: meta.goal, duration_min: Number(meta.duration_min) || null, video_url: lesson.video_url, lesson_type: lesson.lesson_type, blocks });
+          const score = lessonScore(checks);
+          return (
+            <div className="rounded-3xl border border-border bg-white p-4">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-semibold text-ink">Quality standard</p>
+                <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${scoreTone(score)}`}>{score}/100</span>
+              </div>
+              <ul className="mt-2 space-y-1.5 text-xs">
+                {checks.map((c) => (
+                  <li key={c.key} className={c.ok ? 'text-emerald-800' : 'text-ink/75'}>
+                    {c.ok ? '✓' : '○'} <b>{c.label}</b>
+                    {!c.ok && <span className="block pl-3.5 text-ink/55">{c.fix}</span>}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-[0.7rem] text-ink/45">{score >= STANDARD ? 'Meets the Jua standard.' : `Publish at ${STANDARD} or more.`}</p>
+            </div>
+          );
+        })()}
         <div className="rounded-3xl border border-border bg-white p-4">
           <p className="text-sm font-semibold text-ink">History</p>
           <ul className="mt-2 max-h-72 space-y-1.5 overflow-y-auto text-xs">

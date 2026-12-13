@@ -11,7 +11,7 @@ import type { Block } from '@/lib/learn/blocks';
  */
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
-const BLOCK_TYPES = new Set(['video', 'text', 'tip', 'warning', 'code', 'illustration', 'try', 'quiz', 'practice', 'results', 'share', 'resource', 'essay', 'puzzle']);
+const BLOCK_TYPES = new Set(['video', 'text', 'tip', 'warning', 'code', 'illustration', 'try', 'quiz', 'practice', 'results', 'share', 'resource', 'essay', 'puzzle', 'assignment']);
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'lesson';
 
 /** Plain text of a lesson (search, the AI tutor's context). */
@@ -124,6 +124,14 @@ export async function POST(request: Request) {
       if (blocks.length > 200) return bad('Too many blocks.');
       const odd = blocks.find((x) => !x || typeof x !== 'object' || !BLOCK_TYPES.has((x as { type: string }).type));
       if (odd) return bad(`Unknown block: ${JSON.stringify(odd).slice(0, 60)}`);
+      // Every assignment keeps a permanent id (learners' work is filed under it), and needs a way to hand it in.
+      for (const x of blocks) {
+        if (x.type !== 'assignment') continue;
+        if (typeof x.id !== 'string' || !/^[\w-]{8,64}$/.test(x.id)) x.id = crypto.randomUUID();
+        x.submit = (Array.isArray(x.submit) ? x.submit : []).filter((m) => m === 'text' || m === 'file' || m === 'link');
+        if (!x.submit.length) return bad('Each assignment needs at least one way to hand it in.');
+        if (!String(x.instructions ?? '').trim()) return bad('Each assignment needs instructions.');
+      }
       const title = text(b.title, 160);
       if (!title) return bad('Give the lesson a title.');
       const status = ['draft', 'reviewed', 'live'].includes(String(b.content_status)) ? String(b.content_status) : cur.content_status;

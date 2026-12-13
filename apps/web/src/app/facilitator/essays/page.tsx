@@ -24,7 +24,13 @@ export default async function EssaysPage({ searchParams }: { searchParams: Promi
   const rows = (data ?? []) as Row[];
   return (
     <div>
-        <h1 className="font-serif text-3xl font-semibold text-ink">Marking: essays</h1>
+        <h1 className="font-serif text-3xl font-semibold text-ink">Marking</h1>
+        <div className="mt-4 flex flex-wrap gap-2 border-b border-border pb-4">
+          <span className="rounded-full bg-ink px-4 py-1.5 text-sm font-semibold text-white">Essays</span>
+          <Link href="/facilitator/assignments" className="rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-ink/70 ring-1 ring-border">
+            Assignments
+          </Link>
+        </div>
         <p className="mt-1 text-ink/60">Written answers from lessons in your programmes, with the AI tutor’s feedback. Read them and add a line of your own.</p>
         <div className="mt-4 flex gap-2">
           {(['submitted', 'reviewed'] as const).map((s) => (

@@ -9,6 +9,9 @@ export type Media = { url?: string; diagram?: string; missing?: boolean };
 
 export type QuizQuestion = { q: string; options: string[]; answer?: string; why?: string; /** Unscored self-report (answer "none"): options keep their written order. */ survey?: boolean };
 
+export type SubmitMode = 'text' | 'file' | 'link';
+export type FileKind = 'any' | 'pdf' | 'image' | 'document';
+
 export type Block =
   | { type: 'video'; script?: string; transcript?: string[] }
   | { type: 'text' | 'tip' | 'warning' | 'code'; text: string }
@@ -23,6 +26,8 @@ export type Block =
   | { type: 'resource'; kind: ResourceKind; url: string; title?: string; note?: string; download?: boolean }
   /** A written answer: AI feedback straight away, then a facilitator's review. */
   | { type: 'essay'; prompt: string; min_words?: number; max_words?: number; guidance?: string }
+  /** Work handed in and marked by a facilitator: written in the lesson (saved as they type), a file, or a link. */
+  | { type: 'assignment'; id: string; title: string; instructions: string; submit: SubmitMode[]; files?: FileKind; max_score?: number; due?: string; min_words?: number }
   /** A learning game. */
   | ({ type: 'puzzle' } & Puzzle);
 

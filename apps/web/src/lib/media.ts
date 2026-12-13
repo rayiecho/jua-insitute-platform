@@ -11,7 +11,8 @@ export const PART_BYTES = 8 * 1024 * 1024;
 type Part = { partNumber: number; etag: string };
 type Upload = { uploadPart(n: number, body: ArrayBuffer): Promise<Part>; complete(parts: Part[]): Promise<unknown>; abort(): Promise<void> };
 export type Bucket = {
-  put(key: string, body: ArrayBuffer, opts?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
+  put(key: string, body: ArrayBuffer, opts?: { httpMetadata?: { contentType?: string; contentDisposition?: string } }): Promise<unknown>;
+  get(key: string): Promise<{ body: ReadableStream } | null>;
   delete(key: string): Promise<void>;
   createMultipartUpload(key: string, opts?: { httpMetadata?: { contentType?: string } }): Promise<{ uploadId: string; key: string }>;
   resumeMultipartUpload(key: string, uploadId: string): Upload;
