@@ -12,7 +12,8 @@ export async function staffCounts(): Promise<Record<string, number>> {
     // Drafts waiting for review: lessons that are in a week (archived lessons have none, and are not waiting).
     admin.from('curriculum_nodes').select('id', { count: 'exact', head: true }).eq('content_status', 'draft').not('external_id', 'is', null).not('week_id', 'is', null),
     admin.from('inbox_emails').select('id', { count: 'exact', head: true }).eq('status', 'new'),
-    admin.from('staff_applications').select('id', { count: 'exact', head: true }).eq('status', 'new'),
+    // New team applications, counting a person once per role (a repeat application is the same work).
+    admin.from('staff_applications').select('email, role').eq('status', 'new').limit(2000),
     admin.from('complaints').select('id', { count: 'exact', head: true }).eq('status', 'open'),
     admin.from('scholarship_applications').select('id', { count: 'exact', head: true }).in('status', ['submitted', 'under_review']),
     admin.from('manual_payments').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
@@ -27,7 +28,7 @@ export async function staffCounts(): Promise<Record<string, number>> {
         '/admin/classes': seatRequests.count ?? 0,
         '/admin/lessons': drafts.count ?? 0,
         '/admin/inbox': unreadEmails.count ?? 0,
-        '/admin/team': teamNew.count ?? 0,
+        '/admin/team': new Set((teamNew.data ?? []).map((a) => `${(a.email ?? '').toLowerCase()}|${a.role}`)).size,
         '/admin/programme': programmeNew.count ?? 0,
         '/admin/complaints': openComplaints.count ?? 0,
         '/admin/access': (scholarApps.count ?? 0) + (manualPays.count ?? 0),
