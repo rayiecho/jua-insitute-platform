@@ -22,6 +22,13 @@ export async function POST(request: Request) {
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
 
   switch (b.action) {
+    case 'meet_link': {
+      // The link for the weekly class with this facilitator (Admin -> Timetable & groups).
+      const link = text(b.meet_link, 300);
+      if (link && !/^https:\/\/\S+$/.test(link)) return bad('Paste the full link, starting with https://');
+      const { data: g } = await admin.from('cohort_groups').update({ meet_link: link || null }).eq('id', text(b.group_id, 40)).eq('facilitator_id', me.id).select('id').maybeSingle();
+      return g ? NextResponse.json({ ok: true, message: 'Saved. Your learners see it with their class time.' }) : bad('This is not your group.', 403);
+    }
     case 'message': {
       // A short update to every learner in one of this facilitator's programmes.
       const courseId = text(b.course_id, 40);

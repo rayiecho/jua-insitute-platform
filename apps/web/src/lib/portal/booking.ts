@@ -1,3 +1,4 @@
+import { classEvents, type GroupRow } from '@/lib/groups';
 import type { Db } from './core';
 import { getMonthlyLiveKitUsage } from '@/lib/livekitBudget';
 
@@ -6,9 +7,9 @@ import { getMonthlyLiveKitUsage } from '@/lib/livekitBudget';
  * days off; learners book 30-minute slots from them. The AI tutor is open in the hours staff set.
  */
 export const SLOT_MIN = 30;
-/** Office hours with a facilitator: 15 minutes, at most OFFICE_PER_WEEK a Kenya week per learner. */
+/** Office hours with a facilitator: 15 minutes, one a Kenya week per learner (timetable decision, 2026-12-13). */
 export const OFFICE_MIN = 15;
-export const OFFICE_PER_WEEK = 2;
+export const OFFICE_PER_WEEK = 1;
 export const DAYS_AHEAD = 14;
 const LEAD_MS = 30 * 60_000; // a human facilitator gets at least 30 minutes' notice, and must approve anyway
 const EAT = 3 * 3600_000;
@@ -49,12 +50,16 @@ export async function facilitatorSlots(admin: Db, facilitatorId: string) {
     admin.from('facilitator_days_off').select('day').eq('facilitator_id', facilitatorId),
     admin.from('bookings').select('starts_at, duration_minutes').eq('facilitator_id', facilitatorId).in('status', ['requested', 'approved']).gte('starts_at', new Date(Date.now() - 3600_000).toISOString()),
   ]);
+  // The facilitator's own weekly classes (cohort timetable) are never offered as office hours.
+  const { data: groups } = await admin.from('cohort_groups').select('*').eq('facilitator_id', facilitatorId).eq('published', true);
+  const classes = classEvents((groups ?? []) as GroupRow[]).filter((e) => e.kind === 'human');
   // Every office-hour start a booking covers (older bookings were 30 minutes long).
   const taken = new Set<number>();
   for (const b of busy ?? []) {
     const t = new Date(b.starts_at).getTime();
     for (let m = 0; m < (b.duration_minutes ?? OFFICE_MIN); m += OFFICE_MIN) taken.add(t + m * 60_000);
   }
+  for (const c of classes) for (let t = c.at; t < c.end; t += OFFICE_MIN * 60_000) taken.add(t);
   return slotsFrom(hours ?? [], new Set((off ?? []).map((o) => o.day)), taken, Date.now(), LEAD_MS, OFFICE_MIN);
 }
 

@@ -39,7 +39,7 @@ export default async function OfficeHoursPage({ searchParams }: { searchParams: 
   return (
     <div>
         <h1 className="font-serif text-3xl font-semibold text-ink">Office hours</h1>
-        <p className="mt-1 text-ink/60">All times are Kenya time. Learners book 15-minute office hours inside your hours (two a week at most), and nothing is fixed until you approve. Office hours happen here on Jua: open the room from your approved sessions.</p>
+        <p className="mt-1 text-ink/60">All times are Kenya time. Learners book 15-minute office hours inside your hours (one a week each), and nothing is fixed until you approve. Office hours happen here on Jua: open the room from your approved sessions.</p>
         <div className="mt-6 grid gap-5 lg:grid-cols-2 xl:grid-cols-[1fr_1fr_19rem]">
           <div className="space-y-6">
             <section className={box}>

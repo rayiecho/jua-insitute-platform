@@ -82,7 +82,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
     <div className="max-w-6xl">
       <SectionTabs tabs={LEARNER_LIVE_TABS} />
       <h1 className="font-serif text-3xl font-semibold text-ink">Office hours</h1>
-      <p className="mt-1 text-ink/60">15 minutes one-to-one with a facilitator, up to two a week. Your facilitator reads your notes from class and the AI tutor first, so you can go straight to what you need.</p>
+      <p className="mt-1 text-ink/60">15 minutes one-to-one with a facilitator, once a week. Your facilitator reads your notes from class and the AI tutor first, so you can go straight to what you need.</p>
       <Link href="/dashboard/tutor" className="mt-6 flex flex-wrap items-center gap-4 rounded-3xl border border-border bg-ink p-5 text-white hover:border-gold">
         <LogoMark className="h-12 w-12 shrink-0" />
         <span className="min-w-0 flex-1">

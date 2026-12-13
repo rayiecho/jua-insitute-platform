@@ -1,5 +1,6 @@
 import { portalLearner, one } from '@/lib/portal/core';
 import { cohortOf, weekStart } from '@/lib/cohort';
+import { classEvents, learnerGroups } from '@/lib/groups';
 import { COHORT } from '@/content/programme';
 
 export const dynamic = 'force-dynamic';
@@ -20,7 +21,7 @@ export default async function CalendarPage() {
   const now = new Date().getTime();
   const [{ data: bookings }, { data: classes }, { data: weeks }] = await Promise.all([
     admin.from('bookings').select('id, topic, starts_at, status, kind, facilitator:facilitators(name)').eq('user_id', learner.id).in('status', ['requested', 'approved']).gte('starts_at', new Date(now - 7 * DAY).toISOString()).order('starts_at').limit(40),
-    courseIds.length ? admin.from('class_sessions').select('id, scheduled_start, duration_minutes, course:courses(title)').in('course_id', courseIds).eq('status', 'scheduled').gte('scheduled_start', new Date(now - DAY).toISOString()).order('scheduled_start').limit(40) : Promise.resolve({ data: [] }),
+    courseIds.length ? admin.from('class_sessions').select('id, scheduled_start, duration_minutes, group_id, course:courses(title)').in('course_id', courseIds).eq('status', 'scheduled').gte('scheduled_start', new Date(now - DAY).toISOString()).order('scheduled_start').limit(40) : Promise.resolve({ data: [] }),
     courseIds.length ? admin.from('course_weeks').select('course_id, week_number, title').in('course_id', courseIds) : Promise.resolve({ data: [] }),
   ]);
 
@@ -38,7 +39,18 @@ export default async function CalendarPage() {
     if (place.award === 'self' && place.payPlan === 'two') items.push({ at: Date.parse(COHORT.secondDueAt), title: 'Second instalment due: US$25', sub: 'Pay from Fees & access. 5 days of grace.', tone: 'money' });
   }
   for (const b of bookings ?? []) items.push({ at: Date.parse(b.starts_at), title: b.kind === 'ai' ? 'AI tutor session' : 'Office hour', sub: `${b.topic}${b.kind === 'ai' ? '' : ` · ${one(b.facilitator as unknown as { name: string } | null)?.name ?? ''}`} · ${b.status === 'approved' ? 'approved' : 'waiting for approval'}`, tone: 'office' });
-  for (const c of (classes ?? []) as { id: string; scheduled_start: string; duration_minutes: number; course: unknown }[]) items.push({ at: Date.parse(c.scheduled_start), title: 'Group class', sub: `${one(c.course as { title: string } | null)?.title ?? ''} · ${c.duration_minutes} min`, tone: 'class' });
+  // The cohort's weekly classes (Admin -> Timetable & groups): the learner's own groups only.
+  const myGroups = await learnerGroups(admin, learner.id);
+  const { data: facs } = myGroups.length ? await admin.from('facilitators').select('id, name').in('id', myGroups.map((g) => g.facilitator_id).filter(Boolean) as string[]) : { data: [] };
+  const titleOf = new Map((enr ?? []).map((e) => [e.course_id as string, one(e.course as unknown as { title: string } | null)?.title ?? '']));
+  for (const ev of classEvents(myGroups))
+    items.push({
+      at: ev.at,
+      title: ev.kind === 'human' ? 'Class with your facilitator' : 'Live class with the AI tutor',
+      sub: `${titleOf.get(ev.courseId) ?? ''} · group ${ev.letter} · 45 min${ev.kind === 'human' ? ` · ${(facs ?? []).find((f) => f.id === ev.facilitatorId)?.name ?? ''}${ev.meetLink ? ` · ${ev.meetLink}` : ''}` : ' · in Live learning'}`,
+      tone: 'class',
+    });
+  for (const c of ((classes ?? []) as { id: string; scheduled_start: string; duration_minutes: number; group_id: string | null; course: unknown }[]).filter((c) => !c.group_id)) items.push({ at: Date.parse(c.scheduled_start), title: 'Group class', sub: `${one(c.course as { title: string } | null)?.title ?? ''} · ${c.duration_minutes} min`, tone: 'class' });
 
   const upcoming = items.filter((i) => i.at >= now - DAY).sort((a, b) => a.at - b.at);
   // Group by Kenya week (Monday).

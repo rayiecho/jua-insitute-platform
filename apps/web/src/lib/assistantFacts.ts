@@ -50,7 +50,7 @@ Apply for the Jua Programme at /apply. Admitted learners get their sign-in link 
 STUDENT DASHBOARD (/dashboard, after signing in)
 - Course library and My progress: lessons, weeks and quiz scores.
 - Assignments & feedback.
-- Live learning: the private 20-minute AI tutor session each week (no booking), two 15-minute office hours a week with a facilitator (booked in Office hours), My notes (written notes of classes, AI tutor sessions and office hours), and group classes.
+- Live learning: the private 20-minute AI tutor session each week (no booking), one 15-minute office hour a week with a facilitator (booked in Office hours), two weekly 45-minute group classes for each programme in weeks 1-8 (one with the learner's facilitator, one with the AI tutor; times are in Calendar), and My notes (written notes of classes, AI tutor sessions and office hours).
 - Code studio: practise HTML, CSS, JavaScript and Python (start from "Python practice", press Run to see print() output; answers for input() go in the Input box) in a real code editor (like VS Code) with the page showing beside the code; start from a ready project and download it as a .zip. Coding lessons use the same editor, with a Full screen button and "Copy to Code studio".
 - Community: post a challenge, question or win, and answer others. Only first names show.
 - Documents & certificates: certificates, transcript, one admission letter that covers all programs, fee receipts and student ID, each stamped. Open one and press Download. Anyone can check the code at /verify/CODE.

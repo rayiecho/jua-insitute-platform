@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getSessionUser, isAdmin, rateLimited } from '@/lib/auth/guards';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { classEvents, learnerGroups, overlapsClass } from '@/lib/groups';
 import { AI_AT_ONCE, OFFICE_MIN, OFFICE_PER_WEEK, SLOT_MIN, aiSlots, facilitatorSlots } from '@/lib/portal/booking';
 import { kenyaWeekStart } from '@/lib/tutor';
 import { fullName, notify, one, profileOf, tryEmail, type Cv } from '@/lib/portal/core';
@@ -166,10 +167,17 @@ export async function POST(request: Request) {
         const { count } = await admin.from('bookings').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('kind', 'ai').in('status', ['requested', 'approved']).gte('starts_at', new Date().toISOString());
         if ((count ?? 0) >= 2) return bad('You already have two sessions coming. Please attend or cancel one first.', 409);
       } else if (Number.isFinite(Date.parse(starts))) {
-        // Office hours: two a Kenya week (Monday to Sunday).
+        // Office hours: one a Kenya week (Monday to Sunday).
         const weekFrom = Date.parse(`${kenyaWeekStart(new Date(starts))}T00:00:00Z`) - 3 * 3600_000;
         const { count } = await admin.from('bookings').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('kind', 'human').in('status', ['requested', 'approved']).gte('starts_at', new Date(weekFrom).toISOString()).lt('starts_at', new Date(weekFrom + 7 * 86_400_000).toISOString());
-        if ((count ?? 0) >= OFFICE_PER_WEEK) return bad(`You already have ${OFFICE_PER_WEEK} office hours that week. Choose a time in another week, or cancel one first.`, 409);
+        if ((count ?? 0) >= OFFICE_PER_WEEK) return bad('You already have your office hour that week. Choose a time in another week, or cancel it first.', 409);
+      }
+
+      // Never on top of one of the learner's own weekly classes (cohort timetable).
+      if (Number.isFinite(Date.parse(starts))) {
+        const t = Date.parse(starts);
+        const mine = classEvents(await learnerGroups(admin, uid));
+        if (overlapsClass(mine, t, t + (b.kind === 'ai' ? SLOT_MIN : OFFICE_MIN) * 60_000)) return bad('That time is during one of your classes. Please choose another time.', 409);
       }
 
       if (b.kind === 'ai') {

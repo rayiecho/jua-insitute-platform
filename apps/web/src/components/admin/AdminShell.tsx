@@ -49,6 +49,7 @@ const NAV_GROUPS: { label: string | null; items: Item[] }[] = [
       { href: '/admin/studio', label: 'Content studio', icon: 'layers' },
       { href: '/admin/courses', label: 'Courses', icon: 'book' },
       { href: '/admin/lessons', label: 'Lessons', icon: 'layers' },
+      { href: '/admin/timetable', label: 'Timetable & groups', icon: 'clock' },
       { href: '/admin/classes', label: 'Live learning', icon: 'tutor', also: ['/admin/facilitators'] },
       { href: '/admin/submissions', label: 'Submissions', icon: 'check' },
       { href: '/admin/mentors', label: 'Mentors & coaches', icon: 'users' },

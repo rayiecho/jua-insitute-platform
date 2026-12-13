@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { courseRecords, fullName, one, portalLearner } from '@/lib/portal/core';
 import { tutorWeek } from '@/lib/tutor';
 import { cohortOf, dayLabel } from '@/lib/cohort';
+import { classEvents, learnerGroups } from '@/lib/groups';
 import { COHORT } from '@/content/programme';
 
 export const dynamic = 'force-dynamic';
@@ -31,6 +32,11 @@ export default async function TodayPage() {
     admin.from('bookings').select('id, topic, starts_at, status, kind, facilitator:facilitators(name)').eq('user_id', learner.id).in('status', ['requested', 'approved']).gte('starts_at', new Date().toISOString()).order('starts_at').limit(4),
   ]);
   const name = fullName(learner);
+  // The next classes from the cohort timetable (this week and next).
+  const myGroups = await learnerGroups(admin, learner.id);
+  const nowMs = new Date().getTime();
+  const soon = classEvents(myGroups).filter((e) => e.end > nowMs && e.at < nowMs + 8 * 86_400_000).slice(0, 4);
+  const programmeTitle = new Map(records.map((r) => [r.courseId, r.title]));
   const done = records.reduce((n, r) => n + r.done, 0);
   const total = records.reduce((n, r) => n + r.total, 0);
   const tutorLeft = week ? Math.floor(week.left / 60) : null;
@@ -140,6 +146,22 @@ export default async function TodayPage() {
         <section className="rounded-3xl border border-border bg-white p-6">
           <h2 className="font-serif text-lg font-semibold text-ink">Coming up</h2>
           <ul className="mt-3 space-y-2">
+            {soon.map((e) => (
+              <li key={`${e.groupId}${e.kind}${e.at}`} className={`rounded-xl px-4 py-3 text-sm ${e.kind === 'human' ? 'bg-gold/15' : 'bg-card'}`}>
+                <b className="text-ink">{new Date(e.at).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Nairobi' })}</b> · {e.kind === 'human' ? 'Class with your facilitator' : 'Live class with the AI tutor'}
+                <span className="block text-ink/60">
+                  {programmeTitle.get(e.courseId) ?? ''} · group {e.letter} · 45 min
+                  {e.kind === 'human' && e.meetLink ? (
+                    <>
+                      {' · '}
+                      <a href={e.meetLink} target="_blank" rel="noreferrer" className="font-semibold text-tan underline">
+                        Join
+                      </a>
+                    </>
+                  ) : null}
+                </span>
+              </li>
+            ))}
             {(next ?? []).map((b) => (
               <li key={b.id} className="rounded-xl bg-card px-4 py-3 text-sm">
                 <b className="text-ink">{new Date(b.starts_at).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Nairobi' })}</b> · {b.topic}
@@ -154,7 +176,7 @@ export default async function TodayPage() {
               </li>
             )}
           </ul>
-          {!next?.length && <p className="mt-2 text-sm text-ink/60">No office hours booked. A facilitator can help you for 15 minutes, twice a week.</p>}
+          {!next?.length && !soon.length && <p className="mt-2 text-sm text-ink/60">No office hours booked. A facilitator can help you for 15 minutes each week.</p>}
           <Link href="/dashboard/calendar" className="mt-4 inline-block text-sm font-semibold text-tan hover:text-ink">
             Open my calendar →
           </Link>

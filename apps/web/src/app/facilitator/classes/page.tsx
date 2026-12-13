@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { facilitatorContext } from '@/lib/facilitator';
 import { one } from '@/lib/portal/core';
 import { btn } from '@/components/portal/styles';
+import { ActionForm } from '@/components/portal/ui';
+import { CLASS_MIN, DAYS, hm } from '@/lib/timetable';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Classes · Jua Institute', robots: { index: false } };
@@ -19,12 +21,34 @@ export default async function ClassesPage() {
         admin.from('class_notes').select('id, title, held_at, status, course:courses(title)').in('course_id', courseIds).order('held_at', { ascending: false }).limit(6),
       ])
     : [{ data: [] }, { data: [] }];
+  // My groups from the cohort timetable (Admin -> Timetable & groups).
+  const { data: myGroups } = ctx.me ? await admin.from('cohort_groups').select('*, seats:cohort_group_members(count), course:courses(title)').eq('facilitator_id', ctx.me.id).eq('published', true) : { data: [] };
   return (
     <div className="space-y-8">
       <div>
         <h1 className="font-serif text-3xl font-semibold text-ink">Classes & notes</h1>
         <p className="mt-1 text-ink/60">Kenya time. Group classes in your programmes, and the notes Jua writes from your weekly class.</p>
       </div>
+      <section>
+        <h2 className="font-serif text-xl font-semibold text-ink">My weekly classes</h2>
+        <p className="mt-1 text-sm text-ink/60">45 minutes each, weeks 1 to 8, Kenya time. Add the link learners use to join (for example Google Meet).</p>
+        <ul className="mt-3 grid gap-3 md:grid-cols-2">
+          {(myGroups ?? []).map((g) => (
+            <li key={g.id} className="rounded-2xl border border-border bg-white p-4">
+              <p className="font-semibold text-ink">
+                {one(g.course as unknown as { title: string } | null)?.title} · group {g.letter}
+              </p>
+              <p className="text-sm text-ink/60">
+                {g.human_day != null ? `${DAYS[g.human_day]}s ${hm(g.human_min)}–${hm(g.human_min + CLASS_MIN)}` : 'No time yet'} · {(one(g.seats as unknown as { count: number }[] | null) as { count: number } | null)?.count ?? 0} learners
+              </p>
+              <ActionForm url="/api/facilitator" action="meet_link" extra={{ group_id: g.id }} submit="Save link" keep className="mt-3 flex flex-wrap gap-2">
+                <input name="meet_link" type="url" defaultValue={g.meet_link ?? ''} placeholder="https://meet.google.com/…" aria-label="Class link" className="min-w-0 flex-1 rounded-xl border border-border px-3 py-2 text-sm" />
+              </ActionForm>
+            </li>
+          ))}
+          {!myGroups?.length && <li className="text-sm text-ink/55">No weekly classes yet. They appear here when Jua publishes the cohort timetable.</li>}
+        </ul>
+      </section>
       <section className="flex flex-wrap items-center gap-4 rounded-3xl border border-gold bg-white p-6">
         <div className="min-w-0 flex-1">
           <h2 className="font-serif text-xl font-semibold text-ink">Class notes for your Google Meet class</h2>
