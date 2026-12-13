@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/guards';
+import { moveToBin } from '@/lib/recycle';
 import type { Role } from '@/lib/auth/roles';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { notify, receiptNo, tryEmail } from '@/lib/portal/core';
@@ -196,20 +197,15 @@ export async function POST(request: Request) {
         nodeIds = (data ?? []).map((n) => n.id);
         if (!nodeIds.length) return bad('This course has no lessons.');
       }
-      for (const table of ['lesson_completions', 'lesson_quiz_attempts', 'practice_results']) {
-        let q = admin.from(table).delete().eq('user_id', userId);
-        if (nodeIds) q = q.in('node_id', nodeIds);
-        const { error } = await q;
-        if (error) return bad(`${table}: ${error.message}`, 500);
-      }
       let asg: string[] | null = null;
       if (nodeIds) asg = ((await admin.from('course_assignments').select('id').in('node_id', nodeIds)).data ?? []).map((a) => a.id);
-      if (!asg || asg.length) {
-        let q = admin.from('student_assignments_progress').delete().eq('user_id', userId);
-        if (asg) q = q.in('assignment_id', asg);
-        const { error } = await q;
-        if (error) return bad(error.message, 500);
-      }
+      const { data: who } = await admin.from('platform_users').select('first_name, last_name, email').eq('id', userId).maybeSingle();
+      const { data: crs } = courseId ? await admin.from('courses').select('title').eq('id', courseId).maybeSingle() : { data: null };
+      // The learner's work goes to the recycle bin first, so a reset can be undone.
+      const parts = ['lesson_completions', 'lesson_quiz_attempts', 'practice_results'].map((table) => ({ table, match: { user_id: userId }, ...(nodeIds ? { in: ['node_id', nodeIds] as [string, string[]] } : {}) }));
+      if (!asg || asg.length) parts.push({ table: 'student_assignments_progress', match: { user_id: userId }, ...(asg ? { in: ['assignment_id', asg] as [string, string[]] } : {}) });
+      const r = await moveToBin(admin, { area: 'Learning & support', label: `Progress reset: ${[who?.first_name, who?.last_name].filter(Boolean).join(' ') || who?.email || 'a learner'}, ${crs?.title ?? 'all programmes'}`, by: user.email ?? '', parts });
+      if (!r.ok) return bad(r.error, 500);
       let docs = admin.from('issued_documents').delete().eq('user_id', userId).in('kind', ['transcript', 'certificate']);
       if (courseId) docs = docs.in('ref', [courseId, 'all']);
       await docs;

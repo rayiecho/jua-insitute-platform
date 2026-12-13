@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { moveToBin } from '@/lib/recycle';
 import { requireAdmin } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import type { Block } from '@/lib/learn/blocks';
@@ -55,8 +56,9 @@ export async function POST(request: Request) {
       const id = text(b.week_id, 40);
       const { count } = await admin.from('curriculum_nodes').select('id', { count: 'exact', head: true }).eq('week_id', id);
       if (count) return bad('Move or archive its lessons first.');
-      const { error } = await admin.from('course_weeks').delete().eq('id', id);
-      return error ? bad(error.message, 500) : NextResponse.json({ ok: true, message: 'Week removed.' });
+      const { data: wk } = await admin.from('course_weeks').select('week_number, title').eq('id', id).maybeSingle();
+      const r = await moveToBin(admin, { area: 'Content', label: `Empty week: Week ${wk?.week_number ?? ''} ${wk?.title ?? ''}`.trim(), by: user.email ?? '', parts: [{ table: 'course_weeks', match: { id } }] });
+      return !r.ok ? bad(r.error, 500) : NextResponse.json({ ok: true, message: 'Week moved to the recycle bin.' });
     }
 
     // ---------------------------------------------------------------- lessons

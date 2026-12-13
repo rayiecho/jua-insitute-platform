@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { moveToBin } from '@/lib/recycle';
 import { requireAdmin } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { DEFAULT_SETTINGS, EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '@/lib/finance';
@@ -33,12 +34,14 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const { denied } = await requireAdmin('finance');
+  const { user, denied } = await requireAdmin('finance');
   if (denied) return denied;
   const id = new URL(request.url).searchParams.get('id');
   if (!id) return NextResponse.json({ error: 'id is required' }, { status: 400 });
-  const { error } = await createAdminClient().from('finance_entries').delete().eq('id', id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  const admin = createAdminClient();
+  const { data: row } = await admin.from('finance_entries').select('*').eq('id', id).maybeSingle();
+  const r = await moveToBin(admin, { area: 'Finance', label: `Finance entry: ${String((row as Record<string, unknown> | null)?.label ?? (row as Record<string, unknown> | null)?.description ?? (row as Record<string, unknown> | null)?.name ?? id)}`, by: user.email ?? '', parts: [{ table: 'finance_entries', match: { id } }] });
+  if (!r.ok) return NextResponse.json({ error: r.error }, { status: 500 });
   return NextResponse.json({ ok: true });
 }
 

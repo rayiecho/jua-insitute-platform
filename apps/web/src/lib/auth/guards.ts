@@ -9,10 +9,12 @@ import { createServerSupabaseClient } from '@/lib/supabase/server';
  */
 
 import { cache } from 'react';
+import { cookies } from 'next/headers';
 import { ADMIN_EMAIL, isAdminEmail } from './admin-email';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { has, isRole, type Access, type Role } from './roles';
 export { ADMIN_EMAIL };
+export const VIEW_AS_COOKIE = 'jua_view_as';
 
 export async function getSessionUser() {
   // Local design previews only: `JUA_DEV_ADMIN=1 next dev` views admin pages
@@ -41,7 +43,11 @@ export async function requireUser() {
 export const staffAccess = cache(async (email: string | null | undefined): Promise<Access | null> => {
   const e = (email ?? '').toLowerCase();
   if (!e) return null;
-  if (isAdmin(e)) return { email: e, super: true, roles: [], name: null };
+  if (isAdmin(e)) {
+    // "View as": the super admin sees the staff area exactly as one role does, until they switch back.
+    const v = (await cookies()).get(VIEW_AS_COOKIE)?.value;
+    return isRole(v) ? { email: e, super: false, roles: [v], name: null, viewAs: v } : { email: e, super: true, roles: [], name: null };
+  }
   const db = createAdminClient();
   const [{ data, error }, { data: fac }] = await Promise.all([
     db.from('staff_members').select('name, roles, active').eq('email', e).maybeSingle(),

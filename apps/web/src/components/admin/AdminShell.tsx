@@ -7,7 +7,8 @@ import { Logo } from '@/components/brand/Logo';
 import { Icon } from '@/components/site/blocks';
 import { ModeToggle } from '@/components/layout/ModeToggle';
 import { AdminSignOutButton } from './AdminSignOutButton';
-import { canOpen, type Access } from '@/lib/auth/roles';
+import { ROLES, canOpen, type Access, type Role } from '@/lib/auth/roles';
+import { ViewAsBar, ViewAsPicker } from './ViewAs';
 
 /** teach: the facilitator's own area (Facilitator role). viewer: a look at it for staff who are not facilitators. */
 type Item = { href: string; label: string; icon: string; also?: string[]; teach?: boolean; viewer?: boolean };
@@ -65,7 +66,13 @@ const NAV_GROUPS: { label: string | null; items: Item[] }[] = [
       { href: '/admin/site', label: 'Public site', icon: 'grid' },
       { href: '/admin/costs', label: 'Finance', icon: 'coins' },
       { href: '/admin/fundraising', label: 'Headquarters fund', icon: 'coins' },
+    ],
+  },
+  {
+    label: 'Workspace',
+    items: [
       { href: '/admin/staff', label: 'Staff & roles', icon: 'users' },
+      { href: '/admin/recycle-bin', label: 'Recycle bin', icon: 'trash' },
     ],
   },
 ];
@@ -90,6 +97,7 @@ function NavIcon({ name }: { name: string }) {
       </>
     ),
     chart: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" {...p} />,
+    trash: <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" {...p} />,
     coins: (
       <>
         <ellipse cx="12" cy="6" rx="7" ry="3" {...p} />
@@ -108,7 +116,18 @@ export function AdminShell({ email, access, counts = {}, children }: { email: st
   const teacher = !!access?.roles.includes('facilitator');
   const show = (i: Item) =>
     i.teach ? teacher : i.viewer ? !teacher && !!access && (access.super || access.roles.includes('learning')) : !access || canOpen(access, i.href);
-  const groups = NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter(show) })).filter((g) => g.items.length);
+  // Staff who are not the super admin see one section per role, so every role they hold is plain to see.
+  const groups =
+    access && !access.super
+      ? [
+          { label: null, items: [{ href: '/admin', label: 'My home', icon: 'grid' } as Item] },
+          ...access.roles.map((r: Role) => ({
+            label: ROLES[r].label,
+            items: r === 'facilitator' ? ALL.filter((i) => i.teach) : ALL.filter((i) => !i.teach && !i.viewer && (ROLES[r].pages as readonly string[]).some((p) => i.href === p || i.href.startsWith(`${p}/`))),
+          })),
+          { label: 'Workspace', items: ALL.filter((i) => i.href === '/admin/recycle-bin') },
+        ].filter((g) => g.items.length)
+      : NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter(show) })).filter((g) => g.items.length);
   const current = [...ALL].sort((a, b) => b.href.length - a.href.length).find((i) => isActive(pathname, i));
 
   const nav = (
@@ -159,7 +178,9 @@ export function AdminShell({ email, access, counts = {}, children }: { email: st
             </svg>
           </button>
         </div>
-        <span className="ml-2 mt-3 w-fit rounded-full border border-gold/40 px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-gold">Admin</span>
+        <span className="ml-2 mt-3 w-fit rounded-full border border-gold/40 px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-gold">
+          {!access || access.super ? 'Super admin' : access.viewAs ? 'Viewing as' : 'Staff'}
+        </span>
         {nav}
         <div className="mt-8 space-y-1 border-t border-white/10 pt-5">
           <Link href="/" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/60 hover:bg-white/[0.06] hover:text-white">
@@ -176,11 +197,13 @@ export function AdminShell({ email, access, counts = {}, children }: { email: st
               <path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16" />
             </svg>
           </button>
-          <h1 className="flex-1 truncate font-serif text-lg font-semibold text-ink">{current?.label ?? (pathname.startsWith('/learn/') ? 'Lesson review' : 'Admin')}</h1>
+          <h1 className="flex-1 truncate font-serif text-lg font-semibold text-ink">{access && !access.super && pathname === '/admin' ? 'My home' : (current?.label ?? (pathname.startsWith('/learn/') ? 'Lesson review' : 'Admin'))}</h1>
+          {access?.super && <ViewAsPicker />}
           <ModeToggle />
           <span className="hidden text-sm text-ink/55 xl:block">{email}</span>
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink font-serif text-sm font-semibold text-gold">{(email[0] ?? 'A').toUpperCase()}</span>
         </header>
+        {access?.viewAs && <ViewAsBar label={ROLES[access.viewAs].label} />}
         <main className={`flex-1 ${pathname.startsWith('/learn/') ? '' : 'px-4 py-8 sm:px-8 lg:py-10'}`}>{children}</main>
       </div>
     </div>

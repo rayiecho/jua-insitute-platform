@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { moveToBin } from '@/lib/recycle';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getSessionUser } from '@/lib/auth/guards';
 import { notify, one, tryEmail } from '@/lib/portal/core';
@@ -51,7 +52,7 @@ export async function POST(request: Request) {
       return error ? bad('Could not save.', 500) : NextResponse.json({ ok: true, message: 'Hours added.' });
     }
     case 'remove_hours':
-      await admin.from('facilitator_hours').delete().eq('id', text(b.id, 40)).eq('facilitator_id', me.id);
+      await moveToBin(admin, { area: 'Facilitator', label: `Office hours of ${me.name}`, by: user.email ?? '', parts: [{ table: 'facilitator_hours', match: { id: text(b.id, 40), facilitator_id: me.id } }] });
       return NextResponse.json({ ok: true });
     case 'add_day_off': {
       const day = text(b.day, 10);
@@ -60,7 +61,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true, message: 'Day off added.' });
     }
     case 'remove_day_off':
-      await admin.from('facilitator_days_off').delete().eq('facilitator_id', me.id).eq('day', text(b.day, 10));
+      await moveToBin(admin, { area: 'Facilitator', label: `Day off of ${me.name}: ${text(b.day, 10)}`, by: user.email ?? '', parts: [{ table: 'facilitator_days_off', match: { facilitator_id: me.id, day: text(b.day, 10) } }] });
       return NextResponse.json({ ok: true });
     case 'photo': {
       if (!isPhoto(b.photo)) return bad('That picture is too big or not a photo.');

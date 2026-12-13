@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSessionUser } from '@/lib/auth/guards';
 import { staffRole } from '@/lib/auth/staff';
-import { Logo } from '@/components/brand/Logo';
 import { AccessAdmin } from '@/components/access/AccessAdmin';
 
 export const dynamic = 'force-dynamic';
@@ -26,15 +25,9 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
   }
   const sp = await searchParams;
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <Logo />
-        <span className="text-sm text-ink/60">
-          {user.email} · {role}
-        </span>
-      </div>
+    <div className="w-full max-w-7xl">
       <h1 className="mb-6 font-serif text-3xl font-semibold text-ink">Jua Foundation Scholarships</h1>
       <AccessAdmin base="/review" role={role} sp={sp} />
-    </main>
+    </div>
   );
 }

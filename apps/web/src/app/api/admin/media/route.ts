@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/guards';
+import { moveToBin } from '@/lib/recycle';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { MEDIA_ORIGIN, kindOf, mediaBucket, newKey } from '@/lib/media';
 
@@ -66,11 +67,11 @@ export async function POST(request: Request) {
       return error ? bad(error.message, 500) : NextResponse.json({ ok: true, message: 'Saved.' });
     }
     case 'delete': {
-      const { data: a } = await admin.from('media_assets').select('key').eq('id', text(b.id, 40)).maybeSingle();
+      // The file stays in storage while it is in the recycle bin; it is removed only when the super admin deletes it for good.
+      const { data: a } = await admin.from('media_assets').select('key, title').eq('id', text(b.id, 40)).maybeSingle();
       if (!a) return bad('Not found.', 404);
-      if (bucket) await bucket.delete(a.key).catch(() => undefined);
-      await admin.from('media_assets').delete().eq('id', text(b.id, 40));
-      return NextResponse.json({ ok: true, message: 'Deleted.' });
+      const r = await moveToBin(admin, { area: 'Content', label: `Media file: ${a.title}`, by: user.email ?? '', parts: [{ table: 'media_assets', match: { id: text(b.id, 40) } }], r2Keys: [a.key] });
+      return r.ok ? NextResponse.json({ ok: true, message: 'Moved to the recycle bin.' }) : bad(r.error, 500);
     }
   }
   return bad('Unknown action.');

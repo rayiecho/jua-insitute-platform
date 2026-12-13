@@ -46,7 +46,39 @@ export const ROLE_KEYS = Object.keys(ROLES) as Role[];
 export const isRole = (r: unknown): r is Role => typeof r === 'string' && r in ROLES;
 
 /** What a signed-in person may do: the super admin, or the roles they hold. */
-export type Access = { email: string; super: boolean; roles: Role[]; name: string | null };
+/** viewAs: the super admin is looking at the staff area as one role sees it ("View as"). */
+export type Access = { email: string; super: boolean; roles: Role[]; name: string | null; viewAs?: Role };
+
+/** Names for staff pages (the staff home and role tabs). */
+export const PAGE_LABEL: Record<string, string> = {
+  '/admin/programme': 'Programme applications',
+  '/admin/applications': 'Course applications',
+  '/admin/access': 'Access & scholarships',
+  '/admin/waitlist': 'Waitlist',
+  '/admin/team': 'Team applications',
+  '/admin/users': 'Learners',
+  '/admin/enrollments': 'Enrolments',
+  '/admin/classes': 'Live learning',
+  '/admin/facilitators': 'Facilitators',
+  '/admin/submissions': 'Submissions',
+  '/admin/mentors': 'Mentors & coaches',
+  '/admin/complaints': 'Complaints & community',
+  '/admin/studio': 'Content studio',
+  '/admin/courses': 'Courses',
+  '/admin/lessons': 'Lessons',
+  '/admin/quizzes': 'Quizzes',
+  '/admin/videos': 'Videos',
+  '/admin/voice': 'Voice',
+  '/admin/costs': 'Finance',
+  '/admin/fundraising': 'Headquarters fund',
+  '/admin/inbox': 'Inbox (info@)',
+  '/admin/messages': 'Send to learners',
+  '/admin/inquiries': 'Website messages',
+  '/admin/site': 'Public site',
+  '/admin/analytics': 'Visitors',
+  '/facilitator': 'My teaching',
+  '/review': 'Scholarship review',
+};
 
 export const has = (a: Access | null, need?: Role | Role[]) => {
   if (!a) return false;
@@ -55,9 +87,12 @@ export const has = (a: Access | null, need?: Role | Role[]) => {
   return (Array.isArray(need) ? need : [need]).some((r) => a.roles.includes(r));
 };
 
+/** Pages every staff member has, whatever their roles. */
+export const EVERY_STAFF = ['/admin/recycle-bin'];
+
 /** May this person open this staff page? The overview and unlisted pages are super admin only. */
 export const canOpen = (a: Access | null, path: string) =>
-  !!a && (a.super || a.roles.some((r) => (ROLES[r].pages as readonly string[]).some((p) => path === p || path.startsWith(`${p}/`))));
+  !!a && (a.super || (a.roles.length > 0 && EVERY_STAFF.some((p) => path === p || path.startsWith(`${p}/`))) || a.roles.some((r) => (ROLES[r].pages as readonly string[]).some((p) => path === p || path.startsWith(`${p}/`))));
 
 /** Is this person staff with anything to open in the staff area? */
 export const isStaffAccess = (a: Access | null) => !!a && (a.super || a.roles.length > 0);

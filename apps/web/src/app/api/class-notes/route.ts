@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { moveToBin } from '@/lib/recycle';
 import { rateLimited } from '@/lib/auth/guards';
 import { makeClassReport, notesViewer } from '@/lib/notes';
 import { facilitatorContext } from '@/lib/facilitator';
@@ -52,8 +53,9 @@ export async function POST(request: Request) {
     return r.ok ? NextResponse.json({ ok: true, message: r.message }) : bad(r.message, 409);
   }
   if (b.action === 'delete') {
-    const { error } = await admin.from('class_notes').delete().eq('id', id);
-    return error ? bad('We could not delete this.', 500) : NextResponse.json({ ok: true, message: 'Deleted.' });
+    const { data: n } = await admin.from('class_notes').select('title').eq('id', id).maybeSingle();
+    const r = await moveToBin(admin, { area: 'Facilitator', label: `Class notes: ${n?.title ?? 'a class'}`, by: v.user.email ?? '', parts: [{ table: 'class_notes', match: { id } }, { table: 'class_note_lines', match: { note_id: id } }] });
+    return !r.ok ? bad(r.error, 500) : NextResponse.json({ ok: true, message: 'Moved to the recycle bin.' });
   }
   return bad('Unknown action.');
 }

@@ -16,7 +16,8 @@ export const facilitatorContext = cache(async () => {
   if (!user) return null;
   const admin = createAdminClient();
   const [{ data: fac }, access] = await Promise.all([admin.from('facilitators').select('*').eq('email', (user.email ?? '').toLowerCase()).eq('active', true).maybeSingle(), staffAccess(user.email)]);
-  const seeAll = has(access, 'learning');
+  // Learning & support see every programme; so does the super admin using "View as" Facilitator.
+  const seeAll = has(access, 'learning') || !!access?.viewAs;
   const me = (fac ?? null) as Fac | null;
   if (!me && !seeAll) return { user, admin, me, allowed: false as const, seeAll, courseIds: [] as string[], courses: [] as { id: string; title: string; slug: string }[] };
   let courseIds: string[];
