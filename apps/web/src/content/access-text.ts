@@ -11,7 +11,7 @@ export const T = {
   freeBanner: (week: number, free: number, days: number) => `Free: week ${week} of ${free} · ${days === 1 ? '1 day' : `${days} days`} left`,
   freeOver: 'Your free weeks are over. Your progress is saved.',
   opens: (date: string) => `Opens ${date}`,
-  weekLocked: 'Needs access from week 3',
+  weekLocked: 'Opens once your fee is paid',
   weekPaidPart: (n: number) => `Part ${n} of your payment opens this week`,
 
   // ---- getting access from week 3

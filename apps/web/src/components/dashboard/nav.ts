@@ -69,7 +69,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'Account',
     items: [
       { href: '/dashboard/documents', label: 'Documents', icon: I.documents, blurb: 'Your admission letter, receipts, transcript, certificates and student ID.' },
-      { href: '/dashboard/access', label: 'Fees & access', icon: I.access, also: /^\/dashboard\/fees/, blurb: 'Your fee, payments and scholarship.' },
+      { href: '/dashboard/access', label: 'Fees & access', icon: I.access, also: /^\/dashboard\/fees/, blurb: 'Your programme fee, what is paid, and your second instalment if you chose two.' },
       { href: '/dashboard/voice', label: 'Give Your Voice', icon: I.voice, blurb: 'Record your voice to help the AI tutor understand Kenyan and Rwandan English.' },
       { href: '/dashboard/support', label: 'Support', icon: I.support, blurb: 'Ask for help or report a problem.' },
     ],

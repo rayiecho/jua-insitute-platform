@@ -3,6 +3,8 @@ import { courseRecords, issue, longDate, portalLearner, profileOf, receiptNo, st
 import { admissionReady } from '@/lib/access/admission';
 import { isAdmin } from '@/lib/auth/guards';
 import { tierName } from '@/lib/access/scholarships';
+import { letterUrl } from '@/lib/programme';
+import { COHORT, tierOf } from '@/content/programme';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,6 +40,8 @@ export default async function DocumentsPage() {
     admin.from('payments').select('id, receipt_no, description, amount, currency, paid_on').eq('user_id', learner.id).eq('voided', false).order('created_at', { ascending: false }),
   ]);
   const adm = await admissionReady(admin, learner.id, { staff: isAdmin(user.email) });
+  // Jua Programme learners: their admission letter is the one issued when they were admitted.
+  const { data: prog } = await admin.from('programme_applications').select('token, award').eq('user_id', learner.id).eq('status', 'admitted').order('created_at', { ascending: false }).limit(1).maybeSingle();
   const earned = records.filter((r) => r.certificateId);
   for (const r of earned) await issue(admin, learner.id, 'certificate', r.courseId, `Certificate: ${r.title}`);
   return (
@@ -69,7 +73,9 @@ export default async function DocumentsPage() {
             ))}
           <Group t="Student ID and admission">
             <Doc href="/document/id/card" title="Student ID card" sub="Front and back, ready to print" />
-            {adm.ready ? (
+            {prog ? (
+              <Doc href={letterUrl(prog.token)} title="Admission letter" sub={`${COHORT.name} · ${tierOf(prog.award)?.name ?? 'Jua Programme'}`} />
+            ) : adm.ready ? (
               <Doc href="/document/admission/letter" title="Admission letter" sub={adm.award ? `With your ${tierName(adm.award.tier)}` : 'Shows that you may study all Jua programs'} />
             ) : (
               <div className="rounded-2xl border border-dashed border-border bg-white p-4 text-sm text-ink/70">
@@ -80,7 +86,7 @@ export default async function DocumentsPage() {
                 </Link>
               </div>
             )}
-            {adm.award && <Doc href={`/document/award/${adm.award.id}`} title="Scholarship award letter" sub={tierName(adm.award.tier)} />}
+            {!prog && adm.award && <Doc href={`/document/award/${adm.award.id}`} title="Scholarship award letter" sub={tierName(adm.award.tier)} />}
           </Group>
         </>
       )}

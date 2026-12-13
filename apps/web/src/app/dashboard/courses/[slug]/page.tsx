@@ -6,7 +6,7 @@ import { portalLearner } from '@/lib/portal/core';
 import { courseOrder, pretestBlocks } from '@/lib/learn/progress';
 import { canJoin, loadAccess } from '@/lib/access';
 import { isAdmin } from '@/lib/auth/guards';
-import { GetAccessCard, day } from '@/components/access/GetAccess';
+import { day } from '@/components/access/GetAccess';
 import { T } from '@/content/access-text';
 
 export const dynamic = 'force-dynamic';
@@ -33,7 +33,7 @@ export default async function PortalCourse({ params }: { params: Promise<{ slug:
   return (
     <>
       <Link href="/dashboard/courses" className="text-sm font-semibold text-tan hover:text-ink">
-        ← Course library
+        ← My programmes
       </Link>
       <div className="mt-4 rounded-3xl bg-ink p-6 text-white sm:p-8">
         <h1 className="font-serif text-3xl font-semibold">{course.title}</h1>
@@ -55,9 +55,6 @@ export default async function PortalCourse({ params }: { params: Promise<{ slug:
             {may && !may.ok ? (
               <div className="max-w-xl rounded-2xl bg-white/10 p-4 text-sm">
                 <p>{may.message}</p>
-                <Link href="/dashboard/access" className="mt-3 inline-block rounded-full bg-gold px-5 py-2 font-semibold text-ink">
-                  Pay the fee or apply for a scholarship
-                </Link>
               </div>
             ) : (
               <ActionButton url="/api/portal" action="enrol" extra={{ course_id: course.id }} label="Join this course" className="rounded-full bg-gold px-6 py-2.5 text-sm font-semibold text-ink disabled:opacity-50" />
@@ -65,24 +62,13 @@ export default async function PortalCourse({ params }: { params: Promise<{ slug:
           </div>
         )}
       </div>
-      {access && access.status === 'free_only' && (
-        <div className="mt-4 rounded-2xl bg-gold/15 px-5 py-3 font-semibold text-ink">
-          {access.freeDaysLeft > 0 ? T.freeBanner(Math.min(nowWeek, access.settings.free_weeks), access.settings.free_weeks, access.freeDaysLeft) : T.freeOver}
-          {!access.application && access.freeDaysLeft > 0 && access.freeDaysLeft <= 4 && <span className="mt-1 block text-sm font-normal">{access.freeDaysLeft <= 1 ? T.reminder13 : T.reminder10}</span>}
-        </div>
-      )}
-      {access && (
-        <div className="mt-4">
-          <GetAccessCard a={access} />
-        </div>
-      )}
       <div className="mt-8 space-y-4">
         {weeks.map((w) => {
           const list = flat.filter((n) => n.week_id === w.id);
           if (!list.length) return null;
           const d = list.filter((n) => finished.has(n.id)).length;
           const ws = access?.week(w.week_number);
-          const weekNote = ws && !ws.open ? (ws.reason === 'not_yet' ? T.opens(day(ws.opensAt)) : T.weekLocked) : ws?.via === 'free' ? 'Free' : null;
+          const weekNote = ws && !ws.open ? (ws.reason === 'not_yet' ? T.opens(day(ws.opensAt)) : T.weekLocked) : null;
           return (
             <details key={w.id} open={list.some((n) => n.id === next?.id)} className="rounded-3xl border border-border bg-white">
               <summary className="flex cursor-pointer items-center gap-3 px-5 py-4">

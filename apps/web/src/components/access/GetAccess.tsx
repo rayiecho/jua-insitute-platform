@@ -93,13 +93,12 @@ export function WeekGate({ a, week, reason, via }: { a: CourseAccess; week: numb
         </>
       ) : (
         <>
-          <h1 className="mt-5 font-serif text-2xl font-semibold text-ink">{T.gateTitle(week)}</h1>
-          <p className="mt-2 text-ink/70">{T.gateBody}</p>
-          {part > 0 && a.paidUsd > 0 && <p className="mt-2 font-semibold text-ink">{T.gatePartDue(part + 1, usd(a.blocks[part].amountUsd))}</p>}
-          {waiting && via !== 'review' && <p className="mt-3 rounded-2xl bg-blue-50 px-4 py-3 text-sm text-blue-900">{T.gateReview}</p>}
-          <div className="mt-6 text-left">
-            <GetAccessOptions a={a} />
-          </div>
+          <h1 className="mt-5 font-serif text-2xl font-semibold text-ink">Week {week} opens once your fee is paid</h1>
+          <p className="mt-2 text-ink/70">Your earlier weeks stay open. Pay the rest of your programme fee in Fees & access, and this week opens as soon as the payment is confirmed.</p>
+          <Link href="/dashboard/access" className="mt-6 inline-flex rounded-full bg-gold px-6 py-3 font-semibold text-ink">
+            Open Fees & access
+          </Link>
+          <br />
           <Link href={`/dashboard/courses/${a.course.slug}`} className="mt-5 inline-block text-sm font-semibold text-tan underline">
             {T.gatePractice}
           </Link>

@@ -285,8 +285,8 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
     );
   }
 
-  // Weeks open one at a time from the learner's start date; weeks 1-2 are free, then an access
-  // status is needed (lib/access). A friendly gate instead of the lesson, never an error.
+  // Weeks open one at a time on the cohort schedule; weeks 6-8 need the second instalment from
+  // learners who chose to pay in two (lib/access). A friendly gate instead of the lesson, never an error.
   if (user && !staff) {
     const wk = await lessonWeekAccess(createAdminClient(), user.id, node);
     if (!wk.open && wk.access && wk.state && wk.weekNumber) return shell(<WeekGate a={wk.access} week={wk.weekNumber} reason={wk.state.reason === 'not_yet' ? 'not_yet' : 'access'} via={wk.state.via} />);
