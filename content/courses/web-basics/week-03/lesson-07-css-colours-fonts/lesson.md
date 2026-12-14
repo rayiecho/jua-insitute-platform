@@ -71,7 +71,7 @@ Pick 2 or 3 colours for your whole site and stick to them. It looks more profess
 :::try
 type: code-editor
 mode: "html-css"
-instructions: "Style the page with CSS."
+instructions: "Style the Jua Hub page with CSS. First link style.css in the <head> of index.html, then write your CSS in style.css. Do the steps below in order: each one turns green when the preview shows it."
 start:
   files:
     index.html: "<!DOCTYPE html>\n<html>\n<head>\n  <title>Jua Hub</title>\n</head>\n<body>\n  <h1>Jua Hub</h1>\n  <p>Computer lessons in Ogwedhi.</p>\n</body>\n</html>\n"

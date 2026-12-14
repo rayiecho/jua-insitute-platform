@@ -77,7 +77,7 @@ tasks:
 :::try
 type: sentence-builder
 mode: "fill"
-instructions: "Choose the right word."
+instructions: "Read each shopping sentence and tap the word that completes it: some or any, and the right word for an amount, like a loaf or bottles. Get at least 4 of the 5 right to finish."
 items:
   - text: "I need ___ tomatoes for the stew."
     options: ["some", "any"]

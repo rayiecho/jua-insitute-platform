@@ -18,13 +18,19 @@ import { AiChatSim, AiProject } from './try/ai/AiChatSim';
 import { EnglishPractice, EnglishProject } from './try/english/EnglishSims';
 import { CodeEditorSim } from './try/web/CodeEditorSim';
 import { GithubPagesSim, WebProject, WebsiteFolderSim } from './try/web/PublishSims';
-import { PracticeFrame } from './try/shared';
+import { PracticeCtx, PracticeFrame } from './try/shared';
 import { WorkspaceSim } from './try/workspace/WorkspaceSim';
 
 const WORKSPACE = new Set(['drive-sim', 'docs-sim', 'sheets-sim', 'slides-sim', 'calendar-sim', 'forms-sim']);
 
 /** Picks the practice exercise a :::try block names (docs/LESSON_CONTENT_SPEC.md section 4). */
-export function TryBlock({ block, nodeId, country = 'KE' }: { block: Extract<Block, { type: 'try' }>; nodeId?: string; country?: 'KE' | 'RW' }) {
+export function TryBlock({ blockIndex, doneBefore = false, required = false, ...props }: { block: Extract<Block, { type: 'try' }>; nodeId?: string; country?: 'KE' | 'RW'; blockIndex?: number; doneBefore?: boolean; required?: boolean }) {
+  const practice = <Practice {...props} />;
+  if (!props.nodeId || blockIndex == null) return practice;
+  return <PracticeCtx.Provider value={{ nodeId: props.nodeId, blockIndex, doneBefore, required }}>{practice}</PracticeCtx.Provider>;
+}
+
+function Practice({ block, nodeId, country = 'KE' }: { block: Extract<Block, { type: 'try' }>; nodeId?: string; country?: 'KE' | 'RW' }) {
   // Each simulator reads its own fields from the lesson file.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const b = block as any;

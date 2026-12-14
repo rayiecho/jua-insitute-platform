@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { isUnlocked } from '@/lib/learn/progress';
 import { PROJECT_MARK, stepsNeeded, type ProjectState } from '@/lib/learn/project';
+import { WEIGHTS, learnerScores, type CourseScore } from '@/lib/learn/scores';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Assignments & feedback · Jua Institute' };
@@ -55,6 +56,7 @@ export default async function AssignmentsPage() {
     .select('id, block_id, status, submitted_at, score, feedback, updated_at, node:curriculum_nodes(title, slug, blocks, course:courses(title))')
     .eq('user_id', user.id)
     .order('updated_at', { ascending: false });
+  const scores = await learnerScores(admin, user.id);
   const WORK: Record<string, [string, string]> = {
     draft: ['Started, not handed in', 'bg-gold/20 text-ink'],
     submitted: ['Handed in, waiting to be marked', 'bg-blue-50 text-blue-800'],
@@ -66,6 +68,10 @@ export default async function AssignmentsPage() {
     <>
       <h1 className="font-serif text-3xl font-semibold text-ink">Assignments &amp; feedback</h1>
       <p className="mt-1 text-ink/60">Your course projects and graded work, with feedback. Open the lesson to carry on: your best work counts.</p>
+
+      {scores.map((c) => (
+        <ScoreCard key={c.courseId} c={c} />
+      ))}
 
       {todo.map((n) => (
         <article key={n.id} className="mt-6 rounded-3xl border-2 border-gold/60 bg-gold/10 p-6">
@@ -110,7 +116,7 @@ export default async function AssignmentsPage() {
         </div>
       )}
 
-      {!todo.length && !current.length && !lessonWork?.length && (
+      {!scores.length && !todo.length && !current.length && !lessonWork?.length && (
         <div className="mt-8 rounded-3xl border border-dashed border-border bg-white px-8 py-14 text-center">
           <p className="font-serif text-xl font-semibold text-ink">Nothing here yet</p>
           <p className="mt-1 text-ink/60">Course projects and assignments appear here when you reach them.</p>
@@ -167,5 +173,73 @@ export default async function AssignmentsPage() {
         })}
       </div>
     </>
+  );
+}
+
+const LESSON: Record<string, [string, string]> = {
+  submitted: ['Submitted', 'bg-emerald-50 text-emerald-800'],
+  in_progress: ['In progress', 'bg-gold/20 text-ink'],
+  not_started: ['Not started', 'bg-ink/5 text-ink/55'],
+};
+
+/** One programme: the overall score, and every lesson assignment handed in so far. */
+function ScoreCard({ c }: { c: CourseScore }) {
+  const shown = c.lessons.filter((l) => l.status !== 'not_started');
+  const ahead = c.lessons.length - shown.length;
+  const a = Math.round(WEIGHTS.assignments * 100);
+  const k = Math.round(WEIGHTS.capstone * 100);
+  return (
+    <section className="mt-6 rounded-3xl border border-border bg-white p-6">
+      <div className="flex flex-wrap items-start gap-5">
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-tan">{c.title}</p>
+          <h2 className="mt-1 font-serif text-xl font-semibold text-ink">Your overall score</h2>
+          <p className="mt-1 text-sm text-ink/65">
+            Lesson assignments count {a}%, the capstone {c.capstone.kind === 'test' ? '(final test)' : '(final project)'} counts {k}%.
+          </p>
+        </div>
+        <div className="rounded-2xl bg-ink px-5 py-3 text-center text-white">
+          <p className="font-serif text-3xl font-semibold leading-none">{c.overall != null ? `${c.overall}%` : '…'}</p>
+          <p className="mt-1 text-[0.7rem] font-semibold uppercase tracking-wide text-white/60">{c.overall != null ? 'overall so far' : 'after the capstone'}</p>
+        </div>
+      </div>
+      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+        <div className="rounded-2xl bg-card p-4">
+          <p className="text-sm text-ink/60">Lesson assignments ({a}%)</p>
+          <p className="mt-1 font-serif text-2xl font-semibold text-ink">{c.assignmentsPct != null ? `${c.assignmentsPct}%` : '—'}</p>
+          <p className="text-xs text-ink/55">
+            {c.submitted} of {c.lessons.length} submitted
+          </p>
+        </div>
+        <div className="rounded-2xl bg-card p-4">
+          <p className="text-sm text-ink/60">Capstone ({k}%)</p>
+          <p className="mt-1 font-serif text-2xl font-semibold text-ink">{c.capstone.pct != null ? `${c.capstone.pct}%` : '—'}</p>
+          <p className="text-xs text-ink/55">{c.capstone.pct != null ? c.capstone.title : 'Opens in the last week of the programme'}</p>
+        </div>
+      </div>
+      {shown.length > 0 && (
+        <ul className="mt-5 divide-y divide-border rounded-2xl border border-border">
+          {shown.map((l) => {
+            const [label, tone] = LESSON[l.status];
+            return (
+              <li key={l.nodeId} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
+                <span className="w-16 shrink-0 text-xs font-semibold uppercase text-ink/45">{l.weekNumber ? `Week ${l.weekNumber}` : ''}</span>
+                <Link href={`/learn/${l.slug}`} className="min-w-0 flex-1 font-medium text-ink hover:text-amber">
+                  {l.title}
+                </Link>
+                {l.practices.total > 0 && (
+                  <span className="text-xs text-ink/55">
+                    practices {l.practices.done}/{l.practices.total}
+                  </span>
+                )}
+                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${tone}`}>{label}</span>
+                <b className="w-12 text-right text-ink">{l.pct != null && l.status !== 'not_started' ? `${l.pct}%` : ''}</b>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {ahead > 0 && <p className="mt-3 text-sm text-ink/55">{ahead} more lesson assignment{ahead === 1 ? '' : 's'} to come. Each lesson&apos;s quiz and practices are saved here as you finish them.</p>}
+    </section>
   );
 }

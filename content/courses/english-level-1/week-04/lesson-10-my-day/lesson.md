@@ -63,7 +63,7 @@ Write your real routine in English. Personal sentences are easier to remember.
 
 :::try
 type: sentence-builder
-instructions: "Put the words in order."
+instructions: "Tap the words in the right order to build a sentence about a day. To take a word back, tap it again. Build at least 4 of the 5 sentences correctly to finish."
 items:
   - words: ["up", "I", "at", "wake", "6", "."]
     answer: "I wake up at 6."

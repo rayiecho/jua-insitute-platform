@@ -3,6 +3,7 @@ import { mayLearn } from '@/lib/learnerGate';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { requireUser } from '@/lib/auth/guards';
 import { isUnlocked } from '@/lib/learn/progress';
+import { practicesMessage, practicesMissing } from '@/lib/learn/practices';
 
 // "Mark as complete" for reading / video / case study / exercise lessons.
 // The server enforces the same rules the page shows:
@@ -30,6 +31,9 @@ export async function POST(request: Request) {
 
   const open = await isUnlocked(admin, user.id, nodeId);
   if (!open.ok) return NextResponse.json({ error: 'Finish the earlier lessons first.' }, { status: 403 });
+
+  const missing = await practicesMissing(admin, user.id, node);
+  if (missing) return NextResponse.json({ error: practicesMessage(missing), practices: missing }, { status: 409 });
 
   const { error } = await admin.from('lesson_completions').upsert({ user_id: user.id, node_id: nodeId }, { onConflict: 'user_id,node_id' });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });

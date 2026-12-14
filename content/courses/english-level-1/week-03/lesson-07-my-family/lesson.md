@@ -78,7 +78,7 @@ tasks:
 :::try
 type: sentence-builder
 mode: "fill"
-instructions: "Choose the right word."
+instructions: "Read each sentence about a family and tap the word that completes it. Watch for has or have, his or her, and do or does. Get at least 4 of the 5 right to finish."
 items:
   - text: "She ___ three children."
     options: ["has", "have"]

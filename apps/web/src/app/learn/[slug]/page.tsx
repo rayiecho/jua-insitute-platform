@@ -4,7 +4,7 @@ import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import ReactMarkdown from 'react-markdown';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { lessonWeekAccess } from '@/lib/access';
+import { lessonWeekAccess, loadAccess } from '@/lib/access';
 import { WeekGate } from '@/components/access/GetAccess';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { AssignmentPanel } from '@/components/tutor/AssignmentPanel';
@@ -23,6 +23,7 @@ import { has } from '@/lib/auth/roles';
 import { publicBlocks, type Block, type GlossaryEntry } from '@/lib/learn/blocks';
 import { KeyWords, LessonBlocks } from '@/components/lesson/LessonBlocks';
 import { LessonStatusBar } from '@/components/lesson/LessonStatusBar';
+import { practicesDone } from '@/lib/learn/practices';
 import { learnerCountry } from '@/lib/learn/country';
 import type { Components } from 'react-markdown';
 import type { ReactElement, ReactNode } from 'react';
@@ -121,6 +122,51 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   const doneInWeek = weekNodes.filter((n) => completedIds.has(n.id)).length;
   const weekPct = weekNodes.length ? Math.round((doneInWeek / weekNodes.length) * 100) : 0;
 
+  // Every week of the course: finished and open weeks can be opened; weeks not yet open stay locked.
+  const access = user ? await loadAccess(supabase, user.id, node.course_id, { staff }) : null;
+  const weekRows = weeks
+    .map((w) => {
+      const ns = flat.filter((n) => n.week_id === w.id);
+      const done = ns.filter((n) => completedIds.has(n.id)).length;
+      const state = access?.week(w.week_number) ?? null;
+      const open = staff || !state || state.open;
+      const target = ns.find((n) => !completedIds.has(n.id)) ?? ns[0];
+      return { w, total: ns.length, done, open, opensAt: state?.opensAt ?? null, target, current: w.id === node.week_id };
+    })
+    .filter((r) => r.total);
+  const allWeeks = weekRows.length > 1 && (
+    <div className="border-t border-border px-2 py-3">
+      <p className="px-3 pb-2 text-xs font-semibold uppercase tracking-[0.14em] text-tan">All weeks</p>
+      <nav className="space-y-1">
+        {weekRows.map((r) => {
+          const finished = r.done === r.total;
+          const label = r.w.is_final_assessment ? 'Final assessment' : `Week ${r.w.week_number}`;
+          const inner = (
+            <span className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm ${r.current ? 'bg-white font-semibold text-ink ring-1 ring-gold' : r.open ? 'text-ink/75 hover:bg-white' : 'text-ink/35'}`}>
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center">{finished ? <CheckCircle className="h-6 w-6" /> : !r.open ? <LockIcon /> : <span className="h-2.5 w-2.5 rounded-full bg-gold" />}</span>
+              <span className="min-w-0 flex-1 leading-snug">
+                <span className="block">{label}</span>
+                <span className="block truncate text-xs font-normal opacity-75">{r.open ? r.w.title : r.opensAt ? `Opens ${new Date(r.opensAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : 'Not open yet'}</span>
+              </span>
+              <span className="text-xs font-normal opacity-60">
+                {r.done}/{r.total}
+              </span>
+            </span>
+          );
+          return r.open && r.target ? (
+            <Link key={r.w.id} href={`/learn/${r.target.slug}`} className="block">
+              {inner}
+            </Link>
+          ) : (
+            <span key={r.w.id} className="block cursor-not-allowed" title="This week is not open yet">
+              {inner}
+            </span>
+          );
+        })}
+      </nav>
+    </div>
+  );
+
   const outline = (
     <nav className="space-y-1">
       {weekNodes.map((n) => {
@@ -169,6 +215,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
           </svg>
         </summary>
         <div className="px-2 pb-3">{outline}</div>
+        {allWeeks}
         {course?.slug && (
           <Link href={staff ? '/admin/lessons' : `/dashboard/courses/${course.slug}`} className="flex items-center justify-center gap-1.5 border-t border-border px-5 py-3 text-sm font-semibold text-tan hover:text-ink">
             Full course outline <Icon name="arrow" className="h-4 w-4" />
@@ -320,6 +367,8 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
           isAssessment={node.lesson_type === 'quiz'}
           userId={user?.id ?? null}
           country={await learnerCountry(user?.id ?? null, node.course_id)}
+          practicesDone={user ? [...(await practicesDone(supabase, user.id, node.id))] : []}
+          practicesRequired={Boolean(user) && node.lesson_type !== 'quiz' && !isComplete}
         />
         {!hasQuiz &&
           (user ? (

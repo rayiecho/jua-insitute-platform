@@ -86,7 +86,7 @@ tasks:
 :::try
 type: sentence-builder
 mode: "fill"
-instructions: "Choose the right form."
+instructions: "Read each sentence and tap the right form of the verb. With he, she or it, the verb takes -s, and questions use does. Get at least 5 of the 6 right to finish."
 items:
   - text: "My father ___ maize and beans."
     options: ["grows", "grow"]

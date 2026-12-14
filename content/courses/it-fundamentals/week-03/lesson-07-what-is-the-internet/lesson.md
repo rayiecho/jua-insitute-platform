@@ -61,7 +61,7 @@ prompt: SVG diagram of a simple browser window. Parts to label in code and highl
 
 :::try
 type: browser-sim
-instructions: Open your first website.
+instructions: "Open your first website. Do the steps below one at a time: open the browser, type the address juainstitute.tech and press Enter, then click a link on the page. Each step turns green when it is done."
 start:
   home_page: "blank"
 tasks:

@@ -107,6 +107,8 @@ export function LessonBlocks({
   isAssessment,
   userId = null,
   country = 'KE',
+  practicesDone = [],
+  practicesRequired = false,
 }: {
   blocks: Block[];
   glossary: GlossaryEntry[];
@@ -119,6 +121,9 @@ export function LessonBlocks({
   isAssessment: boolean;
   userId?: string | null;
   country?: 'KE' | 'RW';
+  /** Practices (block positions) the learner already finished; whether practices are required here. */
+  practicesDone?: number[];
+  practicesRequired?: boolean;
 }) {
   let quizIndex = -1;
   return (
@@ -135,7 +140,7 @@ export function LessonBlocks({
           case 'illustration':
             return <Picture key={i} block={b} staff={staff} />;
           case 'try':
-            return <TryBlock key={i} block={b} nodeId={nodeId} country={country} />;
+            return <TryBlock key={i} block={b} nodeId={nodeId} country={country} blockIndex={i} doneBefore={practicesDone.includes(i)} required={practicesRequired} />;
           case 'quiz':
             quizIndex = i;
             return (

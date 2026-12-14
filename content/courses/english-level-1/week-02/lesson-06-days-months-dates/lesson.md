@@ -62,7 +62,7 @@ Wednesday is said "WENZ-day". February is often said "FEB-roo-ary" or "FEB-yoo-a
 :::try
 type: sentence-builder
 mode: "fill"
-instructions: "Choose in, on or at."
+instructions: "Read each sentence and tap the right word: in, on or at. Remember: in for months and parts of the day, on for days, at for times. Get at least 4 of the 5 right to finish."
 items:
   - text: "My birthday is ___ June."
     options: ["in", "on", "at"]
