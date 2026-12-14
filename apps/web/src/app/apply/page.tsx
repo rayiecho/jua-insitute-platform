@@ -29,7 +29,7 @@ export const metadata = {
 };
 
 const STEPS = [
-  ['Your details', 'Confirm your email with a 6-digit code, then tell us about yourself and choose up to 2 programmes.'],
+  ['Your details', 'Confirm your email with a 6-digit code, then tell us about yourself.'],
   ['Join the guidance group', 'Our Cohort 1 applications guidance group on WhatsApp, for updates, tips and answers while you apply.'],
   ['Choose how you will fund it', "Self-sponsor, or apply for financial aid: answer 4 quick questions and we'll show you which funding option fits you best."],
   ['Complete your application', 'Including a short essay (or voice note) about your mission and commitment.'],

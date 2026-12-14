@@ -78,7 +78,7 @@ export default async function ProgrammeLetter({ params }: { params: Promise<{ to
             </tbody>
           </table>
           <p className="mt-4">
-            Weeks 1–8 are your chosen programmes, with week 8 as the capstone week. Weeks 9–12 are the mission phase, with support from a pool of experienced mentors and coaches, followed by graduation. Every week you have one live class, a private 20-minute AI tutor session, two 15-minute office hours with a facilitator, and the learning platform at any time.
+            Weeks 1–8 are your programmes, with week 8 as the capstone week. Weeks 9–12 are the mission phase, with support from a pool of experienced mentors and coaches, followed by graduation. Every week you have one live class, a private 20-minute AI tutor session, two 15-minute office hours with a facilitator, and the learning platform at any time.
           </p>
           <p className="mt-3">
             This admission is a commitment: please attend your weekly class and complete your weekly work. {tier.key !== 'self' && 'Your scholarship can be withdrawn if you do not keep this commitment; you will always be warned first, except in cases of false information.'}

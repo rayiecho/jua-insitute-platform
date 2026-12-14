@@ -145,7 +145,7 @@ export const PROGRAMME_DEFAULTS: ProgrammeSettings = {
   accept_days: 3,
   grace_days: 5,
   cohort_guidance_group_link: {},
-  linkedin_url: '',
+  linkedin_url: 'https://www.linkedin.com/company/juainstitute',
   community_channel_url: '',
 };
 
@@ -173,7 +173,7 @@ export function cleanProgrammeSettings(v: Record<string, unknown> | null | undef
         .map(([k, u]) => [k.slice(0, 40), typeof u === 'string' ? u.trim().slice(0, 300) : ''])
         .filter(([, u]) => /^https:\/\/(chat\.whatsapp\.com|wa\.me|whatsapp\.com)\//.test(u)),
     ),
-    linkedin_url: link(v?.linkedin_url, /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\//),
+    linkedin_url: v?.linkedin_url === undefined ? d.linkedin_url : link(v.linkedin_url, /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\//),
     community_channel_url: link(v?.community_channel_url, /^https:\/\/(whatsapp\.com\/channel|www\.whatsapp\.com\/channel|chat\.whatsapp\.com|wa\.me)\//),
   };
 }

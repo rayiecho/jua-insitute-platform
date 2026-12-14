@@ -153,10 +153,6 @@ export function ProgrammeApply({ questions, courses, places, group }: { question
   const reached = d?.step ?? 1;
   const visible = STEPS.map((t, i) => ({ t, n: i + 1 })).filter((x) => x.n !== 4 || funding.funding !== 'self');
 
-  const toggle = (slug: string) => {
-    if (programmes.includes(slug)) setProgrammes(programmes.filter((p) => p !== slug));
-    else if (programmes.length < 2) setProgrammes([...programmes, slug]);
-  };
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
 
   const record = async () => {
@@ -292,7 +288,7 @@ export function ProgrammeApply({ questions, courses, places, group }: { question
           className="space-y-8"
           onSubmit={async (e) => {
             e.preventDefault();
-            await save('details', { ...f, programmes }, 2);
+            await save('details', f, 2);
           }}
         >
           <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
@@ -363,20 +359,6 @@ export function ProgrammeApply({ questions, courses, places, group }: { question
             </div>
           </Part>
 
-          <Part t="Your programmes (up to 2)">
-            <div className="grid gap-2 sm:grid-cols-2">
-              {courses.map((c) => {
-                const on = programmes.includes(c.slug);
-                const off = !on && programmes.length >= 2;
-                return (
-                  <label key={c.slug} className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm ${on ? 'border-gold bg-gold/10 text-ink' : off ? 'border-border bg-card text-ink/35' : 'cursor-pointer border-border bg-white text-ink/85 hover:border-gold/60'}`}>
-                    <input type="checkbox" checked={on} disabled={off} onChange={() => toggle(c.slug)} className="accent-amber" />
-                    {c.title}
-                  </label>
-                );
-              })}
-            </div>
-          </Part>
           <Err e={err} />
           <button type="submit" disabled={busy} className={btn}>
             {busy ? 'Saving…' : 'Save and continue →'}

@@ -225,7 +225,7 @@ export async function ensureAccount(admin: Db, app: ProgrammeApp): Promise<strin
   return userId;
 }
 
-/** Enrol the learner in their chosen programmes, starting on the cohort's start date. */
+/** Enrol the learner in the programmes staff assigned them, starting on the cohort's start date. */
 export async function enrol(admin: Db, app: ProgrammeApp, userId: string) {
   if (!app.programmes?.length) return;
   const { data: courses } = await admin.from('courses').select('id, slug').in('slug', app.programmes);

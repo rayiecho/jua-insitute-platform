@@ -155,14 +155,10 @@ export async function POST(request: Request) {
     if (!text(b.country, 60) || !text(b.district, 80) || !text(b.village, 80)) return bad('Please give your country, county or district, and village or town.');
     if (!occ || (occ === 'other' && !other)) return bad('Please tell us your occupation.');
     if (!education || !skills || !attend) return bad('Please answer every question.');
-    const { data: live } = await admin.from('courses').select('slug').eq('status', 'live');
-    const open = new Set((live ?? []).map((c) => c.slug as string));
-    const programmes = [...new Set((Array.isArray(b.programmes) ? b.programmes : []).map((x) => text(x, 60)))].filter((x) => open.has(x));
-    if (!programmes.length || programmes.length > 2) return bad('Please choose 1 or 2 programmes.');
     const err = await update({
       name, phone: phone.replace(/[\s-]/g, ''), dob, age, country: text(b.country, 60), district: text(b.district, 80), village: text(b.village, 80),
       location: [text(b.village, 80), text(b.district, 80), text(b.country, 60)].join(', '),
-      occupation: occ === 'other' ? `other:${other}` : occ, education, computer_skills: skills, attend, programmes, draft_step: step(2),
+      occupation: occ === 'other' ? `other:${other}` : occ, education, computer_skills: skills, attend, draft_step: step(2),
     });
     return err ?? NextResponse.json({ ok: true, step: 2 });
   }
@@ -203,7 +199,7 @@ export async function POST(request: Request) {
   // ---------------------------------------------------------------- step 5: the application
   if (await rateLimited(request, 'programme', 6, 10 * 60_000)) return bad('Too many tries. Please wait a few minutes.', 429);
   if (text(b.website, 100)) return NextResponse.json({ ok: true, outcome: 'received', message: 'Thank you.' }); // bots
-  if (!a.name || !a.dob || !a.programmes?.length) return bad('Please complete step 1, your details.');
+  if (!a.name || !a.dob) return bad('Please complete step 1, your details.');
   if (guidanceLink(cfg) && !a.group_joined_at) return bad('Please complete step 2, the guidance group.');
   if (a.funding !== 'self' && a.funding !== 'aid') return bad('Please complete step 3, funding.');
   if (a.funding === 'aid' && !(a.agreements as Record<string, unknown> | null)?.refer_ack) return bad('Please go back to step 3 and tick that you will refer 2 to 3 new learners to Jua.');

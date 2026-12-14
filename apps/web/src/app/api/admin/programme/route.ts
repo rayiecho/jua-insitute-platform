@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { COHORT, SCREEN, SUGGESTIONS, TIERS, cleanProgrammeSettings, tierOf } from '@/content/programme';
-import { confirmPayment, ensureAccount, kesOf, loadApp, mail, placesUsed, programmeSettings, send, type ProgrammeApp } from '@/lib/programme';
+import { confirmPayment, enrol, ensureAccount, kesOf, loadApp, mail, placesUsed, programmeSettings, send, type ProgrammeApp } from '@/lib/programme';
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -77,6 +77,18 @@ export async function POST(request: Request) {
     return error ? bad(error.message, 500) : NextResponse.json({ ok: true, message: 'Saved.' });
   }
 
+  if (b.action === 'programmes') {
+    // Staff assign each applicant's programmes (applicants don't choose). Up to 2, live programmes only.
+    const { data: live } = await admin.from('courses').select('slug').eq('status', 'live');
+    const chosen = (live ?? []).map((c) => c.slug as string).filter((s) => on(b[`prog.${s}`]));
+    if (chosen.length > 2) return bad('Choose at most 2 programmes.');
+    const { error } = await admin.from('programme_applications').update({ programmes: chosen, updated_at: now }).eq('id', app.id);
+    if (error) return bad(error.message, 500);
+    // Already admitted: open the new programmes for them now (a programme taken away keeps its progress).
+    if (app.status === 'admitted' && app.user_id) await enrol(admin, { ...app, programmes: chosen }, app.user_id);
+    return NextResponse.json({ ok: true, message: chosen.length ? `Programmes saved: ${chosen.length}.` : 'Programmes cleared.' });
+  }
+
   if (b.action !== 'decide') return bad('Unknown action.');
   const decision = text(b.decision, 20);
   const note = text(b.note, 1500) || null;
@@ -95,6 +107,7 @@ export async function POST(request: Request) {
 
   if (decision === 'full' || decision === 'p80' || decision === 'p50') {
     if (!OPEN.includes(app.status)) return bad(`This application is ${app.status.replace('_', ' ')}: it cannot be awarded now.`);
+    if (!app.programmes?.length) return bad('Assign their programmes first (above the decision), then award.');
     if (decision === 'full' && !on(b.verify_call)) return bad('Tick "Verification call done" before awarding a Full Scholarship.');
     const cfg = await programmeSettings(admin);
     const used = await placesUsed(admin);

@@ -51,7 +51,7 @@ export default async function ProgrammeApplicationsPage({ searchParams }: { sear
     programmeSettings(admin),
     placesUsed(admin),
     admin.from('programme_payments').select('id, application_id, amount, currency, amount_usd, method, reference, status, created_at').eq('cohort', COHORT.key).eq('status', 'pending').order('created_at'),
-    admin.from('courses').select('slug, title'),
+    admin.from('courses').select('slug, title, status'),
   ]);
   const all = (data ?? []) as ProgrammeApp[];
   const byId = new Map(all.map((a) => [a.id, a]));
@@ -195,7 +195,6 @@ export default async function ProgrammeApplicationsPage({ searchParams }: { sear
                 </p>
                 <p className="mt-2 text-sm text-ink/80">
                   Stopped at: <b className="text-ink">{FORM_STEPS[step - 1]}</b> (step {step} of 5)
-                  {(a.programmes ?? []).length > 0 && <> · chose {(a.programmes ?? []).map(title).join(' + ')}</>}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <ActionButton url="/api/admin/programme" action="remind_unfinished" extra={{ id: a.id }} label="Email a reminder" ask={`Send ${a.email} the reminder to finish their application?`} />
@@ -279,6 +278,23 @@ export default async function ProgrammeApplicationsPage({ searchParams }: { sear
                 {a.offer_expires_at && a.status === 'offered' ? ` · offer open until ${longDate(a.offer_expires_at)}` : ''}
               </p>
 
+              {!['withdrawn', 'declined', 'disqualified'].includes(a.status) && (
+                <div className="mt-4 rounded-2xl border border-gold/40 bg-gold/5 p-3">
+                  <p className="text-sm font-semibold text-ink">
+                    Programmes {(a.programmes ?? []).length ? <span className="font-normal text-ink/60">(assigned)</span> : <span className="font-normal text-red-700">· not assigned yet: needed before an award</span>}
+                  </p>
+                  <ActionForm url="/api/admin/programme" action="programmes" extra={{ id: a.id }} submit="Save programmes" keep className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                    {(courses ?? [])
+                      .filter((c) => c.status === 'live')
+                      .map((c) => (
+                        <label key={c.slug} className="flex items-center gap-2 text-ink/80">
+                          <input type="checkbox" name={`prog.${c.slug}`} defaultChecked={(a.programmes ?? []).includes(c.slug)} className="accent-amber" /> {c.title}
+                        </label>
+                      ))}
+                    <span className="text-xs text-ink/50">Up to 2.</span>
+                  </ActionForm>
+                </div>
+              )}
               {a.status !== 'withdrawn' && (
                 <div className="mt-4 border-t border-border pt-4">
                   <ActionForm url="/api/admin/programme" action="decide" extra={{ id: a.id }} submit="Save" keep className="grid gap-3 sm:grid-cols-[230px_220px_1fr]">
