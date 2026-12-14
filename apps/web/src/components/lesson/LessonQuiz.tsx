@@ -158,12 +158,13 @@ export function LessonQuiz({
                 {isAssessment
                   ? 'Thank you! Your answers are saved. They help us see how much you grow.'
                   : result.passed
-                    ? result.practices
+                    ? result.practices && !alreadyDone
                       ? 'Great work! You passed.'
                       : 'Great work! This lesson is complete.'
                     : 'Almost there. Read the lesson again, then try once more.'}
               </p>
-              {result.practices && (
+              {/* Once the last practice or hand-in completes the lesson (the page refreshes), this note goes. */}
+              {result.practices && !alreadyDone && (
                 <p className="mx-auto mt-4 max-w-xl rounded-2xl bg-gold/15 px-4 py-3 text-ink">
                   {result.practices.handIn
                     ? 'One more thing: hand in your work in this lesson (the assignment or capstone above). The lesson completes by itself when it is handed in.'
@@ -176,7 +177,7 @@ export function LessonQuiz({
                 </p>
               )}
               <div className="mt-6 flex flex-wrap justify-center gap-3">
-                {result.completed && nextHref && (
+                {(result.completed || (result.passed && alreadyDone)) && nextHref && (
                   <Link href={nextHref} className="inline-flex rounded-full bg-gold px-6 py-3 font-semibold text-ink hover:bg-amber hover:text-white">
                     Next lesson →
                   </Link>

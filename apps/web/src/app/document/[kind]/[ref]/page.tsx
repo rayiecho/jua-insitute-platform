@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { CvDocument } from '@/components/portal/CvDocument';
+import { normaliseCv } from '@/lib/cv';
 import { notFound, redirect } from 'next/navigation';
 import { orderCourses } from '@/content/courses';
 import { LogoMark } from '@/components/brand/Logo';
@@ -358,81 +360,22 @@ export default async function DocumentPage({ params }: { params: Promise<{ kind:
       </div>
     );
   } else if (kind === 'cv') {
-    const cv = profile.cv ?? {};
     const list = await courseRecords(admin, learner.id);
-    const skills = (cv.skills ?? '').split(/\n|,|•/).map((x) => x.trim()).filter(Boolean);
     body = (
-      <article className="mx-auto min-h-[297mm] w-full max-w-[210mm] bg-white p-[16mm] text-[15px] leading-relaxed text-ink shadow-xl print:min-h-0 print:shadow-none">
-        <header className="flex items-center gap-6">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {profile.photo && <img src={profile.photo} alt="" className="h-28 w-28 rounded-2xl object-cover" />}
-          <div className="min-w-0 flex-1">
-            <h1 className="font-serif text-4xl font-bold">{name}</h1>
-            {cv.headline && <p className="mt-1 text-lg text-tan">{cv.headline}</p>}
-            <p className="mt-2 text-sm text-ink/70">{[profile.phone, learner.email, profile.location].filter(Boolean).join(' · ')}</p>
-          </div>
-        </header>
-        {cv.summary && <Sec t="Profile">{cv.summary}</Sec>}
-        {cv.experience?.length ? (
-          <Sec t="Experience">
-            {cv.experience.map((x, i) => (
-              <div key={i} className="mb-3">
-                <div className="flex justify-between gap-4">
-                  <b>{[x.role, x.place].filter(Boolean).join(', ')}</b>
-                  <span className="shrink-0 text-sm text-ink/60">{x.dates}</span>
-                </div>
-                {x.details && <p className="whitespace-pre-line text-ink/80">{x.details}</p>}
-              </div>
-            ))}
-          </Sec>
-        ) : null}
-        {cv.education?.length ? (
-          <Sec t="Education">
-            {cv.education.map((x, i) => (
-              <div key={i} className="mb-1 flex justify-between gap-4">
-                <span>
-                  <b>{x.award}</b>
-                  {x.place && `, ${x.place}`}
-                </span>
-                <span className="shrink-0 text-sm text-ink/60">{x.dates}</span>
-              </div>
-            ))}
-          </Sec>
-        ) : null}
-        {list.length > 0 && (
-          <Sec t="Training at Jua Institute">
-            {list.map((r) => (
-              <div key={r.courseId} className="mb-1 flex justify-between gap-4">
-                <b>{r.title}</b>
-                <span className="shrink-0 text-sm text-ink/60">{r.certificateId ? `Certificate, ${longDate(r.completedAt!)}` : `In progress (${r.pct}%)`}</span>
-              </div>
-            ))}
-          </Sec>
-        )}
-        {skills.length > 0 && (
-          <Sec t="Skills">
-            <ul className="grid grid-cols-2 gap-x-6 pl-5">
-              {skills.map((s) => (
-                <li key={s} className="list-disc">
-                  {s}
-                </li>
-              ))}
-            </ul>
-          </Sec>
-        )}
-        {cv.languages && <Sec t="Languages">{cv.languages}</Sec>}
-        {cv.referees && (
-          <Sec t="Referees">
-            <p className="whitespace-pre-line">{cv.referees}</p>
-          </Sec>
-        )}
-      </article>
+      <CvDocument
+        cv={normaliseCv(profile.cv)}
+        name={name}
+        accountEmail={learner.email}
+        photo={profile.photo}
+        courses={list.map((r) => ({ courseId: r.courseId, title: r.title, pct: r.pct, certificateId: r.certificateId, completedAt: r.completedAt }))}
+        site="juainstitute.tech"
+      />
     );
   } else notFound();
 
   return (
     <main className="flex-1 bg-[#efe7da] px-4 py-8 print:bg-white print:p-0">
-      <style>{`@page { size: ${page}; margin: 0 } @media print { .no-print { display: none !important } * { -webkit-print-color-adjust: exact; print-color-adjust: exact } .id-cards > * + * { break-before: page } }`}</style>
+      <style>{`@page { size: ${page}; margin: ${kind === 'cv' ? '14mm 0' : '0'} } @media print { .no-print { display: none !important } * { -webkit-print-color-adjust: exact; print-color-adjust: exact } .id-cards > * + * { break-before: page } }`}</style>
       <div className="no-print mx-auto mb-6 flex max-w-[210mm] flex-wrap items-center gap-3">
         <Link href={kind === 'cv' ? '/dashboard/cv' : '/dashboard/documents'} className="flex-1 font-semibold text-tan hover:text-ink">
           ← Back to my dashboard

@@ -1,3 +1,4 @@
+import { cleanDate, type CvV2 } from '@/lib/cv';
 import { NextResponse } from 'next/server';
 import { mayLearn } from '@/lib/learnerGate';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -77,16 +78,44 @@ export async function POST(request: Request) {
     }
 
     case 'cv': {
-      const list = (prefix: string, keys: string[], n: number) =>
-        Array.from({ length: n }, (_, i) => Object.fromEntries(keys.map((k) => [k, text(b[`${prefix}_${i}_${k}`], k === 'details' ? 600 : 120)]))).filter((r) => Object.values(r).some(Boolean));
-      const cv: Cv = {
-        headline: text(b.headline, 120),
-        summary: text(b.summary, 900),
-        skills: text(b.skills, 600),
-        languages: text(b.languages, 200),
-        experience: list('exp', ['role', 'place', 'dates', 'details'], 4) as Cv['experience'],
-        education: list('edu', ['award', 'place', 'dates'], 4) as Cv['education'],
-        referees: text(b.referees, 500),
+      // Month (optional) and year from the form: "2024-03", "2024", "present" or nothing.
+      const when = (key: string, present = false) => {
+        if (present && (b[`${key}_present`] === 'on' || b[`${key}_present`] === true)) return 'present';
+        const y = text(b[`${key}_y`], 4);
+        const m = text(b[`${key}_m`], 2);
+        return cleanDate(y && m ? `${y}-${m}` : y, present);
+      };
+      const experience = Array.from({ length: 6 }, (_, i) => ({
+        role: text(b[`exp_${i}_role`], 120),
+        organisation: text(b[`exp_${i}_organisation`], 140),
+        location: text(b[`exp_${i}_location`], 120),
+        start: when(`exp_${i}_start`),
+        end: when(`exp_${i}_end`, true),
+        description: text(b[`exp_${i}_description`], 2000),
+      })).filter((x) => x.role || x.organisation || x.description);
+      const education = Array.from({ length: 4 }, (_, i) => ({
+        qualification: text(b[`edu_${i}_qualification`], 140),
+        institution: text(b[`edu_${i}_institution`], 140),
+        start: when(`edu_${i}_start`),
+        end: when(`edu_${i}_end`, true),
+        details: text(b[`edu_${i}_details`], 800),
+      })).filter((x) => x.qualification || x.institution || x.details);
+      const otherEmail = text(b.contact_other_email, 200);
+      if (otherEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(otherEmail)) return bad('The other email does not look right.');
+      const link = text(b.contact_link, 300);
+      if (link && !/^https?:\/\/\S+$/.test(link)) return bad('The link must start with https://');
+      const courseIds = text(b.course_ids, 4000).split(',').filter(Boolean);
+      const cv: CvV2 = {
+        v: 2,
+        headline: text(b.headline, 140),
+        summary: text(b.summary, 1200),
+        skills: text(b.skills, 1200),
+        languages: text(b.languages, 300),
+        experience,
+        education,
+        referees: text(b.referees, 800),
+        contact: { email: b.contact_email === 'other' && otherEmail ? 'other' : 'account', other_email: otherEmail, phone: text(b.contact_phone, 40), town: text(b.contact_town, 120), link },
+        hide_courses: courseIds.filter((id) => !(b[`show_${id}`] === 'on' || b[`show_${id}`] === true)),
       };
       await profileOf(admin, uid);
       const { error } = await admin.from('learner_profiles').update({ cv, updated_at: new Date().toISOString() }).eq('user_id', uid);

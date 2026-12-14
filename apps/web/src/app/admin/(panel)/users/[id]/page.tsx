@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { StatCard } from '@/components/admin/ui';
 import { LearnerRecords } from '@/components/admin/LearnerRecords';
+import { ActionButton } from '@/components/portal/ui';
 import { STATUS_LABEL, STATUS_TONE, ago, loadLearners } from '@/lib/admin/learners';
 
 export const dynamic = 'force-dynamic';
@@ -163,6 +164,13 @@ export default async function LearnerPage({ params }: { params: Promise<{ id: st
 
         <aside className="space-y-6">
           <LearnerRecords userId={id} name={me.name || me.email} courses={me.courses.map((c) => ({ courseId: c.courseId, courseTitle: c.courseTitle }))} />
+          <section className="rounded-3xl border border-border bg-white p-5">
+            <h2 className="font-serif text-lg font-semibold text-ink">Remove this learner</h2>
+            <p className="mt-1 text-sm text-ink/60">For test accounts or someone who has left: the account moves to the recycle bin (super admin only). Restore it from Settings → Recycle bin.</p>
+            <div className="mt-3">
+              <ActionButton url="/api/admin/recycle" action="archive_learner" extra={{ id }} label="Move to recycle bin" ask={`Move ${me.name || me.email} to the recycle bin?`} go="/admin/users" />
+            </div>
+          </section>
           <section className="rounded-3xl border border-border bg-white p-5">
             <h2 className="font-serif text-lg font-semibold text-ink">Typing speed</h2>
             {typing.length ? (

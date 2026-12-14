@@ -131,7 +131,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
       const state = access?.week(w.week_number) ?? null;
       const open = staff || !state || state.open;
       const target = ns.find((n) => !completedIds.has(n.id)) ?? ns[0];
-      return { w, total: ns.length, done, open, opensAt: state?.opensAt ?? null, target, current: w.id === node.week_id };
+      return { w, total: ns.length, done, open, opensAt: state?.opensAt ?? null, reason: state?.reason ?? null, target, current: w.id === node.week_id };
     })
     .filter((r) => r.total);
   const allWeeks = weekRows.length > 1 && (
@@ -146,7 +146,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
               <span className="flex h-6 w-6 shrink-0 items-center justify-center">{finished ? <CheckCircle className="h-6 w-6" /> : !r.open ? <LockIcon /> : <span className="h-2.5 w-2.5 rounded-full bg-gold" />}</span>
               <span className="min-w-0 flex-1 leading-snug">
                 <span className="block">{label}</span>
-                <span className="block truncate text-xs font-normal opacity-75">{r.open ? r.w.title : r.opensAt ? `Opens ${new Date(r.opensAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : 'Not open yet'}</span>
+                <span className="block truncate text-xs font-normal opacity-75">{r.open ? r.w.title : r.reason === 'access' ? 'Opens with your fee or scholarship' : r.opensAt ? `Opens ${new Date(r.opensAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : 'Not open yet'}</span>
               </span>
               <span className="text-xs font-normal opacity-60">
                 {r.done}/{r.total}
@@ -158,7 +158,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
               {inner}
             </Link>
           ) : (
-            <span key={r.w.id} className="block cursor-not-allowed" title="This week is not open yet">
+            <span key={r.w.id} className="block cursor-not-allowed" title={r.reason === 'access' ? 'This week opens once your fee is paid or your scholarship is confirmed' : 'This week is not open yet'}>
               {inner}
             </span>
           );

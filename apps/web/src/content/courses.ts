@@ -44,6 +44,8 @@ export const COURSE_PATH: CourseLook[] = [
   { slug: 'phones-money-safety', anchor: 'phones-money-safety', step: 'Everyday skills', icon: 'phone', short: 'Your phone, mobile money and staying safe', cover: null, coverAlt: '', weekCovers: {}, later: '' },
   { slug: 'ai-everyday-life', anchor: 'ai-everyday-life', step: 'Everyday skills', icon: 'tutor', short: 'Use AI to help with work, study and life', cover: null, coverAlt: '', weekCovers: {}, later: '' },
   { slug: 'english-level-1', anchor: 'english-level-1', step: 'Language · Online', icon: 'users', short: 'Listen, speak, read and write with confidence', cover: null, coverAlt: '', weekCovers: {}, later: '' },
+  { slug: 'digital-marketing-business', anchor: 'digital-marketing', step: 'Earn · Business', icon: 'signal', short: 'Market a real business on WhatsApp, Facebook, Instagram and TikTok', cover: null, coverAlt: '', weekCovers: {}, later: '' },
+  { slug: 'entrepreneurship-basics', anchor: 'entrepreneurship', step: 'Earn · Business', icon: 'grow', short: 'Turn a problem around you into a tested business idea', cover: null, coverAlt: '', weekCovers: {}, later: '' },
 ];
 
 /** The look for any course: its entry above, or a sensible default for a new course. */

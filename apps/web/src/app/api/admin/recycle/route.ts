@@ -34,6 +34,17 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ ok: true, message: `${moved} learner${moved === 1 ? '' : 's'} moved to the recycle bin.` });
   }
+  if (b.action === 'archive_learner') {
+    // Super admin: move one learner (a test account, someone who left) to the bin; restorable from there.
+    if (!access.super) return bad('Only the super admin can do this.', 403);
+    const uid = String(b.id ?? '');
+    if (!/^[0-9a-f-]{36}$/i.test(uid)) return bad('Choose a learner.');
+    const { data: u } = await admin0.from('platform_users').select('email').eq('id', uid).maybeSingle();
+    if (!u) return bad('Not found.', 404);
+    if ((u.email ?? '').toLowerCase() === (user.email ?? '').toLowerCase()) return bad('You cannot move your own account to the bin.');
+    const r = await archiveLearner(admin0, uid, user.email ?? '');
+    return r.ok ? NextResponse.json({ ok: true, message: 'Moved to the recycle bin. Restore it from Settings → Recycle bin if needed.' }) : bad(r.error ?? 'Not moved.', 500);
+  }
   const id = String(b.id ?? '');
   if (!/^[0-9a-f-]{36}$/i.test(id)) return bad('Choose an item.');
   const admin = createAdminClient();

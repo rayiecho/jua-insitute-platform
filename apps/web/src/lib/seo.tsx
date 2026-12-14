@@ -7,7 +7,7 @@ export const SITE_URL = 'https://juainstitute.tech';
 export const PUBLIC_PAGES: { path: string; title: string; about: string; priority: number }[] = [
   { path: '/', title: 'Jua Institute', about: 'AI-tutored learning hubs in rural Kenya: what Jua is, how a hub works, and how to join.', priority: 1 },
   { path: '/about', title: 'Our story', about: 'Why Jua exists, our founder Regan Ayiecho, our mission and vision, and the intro video.', priority: 0.9 },
-  { path: '/programs', title: 'Programs', about: 'All courses: IT Fundamentals, Google Workspace, Web Basics, Phones, Money and Safety Online, AI for Everyday Life and English Level 1, week by week.', priority: 0.9 },
+  { path: '/programs', title: 'Programs', about: 'All courses: IT Fundamentals, Google Workspace, Web Basics, Phones, Money and Safety Online, AI for Everyday Life, English Level 1, Digital Marketing & Social Media for Business, and Entrepreneurship & Business Basics, week by week.', priority: 0.9 },
   { path: '/hubs', title: 'Hubs', about: 'Our first hub in Ogwedhi village, Muhoroni, Kisumu County, and how a village can get a Jua hub.', priority: 0.8 },
   { path: '/support', title: "Build Jua's Headquarters", about: 'The plan and full budget for Jua Institute headquarters near Muhoroni, and how to contribute.', priority: 0.9 },
   { path: '/get-involved', title: 'Get involved', about: 'Partner, sponsor, volunteer or donate equipment.', priority: 0.7 },
