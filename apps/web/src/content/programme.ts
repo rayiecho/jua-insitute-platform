@@ -123,6 +123,10 @@ export type ProgrammeSettings = {
   grace_days: number;
   /** The WhatsApp applications guidance group, one link per cohort (setting cohort_guidance_group_link). */
   cohort_guidance_group_link: Record<string, string>;
+  /** Jua Institute's LinkedIn page, shown to applicants beside the form. */
+  linkedin_url: string;
+  /** The Jua Institute General Community Channel on WhatsApp, shown beside the form. */
+  community_channel_url: string;
 };
 
 export const PROGRAMME_DEFAULTS: ProgrammeSettings = {
@@ -141,7 +145,12 @@ export const PROGRAMME_DEFAULTS: ProgrammeSettings = {
   accept_days: 3,
   grace_days: 5,
   cohort_guidance_group_link: {},
+  linkedin_url: '',
+  community_channel_url: '',
 };
+
+/** A saved link, kept only when it is the right kind of address. */
+const link = (u: unknown, ok: RegExp) => (typeof u === 'string' && ok.test(u.trim()) ? u.trim().slice(0, 300) : '');
 
 export function cleanProgrammeSettings(v: Record<string, unknown> | null | undefined): ProgrammeSettings {
   const d = PROGRAMME_DEFAULTS;
@@ -164,6 +173,8 @@ export function cleanProgrammeSettings(v: Record<string, unknown> | null | undef
         .map(([k, u]) => [k.slice(0, 40), typeof u === 'string' ? u.trim().slice(0, 300) : ''])
         .filter(([, u]) => /^https:\/\/(chat\.whatsapp\.com|wa\.me|whatsapp\.com)\//.test(u)),
     ),
+    linkedin_url: link(v?.linkedin_url, /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\//),
+    community_channel_url: link(v?.community_channel_url, /^https:\/\/(whatsapp\.com\/channel|www\.whatsapp\.com\/channel|chat\.whatsapp\.com|wa\.me)\//),
   };
 }
 

@@ -33,7 +33,7 @@ const STEPS = [
   ['Join the guidance group', 'Our Cohort 1 applications guidance group on WhatsApp, for updates, tips and answers while you apply.'],
   ['Choose how you will fund it', "Self-sponsor, or apply for financial aid: answer 4 quick questions and we'll show you which funding option fits you best."],
   ['Complete your application', 'Including a short essay (or voice note) about your mission and commitment.'],
-  ['Get your answer', "Self-sponsored: pay and receive your admission letter straight away. Financial aid: receive a decision within 24–72 hours. We'll let you know if there's any delay."],
+  ['Get your answer', "Self-sponsored: pay and receive your admission letter straight away. Financial aid: we'll email your decision once we've reviewed your application."],
   ['Get ready', `Orientation runs ${COHORT.orientationLabel}, and the programme starts ${COHORT.startsLabel}.`],
 ];
 
@@ -53,6 +53,44 @@ const FAQ = [
   ['Can I get my scholarship withdrawn?', "Only if you don't keep your commitment, give false information or break the Code of Conduct, and you'll be warned first (except for false information)."],
   ["What if I can't pay the full US$50 at once?", 'Self-sponsored learners can pay in 2 instalments. If paying is hard, apply for financial aid.'],
 ];
+
+/** Jumps straight to the application form further down the page. */
+function ApplyNow({ className = '' }: { className?: string }) {
+  return (
+    <ButtonLink href="#apply" className={className}>
+      Start your application <Icon name="arrow" className="h-4 w-4" />
+    </ButtonLink>
+  );
+}
+
+/** Beside the form: the three places every applicant is advised to join or follow. */
+function JoinUs({ group, linkedin, channel }: { group: string; linkedin: string; channel: string }) {
+  const items = [
+    { href: group, name: `${COHORT.name} Application Group`, what: 'Our WhatsApp group for applicants: updates, tips and answers to your questions while you apply.', cta: 'Join the group', tone: 'bg-[#25D366] text-white' },
+    { href: linkedin, name: 'Jua Institute on LinkedIn', what: 'Follow our page for news, opportunities and stories from the Jua community.', cta: 'Follow on LinkedIn', tone: 'bg-[#0A66C2] text-white' },
+    { href: channel, name: 'Jua Institute General Community Channel', what: 'Our WhatsApp channel for announcements from Jua Institute.', cta: 'Follow the channel', tone: 'bg-ink text-white' },
+  ].filter((x) => x.href);
+  if (!items.length) return null;
+  return (
+    <div className="mt-6 rounded-[2rem] border border-border bg-white p-6">
+      <p className="font-semibold text-ink">Before you start, we advise you to:</p>
+      <ol className="mt-4 space-y-5">
+        {items.map((x, i) => (
+          <li key={x.name} className="flex gap-4">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold font-serif font-semibold text-ink">{i + 1}</span>
+            <div className="min-w-0">
+              <p className="font-semibold text-ink">{x.name}</p>
+              <p className="mt-0.5 text-sm leading-relaxed text-ink/70">{x.what}</p>
+              <a href={x.href} target="_blank" rel="noreferrer" className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold hover:opacity-90 ${x.tone}`}>
+                {x.cta} <span aria-hidden>↗</span>
+              </a>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
 
 /** The Jua Programme: what it is, how a cohort runs, fees and scholarships, and the application. */
 export default async function ProgrammePage({ searchParams }: { searchParams: Promise<{ role?: string }> }) {
@@ -152,6 +190,7 @@ export default async function ProgrammePage({ searchParams }: { searchParams: Pr
             ))}
           </div>
           <p className="mt-8 max-w-3xl text-sm italic text-ink/60">We open doors and walk with you, but we can&apos;t promise admission, funding or jobs. What we promise is to prepare you well and connect you to real chances.</p>
+          {open && <ApplyNow className="mt-8" />}
         </section>
 
         {/* 5. Fees and financial aid */}
@@ -171,6 +210,7 @@ We never want money to decide who learns.
               <p className="mt-4 text-white/75">
                 <b className="text-white">Need financial aid?</b> Apply and tell us about your situation. Scholarships go to applicants with <b className="text-white">real need and real commitment</b>, and places are limited.
               </p>
+              {open && <ApplyNow className="mt-8" />}
             </div>
             <div className="overflow-hidden rounded-[2rem] bg-white text-ink">
               <p className="bg-gold px-6 py-3 text-sm font-semibold">Each cohort of {TIERS.reduce((n, t) => n + cfg.places[t.key], 0)} includes</p>
@@ -230,6 +270,7 @@ We never want money to decide who learns.
                 </li>
               ))}
             </ol>
+            {open && <ApplyNow className="mt-7" />}
           </div>
         </section>
 
@@ -262,8 +303,9 @@ We never want money to decide who learns.
         {/* The application */}
         <section id="apply" className="scroll-mt-16 border-y border-border bg-card">
           <div className="mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.6fr] lg:px-8">
-            <div>
+            <div className="lg:sticky lg:top-24 lg:self-start">
               <SectionTitle title="Start your application" />
+              {open && <JoinUs group={guidanceLink(cfg)} linkedin={cfg.linkedin_url} channel={cfg.community_channel_url} />}
             </div>
             <div className="rounded-[2rem] border border-border bg-white p-6 sm:p-8">
               {open ? (

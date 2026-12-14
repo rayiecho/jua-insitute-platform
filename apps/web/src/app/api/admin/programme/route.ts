@@ -24,11 +24,30 @@ export async function POST(request: Request) {
     for (const q of SCREEN) points[q.key] = Object.fromEntries(q.a.map((a) => [a.v, b[`${q.key}.${a.v}`]]));
     const places = Object.fromEntries(TIERS.map((t) => [t.key, b[`places.${t.key}`]]));
     const current = await programmeSettings(admin);
-    const value = cleanProgrammeSettings({ cohort_guidance_group_link: { ...current.cohort_guidance_group_link, [COHORT.key]: text(b.guidance_link, 300) }, points, places, full80_min: b.full80_min, p80_min: b.p80_min, p50_min: b.p50_min, age_min: b.age_min, age_max: b.age_max, accept_days: b.accept_days, grace_days: b.grace_days });
+    const value = cleanProgrammeSettings({ cohort_guidance_group_link: { ...current.cohort_guidance_group_link, [COHORT.key]: text(b.guidance_link, 300) }, points, places, full80_min: b.full80_min, p80_min: b.p80_min, p50_min: b.p50_min, age_min: b.age_min, age_max: b.age_max, accept_days: b.accept_days, grace_days: b.grace_days, linkedin_url: text(b.linkedin_url, 300), community_channel_url: text(b.community_channel_url, 300) });
     if (text(b.guidance_link, 300) && !value.cohort_guidance_group_link[COHORT.key]) return bad('The guidance group link must be a WhatsApp link, like https://chat.whatsapp.com/…');
+    if (text(b.linkedin_url, 300) && !value.linkedin_url) return bad('The LinkedIn link must be a LinkedIn address, like https://www.linkedin.com/company/…');
+    if (text(b.community_channel_url, 300) && !value.community_channel_url) return bad('The community channel link must be a WhatsApp channel link, like https://whatsapp.com/channel/…');
     if (!(value.full80_min >= value.p80_min && value.p80_min >= value.p50_min)) return bad('Thresholds must go down: Full or 80% ≥ 80% ≥ 50%.');
     const { error } = await admin.from('app_integrations').upsert({ key: 'programme', value, updated_at: now });
     return error ? bad(error.message, 500) : NextResponse.json({ ok: true, message: 'Settings saved.' });
+  }
+
+  if (b.action === 'remind_unfinished') {
+    // One applicant (id), or everyone who confirmed their email, hasn't sent, and wasn't reminded in the last 3 days.
+    const id = text(b.id, 40);
+    let q = admin.from('programme_applications').select('id, name, email, reminders').eq('cohort', COHORT.key).eq('status', 'draft').not('email_verified_at', 'is', null);
+    if (id) q = q.eq('id', id);
+    const { data, error } = await q.limit(1000);
+    if (error) return bad(error.message, 500);
+    const since = Date.now() - 3 * 86_400_000;
+    const last = (r: string[] | null) => Math.max(0, ...(r ?? []).filter((x) => x.startsWith('unfinished:')).map((x) => Date.parse(x.slice(11)) || 0));
+    const due = (data ?? []).filter((a) => id || last(a.reminders) < since);
+    for (const a of due) {
+      await send(a.email, mail.unfinished(a));
+      await admin.from('programme_applications').update({ reminders: [...(a.reminders ?? []), `unfinished:${now}`] }).eq('id', a.id);
+    }
+    return NextResponse.json({ ok: true, message: due.length ? `Reminder sent to ${due.length} applicant(s).` : 'Nobody to remind: everyone was reminded in the last 3 days.' });
   }
 
   if (b.action === 'payment') {
@@ -47,7 +66,7 @@ export async function POST(request: Request) {
     const cutoff = new Date(Date.now() - 72 * 3_600_000).toISOString();
     const { data } = await admin.from('programme_applications').select('*').eq('cohort', COHORT.key).in('status', ['received', 'reviewing', 'shortlisted']).lt('created_at', cutoff);
     for (const a of (data ?? []) as ProgrammeApp[]) await send(a.email, mail.delay(a, until));
-    return NextResponse.json({ ok: true, message: `Delay notice sent to ${(data ?? []).length} applicant(s) waiting more than 72 hours.` });
+    return NextResponse.json({ ok: true, message: `Delay notice sent to ${(data ?? []).length} applicant(s) waiting more than 3 days.` });
   }
 
   const app = await loadApp(admin, { id: text(b.id, 40) });

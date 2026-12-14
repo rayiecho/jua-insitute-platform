@@ -25,11 +25,25 @@ export default async function ProgrammeSettingsPage() {
       <Link href="/admin/programme" className="text-sm font-semibold text-tan hover:text-ink">
         ← Programme applications
       </Link>
-      <PageHeader title="Points & settings" description="The screening points and thresholds suggest an option; they never decide an award. Changes apply to new applications." />
+      <PageHeader title="Links & settings" description="The links applicants see, and the screening points and thresholds (they suggest an option; they never decide an award)." />
       <ActionForm url="/api/admin/programme" action="settings" submit="Save settings" keep className="space-y-6">
-        <Panel title={`${COHORT.name} applications guidance group (cohort_guidance_group_link)`}>
-          <input name="guidance_link" type="url" defaultValue={guidanceLink(cfg)} placeholder="https://chat.whatsapp.com/…" aria-label="WhatsApp group link" className={field} />
-          <p className="mt-2 text-xs text-ink/55">Shown in step 2 of the application (applicants must tick that they joined), and in the “application received” email. Leave empty to skip the step until the group is ready.</p>
+        <Panel title="Links for applicants">
+          <p className="mb-4 text-sm text-ink/65">Shown beside the application form on /apply as three steps, and in the “application received” email. A link left empty is simply not shown.</p>
+          <div className="space-y-4">
+            <label className="block text-sm font-semibold text-ink">
+              1. {COHORT.name} Application Group (WhatsApp group)
+              <input name="guidance_link" type="url" defaultValue={guidanceLink(cfg)} placeholder="https://chat.whatsapp.com/…" className={`${field} mt-1 font-normal`} />
+              <span className="mt-1 block text-xs font-normal text-ink/55">Also step 2 of the form: applicants tick that they joined. Empty: that step is skipped.</span>
+            </label>
+            <label className="block text-sm font-semibold text-ink">
+              2. Jua Institute on LinkedIn
+              <input name="linkedin_url" type="url" defaultValue={cfg.linkedin_url} placeholder="https://www.linkedin.com/company/…" className={`${field} mt-1 font-normal`} />
+            </label>
+            <label className="block text-sm font-semibold text-ink">
+              3. Jua Institute General Community Channel (WhatsApp channel)
+              <input name="community_channel_url" type="url" defaultValue={cfg.community_channel_url} placeholder="https://whatsapp.com/channel/…" className={`${field} mt-1 font-normal`} />
+            </label>
+          </div>
         </Panel>
         <div className="grid gap-4 md:grid-cols-2">
           {SCREEN.map((q, i) => (

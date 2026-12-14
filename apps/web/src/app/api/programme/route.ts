@@ -10,6 +10,11 @@ import {
 import { sendEmail } from '@/lib/email/send';
 import { admit, conditionsText, confirmPayment, dueOf, loadApp, mail, offerUrl, placesUsed, programmeSettings, reportPayment, send, type ProgrammeApp } from '@/lib/programme';
 
+/** Jua's LinkedIn page and community channel, for the "application received" email. */
+const followLinks = async (admin: Parameters<typeof programmeSettings>[0]) => {
+  const c = await programmeSettings(admin);
+  return { linkedin: c.linkedin_url, channel: c.community_channel_url };
+};
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const digits = (p: string) => p.replace(/\D/g, '').slice(-9);
@@ -271,8 +276,8 @@ export async function POST(request: Request) {
     await send(app.email, mail.selfPay(app));
     return NextResponse.json({ ok: true, outcome: 'self', message: `Admitted. Pay ${app.pay_plan === 'two' ? 'your first instalment of US$25' : 'US$50'} to confirm your place: your admission letter is ready as soon as your payment is confirmed.`, link: offerUrl(app.token), group });
   }
-  await send(app.email, mail.received(app, SUGGESTIONS[app.suggested as keyof typeof SUGGESTIONS]?.title ?? '', group));
-  return NextResponse.json({ ok: true, outcome: 'received', message: 'Admitted. Your scholarship decision will reach you within 24–72 hours.', group });
+  await send(app.email, mail.received(app, SUGGESTIONS[app.suggested as keyof typeof SUGGESTIONS]?.title ?? '', group, await followLinks(admin)));
+  return NextResponse.json({ ok: true, outcome: 'received', message: "Admitted. We'll email your scholarship decision once we've reviewed your application.", group });
 }
 
 // ---------------------------------------------------------------- the applicant's offer page
@@ -308,8 +313,8 @@ async function offer(request: Request, b: Record<string, unknown>, admin: Return
       update.status = app.requested === 'self' ? 'awaiting_payment' : 'received';
       await admin.from('programme_applications').update(update).eq('id', app.id).eq('status', 'conditional');
       if (app.requested === 'self') await send(app.email, mail.selfPay(app));
-      else await send(app.email, mail.received(app, SUGGESTIONS[app.suggested as keyof typeof SUGGESTIONS]?.title ?? '', guidanceLink(await programmeSettings(admin))));
-      return NextResponse.json({ ok: true, message: app.requested === 'self' ? 'Thank you. You are admitted: pay below to confirm your place.' : 'Thank you. You are admitted. Your scholarship decision will reach you within 24–72 hours.' });
+      else await send(app.email, mail.received(app, SUGGESTIONS[app.suggested as keyof typeof SUGGESTIONS]?.title ?? '', guidanceLink(await programmeSettings(admin)), await followLinks(admin)));
+      return NextResponse.json({ ok: true, message: app.requested === 'self' ? 'Thank you. You are admitted: pay below to confirm your place.' : "Thank you. You are admitted. We'll email your scholarship decision once we've reviewed your application." });
     }
 
     case 'accept': {

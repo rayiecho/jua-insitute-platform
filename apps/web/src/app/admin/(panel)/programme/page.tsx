@@ -32,6 +32,10 @@ const TONE: Record<string, 'green' | 'amber' | 'red' | 'neutral' | 'dark'> = {
   waitlisted: 'neutral', declined: 'red', disqualified: 'red', not_admitted: 'neutral', withdrawn: 'neutral', expired: 'neutral',
 };
 const label = (s: string) => s.replace('_', ' ');
+/** The steps of the form at /apply, for "stopped at". */
+const FORM_STEPS = ['Your details', 'Guidance group', 'Funding', 'Quick questions', 'Your application'];
+type Draft = ProgrammeApp & { draft_step?: number | null; email_verified_at?: string | null };
+const lastReminder = (a: ProgrammeApp) => (a.reminders ?? []).filter((x) => x.startsWith('unfinished:')).map((x) => x.slice(11)).sort().pop();
 const lbl = (list: readonly { v: string; l: string }[], v: string | null) => list.find((x) => x.v === v)?.l ?? v ?? '—';
 const isFlagged = (a: ProgrammeApp) => (a.flags?.length ?? 0) > 0 || a.repeat_attempts > 0;
 
@@ -83,12 +87,12 @@ export default async function ProgrammeApplicationsPage({ searchParams }: { sear
             <a href="/apply" target="_blank" className="text-tan underline">
               juainstitute.tech/apply
             </a>
-            . Scholarship applicants were promised a decision within 24–72 hours. Choose the award, keep “Email the decision” ticked, and save.
+            . Scholarship applicants are waiting for their decision by email (no time is promised). Choose the award, keep “Email the decision” ticked, and save.
           </>
         }
         action={
           <Link href="/admin/programme/settings" className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white">
-            Points &amp; settings
+            Links &amp; settings
           </Link>
         }
       />
@@ -121,6 +125,21 @@ export default async function ProgrammeApplicationsPage({ searchParams }: { sear
         </Panel>
       )}
 
+      {show !== 'draft' && all.some((a) => a.status === 'draft') && (
+        <Link href={q('show', 'draft')} className="mb-5 flex flex-wrap items-center gap-2 rounded-2xl bg-gold/15 px-5 py-3 text-sm text-ink ring-1 ring-gold/50 hover:bg-gold/25">
+          <b>{all.filter((a) => a.status === 'draft').length} started an application but haven&apos;t sent it.</b>
+          <span className="text-ink/70">See who they are and send them a reminder →</span>
+        </Link>
+      )}
+      {show === 'draft' && (
+        <Panel title="Started, not sent" className="mb-5">
+          <p className="text-sm text-ink/70">These people confirmed their email and began the form, but haven&apos;t sent it. Their answers are saved: when they come back to /apply with the same email, they carry on where they stopped. The reminder email tells them exactly that.</p>
+          <div className="mt-3">
+            <ActionButton url="/api/admin/programme" action="remind_unfinished" label="Email a reminder to all of them" ask="Send the reminder email to everyone who hasn't finished (anyone reminded in the last 3 days is skipped)?" />
+          </div>
+        </Panel>
+      )}
+
       <div className="mb-3 flex flex-wrap gap-2">
         {FILTERS.map(([k, l]) => (
           <Link key={k} href={q('show', k)} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${show === k ? 'bg-ink text-white' : 'bg-white text-ink/70 ring-1 ring-border'}`}>
@@ -143,6 +162,50 @@ export default async function ProgrammeApplicationsPage({ searchParams }: { sear
       <div className="space-y-4">
         {items.map((a) => {
           const hours = (now - new Date(a.created_at).getTime()) / 3_600_000;
+          if (a.status === 'draft') {
+            const d = a as Draft;
+            const step = Math.min(5, Math.max(1, d.draft_step ?? 1));
+            const reminded = lastReminder(a);
+            return (
+              <Panel
+                key={a.id}
+                title={
+                  <span className="flex flex-wrap items-center gap-2">
+                    {a.name || <span className="text-ink/50">Name not given yet</span>}
+                    <Badge tone="amber">not sent</Badge>
+                    {reminded && <Badge tone="neutral">reminded {longDate(reminded)}</Badge>}
+                  </span>
+                }
+                action={<span className="text-xs text-ink/50">started {longDate(a.created_at)}</span>}
+              >
+                <p className="text-sm text-ink/70">
+                  <a href={`mailto:${a.email}`} className="text-tan">
+                    {a.email}
+                  </a>
+                  {a.phone && (
+                    <>
+                      {' · '}
+                      <a href={`tel:${a.phone}`} className="text-tan">
+                        {a.phone}
+                      </a>
+                    </>
+                  )}
+                  {[a.country, a.district].filter(Boolean).length > 0 && ` · ${[a.district, a.country].filter(Boolean).join(', ')}`}
+                  {d.email_verified_at ? ' · email confirmed' : ' · email not confirmed'}
+                </p>
+                <p className="mt-2 text-sm text-ink/80">
+                  Stopped at: <b className="text-ink">{FORM_STEPS[step - 1]}</b> (step {step} of 5)
+                  {(a.programmes ?? []).length > 0 && <> · chose {(a.programmes ?? []).map(title).join(' + ')}</>}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <ActionButton url="/api/admin/programme" action="remind_unfinished" extra={{ id: a.id }} label="Email a reminder" ask={`Send ${a.email} the reminder to finish their application?`} />
+                  <a href={`mailto:${a.email}?subject=${encodeURIComponent('Your Jua Programme application')}`} className="rounded-full px-4 py-2 text-sm font-semibold text-tan ring-1 ring-border hover:text-ink">
+                    Write your own email
+                  </a>
+                </div>
+              </Panel>
+            );
+          }
           const waiting = ['received', 'reviewing', 'shortlisted'].includes(a.status);
           return (
             <Panel
@@ -153,7 +216,7 @@ export default async function ProgrammeApplicationsPage({ searchParams }: { sear
                   <Badge tone={TONE[a.status] ?? 'neutral'}>{label(a.status)}</Badge>
                   {a.award && <Badge tone="dark">{tierOf(a.award)?.short}</Badge>}
                   {a.repeat_attempts > 0 && <Badge tone="red">Tried to apply again ×{a.repeat_attempts}</Badge>}
-                  {waiting && hours > 72 && <Badge tone="red">{Math.floor(hours)} h waiting</Badge>}
+                  {waiting && hours > 72 && <Badge tone="amber">{Math.floor(hours / 24)} days waiting</Badge>}
                 </span>
               }
               action={<span className="text-xs text-ink/50">{longDate(a.created_at)}</span>}

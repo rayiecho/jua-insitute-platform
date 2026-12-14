@@ -12,9 +12,9 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'My admission · Jua Programme', robots: { index: false } };
 
 const STATUS: Record<string, string> = {
-  received: 'Admitted. Your scholarship decision will reach you within 24–72 hours.',
-  reviewing: 'Admitted. Your scholarship decision will reach you within 24–72 hours.',
-  shortlisted: 'Admitted. Your scholarship decision will reach you within 24–72 hours.',
+  received: "Admitted. We'll email your scholarship decision once we've reviewed your application.",
+  reviewing: "Admitted. We'll email your scholarship decision once we've reviewed your application.",
+  shortlisted: "Admitted. We'll email your scholarship decision once we've reviewed your application.",
   waitlisted: `You are on the waiting list for ${COHORT.name}.`,
   declined: `We are not able to offer you a place in ${COHORT.name}.`,
   disqualified: 'This application has been disqualified.',

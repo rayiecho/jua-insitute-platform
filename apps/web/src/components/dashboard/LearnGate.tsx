@@ -7,8 +7,8 @@ import type { GateApp } from '@/lib/learnerGate';
 
 /** What a signed-in person who is not (yet) admitted sees instead of the learning app. */
 const STATUS: Record<string, { title: string; text: string; offer?: boolean }> = {
-  received: { title: 'We have your application.', text: 'We are reviewing it now. Your decision reaches you by email within 24–72 hours.' },
-  reviewing: { title: 'Your application is being reviewed.', text: 'Your decision reaches you by email within 24–72 hours.' },
+  received: { title: 'We have your application.', text: 'We are reviewing it now. Your decision will reach you by email.' },
+  reviewing: { title: 'Your application is being reviewed.', text: 'Your decision will reach you by email.' },
   shortlisted: { title: 'You are shortlisted.', text: 'We may call you for a short conversation. Your decision reaches you by email.' },
   offered: { title: 'You have an offer!', text: 'Accept your place to continue. Your learning space opens as soon as you are admitted.', offer: true },
   awaiting_payment: { title: 'One step left: your payment.', text: 'Pay to confirm your place. Your learning space opens as soon as your payment is confirmed.', offer: true },

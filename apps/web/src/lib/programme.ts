@@ -98,12 +98,14 @@ export async function dueOf(admin: Db, app: Pick<ProgrammeApp, 'id' | 'award' | 
 // ------------------------------------------------------------------ emails (A3)
 
 export const mail = {
-  received: (a: ProgrammeApp, suggestion: string, group: string) => ({
+  received: (a: ProgrammeApp, suggestion: string, group: string, follow: { linkedin?: string; channel?: string } = {}) => ({
     subject: "We've received your Jua application",
     text: sign(
-      `Hi ${first(a.name)}, thank you for applying to the Jua Programme, ${COHORT.name} (${COHORT.datesLabel}). Your suggested option is: ${suggestion}. This is not your final award. We'll review your full application and send your decision within 24–72 hours. If we need more time, we'll let you know. Please don't submit another application: repeated applications lead to automatic disqualification. Shortlisted applicants for full scholarships may receive a short call from our team.${group ? `
+      `Hi ${first(a.name)}, thank you for applying to the Jua Programme, ${COHORT.name} (${COHORT.datesLabel}). Your suggested option is: ${suggestion}. This is not your final award. We'll review your full application and email your decision. Please don't submit another application: repeated applications lead to automatic disqualification. Shortlisted applicants for full scholarships may receive a short call from our team.${group ? `
 
-The ${COHORT.name} applications guidance group: ${group}` : ''}`,
+The ${COHORT.name} Application Group: ${group}` : ''}${follow.linkedin ? `
+Follow Jua Institute on LinkedIn: ${follow.linkedin}` : ''}${follow.channel ? `
+Follow the Jua Institute General Community Channel: ${follow.channel}` : ''}`,
     ),
   }),
   // Not in the brief (see the summary): the email that carries the 6-digit code.
@@ -159,7 +161,17 @@ If you did not ask for this code, you can ignore this email.`),
   }),
   delay: (a: ProgrammeApp, by: string) => ({
     subject: 'Your Jua application: a short delay',
-    text: sign(`Hi ${first(a.name)}, we're taking a little longer than 72 hours to review applications. You'll hear from us by ${by}. Thank you for your patience.`),
+    text: sign(`Hi ${first(a.name)}, reviewing applications is taking us a little longer than planned. You'll hear from us by ${by}. Thank you for your patience.`),
+  }),
+  unfinished: (a: Pick<ProgrammeApp, 'name'>) => ({
+    subject: 'Finish your Jua Programme application',
+    text: sign(
+      `Hi ${a.name ? first(a.name) : 'there'}, you started an application to the Jua Programme, ${COHORT.name}, but haven't sent it yet. Your answers so far are saved.
+
+To continue, go to ${SITE_URL}/apply#apply, enter the same email address and the code we send you, and you'll carry on where you stopped. Applications close on ${COHORT.closesLabel}.
+
+If something got in your way, write to us at info@juainstitute.tech and we'll help.`,
+    ),
   }),
   // Not in the brief (see the summary): the self-sponsored route's next step after applying.
   selfPay: (a: ProgrammeApp) => ({
