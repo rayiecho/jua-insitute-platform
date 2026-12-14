@@ -17,6 +17,8 @@ export async function updateSession(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      // Runs before every page: a Supabase that does not answer must not hold up the site (5 seconds).
+      global: { fetch: (input, init) => fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(5_000) }) },
       cookieOptions: domain ? { domain } : undefined,
       cookies: {
         getAll() {

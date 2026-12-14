@@ -4,7 +4,8 @@ import { EmptyState, PageHeader } from '@/components/admin/ui';
 import { ActionButton, ActionForm } from '@/components/portal/ui';
 import { COHORT, TIERS } from '@/content/programme';
 import { AI_USD_PER_HOUR, CLASS_MIN, CLASS_WEEKS, COHORT_WEEKS, DAYS, GROUP_MAX, LIVEKIT_FREE_MIN, OFFICE_AI_MIN, OFFICE_HUMAN_MIN, SLOTS, capacity, hm } from '@/lib/timetable';
-import { cohortGroups } from '@/lib/groups';
+import { cohortGroups, classEvents } from '@/lib/groups';
+import { maintenanceWindows, windowLabel } from '@/lib/maintenance';
 
 export const dynamic = 'force-dynamic';
 
@@ -55,6 +56,12 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
   const needLivekit = plan.aiMonthMinPeak > LIVEKIT_FREE_MIN;
   const noTeacher = (courses ?? []).filter((c) => !(teach ?? []).some((t) => t.course_id === c.id));
   const published = groups.some((g) => g.published);
+  // Planned maintenance that falls on a class (Settings -> Maintenance windows).
+  const events = classEvents(groups);
+  const clashes = (await maintenanceWindows(admin))
+    .filter((w) => Date.parse(w.end) > Date.now())
+    .map((w) => ({ w, n: events.filter((c) => c.at < Date.parse(w.end) && c.end > Date.parse(w.start)).length }))
+    .filter((x) => x.n);
   const draft = groups.some((g) => !g.published);
 
   return (
@@ -131,6 +138,11 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
           {published && !draft && <ActionButton url="/api/admin/timetable" action="publish" label="Publish changes" className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-ink ring-1 ring-border" />}
         </div>
         {error && <div className="mt-4"><EmptyState title="Not set up yet" text="Run migration 0034_cohort_groups.sql in Supabase first." /></div>}
+        {clashes.map(({ w, n }) => (
+          <a key={w.id} href="/admin/maintenance" className="mt-4 block rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800">
+            <b>Planned maintenance {windowLabel(w)}</b> falls on {n} class{n === 1 ? '' : 'es'}. Open Maintenance windows to see which, and tell learners →
+          </a>
+        ))}
         {noTeacher.length > 0 && (
           <p className="mt-4 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800">
             No facilitator teaches {noTeacher.map((c) => c.title).join(', ')} yet. Assign programmes in Live learning → Facilitators, then rebuild.

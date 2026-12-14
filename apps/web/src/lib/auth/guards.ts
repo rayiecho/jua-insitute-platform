@@ -9,6 +9,7 @@ import { createServerSupabaseClient } from '@/lib/supabase/server';
  */
 
 import { cache } from 'react';
+import { authUnreachable, userFromClaims, verifyOffline } from './offline';
 import { cookies } from 'next/headers';
 import { ADMIN_EMAIL, isAdminEmail } from './admin-email';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -26,8 +27,14 @@ export async function getSessionUser() {
   const supabase = await createServerSupabaseClient();
   const {
     data: { user },
+    error,
   } = await supabase.auth.getUser();
-  return user;
+  if (user || !error || !authUnreachable(error)) return user;
+  // Supabase did not answer (maintenance, an outage): trust the sign-in this browser already holds,
+  // but only if Supabase's own public key proves it is genuine (lib/auth/offline.ts).
+  const { data } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
+  const claims = data.session?.access_token ? await verifyOffline(data.session.access_token) : null;
+  return claims ? userFromClaims(claims) : null;
 }
 
 export const isAdmin = isAdminEmail;

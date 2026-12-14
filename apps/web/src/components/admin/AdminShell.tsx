@@ -92,6 +92,7 @@ const NAV_GROUPS: Group[] = [
     icon: 'gear',
     items: [
       { href: '/admin/staff', label: 'Staff & roles', icon: 'users' },
+      { href: '/admin/maintenance', label: 'Maintenance windows', icon: 'clock' },
       { href: '/admin/recycle-bin', label: 'Recycle bin', icon: 'trash' },
     ],
   },

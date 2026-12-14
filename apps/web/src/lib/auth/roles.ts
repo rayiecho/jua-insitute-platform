@@ -12,7 +12,7 @@ export const ROLES = {
   learning: {
     label: 'Learning & support',
     about: 'Learners and enrolments, the timetable and groups, live learning and facilitators, submissions, mentors and coaches, complaints and community.',
-    pages: ['/admin/users', '/admin/enrollments', '/admin/timetable', '/admin/classes', '/admin/facilitators', '/admin/submissions', '/admin/mentors', '/admin/complaints'],
+    pages: ['/admin/users', '/admin/enrollments', '/admin/timetable', '/admin/maintenance', '/admin/classes', '/admin/facilitators', '/admin/submissions', '/admin/mentors', '/admin/complaints'],
   },
   content: {
     label: 'Content',
@@ -59,6 +59,7 @@ export const PAGE_LABEL: Record<string, string> = {
   '/admin/users': 'Learners',
   '/admin/enrollments': 'Enrolments',
   '/admin/timetable': 'Timetable & groups',
+  '/admin/maintenance': 'Maintenance windows',
   '/admin/classes': 'Live learning',
   '/admin/facilitators': 'Facilitators',
   '/admin/submissions': 'Submissions',

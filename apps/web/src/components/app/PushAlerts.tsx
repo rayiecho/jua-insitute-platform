@@ -16,13 +16,13 @@ async function saveSubscription(sub: PushSubscription) {
   return r.ok;
 }
 
-type State = 'hidden' | 'ask' | 'ios-install' | 'busy' | 'done' | 'blocked';
+type State = 'hidden' | 'ask' | 'ios-install' | 'busy' | 'done' | 'blocked' | 'on';
 
 /**
  * Pop-up notifications on this device: a friendly card that asks once (the browser only lets a page ask
  * after a tap), then keeps the device's subscription up to date with Jua quietly.
  */
-export function PushAlerts() {
+export function PushAlerts({ variant = 'card' }: { variant?: 'card' | 'step' }) {
   const [state, setState] = useState<State>('hidden');
   const [msg, setMsg] = useState('');
 
@@ -31,12 +31,15 @@ export function PushAlerts() {
       const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
       const installed = window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
       const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-      const later = Number(localStorage.getItem(DISMISS) ?? 0) > Date.now();
+      const later = variant === 'card' && Number(localStorage.getItem(DISMISS) ?? 0) > Date.now();
       if (!supported) {
         if (ios && !installed && !later) setState('ios-install'); // iPhone: alerts work once the app is installed
         return;
       }
-      if (Notification.permission === 'denied') return;
+      if (Notification.permission === 'denied') {
+        if (variant === 'step') setState('blocked');
+        return;
+      }
       const reg = await navigator.serviceWorker.getRegistration();
       if (!reg) return; // the app's service worker runs on elearn.juainstitute.tech
       if (Notification.permission === 'granted') {
@@ -45,11 +48,16 @@ export function PushAlerts() {
         if (sub && !sessionStorage.getItem('jua-alerts-synced')) {
           if (await saveSubscription(sub).catch(() => false)) sessionStorage.setItem('jua-alerts-synced', '1');
         }
+        if (variant === 'step') setState('on');
         return;
       }
       if (!later) setState('ask');
     })();
-  }, []);
+    // Turned on elsewhere (the welcome window): the card has nothing left to ask.
+    const on = () => variant === 'card' && setState('hidden');
+    window.addEventListener('jua-alerts-on', on);
+    return () => window.removeEventListener('jua-alerts-on', on);
+  }, [variant]);
 
   async function turnOn() {
     setState('busy');
@@ -64,6 +72,7 @@ export function PushAlerts() {
       const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toKey(VAPID_PUBLIC_KEY) }));
       if (!(await saveSubscription(sub))) throw new Error('save');
       sessionStorage.setItem('jua-alerts-synced', '1');
+      window.dispatchEvent(new Event('jua-alerts-on'));
       await fetch('/api/push', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'test' }) }).catch(() => undefined);
       setState('done');
     } catch {
@@ -73,11 +82,32 @@ export function PushAlerts() {
   }
 
   const later = () => {
-    localStorage.setItem(DISMISS, String(Date.now() + 14 * 86_400_000));
+    // Asked again next week, until alerts are on.
+    localStorage.setItem(DISMISS, String(Date.now() + 7 * 86_400_000));
     setState('hidden');
   };
 
   if (state === 'hidden') return null;
+  if (variant === 'step')
+    return (
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="min-w-0 flex-1 text-sm text-ink/70">
+          {state === 'on' || state === 'done'
+            ? '✓ Alerts are on for this device.'
+            : state === 'blocked'
+              ? 'Alerts are blocked in this browser: allow notifications for Jua in your browser settings.'
+              : state === 'ios-install'
+                ? 'On iPhone, install the app first (step 1), open it, then turn on alerts.'
+                : 'A pop-up for new lessons, resources and messages, even when Jua is closed.'}
+          {msg && <span className="block font-semibold text-red-700">{msg}</span>}
+        </p>
+        {(state === 'ask' || state === 'busy') && (
+          <button type="button" onClick={turnOn} disabled={state === 'busy'} className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
+            {state === 'busy' ? 'Turning on…' : 'Turn on alerts'}
+          </button>
+        )}
+      </div>
+    );
   return (
     <div className="mb-6 flex flex-wrap items-center gap-4 rounded-3xl border border-gold/60 bg-gold/10 p-5" role="region" aria-label="Alerts on this device">
       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gold text-ink" aria-hidden>

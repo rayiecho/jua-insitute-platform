@@ -12,6 +12,8 @@ export async function createServerSupabaseClient() {
 
   return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     cookieOptions: domain ? { domain } : undefined,
+    // A Supabase that does not answer must not hang the page: give up after 10 seconds.
+    global: { fetch: (input, init) => fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(10_000) }) },
     cookies: {
       getAll() {
         return cookieStore.getAll();

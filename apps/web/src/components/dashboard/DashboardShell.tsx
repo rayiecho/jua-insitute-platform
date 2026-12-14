@@ -1,6 +1,8 @@
 'use client';
 
 import { PushAlerts } from '@/components/app/PushAlerts';
+import { MaintenanceNotice } from '@/components/app/MaintenanceNotice';
+import { WelcomeSetup } from '@/components/app/WelcomeSetup';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -229,7 +231,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <main className={`flex-1 bg-background print:p-0 ${lesson ? '' : 'px-4 pb-28 pt-6 sm:px-6 md:px-8 md:pb-12 md:pt-10'}`}>
           {!lesson && (
             <div className="mx-auto max-w-6xl">
+              <MaintenanceNotice />
               <PushAlerts />
+              <WelcomeSetup />
             </div>
           )}
           {children}
