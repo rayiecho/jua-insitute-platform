@@ -101,7 +101,7 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
                 </>
               ) : (
                 <>
-                  <p className="font-serif text-xl font-semibold">Choose up to 2 programmes per cohort.</p>
+                  <p className="font-serif text-xl font-semibold">Up to 2 programmes per cohort, assigned by the Jua team.</p>
                   <p className="mt-1 text-sm text-ink/60">Each runs for 8 weeks and ends with a capstone project.</p>
                   <p className="mt-3 rounded-2xl bg-card px-4 py-3 text-sm text-ink">US$50 for the full 3-month programme, with Jua Foundation Scholarships covering 100%, 80% or 50%.</p>
                   <ButtonLink href="/apply" className="mt-5 w-full">

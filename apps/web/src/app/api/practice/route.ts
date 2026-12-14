@@ -15,7 +15,7 @@ const bad = (error: string, status = 400) => NextResponse.json({ error }, { stat
 const norm = (s: unknown) => String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
 
 async function tutorReply(system: string, messages: { role: 'user' | 'assistant'; content: string }[]) {
-  const claude = await askClaude({ system, messages, maxTokens: 500 });
+  const claude = await askClaude({ feature: 'practice', system: [{ text: system, cache: true }], messages, maxTokens: 500, cacheConversation: true });
   if (claude) return claude;
   if (!process.env.GROQ_API_KEY) return null;
   const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -72,10 +72,11 @@ export async function POST(request: Request) {
       const { data: rows } = await admin.from('practice_days').select('tutor_turns').eq('user_id', user.id).eq('day', kenyaDay());
       const used = (rows ?? []).reduce((n, r) => n + (r.tutor_turns ?? 0), 0);
       if (used >= s.tutor_turns_per_day) return NextResponse.json({ ok: false, limit: true, reply: T.practice.tutorLimit });
-      const pool = await practicePool(admin, user.id, courseId);
+      // Same view of the weeks as the practice page (staff can look ahead), so the week it offers is accepted.
+      const pool = await practicePool(admin, user.id, courseId, { staff: isAdmin(user.email) });
       const week = Math.round(Number(b.week) || 0);
       const lessons = pool.tutorNotes.filter((n) => n.week === week);
-      if (!lessons.length) return bad('Choose a week you have opened.');
+      if (!lessons.length) return bad(`Week ${week} is not open for you yet. Go back to Practice and choose one of your open weeks.`);
       const msgs = (Array.isArray(b.messages) ? b.messages : [])
         .slice(-10)
         .map((m) => ({ role: (m as { role?: string }).role === 'assistant' ? ('assistant' as const) : ('user' as const), content: String((m as { content?: unknown }).content ?? '').slice(0, 800) }))

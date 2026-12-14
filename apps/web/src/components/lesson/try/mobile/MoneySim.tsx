@@ -1,5 +1,6 @@
 'use client';
 
+import { BreakEven, BusinessBudget, type BusinessStart } from './BusinessMoney';
 import { useState } from 'react';
 import { PracticeFrame, Toast } from '../shared';
 import { AnswerBox, MONEY, SidePanel, fmt, useTaskRunner, weakPin, type MobileTask } from './shared';
@@ -31,7 +32,7 @@ type ClassifyMsg = { from: string; text: string; answer: 'real' | 'fake' };
 type Props = { mode?: string; start?: Start; tasks: MobileTask[]; messages?: ClassifyMsg[]; country?: 'KE' | 'RW'; onAllDone?: () => void };
 type Sms = { from: string; text: string; official: boolean };
 
-const SCALED = ['records', 'business', 'close-day', 'chama', 'budget', 'loan-compare'];
+const SCALED = ['records', 'business', 'close-day', 'chama', 'budget', 'loan-compare', 'break-even'];
 const SCAM_STEPS = ['Call customer care', 'Change your PIN', 'Keep the messages', 'Report to police', 'Warn your family'];
 
 function makeCode() {
@@ -780,6 +781,18 @@ export function MoneySim(props: Props & { instructions?: string; success?: strin
   // Rwanda learners see RWF amounts in the instructions too.
   const rw = props.country === 'RW' && SCALED.includes(props.mode ?? '');
   const scaledInstructions = rw ? props.instructions?.replace(/\d{1,3}(?:,\d{3})+|\d{3,}/g, (x) => fmt(Number(x.replace(/,/g, '')) * 10)) : props.instructions;
+  // Business money (Entrepreneurship, Digital Marketing): break-even, and the business budget variants.
+  const biz = props.start as BusinessStart | undefined;
+  if (props.mode === 'break-even' || (props.mode === 'budget' && (biz?.cost_sorting || biz?.record_mode || biz?.separate_mode))) {
+    const Biz = props.mode === 'break-even' ? BreakEven : BusinessBudget;
+    const title = props.mode === 'break-even' ? 'Work out the profit' : biz?.record_mode ? 'Keep the records' : biz?.separate_mode ? 'Business money, personal money' : 'Sort the costs';
+    return (
+      <PracticeFrame title={title} instructions={scaledInstructions} done={finished}>
+        <Biz start={biz} tasks={props.tasks} country={props.country} onAllDone={() => setFinished(true)} />
+        {finished && props.success && <Toast text={props.success} tone="good" />}
+      </PracticeFrame>
+    );
+  }
   if (props.mode === 'budget' || props.mode === 'loan-compare') {
     const Plan = props.mode === 'budget' ? BudgetPlan : LoanCompare;
     return (

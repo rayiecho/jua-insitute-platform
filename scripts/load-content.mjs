@@ -6,6 +6,7 @@
 //   node scripts/load-content.mjs                    check every lesson, change nothing
 //   node scripts/load-content.mjs --apply            load reviewed/live lessons
 //   node scripts/load-content.mjs --apply --include-drafts
+//   node scripts/load-content.mjs --apply --include-drafts --course slug-a,slug-b   only these courses
 //                                                    also load drafts (only staff see them)
 //
 // Re-runnable: lessons are matched by their `id`, so running it again updates them.
@@ -22,6 +23,11 @@ const PUBLIC_MEDIA = path.join(REPO, 'apps', 'web', 'public', 'lesson-media');
 const args = new Set(process.argv.slice(2));
 const APPLY = args.has('--apply');
 const DRAFTS = args.has('--include-drafts');
+// --course a,b  only these course folders (so loading a new programme never touches the others).
+const ONLY = (() => {
+  const i = process.argv.indexOf('--course');
+  return i > 0 && process.argv[i + 1] ? new Set(process.argv[i + 1].split(',')) : null;
+})();
 
 // Pictures drawn in code by the lesson page (components/lesson/diagrams.tsx).
 export const DIAGRAMS = new Set(['parts-of-a-computer', 'keyboard-main-keys', 'window-buttons', 'browser-parts', 'search-results']);
@@ -83,6 +89,16 @@ function parseLesson(file, prefix) {
     else if (type === 'try') {
       // A practice block names its simulator in its own `type:` field.
       const { type: sim, ...rest } = data ?? {};
+      // A capstone hand-in (:::try with type: submission) becomes an assignment block with named
+      // fields, marked by a facilitator (components/lesson/CapstoneForm.tsx).
+      if (sim === 'submission') {
+        const fields = (rest.fields ?? []).map((f) => ({ id: String(f.id), label: String(f.label), kind: String(f.kind), required: f.required !== false, ...(f.options ? { options: f.options.map(String) } : {}), ...(f.multiple ? { multiple: true } : {}) }));
+        const kinds = new Set(['text', 'long_text', 'long_text_or_upload', 'choice', 'upload', 'link_or_upload']);
+        for (const f of fields) if (!kinds.has(f.kind)) problems.push(`${where}: field "${f.id}" has unknown kind "${f.kind}"`);
+        if (!fields.length) problems.push(`${where}: a submission needs fields`);
+        blocks.push({ type: 'assignment', id: `${meta.id}-capstone`, title: meta.title, instructions: rest.instructions ?? '', submit: ['text', 'file', 'link'], files: 'any', max_score: rest.max_score ?? 10, capstone: true, fields });
+        continue;
+      }
       if (!TRY_TYPES.has(sim)) problems.push(`${where}: practice type "${sim}" is not one of ${[...TRY_TYPES].join(', ')}`);
       blocks.push({ type, sim, ...rest });
     } else if (type === 'results' && data?.type) {
@@ -167,6 +183,7 @@ function plainText(lesson) {
 function collect() {
   const courses = [];
   for (const c of fs.readdirSync(CONTENT, { withFileTypes: true })) {
+    if (ONLY && !ONLY.has(c.name)) continue;
     // Folders starting with _ (like _template) are examples, never loaded.
     if (!c.isDirectory() || c.name.startsWith('_')) continue;
     const cfgFile = path.join(CONTENT, c.name, 'course.yml');

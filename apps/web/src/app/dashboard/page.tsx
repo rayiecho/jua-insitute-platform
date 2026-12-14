@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { courseRecords, fullName, one, portalLearner } from '@/lib/portal/core';
+import { FINAL_WPM, TYPING_STAGES } from '@/content/typing';
 import { tutorWeek } from '@/lib/tutor';
 import { cohortOf, dayLabel } from '@/lib/cohort';
 import { classEvents, learnerGroups } from '@/lib/groups';
@@ -33,6 +34,10 @@ export default async function TodayPage() {
     admin.from('bookings').select('id, topic, starts_at, status, kind, facilitator:facilitators(name)').eq('user_id', learner.id).in('status', ['requested', 'approved']).gte('starts_at', new Date().toISOString()).order('starts_at').limit(4),
   ]);
   const name = fullName(learner);
+  // The typing course is required for everyone: shown here until the 1-minute test is passed.
+  const { data: typing } = await admin.from('typing_results').select('stage').eq('user_id', learner.id).eq('passed', true);
+  const typingDone = new Set((typing ?? []).map((t) => t.stage as number));
+  const typingComplete = typingDone.has(TYPING_STAGES.length + 1);
   // The next classes from the cohort timetable (this week and next).
   const myGroups = await learnerGroups(admin, learner.id);
   const nowMs = new Date().getTime();
@@ -99,6 +104,16 @@ export default async function TodayPage() {
       </div>
 
       <LearningRhythm compact />
+
+      {!typingComplete && (
+        <Link href="/dashboard/typing" className="flex flex-wrap items-center gap-4 rounded-3xl border-2 border-gold/60 bg-gold/10 p-5 hover:bg-gold/20">
+          <span className="rounded-full bg-ink px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">Required</span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-ink">The typing course: {typingDone.size} of {TYPING_STAGES.length + 1} steps done</span>
+            <span className="block text-sm text-ink/65">A few minutes a day, until you type {FINAL_WPM} words a minute. Continue →</span>
+          </span>
+        </Link>
+      )}
 
       <section>
         <h2 className="font-serif text-2xl font-semibold text-ink">{weekN && weekN <= 8 ? `This week: week ${weekN}` : 'Continue learning'}</h2>

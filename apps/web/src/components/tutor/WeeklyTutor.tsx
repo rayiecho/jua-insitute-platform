@@ -45,7 +45,7 @@ export function WeeklyTutor({ learner, courses, secondsLeft, limitMinutes, opens
       <div className="space-y-4 p-6 sm:p-8">
         <p className="text-ink/75">
           A private voice session with the Jua AI tutor. No booking: start whenever you are ready, and stop whenever you like. The time you use comes off this month&apos;s {limitMinutes} minutes, and
-          it starts again every Monday. The tutor already knows what your facilitator taught in class and in office hours, so it carries on from there.
+          it starts again on the 1st of every month. The tutor already knows what your facilitator taught in class and in office hours, so it carries on from there.
         </p>
         {usedUp ? (
           <p className="rounded-2xl bg-card p-4 text-ink/75">You have used this month&apos;s time. It opens again on {opensAgain}. Your class notes and lessons are always open.</p>

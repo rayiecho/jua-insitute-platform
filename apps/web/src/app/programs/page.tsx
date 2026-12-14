@@ -13,7 +13,7 @@ import { courseLook, orderCourses } from '@/content/courses';
 export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Programs: computers, work tools, websites, phones, AI and English',
-  description: 'Choose up to 2 programmes per Jua Programme cohort. Each runs for 8 weeks and ends with a capstone project, followed by the mission phase with experienced mentors and coaches, and graduation.',
+  description: 'Each Jua Programme learner takes up to 2 programmes per cohort, assigned by the Jua team. Each runs for 8 weeks and ends with a capstone project, followed by the mission phase with experienced mentors and coaches, and graduation.',
 };
 
 /** A colour and app letter for each Workspace week, from its title. */
@@ -67,7 +67,7 @@ export default async function ProgramsPage() {
         ))}
         <PageHero
           eyebrow="Programs"
-          title="Choose up to 2 programmes per cohort. Each runs for 8 weeks and ends with a capstone project."
+          title="Each learner takes up to 2 programmes per cohort, assigned by the Jua team. Each runs for 8 weeks and ends with a capstone project."
         >
           {/* Every course at a glance; each jumps to its full outline below. */}
           <nav aria-label="Our courses" className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -99,7 +99,7 @@ export default async function ProgramsPage() {
           <SectionTitle eyebrow="How it fits together" title="Each cohort is 3 months." />
           <ol className="mt-8 grid gap-4 md:grid-cols-4">
             {[
-              ['Weeks 1–8', 'Your chosen programmes (up to 2).'],
+              ['Weeks 1–8', 'Your programmes (up to 2, assigned by the Jua team).'],
               ['Week 8', 'The capstone week.'],
               ['Weeks 9–12', 'The mission phase, with experienced mentors and coaches.'],
               ['Then', 'Graduation.'],

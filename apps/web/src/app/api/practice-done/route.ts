@@ -3,7 +3,7 @@ import { mayLearn } from '@/lib/learnerGate';
 import { requireUser, rateLimited } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isUnlocked, QUIZ_PASS_MARK } from '@/lib/learn/progress';
-import { PRACTICE_DONE, practiceIndexes, practicesDone, practicesMissing } from '@/lib/learn/practices';
+import { PRACTICE_DONE, lessonWorkMissing, practiceIndexes, practicesDone, practicesMissing } from '@/lib/learn/practices';
 
 /**
  * A "Try it yourself" practice was finished. Saved once per practice. If that was the last thing the
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
   const missing = await practicesMissing(admin, user.id, node);
   let completed = false;
   // The quiz was passed before the last practice: the lesson completes now.
-  if (!missing && node.lesson_type !== 'quiz' && Array.isArray(node.blocks) && node.blocks.some((x: { type?: string }) => x.type === 'quiz')) {
+  if (!missing && !(await lessonWorkMissing(admin, user.id, node)) && node.lesson_type !== 'quiz' && Array.isArray(node.blocks) && node.blocks.some((x: { type?: string }) => x.type === 'quiz')) {
     const { data: tries } = await admin.from('lesson_quiz_attempts').select('score, total').eq('user_id', user.id).eq('node_id', node.id);
     if ((tries ?? []).some((t) => t.total === 0 || t.score >= Math.floor(t.total * QUIZ_PASS_MARK))) {
       await admin.from('lesson_completions').upsert({ user_id: user.id, node_id: node.id }, { onConflict: 'user_id,node_id' });

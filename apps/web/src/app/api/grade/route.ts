@@ -166,8 +166,15 @@ interface LLMReview {
 }
 
 // Claude marks first (lib/claude.ts); Groq is the stand-in when it is unavailable.
-async function claudeReview(prompt: string, maxScore: number): Promise<LLMReview | null> {
-  const out = await askClaude({ messages: [{ role: 'user', content: prompt }], schema: REVIEW_SCHEMA });
+// The fixed marking instructions go first and are cached; the learner's work follows as the message.
+const CODE_GRADER = `You are grading a learner's Python assignment at Jua Institute. Learners are young adults in rural Kenya and Rwanda, often new to programming and not confident in English.
+Mark against the assignment instructions and the automated test result. Give brief, specific, encouraging feedback (2-4 sentences) a tutor could say out loud. Never paste corrected code.`;
+const WRITTEN_GRADER = `You are a tutor at Jua Institute reviewing a learner's written assignment submission for an entrepreneurship program.
+Judge the submission on whether it genuinely follows the instructions and shows real, specific thinking, not on writing quality or length. A short, sharp, specific answer should score higher than a long vague one. If the submission is clearly incomplete or ignores the instructions, say so honestly and score accordingly.
+Give brief, specific, encouraging feedback (2-4 sentences) a tutor could say out loud: one concrete strength and one concrete thing to sharpen.`;
+
+async function claudeReview(system: string, work: string, maxScore: number): Promise<LLMReview | null> {
+  const out = await askClaude({ feature: 'grading', system: [{ text: system, cache: true }], messages: [{ role: 'user', content: `${work}\n\nScore out of ${maxScore}.` }], schema: REVIEW_SCHEMA });
   if (!out) return null;
   try {
     const r = JSON.parse(out) as { score: number; feedback: string };
@@ -212,7 +219,15 @@ ${input.sandboxOutput || '(clean run, no output captured)'}
 Score out of ${input.maxScore} and give brief, specific, encouraging feedback (2-4 sentences) a tutor could say
 out loud. Respond with ONLY a JSON object: {"score": <integer 0-${input.maxScore}>, "feedback": "<string>"}`;
 
-  const claude = await claudeReview(prompt, input.maxScore);
+  const claude = await claudeReview(CODE_GRADER, `Assignment instructions:
+${input.instructions}
+
+Learner's code:
+${input.studentCode}
+
+Automated test result: ${input.testsPassed ? 'PASSED' : 'FAILED'}
+Sandbox output:
+${input.sandboxOutput || '(clean run, no output captured)'}`, input.maxScore);
   if (claude) return claude;
 
   const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -282,7 +297,11 @@ Score out of ${input.maxScore} and give brief, specific, encouraging feedback (2
 out loud — mention one concrete strength and one concrete thing to sharpen. Respond with ONLY a JSON object:
 {"score": <integer 0-${input.maxScore}>, "feedback": "<string>"}`;
 
-  const claude = await claudeReview(prompt, input.maxScore);
+  const claude = await claudeReview(WRITTEN_GRADER, `Assignment instructions:
+${input.instructions}
+
+Learner's submission:
+${input.response}`, input.maxScore);
   if (claude) return claude;
 
   const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {

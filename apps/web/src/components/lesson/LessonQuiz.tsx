@@ -34,7 +34,7 @@ export function LessonQuiz({
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [choices, setChoices] = useState<(string | null)[]>([]);
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<{ score: number; total: number; passed: boolean; completed: boolean; project?: { done: number; need: number } | null; practices?: { done: number; total: number } | null } | null>(null);
+  const [result, setResult] = useState<{ score: number; total: number; passed: boolean; completed: boolean; project?: { done: number; need: number } | null; practices?: { done: number; total: number; handIn?: boolean } | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const q = questions[i];
   // Options are shown in a shuffled order (the written correct answer is usually first); each "Try again" reshuffles.
@@ -165,7 +165,9 @@ export function LessonQuiz({
               </p>
               {result.practices && (
                 <p className="mx-auto mt-4 max-w-xl rounded-2xl bg-gold/15 px-4 py-3 text-ink">
-                  One more thing: finish every &quot;Try it yourself&quot; practice in this lesson ({result.practices.done} of {result.practices.total} done). The lesson completes by itself as soon as the last one is done.
+                  {result.practices.handIn
+                    ? 'One more thing: hand in your work in this lesson (the assignment or capstone above). The lesson completes by itself when it is handed in.'
+                    : `One more thing: finish every "Try it yourself" practice in this lesson (${result.practices.done} of ${result.practices.total} done). The lesson completes by itself as soon as the last one is done.`}
                 </p>
               )}
               {result.project && (

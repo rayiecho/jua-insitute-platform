@@ -28,6 +28,7 @@ export async function POST(request: Request) {
   if (n > max + 20) return bad(`Keep it to ${max} words or fewer (you have ${n}).`);
 
   const raw = await askClaude({
+    feature: 'essay',
     system:
       'You are a kind, honest tutor at Jua Institute (young learners in rural Kenya and Rwanda). Give feedback on the learner\'s answer to the task: 2-3 short strengths and 2-3 specific, practical ways to improve it, in simple English. Never rewrite their answer. Score 1-5 for how well it answers the task.',
     messages: [{ role: 'user', content: `Lesson: ${node.title}\nTask: ${block.prompt}${block.guidance ? `\nGuidance: ${block.guidance}` : ''}\n\nLearner's answer:\n${text}` }],

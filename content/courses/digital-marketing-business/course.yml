@@ -1,0 +1,34 @@
+target_course: digital-marketing-business
+slug_prefix: dmk
+# The course itself (created hidden by the loader; make it live in admin → Courses once approved).
+course:
+  title: "Digital Marketing & Social Media for Business"
+  tagline: "Market a real small business on WhatsApp, Facebook, Instagram and TikTok, using only a phone."
+  description: "For anyone who sells something, or wants to help a business sell. In eight weeks you learn what marketing really is, set up WhatsApp Business, take good product photos and write captions that sell, use Facebook, Instagram and TikTok safely, use AI and Canva honestly, and measure what works in simple numbers. Week 8 is a capstone: you run a one-week campaign for a real business and present the results. Everything can be done on a smartphone with mobile data."
+  difficulty: "Beginner"
+last_week: 8
+weeks:
+  1:
+    title: "Marketing basics"
+    summary: "Understand what marketing really is, who your customer is, and how to say clearly what you offer."
+  2:
+    title: "WhatsApp for Business"
+    summary: "Set up a professional WhatsApp Business profile, share without spamming, and reply to customers in a way that wins sales."
+  3:
+    title: "Content that sells"
+    summary: "Take good product photos with a phone, write captions that make people act, and plan a week of content."
+  4:
+    title: "Facebook & Instagram"
+    summary: "Choose between pages, profiles and groups, post content people engage with, and sell safely in groups and Marketplace."
+  5:
+    title: "TikTok & short video"
+    summary: "Understand how TikTok works, script and shoot a 30-second video, and edit it on your phone."
+  6:
+    title: "AI for marketing"
+    summary: "Use AI to get ideas and draft captions, make posters with Canva, and check AI content so your marketing stays honest."
+  7:
+    title: "Results & money"
+    summary: "Measure what your marketing achieves, decide when small paid ads are worth it, and build trust through reviews and repeat customers."
+  8:
+    title: "Capstone: market a real business"
+    summary: "Plan, run and report on a one-week marketing campaign for a real business, with real results."

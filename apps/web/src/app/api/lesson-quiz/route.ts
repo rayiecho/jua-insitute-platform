@@ -6,7 +6,7 @@ import { has } from '@/lib/auth/roles';
 import { QUIZ_PASS_MARK, isUnlocked } from '@/lib/learn/progress';
 import { gradeQuiz, type Block } from '@/lib/learn/blocks';
 import { stepsDone, stepsNeeded } from '@/lib/learn/project';
-import { practicesMissing } from '@/lib/learn/practices';
+import { lessonWorkMissing } from '@/lib/learn/practices';
 
 /**
  * Hub lesson quizzes (curriculum_nodes.blocks). The answer key never leaves the server.
@@ -64,8 +64,9 @@ export async function POST(request: Request) {
   const done = need === null ? 0 : await stepsDone(admin, user.id, node.id);
   const project = need !== null && done < need ? { done, need } : null;
   // Every "Try it yourself" practice must be done too (lib/learn/practices.ts).
-  const practices = !isTest && passed ? await practicesMissing(admin, user.id, node) : null;
-  const completed = (isTest || passed) && !project && !practices;
+  const work = !isTest && passed ? await lessonWorkMissing(admin, user.id, node) : null;
+  const practices = work ? (work.practices ?? { done: 0, total: 0, handIn: true }) : null;
+  const completed = (isTest || passed) && !project && !work;
   if (completed) {
     const { error } = await admin.from('lesson_completions').upsert({ user_id: user.id, node_id: node.id }, { onConflict: 'user_id,node_id' });
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });

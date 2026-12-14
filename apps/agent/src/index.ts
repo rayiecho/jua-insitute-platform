@@ -173,11 +173,9 @@ export default defineAgent({
       // `new inference.STT({ model: 'deepgram/nova-2', language: 'en' })`.
       // Default (stt_mode 'cloud', stt_cloud 'deepgram'): new deepgram.STT({ model: 'nova-2', language: 'en' }).
       stt: makeStt(voiceSettings, vad),
-      // TEMPORARY (smoke test): OpenAI billing is blocked, so this runs on Groq's
-      // free tier via the OpenAI plugin's built-in Groq adapter (same plugin, just a
-      // different backend — no separate @livekit/agents-plugin-groq needed). Reads
-      // GROQ_API_KEY from env. Swap back to `new openai.LLM({ model: 'gpt-4o-mini' })`
-      // per Section 2 of the spec once OpenAI billing is sorted.
+      // Groq, through the OpenAI plugin's built-in Groq adapter (same plugin, a
+      // different backend; no separate @livekit/agents-plugin-groq needed). Reads
+      // GROQ_API_KEY from env.
       //
       // gpt-oss-20b is a reasoning model — it spends tokens on hidden chain-of-thought
       // before the visible reply, so give it enough headroom or short answers get cut
@@ -185,14 +183,7 @@ export default defineAgent({
       // enough). Groq's available model lineup changes often — recheck against
       // https://api.groq.com/openai/v1/models if this 404s again later.
       llm: groqLlm,
-      // TEMPORARY (cost): Cartesia's free tier (20K credits/month) was exhausted almost
-      // immediately by real testing, and even the $5/mo Pro tier's 100K credits would
-      // likely go the same way. Deepgram — already in use for STT — also does TTS
-      // (Aura), confirmed working with real audio against the same account/key already
-      // in .env, so this reuses an existing vendor relationship instead of adding a new
-      // one. Swap back to `new cartesia.TTS({ model: 'sonic-3', voice: process.env.CARTESIA_VOICE_ID })`
-      // (@livekit/agents-plugin-cartesia, still installed) if Cartesia's pricing becomes
-      // worth it later — e.g. for voice cloning, which Deepgram's Aura voices don't do.
+      // Deepgram (Aura) speaks the replies, on the same account and key as STT.
       // Male voice (Deepgram's real, current Aura-2 catalog, verified 2026-08-18)
       // to match the male avatar face — "asteria" was a female voice, a
       // mismatch confirmed live once the avatar's face became visible.

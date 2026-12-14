@@ -5,7 +5,7 @@ import { ButtonLink, Icon } from '@/components/site/blocks';
 import { LogoMark } from '@/components/brand/Logo';
 import { ActionForm, Field } from '@/components/portal/ui';
 import { field } from '@/components/portal/styles';
-import { ENGAGEMENTS, HIRING, hiringOpen } from '@/content/roles';
+import { ENGAGEMENTS, FACILITATOR_PROGRAMMES, HIRING, hiringOpen } from '@/content/roles';
 import { CONFIRM, SITE } from '@/content/site';
 import { PHASE1_GOAL, WHATSAPP_GROUP } from '@/content/support';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -172,6 +172,34 @@ export default async function CareersPage({ searchParams }: { searchParams: Prom
         </section>
 
         {/* Apply */}
+        {/* Facilitators: what each programme needs */}
+        <section id="facilitators" className="mx-auto max-w-7xl scroll-mt-20 px-4 pb-20 sm:px-6 lg:px-8">
+          <h2 className="font-serif text-3xl font-semibold text-ink">Facilitators: show us you have done it</h2>
+          <p className="mt-2 max-w-3xl text-ink/75">Choose the programmes you can coach. For each one, send proof that you have done the skill, and a 3-minute teaching demo (video or voice note) explaining the point below in your own words.</p>
+          <div className="mt-6 overflow-x-auto rounded-[2rem] border border-border bg-white">
+            <table className="w-full min-w-[46rem] text-left text-sm">
+              <thead className="bg-card text-xs uppercase tracking-wider text-ink/55">
+                <tr>
+                  <th className="px-5 py-3 font-semibold">Programme</th>
+                  <th className="px-5 py-3 font-semibold">You must have</th>
+                  <th className="px-5 py-3 font-semibold">Proof to send</th>
+                  <th className="px-5 py-3 font-semibold">Teaching demo (3 minutes)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {FACILITATOR_PROGRAMMES.map((p) => (
+                  <tr key={p.key} className="border-t border-border align-top">
+                    <th scope="row" className="px-5 py-3 font-semibold text-ink">{p.programme}</th>
+                    <td className="px-5 py-3 text-ink/80">{p.mustHave}</td>
+                    <td className="px-5 py-3 text-ink/80">{p.proof}</td>
+                    <td className="px-5 py-3 text-ink/80">{p.demo}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         <section id="apply" className="scroll-mt-20 border-t border-border bg-card">
           <div className="mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.5fr] lg:px-8">
             <div>
@@ -254,6 +282,29 @@ export default async function CareersPage({ searchParams }: { searchParams: Prom
                   <Field label="LinkedIn, portfolio or social media page (optional)">
                     <input name="link" type="url" maxLength={300} className={field} placeholder="https://" />
                   </Field>
+                  <fieldset className="rounded-2xl border-2 border-gold/50 bg-gold/5 p-4">
+                    <legend className="px-2 text-sm font-semibold text-ink">Only if you are applying as a Facilitator</legend>
+                    <p className="text-sm text-ink/70">A facilitator must show they have done the skill, not just read about it. See what each programme needs in the table above.</p>
+                    <p className="mt-3 text-sm font-semibold text-ink">The programmes you can coach</p>
+                    <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                      {FACILITATOR_PROGRAMMES.map((p) => (
+                        <label key={p.key} className="flex items-center gap-2 text-sm text-ink/80">
+                          <input type="checkbox" name={`coach.${p.key}`} className="accent-amber" /> {p.programme}
+                        </label>
+                      ))}
+                    </div>
+                    <div className="mt-4">
+                      <Field label="Your proof, for each programme you chose">
+                        <textarea name="proof" rows={4} maxLength={3000} className={field} placeholder="What you did, for whom, and a real link or number. For example: I sell shoes on Instagram, 1,200 followers, about 15 sales a month: https://…" />
+                      </Field>
+                    </div>
+                    <div className="mt-3">
+                      <Field label="Link to your 3-minute teaching demo (video or voice note)">
+                        <input name="demo" type="url" maxLength={300} className={field} placeholder="https:// (Google Drive, YouTube or similar, open to anyone with the link)" />
+                      </Field>
+                    </div>
+                    <p className="mt-2 text-xs text-ink/60">In the demo, teach the point shown for your programme in the table, in your own words and your own voice. Demos written or spoken by AI are not accepted.</p>
+                  </fieldset>
                 </ActionForm>
               ) : (
                 <div className="py-10 text-center">

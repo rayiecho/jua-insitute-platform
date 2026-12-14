@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { rateLimited } from '@/lib/auth/guards';
-import { ENGAGEMENTS, HIRING, ROLES, hiringOpen } from '@/content/roles';
+import { ENGAGEMENTS, FACILITATOR_PROGRAMMES, HIRING, ROLES, hiringOpen } from '@/content/roles';
 
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
@@ -24,6 +24,23 @@ export async function POST(request: Request) {
     link: /^https?:\/\//.test(text(b.link, 300)) ? text(b.link, 300) : null,
   };
   const hiring = HIRING.roles.some((r) => r.key === row.role);
+  // Facilitators: the programmes they can coach, proof they have done the skill, and a teaching demo.
+  if (row.role === 'facilitator') {
+    const coach = FACILITATOR_PROGRAMMES.filter((p) => b[`coach.${p.key}`] === 'on' || b[`coach.${p.key}`] === true);
+    const proof = text(b.proof, 3000);
+    const demo = text(b.demo, 300);
+    if (!coach.length) return NextResponse.json({ error: 'Choose the programmes you can coach.' }, { status: 400 });
+    if (proof.length < 20) return NextResponse.json({ error: 'Add your proof for each programme you chose: what you did, with links or numbers.' }, { status: 400 });
+    if (!/^https?:\/\/\S+$/.test(demo)) return NextResponse.json({ error: 'Add the link to your 3-minute teaching demo (video or voice note), starting with https://' }, { status: 400 });
+    row.experience = `${row.experience}
+
+Programmes I can coach: ${coach.map((p) => p.programme).join(', ')}
+
+Proof:
+${proof}
+
+Teaching demo: ${demo}`;
+  }
   if (hiring && !ENGAGEMENTS.some((e) => e.v === b.engagement)) return NextResponse.json({ error: 'Please choose paid, volunteer or internship.' }, { status: 400 });
   if (hiring && !hiringOpen()) return NextResponse.json({ error: `Applications for this role closed on ${HIRING.closesLabel}. Thank you for your interest.` }, { status: 400 });
   if (!hiring && !ROLES.some((r) => r.key === row.role)) return NextResponse.json({ error: 'Please choose what you want to do.' }, { status: 400 });

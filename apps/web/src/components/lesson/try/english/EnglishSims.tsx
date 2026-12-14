@@ -417,17 +417,30 @@ function SpeakCore({ block, country, r, tasks }: { block: SpeakBlock; country: C
   if (mode === 'monologue') {
     const min = block.min_seconds ?? 20;
     const max = block.max_seconds ?? 60;
-    const PARTS: [string, RegExp][] = [
-      ['your name', /my name|call me|name is/i],
-      ['where you are from', /from|live in|i live/i],
-      ['what you do', /i work|i am a|i'm a|student|farmer|i sell|i study|i run|my job|business/i],
-      ['your skills', /i can|skills?|good at|able to|i know how/i],
-      ['your goal', /would like|want to|goal|hope to|dream|become|plan to/i],
+    // A business pitch (Entrepreneurship week 7) has its own six parts; otherwise it is a self-introduction.
+    const pitch = tasks.some((t) => /pitch/i.test(t.text));
+    const PARTS: [string, RegExp][] = pitch
+      ? [
+          ['a hook', /imagine|did you know|every (day|morning|week)|have you ever|picture this|\?/i],
+          ['the problem', /problem|struggle|hard|difficult|waste|lose|losing|no (water|power|market|way)|can'?t|cannot/i],
+          ['your solution', /solution|my (business|idea|product|service)|i (sell|offer|make|provide|will)|we (sell|offer|make|provide|will)/i],
+          ['your evidence', /i (asked|spoke|talked|tested|sold)|customers? (said|told|paid|bought)|pre-?orders?|out of \d|\d+ (people|customers)|evidence|tested/i],
+          ['the money', /price|cost|profit|shillings?|ksh|francs?|rwf|break.?even|\d{2,}/i],
+          ['your ask', /i (need|am asking|ask)|looking for|support|invest|mentor|partner|help me|join me/i],
+        ]
+      : [
+      ['your name', /\bmy name\b|\bcall me\b|\bname is\b/i],
+      ['where you are from', /\bfrom\b|\blive in\b|\bi live\b/i],
+      ['what you do', /\bi work|\bi am a\b|\bi'm a\b|\bstudent|\bfarmer|\bi sell|\bi study|\bi run|\bmy job|\bbusiness/i],
+      ['your skills', /\bi can\b|\bskills?\b|\bgood at\b|\bable to\b|\bi know how/i],
+      ['your goal', /\bwould like|\bwant to|\bgoal|\bhope to|\bdream|\bbecome|\bplan to/i],
     ];
     return (
       <div>
         <p className="text-sm text-ink/70">
-          Tap Speak and introduce yourself for {min} to {max} seconds: your name, where you are from, what you do, your skills and your goal. Then tap Stop.
+          {pitch
+            ? `Tap Speak and give your pitch for ${min} to ${max} seconds: ${PARTS.map(([n]) => n).join(', ')}. Then tap Stop.`
+            : `Tap Speak and introduce yourself for ${min} to ${max} seconds: your name, where you are from, what you do, your skills and your goal. Then tap Stop.`}
         </p>
         <MicOrType
           long
@@ -446,7 +459,7 @@ function SpeakCore({ block, country, r, tasks }: { block: SpeakBlock; country: C
             }
             r.count('parts_covered', covered.length);
             const missing = PARTS.map(([n]) => n).filter((n) => !covered.includes(n));
-            if (missing.length) r.say(`Good! You covered ${covered.length} of 5 parts. Also say: ${missing.join(', ')}.`, covered.length >= 4 ? 'good' : 'info');
+            if (missing.length) r.say(`Good! You covered ${covered.length} of ${PARTS.length} parts. Also say: ${missing.join(', ')}.`, covered.length >= PARTS.length - 1 ? 'good' : 'info');
           }}
         />
         {heard !== null && <p className="mt-3 rounded-xl bg-card p-3 text-sm">We heard: &ldquo;{heard || '…'}&rdquo;</p>}

@@ -164,7 +164,7 @@ export async function POST(request: Request) {
           { role: 'user', content: String(b.message ?? '').slice(0, 3000) },
         ],
       };
-      const out = (await askClaude({ system: ask.messages[0].content, messages: [{ role: 'user', content: ask.messages[1].content }], schema: WRITING_SCHEMA })) ?? (await groq(ask));
+      const out = (await askClaude({ feature: 'practice', system: [{ text: ask.messages[0].content, cache: true }], messages: [{ role: 'user', content: ask.messages[1].content }], schema: WRITING_SCHEMA })) ?? (await groq(ask));
       return NextResponse.json(JSON.parse(out || '{}'));
     }
     if (b.action === 'reply') {
@@ -210,7 +210,7 @@ export async function POST(request: Request) {
           { role: 'user', content: String(b.message ?? '').slice(0, 3000) },
         ],
       };
-      const out = (await askClaude({ system: ask.messages[0].content, messages: [{ role: 'user', content: ask.messages[1].content }], schema: EMAIL_SCHEMA })) ?? (await groq(ask));
+      const out = (await askClaude({ feature: 'practice', system: [{ text: ask.messages[0].content, cache: true }], messages: [{ role: 'user', content: ask.messages[1].content }], schema: EMAIL_SCHEMA })) ?? (await groq(ask));
       return NextResponse.json(JSON.parse(out || '{}'));
     }
     return NextResponse.json({ error: 'Unknown action' }, { status: 400 });

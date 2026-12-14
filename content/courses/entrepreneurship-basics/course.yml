@@ -1,0 +1,34 @@
+target_course: entrepreneurship-basics
+slug_prefix: ent
+# The course itself (created hidden by the loader; make it live in admin → Courses once approved).
+course:
+  title: "Entrepreneurship & Business Basics"
+  tagline: "Turn a problem around you into a tested business idea, with real numbers and a 2-minute pitch."
+  description: "For anyone who wants to start something of their own. In eight weeks you spot problems around you, talk to customers and test whether they will pay, shape your offer, learn costs, pricing and break-even, keep simple records, borrow wisely, find your first customers, and write a one-page business plan. Week 8 is a capstone: you test your idea with 5 real customers, finalise your plan with real numbers and record your pitch, ready for the mission phase. Everything can be done on a smartphone with mobile data."
+  difficulty: "Beginner"
+last_week: 8
+weeks:
+  1:
+    title: "Thinking like an employer"
+    summary: "Understand what entrepreneurs really do, spot problems around you, and turn a problem into a business idea."
+  2:
+    title: "Your customer"
+    summary: "Find out who really has the problem, learn to interview customers, and test whether people will actually pay."
+  3:
+    title: "Your offer"
+    summary: "Describe your product or service and why people choose it, start small with what you have, and stand out from competitors."
+  4:
+    title: "Money basics"
+    summary: "Understand fixed and variable costs, set prices that make a profit, and calculate your break-even point."
+  5:
+    title: "Records & money management"
+    summary: "Keep simple business records, separate business and personal money, and save and borrow wisely."
+  6:
+    title: "Selling & customers"
+    summary: "Win your first customers, give service that brings them back, and grow through partners, chamas and networks."
+  7:
+    title: "Making it real"
+    summary: "Understand the basics of registering a business, write a one-page business plan, and pitch your idea in 2 minutes."
+  8:
+    title: "Capstone: test, plan and pitch"
+    summary: "Test your idea with 5 real customers, finalise your one-page plan with real numbers, and submit your pitch."

@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Block, FileKind } from '@/lib/learn/blocks';
+import type { AssignmentField, Block, FileKind } from '@/lib/learn/blocks';
 import { facilitatorContext } from '@/lib/facilitator';
 
 /** Files learners may hand in, by assignment setting. 20 MB each. */
@@ -29,4 +29,42 @@ export async function assignmentAt(admin: SupabaseClient, nodeId: string, blockI
 export async function mayMark(courseId: string) {
   const ctx = await facilitatorContext();
   return ctx?.allowed && ctx.courseIds.includes(courseId) ? ctx : null;
+}
+
+/**
+ * Assignments with named fields (capstones). The written answers are kept together as one readable
+ * text ("### label" then the answer), so facilitators read them as a page; each file is its own row,
+ * with block_id "<block>--<field>--<n>", hidden from the lists and shown with its assignment.
+ */
+export const FIELD_SEP = '--';
+export const fieldFileBlock = (blockId: string, fieldId: string, n: number) => `${blockId}${FIELD_SEP}${fieldId}${FIELD_SEP}${n}`;
+export const isFieldFile = (blockId: string) => blockId.includes(FIELD_SEP);
+export const fieldOfFile = (blockId: string) => blockId.split(FIELD_SEP)[1] ?? '';
+export const takesFiles = (f: AssignmentField) => ['upload', 'link_or_upload', 'long_text_or_upload'].includes(f.kind);
+export const FIELD_FILES_MAX = 10;
+
+export function composeFields(fields: AssignmentField[], values: Record<string, string>) {
+  return fields
+    .map((f) => [f.label, (values[f.id] ?? '').trim()] as const)
+    .filter(([, v]) => v)
+    .map(([l, v]) => `### ${l}\n${v}`)
+    .join('\n\n');
+}
+
+export function parseFields(fields: AssignmentField[], text: string | null) {
+  const out: Record<string, string> = {};
+  if (!text) return out;
+  const parts = text.split(/^### /m).filter(Boolean);
+  for (const part of parts) {
+    const nl = part.indexOf('\n');
+    const label = (nl < 0 ? part : part.slice(0, nl)).trim();
+    const f = fields.find((x) => x.label === label);
+    if (f) out[f.id] = (nl < 0 ? '' : part.slice(nl + 1)).trim();
+  }
+  return out;
+}
+
+/** What is still missing before a fields assignment can be handed in (labels), or [] when complete. */
+export function missingFields(fields: AssignmentField[], values: Record<string, string>, fileFields: Set<string>) {
+  return fields.filter((f) => f.required && !(values[f.id] ?? '').trim() && !(takesFiles(f) && fileFields.has(f.id))).map((f) => f.label);
 }

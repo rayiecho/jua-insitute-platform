@@ -234,6 +234,9 @@ async function scoresView(admin: SupabaseClient, sp: Record<string, string | und
   const { items, pager } = pageOf(list, sp);
   const cache = scoreCache();
   const scored = await Promise.all(items.map(async (p) => ({ p, scores: await learnerScores(admin, p.id, cache) })));
+  // The typing course (required for everyone): steps passed, out of 10 stages and the 1-minute test.
+  const { data: typed } = items.length ? await admin.from('typing_results').select('user_id, stage').in('user_id', items.map((p) => p.id)).eq('passed', true) : { data: [] };
+  const typing = (id: string) => new Set((typed ?? []).filter((t) => t.user_id === id).map((t) => t.stage)).size;
   if (!list.length) return <EmptyState title="No learners yet" text="Scores appear once learners are enrolled in programmes." />;
   return (
     <>
@@ -246,6 +249,7 @@ async function scoresView(admin: SupabaseClient, sp: Record<string, string | und
               <th className="px-4 py-3 font-semibold">Lesson assignments ({WEIGHTS.assignments * 100}%)</th>
               <th className="px-4 py-3 font-semibold">Capstone ({WEIGHTS.capstone * 100}%)</th>
               <th className="px-4 py-3 font-semibold">Overall</th>
+              <th className="px-4 py-3 font-semibold">Typing (required)</th>
             </tr>
           </thead>
           <tbody>
@@ -272,6 +276,7 @@ async function scoresView(admin: SupabaseClient, sp: Record<string, string | und
                   </td>
                   <td className="px-4 py-3">{c ? <b className="text-ink">{c.capstone.pct != null ? `${c.capstone.pct}%` : '—'}</b> : null}</td>
                   <td className="px-4 py-3">{c ? <b className="font-serif text-lg text-ink">{c.overall != null ? `${c.overall}%` : '—'}</b> : null}</td>
+                  <td className="px-4 py-3 text-ink/75">{i === 0 ? (typing(p.id) >= 11 ? <b className="text-emerald-700">Passed</b> : `${typing(p.id)} of 11`) : null}</td>
                 </tr>
               )),
             )}

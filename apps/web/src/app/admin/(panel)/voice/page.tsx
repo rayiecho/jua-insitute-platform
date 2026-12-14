@@ -137,7 +137,7 @@ export default async function AdminVoicePage() {
       </div>
 
       <h2 className="mt-12 font-serif text-xl font-semibold text-ink">AI tutor time</h2>
-      <p className="mt-1 text-sm text-ink/60">Each learner&apos;s private time with the AI tutor, started without booking. It resets every Monday (Kenya time).</p>
+      <p className="mt-1 text-sm text-ink/60">Each learner&apos;s private time with the AI tutor, started without booking. It resets on the 1st of every month (Kenya time).</p>
       <div className="mt-4 max-w-2xl rounded-2xl border border-border bg-white p-6">
         <ActionForm url="/api/voice" action="tutor" submit="Save" keep>
           <div className="grid gap-4 sm:grid-cols-2">

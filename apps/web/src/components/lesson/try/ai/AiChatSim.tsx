@@ -42,7 +42,26 @@ const ISSUE_RULES: Record<string, (t: string) => boolean> = {
   total: (t) => /1[,.\s]?050/.test(t),
   missing_cost: (t) => /transport|fare|boda|water|fuel|soil|manure|compost|fertili|labou?r|rent|electric|bags?|pots?|seeds? (again|more)|wages|delivery/i.test(t),
   assumption: (t) => /(every|all|each).{0,30}(sell|sold|buy)|not all|might not|may not|guess|assum|price|demand|customers?|buyers?|die|dies|death/i.test(t),
+  // Digital marketing and entrepreneurship (check the AI's answer).
+  too_wide: (t) => /everyone|every ?body|all (of )?kenya|whole (of )?kenya|too (wide|broad|big|general)|one (typical |real )?(person|customer)|not everyone/i.test(t),
+  vague: (t) => /vague|good products?|not (clear|specific)|too general|unclear|anytime|any ?time|the internet|which apps?|what (need|problem)|no problem/i.test(t),
+  no_mix: (t) => /all.{0,25}(sell|buy|selling)|only (sell|buy|selling|adverts?)|same (post|thing|message)|no (variety|mix|help|helpful|tell|trust)|boring|repeat|every (post|day).{0,20}(sell|buy)|mute/i.test(t),
+  claim: (t) => /best.{0,20}africa|best juice|claim|prove|proof|exaggerat|not true|lie|false|can'?t be (proven|checked)/i.test(t),
+  medical_claim: (t) => /cure|diabetes|blood pressure|medic|health|disease|doctor|dangerous|sick|illness/i.test(t),
+  views_not_sales: (t) => /enquir|inquir|sales?|sold|money|4[,.\s]?800|one week|too (little|short|few)|not.{0,12}(the )?goal|views?.{0,30}(not|aren'?t|don'?t|isn'?t|do not)/i.test(t),
+  compliments: (t) => /compliment|great idea|polite|nice words|being nice|saying.{0,15}(is not|isn'?t).{0,10}pay|not.{0,10}pay|only (one|1).{0,15}paid|didn'?t pay|did not pay|talk is cheap|words/i.test(t),
+  borrowing: (t) => /borrow|loan|debt|50[,.\s]?000|credit|lend/i.test(t),
+  no_competitors: (t) => /soda|other (drinks?|sellers?|juice|shops?)|at home|home.?made|compet|alternative|substitut|instead/i.test(t),
+  price: (t) => /profit|loss|lose money|losing money|half price|cost|cheap|margin|can'?t (cover|pay)|no money left|not enough/i.test(t),
 };
+
+/** Which of the known issues a finding names: it shares a key word (4+ letters) with the issue. */
+const STOP = new Set(['that', 'this', 'with', 'from', 'they', 'there', 'should', 'have', 'does', 'doesn', 'isn', 'aren', 'been', 'into', 'than', 'then', 'very', 'even', 'only', 'more', 'most', 'some', 'what', 'when', 'which', 'about', 'their', 'your', "it's", "can't", 'still', 'instead', 'probably', 'likely', 'real', 'like']);
+const keyWords = (t: string) => (t.toLowerCase().match(/[a-z0-9,]{4,}/g) ?? []).map((w) => w.replace(/,/g, '')).filter((w) => w.length >= 4 && !STOP.has(w));
+function issuesNamed(finding: string, known: string[]) {
+  const mine = keyWords(finding).map((w) => w.slice(0, 4));
+  return known.flatMap((issue, i) => (keyWords(issue).some((w) => mine.includes(w.slice(0, 4))) ? [i] : []));
+}
 const FEEDBACK_OFFLINE = 'I can only give feedback: the words must be your own. Does your paragraph say the problem, why you, your idea, one proof and your next step? Which sentence is hardest to understand?';
 type Props = { mode?: string; start?: Start; tasks: MobileTask[]; cards?: Card[]; labels?: Record<string, string>; onAllDone?: () => void; onProgress?: (done: number) => void; nodeId?: string };
 type Msg = { role: 'user' | 'assistant'; content: string; photo?: string; voice?: boolean };
@@ -145,6 +164,7 @@ export function AiChatPanel({ mode = 'chat', start = {}, tasks, cards = [], labe
   // Notes (chat), findings (check-answer with known issues), the learner's own draft (feedback only)
   const [notes, setNotes] = useState('');
   const [finding, setFinding] = useState('');
+  const [issuesFound, setIssuesFound] = useState<number[]>([]);
   const [myDraft, setMyDraft] = useState('');
   const [mineAtFeedback, setMineAtFeedback] = useState<string | null>(null);
   const feedbackOnly = mode === 'draft-edit' && start.ai_role === 'feedback_only';
@@ -608,7 +628,8 @@ export function AiChatPanel({ mode = 'chat', start = {}, tasks, cards = [], labe
     );
   }
   if (mode === 'check-answer' && start.known_issues?.length) {
-    const issueTask = runner.task && runner.task.check.startsWith('issue_found:') ? runner.task : null;
+    const issueTask = runner.task && runner.task.check.startsWith('issue_found') ? runner.task : null;
+    const counting = issueTask ? /^issue_found>=(\d+)$/.exec(issueTask.check) : null;
     tool = (
       <div className="mt-3 space-y-3">
         <div className="rounded-2xl border border-border bg-white p-3">
@@ -620,11 +641,31 @@ export function AiChatPanel({ mode = 'chat', start = {}, tasks, cards = [], labe
             className="rounded-2xl border-2 border-gold/60 bg-gold/10 p-3"
             onSubmit={(e) => {
               e.preventDefault();
+              if (wordCount(finding) < 2) return say('Write what you found, in your own words.', 'bad');
+              const known = start.known_issues ?? [];
+              // "Find at least N": each finding must name a different problem in the answer.
+              if (counting) {
+                let fresh = issuesNamed(finding, known).filter((i) => !issuesFound.includes(i));
+                // A real finding about the answer, in the learner's own words, counts even with other words.
+                const aboutAnswer = keyWords(start.ai_answer ?? '').some((w) => keyWords(finding).some((m) => m.slice(0, 4) === w.slice(0, 4)));
+                if (!fresh.length && wordCount(finding) >= 4 && aboutAnswer) fresh = [-1 - issuesFound.length];
+                if (!fresh.length) return say('Look again: name a different problem, in your own words, and say which part of the answer it is in.', 'bad');
+                const all = [...issuesFound, fresh[0]];
+                setIssuesFound(all);
+                setCounts((c) => ({ ...c, issue_found: all.length }));
+                setFinding('');
+                const need = Number(counting[1]);
+                return say(all.length >= need ? `Well spotted: ${all.length} problems found.` : `Well spotted. ${all.length} of ${need} found: find another one.`, 'good');
+              }
               const kind = issueTask.check.slice('issue_found:'.length);
               const rule = ISSUE_RULES[kind] ?? ((x: string) => wordCount(x) >= 4);
-              if (wordCount(finding) < 2) return say('Write what you found, in your own words.', 'bad');
               if (!rule(finding)) return say(kind === 'total' ? 'Add the three costs yourself with the calculator: what is the real total?' : kind === 'missing_cost' ? 'Think about getting things there and keeping seedlings alive: what costs money that is not in the list?' : 'What does the plan take for granted? Think about whether every seedling will really sell, and whether the prices are real.', 'bad');
               fact(issueTask.check);
+              // It also counts towards any "find at least N" step that follows.
+              const named = issuesNamed(finding, known).filter((i) => !issuesFound.includes(i));
+              const all = [...issuesFound, named[0] ?? -1 - issuesFound.length];
+              setIssuesFound(all);
+              setCounts((c) => ({ ...c, issue_found: all.length }));
               setFinding('');
               say('Well spotted.', 'good');
             }}

@@ -14,6 +14,7 @@ import { Diagram } from './diagrams';
 import { VideoBlock } from './VideoBlock';
 import { LessonQuiz } from './LessonQuiz';
 import { TryBlock } from './TryBlock';
+import { CapstoneForm } from './CapstoneForm';
 import { ShareBlock } from './ShareBlock';
 import { ResultsBlock } from './ResultsBlock';
 
@@ -166,6 +167,7 @@ export function LessonBlocks({
           case 'puzzle':
             return <PuzzleBlock key={i} puzzle={b} />;
           case 'assignment':
+            if (b.fields?.length) return <CapstoneForm key={i} nodeId={nodeId} blockId={b.id} title={b.title} instructions={b.instructions} fields={b.fields} maxScore={b.max_score} signedIn={signedIn} />;
             return <AssignmentBlock key={i} nodeId={nodeId} blockId={b.id} title={b.title} instructions={b.instructions} submit={b.submit} files={b.files} maxScore={b.max_score} due={b.due} minWords={b.min_words} signedIn={signedIn} />;
           case 'code':
             return (

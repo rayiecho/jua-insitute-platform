@@ -55,7 +55,7 @@ ${PHASES.map(([w, p, d]) => `- ${w}, ${p}: ${d}`).join('\n')}
 ${BELIEFS.map((b) => `- ${b}`).join('\n')}
 
 ## Courses
-Choose up to 2 programmes per cohort. Each runs for 8 weeks and ends with a capstone project. Every lesson has a short video, hands-on practice on the screen, an AI tutor and a few quick questions; each week's lessons open on the cohort's weekly schedule.
+Each learner takes up to 2 programmes per cohort, assigned by the Jua team after admission. Each runs for 8 weeks and ends with a capstone project. Every lesson has a short video, hands-on practice on the screen, an AI tutor and a few quick questions; each week's lessons open on the cohort's weekly schedule.
 
 ${blocks.join('\n\n')}
 

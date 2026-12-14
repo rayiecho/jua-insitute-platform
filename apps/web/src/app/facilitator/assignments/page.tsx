@@ -4,11 +4,12 @@ import { field } from '@/components/portal/styles';
 import { facilitatorContext } from '@/lib/facilitator';
 import { fullName, longDate, one } from '@/lib/portal/core';
 import type { Block } from '@/lib/learn/blocks';
+import { FIELD_SEP, fieldOfFile } from '@/lib/submissions';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Marking: assignments · Jua Institute', robots: { index: false } };
 
-type Row = { id: string; block_id: string; text: string | null; link: string | null; file_name: string | null; file_size: number | null; status: string; submitted_at: string | null; score: number | null; feedback: string | null; reviewed_by: string | null; learner: unknown; node: unknown };
+type Row = { id: string; user_id: string; node_id: string; block_id: string; text: string | null; link: string | null; file_name: string | null; file_size: number | null; status: string; submitted_at: string | null; score: number | null; feedback: string | null; reviewed_by: string | null; learner: unknown; node: unknown };
 const SHOW: [string, string][] = [
   ['submitted', 'To mark'],
   ['returned', 'Sent back'],
@@ -22,12 +23,16 @@ export default async function AssignmentsMarking({ searchParams }: { searchParam
   const show = SHOW.some(([k]) => k === asked) ? asked! : 'submitted';
   const { data, error } = await ctx.admin
     .from('lesson_submissions')
-    .select('id, block_id, text, link, file_name, file_size, status, submitted_at, score, feedback, reviewed_by, learner:platform_users(first_name, last_name), node:curriculum_nodes!inner(title, slug, blocks, course_id, course:courses(title))')
+    .select('id, user_id, node_id, block_id, text, link, file_name, file_size, status, submitted_at, score, feedback, reviewed_by, learner:platform_users(first_name, last_name), node:curriculum_nodes!inner(title, slug, blocks, course_id, course:courses(title))')
     .eq('status', show)
     .in('node.course_id', ctx.courseIds.length ? ctx.courseIds : ['00000000-0000-0000-0000-000000000000'])
     .order('submitted_at', { ascending: show === 'submitted' })
     .limit(60);
   const rows = (data ?? []) as Row[];
+  // Capstone files: each is its own row (block_id "<block>--<field>--<n>"), shown with its capstone.
+  const { data: parts } = rows.length
+    ? await ctx.admin.from('lesson_submissions').select('id, user_id, node_id, block_id, file_name').in('node_id', [...new Set(rows.map((r) => r.node_id))]).in('user_id', [...new Set(rows.map((r) => r.user_id))]).like('block_id', `%${FIELD_SEP}%`).not('file_key', 'is', null)
+    : { data: [] };
   return (
     <div className="max-w-4xl">
       <h1 className="font-serif text-3xl font-semibold text-ink">Marking</h1>
@@ -68,6 +73,17 @@ export default async function AssignmentsMarking({ searchParams }: { searchParam
                 </details>
               )}
               {r.text && <p className="mt-3 whitespace-pre-line rounded-2xl bg-card p-4 text-ink/90">{r.text}</p>}
+              {(parts ?? [])
+                .filter((x) => x.user_id === r.user_id && x.node_id === r.node_id && String(x.block_id).startsWith(`${r.block_id}${FIELD_SEP}`))
+                .map((x) => {
+                  const f = a?.fields?.find((y) => y.id === fieldOfFile(String(x.block_id)));
+                  return (
+                    <a key={x.id} href={`/api/lesson-submission/file?id=${x.id}`} target="_blank" rel="noreferrer" className="mr-2 mt-2 inline-flex rounded-full bg-ink px-4 py-1.5 text-sm font-semibold text-white">
+                      {f ? `${f.label.slice(0, 40)}: ` : ''}
+                      {x.file_name}
+                    </a>
+                  );
+                })}
               <div className="mt-3 flex flex-wrap gap-3 text-sm">
                 {r.file_name && (
                   <a href={`/api/lesson-submission/file?id=${r.id}`} target="_blank" rel="noreferrer" className="rounded-full bg-ink px-4 py-1.5 font-semibold text-white">

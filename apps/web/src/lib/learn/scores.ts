@@ -36,7 +36,7 @@ export type CourseScore = {
   lessons: LessonAssignment[];
   submitted: number;
   assignmentsPct: number | null;
-  capstone: { pct: number | null; kind: 'project' | 'test' | null; status: string | null; title: string | null; slug: string | null };
+  capstone: { pct: number | null; kind: 'project' | 'test' | 'submission' | null; status: string | null; title: string | null; slug: string | null };
   overall: number | null;
 };
 
@@ -66,6 +66,8 @@ export async function learnerScores(admin: SupabaseClient, userId: string, cache
     admin.from('practice_results').select('node_id, data').eq('user_id', userId).eq('sim', PRACTICE_DONE),
     admin.from('student_assignments_progress').select('score_achieved, grading_status, assignment:course_assignments(max_score, unit_test_suite_code, node_id)').eq('user_id', userId),
   ]);
+  // Capstone hand-ins marked by a facilitator (programmes whose week 8 is a capstone submission).
+  const { data: handIns } = await admin.from('lesson_submissions').select('node_id, block_id, status, score').eq('user_id', userId).not('block_id', 'like', '%--%');
   const doneAt = new Map((done ?? []).map((d) => [d.node_id as string, d.completed_at as string]));
   const best = new Map<string, { best: number; total: number }>();
   for (const a of attempts ?? []) {
@@ -117,7 +119,18 @@ export async function learnerScores(admin: SupabaseClient, userId: string, cache
       const tests = s.flat.filter((n) => n.lesson_type === 'quiz' && n.sequence_order >= 0);
       const projectNode = s.flat.find((n) => projectByNode.has(n.id)) ?? tests.find((n) => Array.isArray(s.blocks.get(n.id)) && (s.blocks.get(n.id) as { type?: string; sim?: string }[]).some((b) => b.type === 'try' && b.sim === 'project'));
       let capstone: CourseScore['capstone'] = { pct: null, kind: null, status: null, title: null, slug: null };
-      if (projectNode) {
+      const capstones = s.flat.flatMap((n) => ((s.blocks.get(n.id) ?? []) as { type?: string; id?: string; capstone?: boolean; max_score?: number }[]).filter((b) => b.type === 'assignment' && b.capstone).map((b) => ({ node: n, id: b.id!, max: b.max_score ?? 10 })));
+      if (!projectNode && capstones.length) {
+        const marked = capstones.map((c) => ({ c, h: (handIns ?? []).find((h) => h.node_id === c.node.id && h.block_id === c.id) })).filter((x) => x.h?.status === 'reviewed' && x.h.score != null);
+        const handed = capstones.filter((c) => (handIns ?? []).some((h) => h.node_id === c.node.id && h.block_id === c.id && ['submitted', 'reviewed'].includes(h.status)));
+        capstone = {
+          pct: marked.length ? Math.round(marked.reduce((t, x) => t + Math.min(100, ((x.h!.score ?? 0) / x.c.max) * 100), 0) / capstones.length) : null,
+          kind: 'submission',
+          status: marked.length === capstones.length ? 'graded' : handed.length ? 'submitted' : null,
+          title: `Capstone (${handed.length} of ${capstones.length} parts handed in)`,
+          slug: capstones[0].node.slug,
+        };
+      } else if (projectNode) {
         const p = projectByNode.get(projectNode.id);
         capstone = { pct: p?.pct ?? null, kind: 'project', status: p?.status ?? null, title: projectNode.title, slug: projectNode.slug };
       } else if (tests.at(-1)) {

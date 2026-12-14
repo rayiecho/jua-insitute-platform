@@ -66,7 +66,7 @@ export async function writeReport(transcript: string): Promise<Report | null> {
       return null;
     }
   };
-  const best = ok(await askClaude({ system: PROMPT, messages: [{ role: 'user', content: transcript }], schema: SCHEMA, maxTokens: 6000 }));
+  const best = ok(await askClaude({ feature: 'reports', system: [{ text: PROMPT, cache: true }], messages: [{ role: 'user', content: transcript }], schema: SCHEMA, maxTokens: 6000 }));
   if (best) return best;
   for (let i = 0; i < 3; i++) {
     const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {

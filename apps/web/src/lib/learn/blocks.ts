@@ -27,9 +27,19 @@ export type Block =
   /** A written answer: AI feedback straight away, then a facilitator's review. */
   | { type: 'essay'; prompt: string; min_words?: number; max_words?: number; guidance?: string }
   /** Work handed in and marked by a facilitator: written in the lesson (saved as they type), a file, or a link. */
-  | { type: 'assignment'; id: string; title: string; instructions: string; submit: SubmitMode[]; files?: FileKind; max_score?: number; due?: string; min_words?: number }
+  | { type: 'assignment'; id: string; title: string; instructions: string; submit: SubmitMode[]; files?: FileKind; max_score?: number; due?: string; min_words?: number; fields?: AssignmentField[]; capstone?: boolean }
   /** A learning game. */
   | ({ type: 'puzzle' } & Puzzle);
+
+/** A labelled part of an assignment (capstones): a short or long answer, a choice, files, or a link. */
+export type AssignmentField = {
+  id: string;
+  label: string;
+  kind: 'text' | 'long_text' | 'long_text_or_upload' | 'choice' | 'upload' | 'link_or_upload';
+  required?: boolean;
+  options?: string[];
+  multiple?: boolean;
+};
 
 export type ResourceKind = 'video' | 'youtube' | 'pdf' | 'audio' | 'image' | 'document' | 'link';
 export type Puzzle =

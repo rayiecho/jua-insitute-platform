@@ -72,3 +72,19 @@ export const ENGAGEMENTS = [
 export const hiringOpen = (now = Date.now()) => now <= new Date(HIRING.closes).getTime();
 
 export const roleTitle = (key: string) => ROLES.find((r) => r.key === key)?.title ?? HIRING.roles.find((r) => r.key === key)?.title ?? key;
+
+/**
+ * Facilitator requirements per programme: a facilitator must show they have done the skill, not just
+ * read about it. Applicants choose the programmes they can coach, send proof and a 3-minute teaching
+ * demo (video or voice note), scored with the facilitator interview questions.
+ */
+export const FACILITATOR_PROGRAMMES = [
+  { key: 'digital-marketing', programme: 'Digital Marketing & Social Media', mustHave: 'Grown a page or sold something online', proof: 'Links to posts or pages, with results', demo: 'Explain how to write a caption that makes people buy' },
+  { key: 'entrepreneurship', programme: 'Entrepreneurship & Business Basics', mustHave: 'Started or run a small business or project', proof: 'What it was, customers, and a real number (sales, users)', demo: 'Explain break-even with a local example' },
+  { key: 'it-fundamentals', programme: 'IT Fundamentals', mustHave: 'Taught or supported people using computers', proof: 'Description of who and what they taught', demo: 'Explain how to save and find a file' },
+  { key: 'google-workspace', programme: 'Google Workspace', mustHave: 'Used Docs, Sheets and Drive for real work', proof: 'A shared example (sheet, doc)', demo: 'Explain how to share a document safely' },
+  { key: 'phones-money-safety', programme: 'Phones, money & safety', mustHave: 'Used M-Pesa or MoMo and helped others with phones', proof: 'Example of helping someone', demo: 'Explain how to spot an M-Pesa scam message' },
+  { key: 'ai-everyday-life', programme: 'AI for everyday life', mustHave: 'Used AI tools in study or work', proof: 'Example prompts and results', demo: 'Explain how to check whether an AI answer is right' },
+  { key: 'english', programme: 'English', mustHave: 'Taught or tutored English', proof: 'Teaching experience', demo: 'Explain a simple grammar point to a beginner' },
+  { key: 'web-basics', programme: 'Web basics', mustHave: 'Built a working website', proof: 'Live link or GitHub', demo: 'Explain what HTML does' },
+] as const;

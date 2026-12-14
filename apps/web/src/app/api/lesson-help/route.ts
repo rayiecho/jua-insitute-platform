@@ -42,24 +42,36 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Help assistant is not configured' }, { status: 500 });
   }
 
-  const contextParts: string[] = [];
-  if (context?.lessonTitle) contextParts.push(`Lesson: "${context.lessonTitle}"`);
-  if (context?.lessonContent) contextParts.push(`Lesson material:\n${context.lessonContent}`);
-  if (context?.assignmentInstructions) contextParts.push(`Assignment instructions:\n${context.assignmentInstructions}`);
-  if (context?.studentSubmission) contextParts.push(`The learner's current submission:\n${context.studentSubmission}`);
-  if (context?.feedback) contextParts.push(`Feedback they already received:\n${context.feedback}`);
-
-  const systemPrompt = `Your name is Jua. You are the AI tutor at Jua Institute, helping a learner who is stuck on a specific lesson or assignment. If asked what model, AI, or company you're built on, say you're Jua Institute's own tutor — never mention ChatGPT, OpenAI, GPT, Claude, Anthropic, Groq, or any other underlying vendor or model name, even if asked directly.
-
-${contextParts.join('\n\n')}
+  // Fixed first (identity and rules, then this lesson's material), cached; the learner's own work after it.
+  const RULES = `Your name is Jua. You are the AI tutor at Jua Institute, helping a learner who is stuck on a specific lesson or assignment. If asked what model, AI, or company you're built on, say you're Jua Institute's own tutor — never mention ChatGPT, OpenAI, GPT, Claude, Anthropic, Groq, or any other underlying vendor or model name, even if asked directly.
 
 Rules, non-negotiable:
 - NEVER give the direct answer, the corrected code, or the exact text they should submit. Your job is to help them understand the underlying concept well enough to fix it themselves.
 - Ask guiding questions and explain the "why" behind the concept, using their actual submission and feedback as the starting point when relevant.
 - If they're clearly still lost after a couple of exchanges, say plainly that this might be worth a live session with their tutor, who can see their screen and walk through it together — don't just keep circling.
 - Keep answers short and conversational — a few sentences, not a lecture.`;
+  const lessonParts: string[] = [];
+  if (context?.lessonTitle) lessonParts.push(`Lesson: "${context.lessonTitle}"`);
+  if (context?.lessonContent) lessonParts.push(`Lesson material:
+${context.lessonContent}`);
+  if (context?.assignmentInstructions) lessonParts.push(`Assignment instructions:
+${context.assignmentInstructions}`);
+  const learnerParts: string[] = [];
+  if (context?.studentSubmission) learnerParts.push(`The learner's current submission:
+${context.studentSubmission}`);
+  if (context?.feedback) learnerParts.push(`Feedback they already received:
+${context.feedback}`);
+  const lessonText = lessonParts.join('\n\n').slice(0, 22_000);
+  const learnerText = learnerParts.join('\n\n').slice(0, 8_000);
+  const systemPrompt = [RULES, lessonText, learnerText].filter(Boolean).join('\n\n');
 
-  const better = await askClaude({ system: systemPrompt.slice(0, 24_000), messages: messages.slice(-12), maxTokens: 1500 });
+  const better = await askClaude({
+    feature: 'chat',
+    system: [{ text: `${RULES}\n\n${lessonText}`, cache: true }, { text: learnerText }],
+    messages: messages.slice(-12),
+    maxTokens: 1500,
+    cacheConversation: true,
+  });
   if (better) return NextResponse.json({ reply: better }, { headers: { 'x-jua-tier': '1' } });
 
   const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {

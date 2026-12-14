@@ -55,6 +55,7 @@ export default async function AssignmentsPage() {
     .from('lesson_submissions')
     .select('id, block_id, status, submitted_at, score, feedback, updated_at, node:curriculum_nodes(title, slug, blocks, course:courses(title))')
     .eq('user_id', user.id)
+    .not('block_id', 'like', '%--%') // capstone files are shown in the lesson, with their capstone
     .order('updated_at', { ascending: false });
   const scores = await learnerScores(admin, user.id);
   const WORK: Record<string, [string, string]> = {
