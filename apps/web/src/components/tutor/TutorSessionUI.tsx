@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ParticipantKind, Track } from 'livekit-client';
 import type { TrackReference } from '@livekit/components-core';
 import {
@@ -41,7 +41,7 @@ const REACTIONS = ['👍', '🎉', '❓', '👏'];
 // placeholder button — raise hand, reactions, screen share, and a session
 // guide panel (standing in for prepared slides, built from the same lesson
 // content the tutor teaches from) round out the interaction layer.
-export function TutorSessionUI({ learner }: { learner: Learner }) {
+export function TutorSessionUI({ learner, floor = false }: { learner: Learner; floor?: boolean }) {
   const { state, audioTrack } = useVoiceAssistant();
   const { isMicrophoneEnabled, isCameraEnabled, isScreenShareEnabled, localParticipant } = useLocalParticipant();
   const [guideOpen, setGuideOpen] = useState(false);
@@ -85,6 +85,41 @@ export function TutorSessionUI({ learner }: { learner: Learner }) {
   const teachingScreen = useTeachingScreen();
   const callOn = useCallOn();
   const { send: sendHandRaise } = useDataChannel('hand-raise');
+  // Floor control: who has the floor and who is waiting (sent by the tutor, apps/agent/src/classroom.ts).
+  const [floorState, setFloorState] = useState<{ holder: { identity: string; name: string } | null; queue: { identity: string; name: string }[] }>({ holder: null, queue: [] });
+  useDataChannel('floor', (msg) => {
+    try {
+      setFloorState(JSON.parse(new TextDecoder().decode(msg.payload)));
+    } catch {
+      // ignore malformed payload
+    }
+  });
+  const haveFloor = floorState.holder?.identity === localParticipant.identity;
+  const queuePlace = floorState.queue.findIndex((q) => q.identity === localParticipant.identity);
+  // Given the floor: the microphone switches on by itself (the tutor allowed it); taken back: it is off.
+  // Given the floor, the raised hand comes down (adjusted during render).
+  const [hadFloor, setHadFloor] = useState(false);
+  if (haveFloor !== hadFloor) {
+    setHadFloor(haveFloor);
+    if (haveFloor) setHandRaised(false);
+  }
+  useEffect(() => {
+    if (!floor) return;
+    if (haveFloor) {
+      void localParticipant.setMicrophoneEnabled(true).catch(() => undefined);
+    } else if (localParticipant.isMicrophoneEnabled) void localParticipant.setMicrophoneEnabled(false).catch(() => undefined);
+  }, [floor, haveFloor, localParticipant]);
+  // Captions: every tutor reply also arrives as text, so the class can read along (and keep going if audio fails).
+  const [caption, setCaption] = useState<string | null>(null);
+  const [showCaptions, setShowCaptions] = useState(true);
+  useDataChannel('tutor-text', (msg) => {
+    try {
+      const { text } = JSON.parse(new TextDecoder().decode(msg.payload)) as { text: string };
+      if (text) setCaption(text);
+    } catch {
+      // ignore malformed payload
+    }
+  });
   const { send: sendReaction } = useDataChannel('reaction', (msg) => {
     try {
       const { emoji } = JSON.parse(new TextDecoder().decode(msg.payload)) as { emoji: string };
@@ -183,13 +218,40 @@ export function TutorSessionUI({ learner }: { learner: Learner }) {
           </div>
         </div>
 
+        {caption && (
+          <div className="border-t border-border bg-white px-4 py-2.5">
+            <div className="mx-auto flex max-w-3xl items-start gap-3">
+              {showCaptions ? (
+                <p className="max-h-28 flex-1 overflow-y-auto whitespace-pre-line text-sm leading-relaxed text-ink" aria-live="polite">
+                  {caption}
+                </p>
+              ) : (
+                <p className="flex-1 text-sm text-ink/50">Captions are hidden.</p>
+              )}
+              <button type="button" onClick={() => setShowCaptions((v) => !v)} className="shrink-0 rounded-full border border-border px-3 py-1 text-xs font-semibold text-ink/70 hover:border-gold">
+                {showCaptions ? 'Hide captions' : 'Show captions'}
+              </button>
+            </div>
+          </div>
+        )}
+        {floor && (
+          <div className={`border-t px-4 py-2.5 text-center text-sm font-semibold ${haveFloor ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-border bg-card text-ink/75'}`} role="status">
+            {haveFloor
+              ? 'You have the floor: your microphone is on. Go ahead!'
+              : floorState.holder
+                ? `${floorState.holder.name} is speaking.${queuePlace >= 0 ? ` You are number ${queuePlace + 1} in line.` : ''}`
+                : queuePlace >= 0
+                  ? `Your hand is up: you are number ${queuePlace + 1} in line. The tutor will give you the floor.`
+                  : 'Everyone is muted. Raise your hand to speak, or type in the chat.'}
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-center gap-2 border-t border-border px-3 py-4 sm:px-6 sm:py-5">
           <StartAudio
             label="Click to enable audio"
             className="rounded bg-gold px-4 py-2 text-sm font-semibold text-ink"
           />
 
-          <button
+          {(!floor || haveFloor) && <button
             type="button"
             onClick={() => localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled)}
             className={`rounded-full border px-4 py-2.5 text-sm font-medium transition-colors ${
@@ -197,7 +259,7 @@ export function TutorSessionUI({ learner }: { learner: Learner }) {
             }`}
           >
             {isMicrophoneEnabled ? 'Mute' : 'Unmute'}
-          </button>
+          </button>}
 
           <button
             type="button"

@@ -6,6 +6,7 @@ import { tierName } from '@/lib/access/scholarships';
 import { oldProgramIds } from '@/lib/courses/old';
 import { T } from '@/content/access-text';
 import { programmeDaily } from '@/lib/programme';
+import { tutorsDaily } from '@/lib/tutors/daily';
 
 /**
  * Once a day (GitHub Actions, .github/workflows/daily-access.yml, with CRON_SECRET):
@@ -42,7 +43,10 @@ export async function GET(request: Request) {
 
   // 5. The Jua Programme: offers not accepted in time, and second-instalment reminders.
   const programme = await programmeDaily(admin).catch((e) => ({ error: (e as Error).message }));
-  return NextResponse.json({ ok: true, ...sent, notes_deleted: (oldClass ?? 0) + (oldTutor ?? 0), programme });
+
+  // 6. The AI tutors: classes they missed, urgent flags left open, low ratings, 6-month transcript cleanup.
+  const tutors = await tutorsDaily(admin).catch((e) => ({ error: (e as Error).message }));
+  return NextResponse.json({ ok: true, ...sent, notes_deleted: (oldClass ?? 0) + (oldTutor ?? 0), programme, tutors });
 }
 
 /** The old pay-per-course reminders, kept only behind LEGACY_ACCESS_REMINDERS=on. */

@@ -3,7 +3,7 @@
 How much one hour of live AI tutoring costs, what each part costs, and what the savings in Admin → Voice change. The measured section is rewritten by `node scripts/voice_cost_report.mjs`. Everything below it is written by hand and dated.
 
 <!-- measured:start -->
-## Measured (2026-12-08, 109 usage rows, 12 sessions, first 2026-08-17)
+## Measured (2026-12-13, 114 usage rows, 13 sessions, first 2026-08-17)
 
 Cost per hour of live tutoring (one tutor in one class), repriced at the list prices in `apps/web/src/lib/voiceCost.ts`.
 Most logged sessions had one learner, so this is also the cost per learner-hour; a class of n learners divides it by n.
@@ -11,10 +11,12 @@ Most logged sessions had one learner, so this is also the cost per learner-hour;
 | Group | Sessions | Hours | LiveKit | Speech to text | Text to speech | Language model | **Total / hour** |
 |---|---|---|---|---|---|---|---|
 | Before (old settings) | 12 | 1.30 | $0.600 (30%) | $0.127 (6%) | $1.214 (61%) | $0.035 (2%) | **$1.977** |
+| After: short_replies,cached_phrases,stt=cloud:deepgram3:en,tts=cloud | 1 | 0.05 | $0.600 (42%) | $0.389 (27%) | $0.346 (24%) | $0.080 (6%) | **$1.415** |
 
 | Group | STT minutes / hour | TTS characters / hour | LLM tokens in / hour | LLM tokens out / hour | Characters replayed from saved audio / hour |
 |---|---|---|---|---|---|
 | Before (old settings) | 16.5 | 40,481 | 126,323 | 27,737 | 0 |
+| After: short_replies,cached_phrases,stt=cloud:deepgram3:en,tts=cloud | 50.5 | 11,538 | 387,319 | 28,940 | 0 |
 
 Prices used: LiveKit $0.01/agent-minute; STT {"nova-2":0.0077,"nova-3":0.0077,"whisper-large-v3-turbo":0.0006666666666666666,"whisper-large-v3":0.00185,"local":0} $/min; TTS {"aura-2":0.03,"aura-1":0.015,"local":0} $/1k chars; LLM {"gpt-oss-20b":[0.17,0.5],"llama-3.1-8b-instant":[0.05,0.08]} $/M tokens (in, out).
 <!-- measured:end -->

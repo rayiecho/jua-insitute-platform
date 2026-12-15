@@ -3,6 +3,7 @@
 import '@livekit/components-styles';
 import { useEffect, useState } from 'react';
 import { LiveKitRoom, RoomAudioRenderer } from '@livekit/components-react';
+import { HostPanel, RatingCard } from './ClassExtras';
 import { TutorSessionUI } from './TutorSessionUI';
 import { ClassroomShell } from './ClassroomShell';
 import { LearnerGate } from '@/components/learner/LearnerGate';
@@ -12,6 +13,10 @@ import type { Learner } from '@/lib/learner';
 interface ConnectionDetails {
   token: string;
   serverUrl: string;
+  /** A class taught by the programme's AI tutor with floor control: learners start muted, camera off. */
+  floor?: boolean;
+  host?: boolean;
+  room?: string;
 }
 
 // `learner` is optional so /session/[room] (a lower-level direct-join route)
@@ -39,6 +44,8 @@ export function TutorSessionRoom({
 function Connector({ learner, courseId, onLeave, mode }: { learner: Learner; courseId?: string; onLeave?: () => void; mode?: 'weekly' }) {
   const [details, setDetails] = useState<ConnectionDetails | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // After a session: the rating card (then back to where the learner came from).
+  const [rateRoom, setRateRoom] = useState<string | null | undefined>(undefined);
 
   useEffect(() => {
     let cancelled = false;
@@ -76,6 +83,14 @@ function Connector({ learner, courseId, onLeave, mode }: { learner: Learner; cou
       cancelled = true;
     };
   }, [learner.firstName, learner.email, courseId, mode]);
+
+  if (rateRoom !== undefined) {
+    return (
+      <ClassroomShell>
+        <RatingCard room={rateRoom} courseId={courseId} onDone={() => onLeave?.()} />
+      </ClassroomShell>
+    );
+  }
 
   if (error) {
     return (
@@ -118,16 +133,20 @@ function Connector({ learner, courseId, onLeave, mode }: { learner: Learner; cou
       serverUrl={details.serverUrl}
       token={details.token}
       connect
-      audio
-      video
+      // Floor control: the microphone is locked until the tutor gives the floor (TutorSessionUI turns it on).
+      audio={!details.floor || Boolean(details.host)}
+      video={!details.floor}
       onDisconnected={() => {
+        // Staff hosts go straight back; learners rate the session first.
+        if (details.host) onLeave?.();
+        else setRateRoom(details.room ?? null);
         setDetails(null);
-        onLeave?.();
       }}
       onError={(err) => setError(err.message)}
       className="min-h-screen"
     >
-      <TutorSessionUI learner={learner} />
+      <TutorSessionUI learner={learner} floor={Boolean(details.floor) && !details.host} />
+      {details.host && details.room?.startsWith('class-') && <HostPanel room={details.room} />}
       {/* Reverted the volume={1.6} boost (2026-08-19): setting a non-default
           volume switches livekit-client's playback onto a WebAudio
           AudioContext + gain-node path instead of a plain <audio> element,

@@ -105,9 +105,9 @@ export function makeStt(s: VoiceSettings, vad: VAD) {
   return new sttNs.FallbackAdapter({ sttInstances: [local, cloud], vad, attemptTimeoutMs: 4000, maxRetryPerSTT: 0 });
 }
 
-export function makeTts(s: VoiceSettings) {
-  // Male voice to match the avatar face (see index.ts).
-  const cloud = new deepgram.TTS({ model: 'aura-2-orpheus-en' });
+export function makeTts(s: VoiceSettings, voiceOverride?: string | null) {
+  // Male voice to match the avatar face (see index.ts); a programme tutor speaks with its own voice.
+  const cloud = new deepgram.TTS({ model: voiceOverride && /^aura-2-[a-z]+-en$/.test(voiceOverride) ? voiceOverride : 'aura-2-orpheus-en' });
   if (s.tts_mode === 'cloud') return cloud;
   const local = new openai.TTS({ baseURL: `${s.local_url}/v1`, apiKey: 'jua-local', model: 'piper', voice: 'alloy' as never, speed: 1 });
   if (s.tts_mode === 'local') return local;

@@ -31,6 +31,7 @@ export default async function TutorPage({ params }: { params: Promise<{ slug: st
     admin.from('tutor_exam_runs').select('*').eq('tutor_id', t.id).order('created_at', { ascending: false }).limit(8),
     admin.from('tutor_exam_cases').select('category').eq('tutor_id', t.id).eq('active', true),
   ]);
+  const { data: plans, error: plansError } = await admin.from('tutor_lesson_plans').select('week, plan, status, approved_by, updated_at').eq('programme_slug', slug).order('week');
   const newest = books?.[0];
   const candidate = newest?.version ?? 0;
   const certifiedVersions = new Set((runs ?? []).filter((r) => r.certified && r.knowledge_version === t.knowledge_version).map((r) => r.playbook_version));
@@ -99,6 +100,40 @@ export default async function TutorPage({ params }: { params: Promise<{ slug: st
               </div>
             ))}
           </div>
+        </Panel>
+
+        <Panel title="Weekly lesson plans (live classes)">
+          {plansError ? (
+            <p className="text-sm text-red-800">Run migration 0040 (Downloads) in the Supabase SQL editor to turn on lesson plans.</p>
+          ) : (
+            <>
+              <p className="text-sm text-ink/70">Every group gets the same class: {t.name} follows the approved plan for the week (the 7 steps, from that week&apos;s lessons only). Without an approved plan, {t.name} teaches from the week&apos;s lessons directly.</p>
+              <div className="mt-3 space-y-3">
+                {Array.from({ length: 8 }, (_, i) => i + 1).map((w) => {
+                  const p = (plans ?? []).find((x) => x.week === w);
+                  return (
+                    <details key={w} className="rounded-2xl border border-border p-3">
+                      <summary className="flex cursor-pointer flex-wrap items-center gap-2 text-sm font-semibold text-ink">
+                        Week {w} {p ? <Badge tone={p.status === 'approved' ? 'green' : 'amber'}>{p.status}</Badge> : <Badge tone="neutral">no plan</Badge>}
+                        {p?.approved_by && <span className="font-normal text-ink/50">approved by {p.approved_by}</span>}
+                      </summary>
+                      <div className="mt-3 space-y-3">
+                        <ActionButton url="/api/admin/tutors" action="plan_generate" extra={{ slug, week: w }} label={p ? 'Write it again from the lessons' : 'Write the plan from the lessons'} ask={p ? `Replace week ${w}'s plan with a new one?` : undefined} />
+                        {p && (
+                          <ActionForm url="/api/admin/tutors" action="plan_save" extra={{ slug, week: w }} submit="Save" keep className="space-y-2">
+                            <textarea name="plan" rows={14} defaultValue={p.plan} className={`${field} font-mono text-xs`} />
+                            <label className="flex items-center gap-2 text-sm text-ink/80">
+                              <input type="checkbox" name="approve" defaultChecked={p.status === 'approved'} className="accent-amber" /> Approved: classes use this plan
+                            </label>
+                          </ActionForm>
+                        )}
+                      </div>
+                    </details>
+                  );
+                })}
+              </div>
+            </>
+          )}
         </Panel>
 
         <Panel title="Rehearsal (text)">

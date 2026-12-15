@@ -410,7 +410,8 @@ function SpeakCore({ block, country, r, tasks }: { block: SpeakBlock; country: C
   const [heard, setHeard] = useState<string | null>(null);
   const phraseChecks = tasks.filter((t) => t.check.startsWith('phrase_used:'));
   const notePhrases = (all: string) => {
-    for (const t of phraseChecks) if (t.check.slice(12).split('|').some((p) => all.toLowerCase().includes(p.toLowerCase()))) r.fact(t.check);
+    // "phrase_used:private|confidential;phrase_used:thank": every part must be said.
+    for (const t of phraseChecks) if (t.check.split(';').every((part) => part.startsWith('phrase_used:') && part.slice(12).split('|').some((p) => all.toLowerCase().includes(p.toLowerCase())))) r.fact(t.check);
   };
 
   // A short spoken introduction (English for opportunities): the right length, and the 5 parts.

@@ -2,6 +2,14 @@
 
 The brief (`Jua_Programme_AI_Tutors_ClaudeCode_Brief.md`), mapped onto what Jua already has, in four stages. Each stage is tested on a private preview before it reaches learners. Nothing in live classes changes until stage 2 has passed its rehearsals.
 
+## Status (15 December 2026)
+
+- **Certified (exam passed, promoted):** Baraka v6 (57/59), Neema v3 (57/59), Amani v5 (59/59), Zawadi v3 (57/59), Imani v4 (57/59), Kito v3 (57/59), Shiru v3 (59/59), Jabari v3 (58/59). Status "certified": they teach live classes; only the super admin sets "live".
+- **Waiting:** Nuru and Hekima (Data Analytics): their lessons are drafts. Approve the lessons, rebuild knowledge, run the exam.
+- **Stage 2 built:** programme tutor in class (voice, playbook, 7-step class, approved weekly plan or the week's lessons, class and learner memory), floor control (raise hand, one speaker at a time), host controls (mute, remove, take over, end), captions on every tutor reply, resume after an agent restart (recent turns saved every 2 minutes), rating card after each session, class records and transcripts (text only, needs migration 0040).
+- **Stage 3 built:** daily check (classes a tutor missed, safety flags open over a day, low ratings, 6-month transcript deletion), weekly summary email on Mondays with ~10% of classes put in the review queue, booking reminders a day and an hour before (hourly job), learner page to see and clear what tutors remember.
+- **Still to build:** AI group office hours, the rest of the facilitator upgrade (photo, WhatsApp link, notes into learner memory, no-shows, hour logging, cancellation rules), cost-per-cohort estimate, load test.
+
 ## What already exists (reused, not rebuilt)
 
 | Brief | Already in Jua |

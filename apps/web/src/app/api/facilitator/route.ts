@@ -83,6 +83,35 @@ export async function POST(request: Request) {
       const { error } = await admin.from('facilitators').update({ bio: text(b.bio, 600) || null, subjects: text(b.subjects, 200) || null, meeting_link: link || null }).eq('id', me.id);
       return error ? bad('Could not save.', 500) : NextResponse.json({ ok: true, message: 'Saved.' });
     }
+    case 'close_session': {
+      // After an office hour: who came, and 2-3 lines of notes. The notes also go into the learner's
+      // AI tutor memory for that programme, so the tutor knows what was covered (migration 0041).
+      const attendance = ['both', 'learner_absent'].includes(String(b.attendance)) ? String(b.attendance) : '';
+      if (!attendance) return bad('Choose whether the learner came.');
+      const notes = text(b.notes, 600);
+      if (attendance === 'both' && notes.length < 10) return bad('Write 2 or 3 lines about what you covered.');
+      const { data: bk, error } = await admin
+        .from('bookings')
+        .update({ attendance, facilitator_notes: notes || null, closed_at: new Date().toISOString() })
+        .eq('id', text(b.id, 40))
+        .eq('facilitator_id', me.id)
+        .eq('status', 'approved')
+        .lt('starts_at', new Date().toISOString())
+        .select('user_id, course_id, starts_at')
+        .maybeSingle();
+      if (error) return bad(/column/i.test(error.message) ? 'This needs database update 0041 first. Ask the Jua team.' : 'Could not save.', 500);
+      if (!bk) return bad('That session was not found.', 404);
+      if (attendance === 'both' && notes && bk.course_id) {
+        const { data: course } = await admin.from('courses').select('slug').eq('id', bk.course_id).maybeSingle();
+        if (course?.slug) {
+          const { data: cur } = await admin.from('tutor_learner_memory').select('facilitator_notes').eq('user_id', bk.user_id).eq('programme_slug', course.slug).maybeSingle();
+          const day = new Date(bk.starts_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Africa/Nairobi' });
+          const kept = String(cur?.facilitator_notes ?? '').split('\n\n').filter(Boolean).slice(0, 2);
+          await admin.from('tutor_learner_memory').upsert({ user_id: bk.user_id, programme_slug: course.slug, facilitator_notes: [`${day}, ${me.name}: ${notes}`, ...kept].join('\n\n'), updated_at: new Date().toISOString() }, { onConflict: 'user_id,programme_slug' });
+        }
+      }
+      return NextResponse.json({ ok: true, message: attendance === 'both' ? 'Saved. Thank you: this counts towards your volunteer hours.' : 'Saved as a missed session.' });
+    }
     case 'approve':
     case 'decline':
     case 'cancel': {
@@ -100,9 +129,11 @@ export async function POST(request: Request) {
       if (!bk) return bad('This request was already answered or cancelled.', 404);
       const at = new Date(bk.starts_at).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Nairobi' });
       const word = approve ? 'approved' : b.action === 'decline' ? 'declined' : 'cancelled';
-      await notify(admin, bk.user_id, `Session ${word}`, `${me.name}: ${bk.topic}, ${at}`, '/dashboard/bookings');
+      // When a facilitator cancels or declines, the learner is pointed to other free times straight away.
+      const other = approve ? '' : ' Choose another time or another facilitator on your bookings page.';
+      await notify(admin, bk.user_id, `Session ${word}`, `${me.name}: ${bk.topic}, ${at}.${other}`, '/dashboard/bookings');
       const l = one(bk.learner as unknown as { first_name: string; email: string } | { first_name: string; email: string }[]);
-      if (l) await tryEmail(l.email, `Your Jua session was ${word}`, `Hello,\n\nYour session with ${me.name} on ${at} (Kenya time) was ${word}.\n\nTopic: ${bk.topic}${bk.note ? `\nNote: ${bk.note}` : ''}${approve ? `\nJoin from your Jua dashboard.${link ? ` Or on Google Meet: ${link}` : ''}` : ''}\n\nSee it here: https://juainstitute.tech/dashboard/bookings`);
+      if (l) await tryEmail(l.email, `Your Jua session was ${word}`, `Hello,\n\nYour session with ${me.name} on ${at} (Kenya time) was ${word}.\n\nTopic: ${bk.topic}${bk.note ? `\nNote: ${bk.note}` : ''}${approve ? `\nJoin from your Jua dashboard.${link ? ` Or on Google Meet: ${link}` : ''}` : '\n\nYou can book another time, with this facilitator or another one, on your bookings page.'}\n\nSee it here: https://juainstitute.tech/dashboard/bookings`);
       return NextResponse.json({ ok: true });
     }
   }

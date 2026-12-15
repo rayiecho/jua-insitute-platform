@@ -2,7 +2,21 @@
  * A small spreadsheet formula engine for the Sheets practice: numbers, text, cell references,
  * ranges, + - * / and comparisons, and SUM AVERAGE MIN MAX COUNT COUNTA COUNTIF SUMIF IF ROUND.
  * Mirrored (same logic) in apps/video/src/hub/formula.mjs for the lesson videos.
+ * For the Data Analytics sheet practice (DataSheetSim) it also reads other tabs (Villages!A2:B5),
+ * whole columns (F:F), TRUE/FALSE, and VLOOKUP XLOOKUP IFERROR AVERAGEIF TRIM PROPER UPPER LOWER LEN
+ * VALUE SUBSTITUTE; those need the optional `ctx` and leave the Workspace practice unchanged.
  */
+
+/** A lookup that finds nothing: shows #N/A, and IFERROR can catch it. */
+export class NotFound extends Error {
+  constructor() {
+    super('Not found: the value is not in the lookup range');
+  }
+}
+export type EvalCtx = { sheets?: Record<string, Grid> };
+type Vals = Value[] & { cols?: number };
+const maxRow = (g: Grid) => Object.keys(g).reduce((m, k) => Math.max(m, Number(/\d+$/.exec(k)?.[0] ?? 0)), 0);
+const lastRowFor = (g: Grid) => Math.max(1, maxRow(g));
 
 export type Value = number | string;
 export type Grid = Record<string, string>; // A1 → what the learner typed (raw)
@@ -25,7 +39,7 @@ export function rangeCells(range: string): string[] {
   return out;
 }
 
-type Tok = { t: 'num' | 'str' | 'ref' | 'range' | 'fn' | 'op' | '(' | ')' | ','; v: string };
+type Tok = { t: 'num' | 'str' | 'ref' | 'range' | 'fn' | 'op' | '(' | ')' | ','; v: string; sheet?: string };
 
 function tokenize(src: string): Tok[] {
   const out: Tok[] = [];
@@ -41,6 +55,27 @@ function tokenize(src: string): Tok[] {
       while (j < src.length && !['"', '“', '”'].includes(src[j])) j++;
       out.push({ t: 'str', v: src.slice(i + 1, j) });
       i = j + 1;
+      continue;
+    }
+    // Another tab: Villages!A2:B5, 'Raw data'!A:A, Villages!B3.
+    const other = /^(?:'([^']+)'|([A-Za-z_][\w]*))!(\$?[A-Z]\$?\d*(?::\$?[A-Z]\$?\d*)?)/i.exec(src.slice(i));
+    if (other) {
+      const ref = other[3].toUpperCase();
+      out.push({ t: ref.includes(':') ? 'range' : 'ref', v: ref, sheet: other[1] ?? other[2] });
+      i += other[0].length;
+      continue;
+    }
+    // Whole columns: F:F, A:C.
+    const cols = /^\$?[A-Z]:\$?[A-Z](?![\d])/i.exec(src.slice(i));
+    if (cols) {
+      out.push({ t: 'range', v: cols[0].toUpperCase() });
+      i += cols[0].length;
+      continue;
+    }
+    const bool = /^(TRUE|FALSE)(?![\w(])/i.exec(src.slice(i));
+    if (bool) {
+      out.push({ t: 'num', v: bool[1].toUpperCase() === 'TRUE' ? '1' : '0' });
+      i += bool[0].length;
       continue;
     }
     const num = /^\d+(\.\d+)?/.exec(src.slice(i));
@@ -83,6 +118,7 @@ function tokenize(src: string): Tok[] {
   return out;
 }
 
+const ERR = '\u0000#ERR';
 const toNum = (v: Value) => (typeof v === 'number' ? v : v.trim() === '' ? 0 : Number(v.replace(/,/g, '')));
 const isNum = (v: Value) => typeof v === 'number' || (v.trim() !== '' && !isNaN(Number(v.replace(/,/g, ''))));
 
@@ -99,7 +135,7 @@ function matches(v: Value, crit: Value) {
   return op === '<>' ? !eq : op === '=' ? eq : false;
 }
 
-export function evaluate(grid: Grid, cell: string, seen: Set<string> = new Set()): Value {
+export function evaluate(grid: Grid, cell: string, seen: Set<string> = new Set(), ctx: EvalCtx = {}): Value {
   const raw = (grid[cell] ?? '').trim();
   if (!raw.startsWith('=')) return isNum(raw) && raw !== '' ? toNum(raw) : raw;
   if (seen.has(cell)) throw new Error('A formula points back to itself');
@@ -108,9 +144,25 @@ export function evaluate(grid: Grid, cell: string, seen: Set<string> = new Set()
   let p = 0;
   const peek = () => toks[p];
   const take = () => toks[p++];
-  const cellVal = (a: string) => evaluate(grid, a.replace(/\$/g, ''), next);
-  const rangeVals = (r: string) => rangeCells(r.replace(/\$/g, '')).map(cellVal);
+  const gridOf = (sheet?: string) => {
+    if (!sheet) return grid;
+    const g = ctx.sheets?.[sheet] ?? Object.entries(ctx.sheets ?? {}).find(([k]) => k.toLowerCase() === sheet.toLowerCase())?.[1];
+    if (!g) throw new Error(`There is no tab called ${sheet}`);
+    return g;
+  };
+  const cellVal = (a: string, sheet?: string) => (sheet ? evaluate(gridOf(sheet), a.replace(/\$/g, ''), new Set(), ctx) : evaluate(grid, a.replace(/\$/g, ''), next, ctx));
+  const rangeVals = (r: string, sheet?: string): Vals => {
+    const g = gridOf(sheet);
+    let [a, b] = r.replace(/\$/g, '').split(':');
+    if (!/\d/.test(a)) a = `${a}1`;
+    if (!/\d/.test(b ?? '')) b = `${b ?? a.replace(/\d+/, '')}${lastRowFor(g)}`;
+    const p = parseAddr(a), q = parseAddr(b);
+    const vals: Vals = rangeCells(`${a}:${b}`).map((c) => cellVal(c, sheet));
+    vals.cols = p && q ? Math.abs(q[0] - p[0]) + 1 : 1;
+    return vals;
+  };
 
+  let name = '';
   function args(): (Value | Value[])[] {
     const out: (Value | Value[])[] = [];
     if (take()?.t !== '(') throw new Error('Missing (');
@@ -119,8 +171,23 @@ export function evaluate(grid: Grid, cell: string, seen: Set<string> = new Set()
       return out;
     }
     for (;;) {
-      if (peek()?.t === 'range') out.push(rangeVals(take().v));
-      else out.push(compare());
+      if (peek()?.t === 'range') {
+        const t = take();
+        out.push(rangeVals(t.v, t.sheet));
+      } else if (name === 'IFERROR' && out.length === 0) {
+        // IFERROR's first argument may fail: keep the error as a marker instead of stopping.
+        try {
+          out.push(compare());
+        } catch {
+          out.push(ERR);
+          let depth = 0;
+          while (peek() && !(depth === 0 && (peek().t === ',' || peek().t === ')'))) {
+            const t = take();
+            if (t.t === '(') depth++;
+            if (t.t === ')') depth--;
+          }
+        }
+      } else out.push(compare());
       const t = take();
       if (t?.t === ')') return out;
       if (t?.t !== ',') throw new Error('Missing ) or ,');
@@ -129,9 +196,12 @@ export function evaluate(grid: Grid, cell: string, seen: Set<string> = new Set()
   const flat = (a: (Value | Value[])[]) => a.flat();
   const nums = (a: (Value | Value[])[]) => flat(a).filter((v) => isNum(v) && String(v).trim() !== '').map(toNum);
 
-  function call(name: string): Value {
+  function call(fn: string): Value {
+    name = fn;
     const a = args();
-    switch (name) {
+    name = '';
+    const s = (i: number) => String(a[i] ?? '');
+    switch (fn) {
       case 'SUM':
         return nums(a).reduce((s, n) => s + n, 0);
       case 'AVERAGE': {
@@ -167,8 +237,54 @@ export function evaluate(grid: Grid, cell: string, seen: Set<string> = new Set()
         const k = 10 ** toNum((d as Value) ?? 0);
         return Math.round(toNum(v as Value) * k) / k;
       }
+      case 'IFERROR':
+        return a[0] === ERR ? ((a[1] as Value | undefined) ?? '') : (a[0] as Value);
+      case 'AVERAGEIF': {
+        const [r, c, s2] = a;
+        const rr = Array.isArray(r) ? r : [r];
+        const ss = Array.isArray(s2) ? s2 : s2 === undefined ? rr : [s2];
+        const hit = rr.map((v, i) => (matches(v, c as Value) ? ss[i] : null)).filter((v): v is Value => v !== null && isNum(v)).map(toNum);
+        if (!hit.length) throw new Error('AVERAGEIF found nothing to average');
+        return hit.reduce((t, x) => t + x, 0) / hit.length;
+      }
+      case 'VLOOKUP': {
+        const [key, table, col, exact] = a;
+        const t = table as Vals;
+        const w = t.cols ?? 1;
+        const k = Math.round(toNum(col as Value));
+        if (!Array.isArray(t) || k < 1 || k > w) throw new Error('VLOOKUP: the column number is outside the range');
+        const approx = exact !== undefined && toNum(exact as Value) !== 0;
+        for (let r = 0; r * w < t.length; r++) if (!approx && String(t[r * w]).trim().toLowerCase() === String(key).trim().toLowerCase()) return t[r * w + k - 1];
+        throw new NotFound();
+      }
+      case 'XLOOKUP': {
+        const [key, look, ret, missing] = a;
+        const l = Array.isArray(look) ? look : [look];
+        const r = Array.isArray(ret) ? ret : [ret];
+        const i = l.findIndex((v) => String(v).trim().toLowerCase() === String(key).trim().toLowerCase());
+        if (i >= 0) return r[i] ?? '';
+        if (missing !== undefined) return missing as Value;
+        throw new NotFound();
+      }
+      case 'TRIM':
+        return s(0).trim().replace(/\s+/g, ' ');
+      case 'PROPER':
+        return s(0).toLowerCase().replace(/(^|[^a-z'])([a-z])/g, (_m, b, c) => b + c.toUpperCase());
+      case 'UPPER':
+        return s(0).toUpperCase();
+      case 'LOWER':
+        return s(0).toLowerCase();
+      case 'LEN':
+        return s(0).length;
+      case 'VALUE': {
+        const v = s(0).replace(/[^\d.\-]/g, '');
+        if (!v || isNaN(Number(v))) throw new Error('VALUE: that is not a number');
+        return Number(v);
+      }
+      case 'SUBSTITUTE':
+        return s(0).split(s(1)).join(s(2));
       default:
-        throw new Error(`Unknown function ${name}`);
+        throw new Error(`Unknown function ${fn}`);
     }
   }
 
@@ -177,7 +293,7 @@ export function evaluate(grid: Grid, cell: string, seen: Set<string> = new Set()
     if (!t) throw new Error('The formula ends too early');
     if (t.t === 'num') return Number(t.v);
     if (t.t === 'str') return t.v;
-    if (t.t === 'ref') return cellVal(t.v);
+    if (t.t === 'ref') return cellVal(t.v, t.sheet);
     if (t.t === 'fn') return call(t.v);
     if (t.t === 'op' && t.v === '-') return -toNum(atom());
     if (t.t === '(') {
@@ -225,15 +341,16 @@ export function evaluate(grid: Grid, cell: string, seen: Set<string> = new Set()
 }
 
 /** What a cell shows: the value, or #ERROR with the reason kept for a tooltip. */
-export function display(grid: Grid, cell: string): { text: string; value: Value; error?: string } {
+export function display(grid: Grid, cell: string, ctx: EvalCtx = {}): { text: string; value: Value; error?: string } {
   try {
-    const v = evaluate(grid, cell);
+    const v = evaluate(grid, cell, new Set(), ctx);
     if (typeof v === 'number') {
       const r = Math.round(v * 100) / 100;
       return { text: Number.isInteger(r) ? r.toLocaleString('en-US') : r.toLocaleString('en-US', { maximumFractionDigits: 2 }), value: r };
     }
     return { text: v, value: v };
   } catch (e) {
+    if (e instanceof NotFound) return { text: '#N/A', value: '#N/A', error: e.message };
     return { text: '#ERROR', value: '#ERROR', error: (e as Error).message };
   }
 }

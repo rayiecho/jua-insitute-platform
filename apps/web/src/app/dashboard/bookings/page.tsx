@@ -33,7 +33,8 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
     rows.map((b) => {
       const f = one(b.facilitator as { name: string; role: string } | { name: string; role: string }[] | null);
       const live = new Date(b.starts_at).getTime() + b.duration_minutes * 60_000 > now;
-      const canCancel = ['requested', 'approved'].includes(b.status) && new Date(b.starts_at).getTime() > now;
+      // Office hours with a facilitator: cancel up to 2 hours before (they have kept the time for you).
+      const canCancel = ['requested', 'approved'].includes(b.status) && new Date(b.starts_at).getTime() > now && !(b.kind === 'human' && b.status === 'approved' && new Date(b.starts_at).getTime() - now < 2 * 3600_000);
       return (
         <li key={b.id} className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-white p-4">
           <div className="w-16 shrink-0 rounded-xl bg-ink py-2 text-center text-white">
@@ -75,6 +76,10 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
             </Link>
           )}
           {canCancel && <ActionButton url="/api/portal" action="cancel_booking" extra={{ id: b.id }} label="Cancel" ask="Cancel this session?" className="text-sm font-semibold text-red-700" />}
+          {/* After an office hour time has passed: the learner can say the facilitator did not come. */}
+          {b.kind === 'human' && b.status === 'approved' && !b.attendance && 'attendance' in b && Date.parse(b.starts_at) < now && Date.parse(b.starts_at) > now - 7 * 86_400_000 && (
+            <ActionButton url="/api/portal" action="facilitator_absent" extra={{ id: b.id }} label="My facilitator didn't come" ask="Tell the Jua team your facilitator did not come to this session?" className="text-sm font-semibold text-ink/60 hover:text-red-700" />
+          )}
         </li>
       );
     });

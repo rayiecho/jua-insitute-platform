@@ -89,8 +89,11 @@ export async function POST(request: Request) {
       if (!reason) return bad('Say why the shared rules changed.');
       const { SHARED_RULES } = await import('@/lib/tutors/catalog');
       let made = 0;
-      const { data: all } = await admin.from('programme_tutors').select('id');
-      for (const t of all ?? []) {
+      // Optionally only some tutors (slugs), e.g. to leave a certified tutor on its version.
+      const only = Array.isArray(b.slugs) ? (b.slugs as unknown[]).map(String) : null;
+      const { data: all0 } = await admin.from('programme_tutors').select('id, programme_slug');
+      const all = (all0 ?? []).filter((t) => !only || only.includes(t.programme_slug));
+      for (const t of all) {
         const v = await candidate(t.id);
         const { data: cur } = await admin.from('tutor_playbooks').select('*').eq('tutor_id', t.id).eq('version', v).maybeSingle();
         if (!cur) continue;
@@ -257,6 +260,39 @@ export async function POST(request: Request) {
       if (status === 'certified') return bad('A tutor becomes certified by passing the exam.');
       const { error } = await admin.from('programme_tutors').update({ status, updated_by: by, updated_at: new Date().toISOString() }).eq('id', tutorRow.id);
       return error ? bad(error.message, 500) : NextResponse.json({ ok: true, message: `Status: ${status}.` });
+    }
+
+    case 'plan_generate': {
+      // A weekly lesson plan, written from that week's lessons only, in the 7-step class structure.
+      if (!tutorRow) return bad('Tutor not found.', 404);
+      const week = Math.round(Number(b.week));
+      const { weekKnowledge } = await import('@/lib/tutors/knowledge');
+      const chunks = await weekKnowledge(admin, slug, week);
+      if (!chunks.length) return bad(`Week ${week} has no approved lessons yet.`);
+      const seed = tutorFor(slug);
+      const plan = await askClaude({
+        feature: 'grading',
+        system: [
+          {
+            text: `You write a 45-minute live class plan for ${tutorRow.name}, Jua's AI tutor for ${seed?.programme ?? slug}, teaching young adults in rural Kenya and Rwanda by voice. Use ONLY the lesson content given. Follow exactly these 7 steps with minutes: 1 Welcome (2), 2 Recall quiz (5-7: 3 to 5 multiple-choice questions on LAST week, each with options and the right answer; for week 1, on what learners already know), 3 Fix gaps (3-5), 4 New content (15-20: the week's lessons in order, key points, one local example each, short checks), 5 Guided practice (8-10: a task from the lessons' practice), 6 Questions (5), 7 Summary and next steps (2: 3 key points and what to do before next class). Plain text with the step headings; spoken style, short sentences.`,
+            cache: true,
+          },
+        ],
+        messages: [{ role: 'user', content: `Week ${week} lessons:\n\n${chunks.map((c) => `${c.title}\n${c.body}`).join('\n\n').slice(0, 30000)}` }],
+        maxTokens: 3000,
+      });
+      if (!plan) return bad('The plan could not be written just now. Try again.', 503);
+      const { error } = await admin.from('tutor_lesson_plans').upsert({ programme_slug: slug, week, plan, status: 'draft', generated_by: by, approved_by: null, approved_at: null, updated_at: new Date().toISOString() }, { onConflict: 'programme_slug,week' });
+      return error ? bad(error.message.includes('tutor_lesson_plans') ? 'Run migration 0040 first.' : error.message, 500) : NextResponse.json({ ok: true, message: `Week ${week} plan written: read it, edit if needed, then approve.` });
+    }
+
+    case 'plan_save': {
+      const week = Math.round(Number(b.week));
+      const plan = text(b.plan, 20000);
+      if (!plan) return bad('The plan is empty.');
+      const approve = b.approve === true || b.approve === 'on' || b.approve === 'true';
+      const { error } = await admin.from('tutor_lesson_plans').upsert({ programme_slug: slug, week, plan, status: approve ? 'approved' : 'draft', approved_by: approve ? by : null, approved_at: approve ? new Date().toISOString() : null, updated_at: new Date().toISOString() }, { onConflict: 'programme_slug,week' });
+      return error ? bad(error.message, 500) : NextResponse.json({ ok: true, message: approve ? `Week ${week} plan approved: classes use it.` : `Week ${week} plan saved as a draft.` });
     }
 
     case 'flag_close': {

@@ -37,6 +37,8 @@ export function useTaskRunner(tasks: MobileTask[], facts: Set<string>, counts: R
   const passes = (t: MobileTask) => {
     const c = t.check;
     if (/^answer_(matches|given)(:|$)/.test(c)) return facts.has(`answered:${t.id}`);
+    // Optional steps (e.g. optional_upload: "upload a photo of your sketch (optional)") never block.
+    if (c.startsWith('optional_')) return true;
     // A check that reported itself (e.g. labels_match_inputs>=2) passes; otherwise name>=N reads a count.
     if (facts.has(c)) return true;
     const m = /^([\w:]+?)>=(\d+)$/.exec(c);

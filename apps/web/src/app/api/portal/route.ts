@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 import { mayLearn } from '@/lib/learnerGate';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getSessionUser, isAdmin, rateLimited } from '@/lib/auth/guards';
+import { ADMIN_EMAIL } from '@/lib/auth/admin-email';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { classEvents, learnerGroups, overlapsClass } from '@/lib/groups';
 import { AI_AT_ONCE, OFFICE_MIN, OFFICE_PER_WEEK, SLOT_MIN, aiSlots, facilitatorSlots } from '@/lib/portal/booking';
@@ -248,7 +249,31 @@ export async function POST(request: Request) {
       return ok(`Request sent to ${fac.name}. You will be told when it is approved.`);
     }
 
+    case 'facilitator_absent': {
+      // The learner waited but the facilitator did not come: recorded, and the Jua team is told.
+      const { data: bk, error } = await admin
+        .from('bookings')
+        .update({ attendance: 'facilitator_absent', closed_at: new Date().toISOString() })
+        .eq('id', text(b.id, 40))
+        .eq('user_id', uid)
+        .eq('kind', 'human')
+        .eq('status', 'approved')
+        .is('attendance', null)
+        .lt('starts_at', new Date().toISOString())
+        .select('topic, starts_at, facilitator:facilitators(name)')
+        .maybeSingle();
+      if (error || !bk) return bad('This session was already recorded.', 404);
+      const fac = one(bk.facilitator as unknown as { name: string } | { name: string }[]);
+      await tryEmail(ADMIN_EMAIL, 'A facilitator missed an office hour', `${fullName(me) || 'A learner'} says ${fac?.name ?? 'the facilitator'} did not come to the office hour on ${when(bk.starts_at)} (${bk.topic}).
+
+https://juainstitute.tech/admin/facilitators`);
+      return ok('Thank you for telling us. Sorry about that: please book another time, and the Jua team will follow up.');
+    }
     case 'cancel_booking': {
+      // Office hours with a facilitator can be cancelled up to 2 hours before (the facilitator has kept the time).
+      const { data: cur } = await admin.from('bookings').select('kind, status, starts_at').eq('id', text(b.id, 40)).eq('user_id', uid).maybeSingle();
+      if (cur?.kind === 'human' && cur.status === 'approved' && Date.parse(cur.starts_at) - Date.now() < 2 * 3600_000 && Date.parse(cur.starts_at) > Date.now())
+        return bad('Office hours can be cancelled up to 2 hours before. Send your facilitator a message from your bookings page instead.', 409);
       const { data: bk } = await admin
         .from('bookings')
         .update({ status: 'cancelled' })

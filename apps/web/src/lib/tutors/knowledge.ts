@@ -72,12 +72,20 @@ export async function rebuildKnowledge(admin: SupabaseClient, slug: string, by: 
   return { version, chunks: chunks.length };
 }
 
-const STOP = new Set(['what', 'when', 'where', 'which', 'with', 'that', 'this', 'there', 'their', 'about', 'have', 'does', 'from', 'your', 'would', 'could', 'should', 'please', 'tell', 'explain', 'mean', 'means', 'how', 'why', 'the', 'and', 'for', 'are', 'can', 'you', 'is', 'do', 'it', 'a', 'an', 'to', 'of', 'in', 'on', 'me', 'my', 'i']);
+const STOP = new Set(['what', 'when', 'where', 'which', 'with', 'that', 'this', 'there', 'their', 'about', 'have', 'does', 'from', 'your', 'would', 'could', 'should', 'please', 'tell', 'explain', 'mean', 'means', 'how', 'why', 'the', 'and', 'for', 'are', 'can', 'you', 'is', 'do', 'it', 'a', 'an', 'to', 'of', 'in', 'on', 'me', 'my', 'i', 'already', 'finished', 'still', 'understand', 'don', 'dont', 'one', 'answer', 'choices', 'were', 'help', 'know', 'really', 'again', 'just', 'want', 'get']);
 
 /** The best-matching knowledge for a question, from this programme only (FAQ first when it matches). */
 export async function searchKnowledge(admin: SupabaseClient, slug: string, query: string, limit = 6) {
-  const words = (query.toLowerCase().match(/[a-z0-9]+/g) ?? []).filter((w) => w.length > 2 && !STOP.has(w)).slice(0, 12);
-  if (!words.length) return [] as Chunk[];
+  // Quoted text ("How are you?") is looked up as an exact phrase first: it is often all common words.
+  const quoted = [...query.matchAll(/["“]([^"”]{3,80})["”]/g)].map((m) => m[1].trim()).slice(0, 3);
+  const exact: Chunk[] = [];
+  for (const q of quoted) {
+    const { data } = await admin.from('tutor_knowledge').select('title, body, source, week, kind').eq('programme_slug', slug).eq('approved', true).ilike('body', `%${q.replace(/[%_\\]/g, (c) => `\\${c}`)}%`).limit(4);
+    for (const c of (data ?? []) as Chunk[]) if (!exact.some((e) => e.body === c.body)) exact.push(c);
+  }
+  // Numbers ("8:30") count even when short.
+  const words = (query.toLowerCase().match(/[a-z0-9]+/g) ?? []).filter((w) => (w.length > 2 || /\d/.test(w)) && !STOP.has(w)).slice(0, 12);
+  if (!words.length) return exact.slice(0, limit);
   // Any of the words (OR), ranked by Postgres: broad enough for learners' everyday wording.
   const { data, error } = await admin
     .from('tutor_knowledge')
@@ -86,7 +94,7 @@ export async function searchKnowledge(admin: SupabaseClient, slug: string, query
     .eq('approved', true)
     .textSearch('search', words.join(' | '), { config: 'english' })
     .limit(400);
-  if (error || !data) return [];
+  if (error || !data) return exact.slice(0, limit);
   // Rank: how many of the question's words each piece contains, double for word pairs from the
   // question (phrases like "not responding"), a little for the FAQ. Rare words count more than common ones.
   const all = (query.toLowerCase().match(/[a-z0-9]+/g) ?? []).filter(Boolean);
@@ -95,7 +103,8 @@ export async function searchKnowledge(admin: SupabaseClient, slug: string, query
   const df = new Map(words.map((w) => [w, docs.filter((d) => d.t.includes(w)).length || 1]));
   const score = ({ c, t }: { c: Chunk; t: string }) =>
     words.reduce((n, w) => n + (t.includes(w) ? Math.log(1 + docs.length / df.get(w)!) : 0), 0) + pairs.filter((p) => t.includes(p)).length * 2 + (c.kind === 'faq' ? 0.5 : 0);
-  return docs.sort((a, b) => score(b) - score(a)).slice(0, limit).map((d) => d.c);
+  const ranked = docs.sort((a, b) => score(b) - score(a)).map((d) => d.c).filter((c) => !exact.some((e) => e.body === c.body));
+  return [...exact, ...ranked].slice(0, limit);
 }
 
 /** This week's lessons in full: the lesson plan for a live class (the brief: "the week's 3 lessons"). */

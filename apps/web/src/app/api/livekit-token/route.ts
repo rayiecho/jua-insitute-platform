@@ -1,8 +1,8 @@
-import { AccessToken, AgentDispatchClient, RoomServiceClient } from 'livekit-server-sdk';
+import { AccessToken, AgentDispatchClient, RoomServiceClient, TrackSource } from 'livekit-server-sdk';
 import { NextResponse } from 'next/server';
 import { mayLearn } from '@/lib/learnerGate';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { getSessionUser, isAdmin } from '@/lib/auth/guards';
+import { getSessionUser, isAdmin, staffAccess } from '@/lib/auth/guards';
 import { canJoin } from '@/lib/access';
 import { MIN_START_SECONDS, isAiRoom, tutorSettings, tutorWeek } from '@/lib/tutor';
 
@@ -143,8 +143,19 @@ export async function POST(request: Request) {
   // group class — the token previously only carried identity (a raw
   // platform_users id), so a second learner's corner tile had nothing
   // readable to show.
-  const token = new AccessToken(apiKey, apiSecret, { identity, name: learner.first_name, ttl: '15m' });
-  token.addGrant({ room, roomJoin: true, canPublish: true, canSubscribe: true });
+  // Floor control (docs/AI_TUTORS_PLAN.md, stage 2): in a class taught by the programme's certified or live
+  // AI tutor, learners join with the microphone locked (camera allowed) and speak only when the tutor gives
+  // them the floor. Staff join as the host: they can always speak and can mute or remove participants.
+  const { data: progCourse } = await admin.from('courses').select('slug').eq('id', joinable.course_id).maybeSingle();
+  const { data: progTutor } = progCourse?.slug ? await admin.from('programme_tutors').select('status').eq('programme_slug', progCourse.slug).maybeSingle() : { data: null };
+  const floor = Boolean(progTutor && ['live', 'certified'].includes(progTutor.status));
+  const host = isAdmin(learner.email) || Boolean((await staffAccess(learner.email))?.roles.some((r) => ['learning', 'facilitator', 'tutor_coach'].includes(r)));
+  const token = new AccessToken(apiKey, apiSecret, { identity, name: learner.first_name, ttl: '15m', metadata: JSON.stringify({ host }) });
+  token.addGrant(
+    floor && !host
+      ? { room, roomJoin: true, canPublish: true, canSubscribe: true, canPublishData: true, canPublishSources: [TrackSource.CAMERA] }
+      : { room, roomJoin: true, canPublish: true, canSubscribe: true, canPublishData: true, roomAdmin: host },
+  );
 
   // listDispatch 404s if the room doesn't exist yet (rooms are otherwise only
   // created implicitly when the first participant joins) — createRoom is a
@@ -172,6 +183,8 @@ export async function POST(request: Request) {
     firstName: learner.first_name,
     lastName: learner.last_name,
     email: learner.email,
+    floor,
+    host,
   });
 }
 

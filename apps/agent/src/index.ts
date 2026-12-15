@@ -20,10 +20,11 @@ import { StateInjector } from './state-injection.js';
 import { CompactionManager } from './compaction.js';
 import { logConnectionEvent } from './supabase.js';
 import { logSessionUsage } from './cost-tracking.js';
-import { HandRaiseListener, publishPreparedVideo } from './room-interactions.js';
+import { HandRaiseListener, publishJson, publishPreparedVideo } from './room-interactions.js';
 import { createTeachingScreenTools } from './teaching-screen.js';
 import { ChatListener } from './chat-listener.js';
 import { Classroom, loadCoursePictures } from './classroom.js';
+import { loadClassTutor, saveClassMemory, updateLearnerMemory, type ClassTutor } from './programme-tutor.js';
 import { supabase } from './supabase.js';
 import { recordWeeklyUse, writeTutorNote } from './learning-loop.js';
 import { SimliAvatarSession } from './simli-avatar.js';
@@ -83,6 +84,26 @@ export default defineAgent({
     }
 
     const isGroupClass = Boolean(classSessionId);
+    // A scheduled class taught by the programme's own certified AI tutor (programme-tutor.ts), when it has one.
+    let classTutor: ClassTutor | null = null;
+    let classInfo: { course_id: string; week_id: string | null } | null = null;
+    if (isGroupClass) {
+      try {
+        classInfo = (await supabase.from('class_sessions').select('course_id, week_id').eq('id', classSessionId!).maybeSingle()).data as { course_id: string; week_id: string | null } | null;
+        const { data: enrolled } = await supabase.from('class_session_enrollments').select('user_id').eq('class_session_id', classSessionId!);
+        classTutor = await loadClassTutor(classInfo?.course_id, classInfo?.week_id, (enrolled ?? []).map((e) => e.user_id as string));
+        if (classTutor) console.log(`[tutor] ${classTutor.name} teaches this class (week ${classTutor.week})`);
+      } catch (err) {
+        console.error('[tutor] could not load the programme tutor; the general tutor teaches', err);
+      }
+    }
+    // A class that was interrupted (the agent restarted) carries on from where it was.
+    let resumeFrom: { recent: string; minutes: number } | null = null;
+    if (classTutor && classSessionId) {
+      const { data: st } = await supabase.from('app_integrations').select('value').eq('key', `class_state:${classSessionId}`).maybeSingle();
+      const v = st?.value as { recent?: string; saved_at?: string; minutes?: number } | null;
+      if (v?.recent && v.saved_at && Date.now() - Date.parse(v.saved_at) < 50 * 60_000) resumeFrom = { recent: v.recent, minutes: v.minutes ?? 0 };
+    }
     const opening = isGroupClass
       ? await buildGroupOpeningContext(classSessionId!)
       : await buildOpeningContext(learnerId, courseId, weekly ? { weeklyMinutes: Math.max(1, Math.round(weekly.maxSeconds / 60)) } : {}); // Section 4.4
@@ -158,7 +179,7 @@ export default defineAgent({
     const voiceSettings = await loadVoiceSettings();
     console.log('[voice] settings', settingsLabel(voiceSettings));
     const vad = await silero.VAD.load();
-    const tts = makeTts(voiceSettings);
+    const tts = makeTts(voiceSettings, classTutor?.voice);
     const phrases = new PhraseCache(tts);
 
     const session = new voice.AgentSession({
@@ -201,7 +222,8 @@ export default defineAgent({
     // simply not wired up for classSessionId-based dispatch.
     const stateInjector = isGroupClass ? null : new StateInjector(session, learnerId); // Section 4.1 — shared focus
     const compaction = new CompactionManager(session, ctx.room.name ?? 'unknown-room', groqLlm); // Section 4.3
-    const handRaise = new HandRaiseListener(ctx.room, session); // live-class raise-hand
+    // With a programme tutor, raised hands go to the floor-control queue in the classroom instead.
+    const handRaise = classTutor ? null : new HandRaiseListener(ctx.room, session); // live-class raise-hand
     const chatListener = new ChatListener(ctx.room, session); // live-class typed chat
     // Who is really in the room, quizzes, call-outs and the course's pictures (classroom.ts).
     // Never let a lookup problem stop the class: without pictures it still runs.
@@ -216,7 +238,7 @@ export default defineAgent({
     } catch (err) {
       console.error('[classroom] could not load course pictures', err);
     }
-    const classroom = new Classroom(ctx.room, session, pictures);
+    const classroom = new Classroom(ctx.room, session, pictures, Boolean(classTutor));
     let classTimers: ReturnType<typeof setTimeout>[] = [];
 
     // Section 4.2 — interruption must be a server-side event, not client-triggered, so it
@@ -227,10 +249,28 @@ export default defineAgent({
     session.on(AgentSessionEventTypes.UserStateChanged, (ev) => {
       if (ev.newState === 'speaking') stateInjector?.flushOnSpeechStart();
     });
+    // Every tutor reply is also sent as a caption: if the audio fails, the class can still read the lesson.
+    // In a programme tutor's class the recent conversation is saved every 2 minutes, so a restarted
+    // agent resumes the class instead of starting the welcome again.
+    session.on(AgentSessionEventTypes.ConversationItemAdded, (ev) => {
+      const item = ev.item as llm.ChatMessage;
+      if (item.type === 'message' && item.role === 'assistant' && item.textContent?.trim()) publishJson(ctx.room, 'tutor-text', { text: item.textContent.trim(), at: Date.now() });
+    });
+    const saveState = async () => {
+      if (!classTutor || !classSessionId) return;
+      const recent = session.history.items
+        .filter((i): i is llm.ChatMessage => i.type === 'message' && (i.role === 'user' || i.role === 'assistant'))
+        .slice(-14)
+        .map((m) => `${m.role === 'assistant' ? classTutor!.name : 'Learner'}: ${m.textContent ?? ''}`)
+        .join('\n');
+      await supabase.from('app_integrations').upsert({ key: `class_state:${classSessionId}`, value: { recent, saved_at: new Date().toISOString(), minutes: Math.round((Date.now() - sessionStartedAt) / 60000) }, updated_at: new Date().toISOString() });
+    };
+    const stateTimer = classTutor ? setInterval(() => void saveState().catch(() => undefined), 120_000) : null;
     session.on(AgentSessionEventTypes.Close, () => {
+      if (stateTimer) clearInterval(stateTimer);
       stateInjector?.dispose();
       compaction.dispose();
-      handRaise.dispose();
+      handRaise?.dispose();
       chatListener.dispose();
       classroom.dispose();
       classTimers.forEach(clearTimeout);
@@ -238,6 +278,7 @@ export default defineAgent({
         settings: changedFromDefaults(voiceSettings) ? settingsLabel(voiceSettings) : null,
         cachedChars: phrases.savedChars,
       });
+      if (classTutor) void rememberClass(classTutor, classSessionId ?? null, session, classroom).catch((err) => console.error('[tutor] class memory failed', err));
       if (weekly) {
         const seconds = Math.min((Date.now() - sessionStartedAt) / 1000, weekly.maxSeconds + 60);
         const turns = session.history.items
@@ -307,7 +348,7 @@ export default defineAgent({
 
     await session.start({
       agent: voice.Agent.create({
-        instructions: `${opening.systemPrompt}
+        instructions: `${classTutor ? classTutor.systemPrompt : opening.systemPrompt}
 
 ${classroom.briefing()}${voiceSettings.short_replies ? `
 
@@ -378,11 +419,75 @@ ${SHORT_REPLIES_RULE}` : ''}`,
     classroom.markStarted();
     await session.generateReply({
       instructions: present.length
-        ? `${opening.openingLine} Greet each learner in the room by name (${present.join(', ')}), and within the first minute ask one of them by name a simple, friendly question to get them talking.`
+        ? `${
+            resumeFrom
+              ? `The class was interrupted by a technical problem about ${resumeFrom.minutes} minutes in, and you are back. Briefly apologise, then carry on from where you were. The last part of the class was:
+${resumeFrom.recent}
+`
+              : classTutor
+                ? `Open the class with your greeting: "${classTutor.greeting}" Then follow step 1 of the class structure.`
+                : opening.openingLine
+          } Greet each learner in the room by name (${present.join(', ')}), and within the first minute ask one of them by name a simple, friendly question to get them talking.`
         : opening.openingLine,
     });
   },
 });
+
+/**
+ * After a programme tutor's class: a short summary (topics, what was hard, questions, homework) for the
+ * next class, the transcript (text only, kept 6 months), and each learner's memory from the recall quiz.
+ */
+async function rememberClass(t: ClassTutor, classSessionId: string | null, session: voice.AgentSession, classroom: Classroom) {
+  const turns = session.history.items
+    .filter((i): i is llm.ChatMessage => i.type === 'message' && (i.role === 'user' || i.role === 'assistant'))
+    .map((m) => `${m.role === 'assistant' ? t.name : 'Learner'}: ${m.textContent ?? ''}`)
+    .filter((l) => l.trim().length > 8);
+  const transcript = turns.join('\n');
+  const attendees = [...classroom.attended];
+  let notes = { summary: '', topics: [] as string[], confusing: [] as string[], questions: [] as string[], homework: '' };
+  if (process.env.GROQ_API_KEY && transcript.length > 200) {
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'openai/gpt-oss-20b',
+        response_format: { type: 'json_object' },
+        max_tokens: 1200,
+        messages: [
+          { role: 'system', content: 'From a class transcript, write JSON: summary (2-3 sentences: what was taught and how it went), topics (short topic names taught), confusing (topics learners found hard or got wrong), questions (questions learners asked), homework (what learners were asked to do before next class, or ""). Factual and minimal: no personal details.' },
+          { role: 'user', content: transcript.slice(-24000) },
+        ],
+      }),
+    }).catch(() => null);
+    const j = res?.ok ? ((await res.json().catch(() => null)) as { choices?: { message?: { content?: string } }[] } | null) : null;
+    try {
+      notes = { ...notes, ...JSON.parse(j?.choices?.[0]?.message?.content ?? '{}') };
+    } catch {
+      /* keep the empty notes */
+    }
+  }
+  const wrong = new Map<string, string[]>();
+  const right = new Map<string, string[]>();
+  for (const q of classroom.quizzes) {
+    for (const id of q.wrong) wrong.set(id, [...(wrong.get(id) ?? []), q.question]);
+    for (const id of q.right) right.set(id, [...(right.get(id) ?? []), q.question]);
+  }
+  await saveClassMemory({
+    slug: t.slug,
+    week: t.week,
+    classSessionId,
+    groupRef: classSessionId,
+    attendees,
+    summary: String(notes.summary || 'Class held.').slice(0, 2000),
+    topics: (notes.topics ?? []).map(String).slice(0, 12),
+    confusing: [...new Set([...(notes.confusing ?? []).map(String), ...classroom.quizzes.filter((q) => q.wrong.length > q.right.length).map((q) => q.question)])].slice(0, 12),
+    questions: (notes.questions ?? []).map(String).slice(0, 20),
+    recall: Object.fromEntries(classroom.quizzes.map((q) => [q.question, { right: q.right.length, wrong: q.wrong.length }])),
+    transcript,
+    homework: String(notes.homework || ''),
+  });
+  await updateLearnerMemory(t.slug, attendees, wrong, right);
+}
 
 cli.runApp(
   new ServerOptions({

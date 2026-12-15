@@ -28,6 +28,17 @@ export default async function OfficeHoursPage({ searchParams }: { searchParams: 
   ]);
   const { data: past } = await admin.from('bookings').select('id, topic, starts_at, learner:platform_users(first_name, last_name), report:meet_reports(status)').eq('facilitator_id', me.id).eq('status', 'approved').lt('starts_at', new Date().toISOString()).order('starts_at', { ascending: false }).limit(30);
   const reported = (past ?? []).filter((x) => one(x.report as unknown as { status: string } | { status: string }[] | null));
+  // After each session: who came and short notes (migration 0041). Volunteer hours count sessions where both came.
+  const { data: closing, error: closeErr } = await admin
+    .from('bookings')
+    .select('id, topic, starts_at, duration_minutes, attendance, learner:platform_users(first_name, last_name)')
+    .eq('facilitator_id', me.id)
+    .eq('status', 'approved')
+    .lt('starts_at', new Date().toISOString())
+    .order('starts_at', { ascending: false })
+    .limit(200);
+  const toClose = closeErr ? [] : (closing ?? []).filter((x) => !x.attendance && Date.parse(x.starts_at) > new Date().getTime() - 30 * 86_400_000).slice(0, 10);
+  const volunteerMinutes = closeErr ? null : (closing ?? []).filter((x) => x.attendance === 'both').reduce((t, x) => t + (x.duration_minutes ?? 0), 0);
   const asked = (rows ?? []).filter((r) => r.status === 'requested');
   const byDay = new Map<string, typeof asked>();
   for (const r of (rows ?? []).filter((x) => x.status === 'approved')) {
@@ -100,6 +111,37 @@ export default async function OfficeHoursPage({ searchParams }: { searchParams: 
               ))}
               {!byDay.size && <p className="mt-3 text-sm text-ink/55">No approved sessions coming.</p>}
             </section>
+            {toClose.length > 0 && (
+              <section className={box}>
+                <h2 className="font-serif text-xl font-semibold text-ink">After your sessions ({toClose.length})</h2>
+                <p className="mt-1 text-sm text-ink/60">Say who came and write 2 or 3 lines on what you covered. Your notes help the learner&apos;s AI tutor pick up from there, and the session counts towards your volunteer hours.</p>
+                <ul className="mt-4 space-y-4">
+                  {toClose.map((r) => (
+                    <li key={r.id} className="rounded-2xl bg-card p-4">
+                      <p className="font-semibold text-ink">{at(r.starts_at)}</p>
+                      <p className="text-sm text-ink/75">
+                        {fullName(one(r.learner as unknown as Who | Who[]) ?? {}) || 'A learner'}: {r.topic}
+                      </p>
+                      <ActionForm url="/api/facilitator" action="close_session" extra={{ id: r.id }} submit="Save" className="mt-3 space-y-3">
+                        <select name="attendance" required defaultValue="" aria-label="Did the learner come?" className={field}>
+                          <option value="" disabled>
+                            Did the learner come?
+                          </option>
+                          <option value="both">Yes, we had the session</option>
+                          <option value="learner_absent">No, the learner did not come</option>
+                        </select>
+                        <textarea name="notes" rows={3} maxLength={600} aria-label="Notes" placeholder="What you covered, what they found hard, what to practise next." className={field} />
+                      </ActionForm>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {volunteerMinutes != null && (
+              <p className="rounded-2xl bg-gold/15 px-5 py-3 text-sm text-ink">
+                Your volunteer hours with Jua learners: <b>{(volunteerMinutes / 60).toFixed(1)}</b> ({Math.round(volunteerMinutes)} minutes of office hours).
+              </p>
+            )}
             {reported.length > 0 && (
               <section className={box}>
                 <h2 className="font-serif text-xl font-semibold text-ink">Session reports</h2>

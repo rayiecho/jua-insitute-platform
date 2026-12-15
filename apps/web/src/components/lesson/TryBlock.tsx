@@ -20,6 +20,8 @@ import { CodeEditorSim } from './try/web/CodeEditorSim';
 import { GithubPagesSim, WebProject, WebsiteFolderSim } from './try/web/PublishSims';
 import { PracticeCtx, PracticeFrame } from './try/shared';
 import { WorkspaceSim } from './try/workspace/WorkspaceSim';
+import { DataSheetSim } from './try/data/DataSheetSim';
+import { FormBuildSim } from './try/data/FormBuildSim';
 
 const WORKSPACE = new Set(['drive-sim', 'docs-sim', 'sheets-sim', 'slides-sim', 'calendar-sim', 'forms-sim']);
 
@@ -57,6 +59,8 @@ function Practice({ block, nodeId, country = 'KE' }: { block: Extract<Block, { t
   if (block.sim === 'project' && (b.steps ?? []).some((s: { uses?: string }) => s.uses === 'ai-chat-sim')) {
     return <AiProject instructions={b.instructions} steps={b.steps} choices={b.choices} success={b.success} nodeId={nodeId} />;
   }
+  if (block.sim === 'form-sim') return <FormBuildSim tasks={b.tasks ?? []} instructions={b.instructions} success={b.success} />;
+  if (block.sim === 'sheet-sim') return <DataSheetSim dataset={b.dataset} start={b.start} tasks={b.tasks ?? []} instructions={b.instructions} success={b.success} />;
   if (block.sim === 'ai-chat-sim') return <AiChatSim mode={b.mode} start={b.start} tasks={b.tasks ?? []} cards={b.cards} labels={b.labels} instructions={b.instructions} success={b.success} nodeId={nodeId} />;
   if (block.sim === 'phone-sim') return <PhoneSim mode={b.mode} start={b.start} tasks={b.tasks ?? []} country={country} instructions={b.instructions} success={b.success} />;
   if (block.sim === 'money-sim') return <MoneySim mode={b.mode} start={b.start} tasks={b.tasks ?? []} messages={b.messages} country={country} instructions={b.instructions} success={b.success} />;
