@@ -7,7 +7,7 @@ export const metadata = { title: 'Typing · Jua Institute' };
 /** The typing course: required for every learner, ten stages then a 1-minute typing test. */
 export default async function TypingPage() {
   const { admin, learner } = await portalLearner('/dashboard/typing');
-  const { data, error } = await admin.from('typing_results').select('stage, wpm, accuracy, passed').eq('user_id', learner.id).order('created_at');
+  const { data, error } = await admin.from('typing_results').select('id, stage, wpm, accuracy, passed').eq('user_id', learner.id).order('created_at');
   return (
     <>
       <h1 className="font-serif text-3xl font-semibold text-ink">Typing</h1>

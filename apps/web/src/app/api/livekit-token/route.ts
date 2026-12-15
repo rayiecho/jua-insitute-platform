@@ -65,7 +65,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'not_enrolled' }, { status: 403 });
   }
 
-  // The weekly AI tutor: no booking, a private room, as long as this week's minutes last.
+  // The monthly AI tutor session: booked first, a private room, as long as this month's minutes last.
   if (mode === 'weekly') {
     return weeklyTutor(admin, learner, enrollments.map((e) => e.course_id as string), courseId, isAdmin(sessionUser.email));
   }
@@ -194,6 +194,20 @@ async function weeklyTutor(admin: Admin, learner: { id: string; first_name: stri
   const cfg = await tutorSettings(admin);
   const week = await tutorWeek(admin, learner.id, cfg);
   if (week.left < MIN_START_SECONDS) return NextResponse.json({ error: 'week_used' }, { status: 403 });
+  // The monthly session is booked: it opens 10 minutes before the booked time, until its slot ends (staff can always test).
+  if (!staff) {
+    const now = Date.now();
+    const { data: booked } = await admin
+      .from('bookings')
+      .select('starts_at, duration_minutes')
+      .eq('user_id', learner.id)
+      .eq('kind', 'ai')
+      .eq('status', 'approved')
+      .gte('starts_at', new Date(now - 2 * 3600_000).toISOString())
+      .lte('starts_at', new Date(now + 10 * 60_000).toISOString());
+    const open = (booked ?? []).some((b) => now >= Date.parse(b.starts_at) - 10 * 60_000 && now <= Date.parse(b.starts_at) + (b.duration_minutes + 10) * 60_000);
+    if (!open) return NextResponse.json({ error: 'not_booked' }, { status: 403 });
+  }
 
   const { LIVEKIT_API_KEY: apiKey, LIVEKIT_API_SECRET: apiSecret, LIVEKIT_URL: serverUrl } = process.env;
   if (!apiKey || !apiSecret || !serverUrl) return NextResponse.json({ error: 'LiveKit server env vars are not configured' }, { status: 500 });

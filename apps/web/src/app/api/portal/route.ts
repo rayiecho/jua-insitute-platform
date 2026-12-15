@@ -1,3 +1,4 @@
+import { kenyaMonthEnds, kenyaMonthStart, kenyaWeekStart, tutorWeek } from '@/lib/tutor';
 import { cleanDate, type CvV2 } from '@/lib/cv';
 import { NextResponse } from 'next/server';
 import { mayLearn } from '@/lib/learnerGate';
@@ -6,7 +7,6 @@ import { getSessionUser, isAdmin, rateLimited } from '@/lib/auth/guards';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { classEvents, learnerGroups, overlapsClass } from '@/lib/groups';
 import { AI_AT_ONCE, OFFICE_MIN, OFFICE_PER_WEEK, SLOT_MIN, aiSlots, facilitatorSlots } from '@/lib/portal/booking';
-import { kenyaWeekStart } from '@/lib/tutor';
 import { fullName, notify, one, profileOf, tryEmail, type Cv } from '@/lib/portal/core';
 import { canJoin } from '@/lib/access';
 
@@ -196,8 +196,14 @@ export async function POST(request: Request) {
       const { data: enr } = await admin.from('enrollments').select('course_id').eq('user_id', uid).eq('course_id', courseId).maybeSingle();
       if (!enr) return bad('Please choose one of your courses.');
       if (b.kind === 'ai') {
-        const { count } = await admin.from('bookings').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('kind', 'ai').in('status', ['requested', 'approved']).gte('starts_at', new Date().toISOString());
-        if ((count ?? 0) >= 2) return bad('You already have two sessions coming. Please attend or cancel one first.', 409);
+        // The monthly AI tutor session: one booking per Kenya month, and only while that month's minutes last.
+        if (!Number.isFinite(Date.parse(starts))) return bad('Please choose a day and a time.');
+        const from = kenyaMonthStart(new Date(starts));
+        const fromIso = new Date(Date.parse(`${from}T00:00:00Z`) - 3 * 3600_000).toISOString();
+        const toIso = kenyaMonthEnds(new Date(starts));
+        const { count } = await admin.from('bookings').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('kind', 'ai').in('status', ['requested', 'approved']).gte('starts_at', fromIso).lt('starts_at', toIso);
+        if ((count ?? 0) >= 1) return bad('You already have your AI tutor session that month. Cancel it first to choose another time.', 409);
+        if (from === kenyaMonthStart() && (await tutorWeek(admin, uid)).left < 60) return bad("You have used this month's AI tutor time. Book again from the 1st of next month.", 409);
       } else if (Number.isFinite(Date.parse(starts))) {
         // Office hours: one a Kenya week (Monday to Sunday).
         const weekFrom = Date.parse(`${kenyaWeekStart(new Date(starts))}T00:00:00Z`) - 3 * 3600_000;

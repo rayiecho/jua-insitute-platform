@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { courseRecords, issue, longDate, portalLearner, profileOf, receiptNo, studentNo } from '@/lib/portal/core';
+import { courseRecords, issue, longDate, portalLearner, profileOf, receiptNo, studentNo, typingCertificate } from '@/lib/portal/core';
 import { admissionReady } from '@/lib/access/admission';
 import { isAdmin } from '@/lib/auth/guards';
 import { tierName } from '@/lib/access/scholarships';
@@ -39,6 +39,7 @@ export default async function DocumentsPage() {
     profileOf(admin, learner.id),
     admin.from('payments').select('id, receipt_no, description, amount, currency, paid_on').eq('user_id', learner.id).eq('voided', false).order('created_at', { ascending: false }),
   ]);
+  const typing = await typingCertificate(admin, learner.id).catch(() => null);
   const adm = await admissionReady(admin, learner.id, { staff: isAdmin(user.email) });
   // Jua Programme learners: their admission letter is the one issued when they were admitted.
   const { data: prog } = await admin.from('programme_applications').select('token, award').eq('user_id', learner.id).eq('status', 'admitted').order('created_at', { ascending: false }).limit(1).maybeSingle();
@@ -56,6 +57,7 @@ export default async function DocumentsPage() {
             {earned.map((r) => (
               <Doc key={r.courseId} href={`/certificate/${r.certificateId}`} title={`Certificate: ${r.title}`} sub={`Earned ${longDate(r.completedAt!)}`} />
             ))}
+            {typing && <Doc href={`/certificate/${typing.id}`} title="Certificate: Typing" sub={`${typing.wpm} words a minute · ${longDate(typing.created_at)}`} />}
             <Doc href="/document/transcript/all" title="Academic transcript" sub="All your courses" />
           </Group>
           {records

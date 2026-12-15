@@ -12,17 +12,30 @@ import { Qr } from '@/components/portal/Qr';
 import { issue, longDate } from '@/lib/portal/core';
 import { SITE } from '@/content/site';
 import { signersFor, type Signatory } from '@/lib/portal/signatory';
+import { TYPING_STAGES } from '@/content/typing';
 
 export const dynamic = 'force-dynamic';
 
-type Found = { academic: Signatory | null; name: string; course: string; title: string; issuedBy: string; weeks: number; completed: string; issued: string; at: string; code: string; verify: string };
+type Found = { academic: Signatory | null; name: string; course: string; title: string; issuedBy: string; weeks: number; completed: string; issued: string; at: string; code: string; verify: string; typing?: { wpm: number; accuracy: number } };
+
+/** The typing certificate: a passed 1-minute typing test (typing_results, the last stage). Its id is the check code. */
+async function loadTyping(id: string): Promise<Found | null> {
+  const admin = createAdminClient();
+  const { data: t } = await admin.from('typing_results').select('id, user_id, stage, wpm, accuracy, passed, created_at').eq('id', id).maybeSingle();
+  if (!t?.passed || t.stage !== TYPING_STAGES.length + 1) return null;
+  const { data: user } = await admin.from('platform_users').select('first_name, last_name').eq('id', t.user_id).maybeSingle();
+  const name = [user?.first_name, user?.last_name].filter(Boolean).join(' ').trim() || 'Jua learner';
+  const [doc, academic] = await Promise.all([issue(admin, t.user_id, 'certificate', 'typing', 'Certificate: Typing'), signersFor(admin, 'certificate').then((list) => list[0] ?? null)]);
+  const code = doc?.code ?? t.id.slice(0, 8).toUpperCase();
+  return { academic, name, course: 'Typing', title: 'Typing', issuedBy: 'Jua Institute', weeks: 0, completed: longDate(t.created_at), issued: longDate(doc?.issued_at ?? t.created_at), at: t.created_at, code, verify: doc?.code ? `juainstitute.tech/verify/${doc.code}` : `juainstitute.tech/certificate/${id}`, typing: { wpm: t.wpm, accuracy: t.accuracy } };
+}
 
 /** A certificate is an earned final attempt: its id is the certificate's check code. */
 async function load(id: string): Promise<Found | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const admin = createAdminClient();
   const { data: attempt } = await admin.from('lesson_quiz_attempts').select('id, user_id, node_id, created_at').eq('id', id).maybeSingle();
-  if (!attempt) return null;
+  if (!attempt) return loadTyping(id);
   const [{ data: node }, { data: user }] = await Promise.all([
     admin.from('curriculum_nodes').select('id, course_id, blocks, course:courses(title)').eq('id', attempt.node_id).maybeSingle(),
     admin.from('platform_users').select('first_name, last_name, email').eq('id', attempt.user_id).maybeSingle(),
@@ -141,8 +154,16 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
             <h1 className={`mt-[0.6cqw] font-serif font-semibold leading-[1.1] text-amber ${c.name.length > 18 ? 'text-[3.7cqw]' : 'text-[4.6cqw]'}`}>{c.name}</h1>
             <span className="mt-[1cqw] block h-[0.25cqw] w-[78%] bg-gold" />
             <p className="mt-[2.4cqw] max-w-[92%] text-[1.55cqw] leading-relaxed text-ink/80">
-              For successfully completing the {c.weeks ? `${c.weeks}-week ` : ''}
-              <b className="text-ink">{c.course}</b> programme at {c.issuedBy}, including the final project and the final test.
+              {c.typing ? (
+                <>
+                  For completing the <b className="text-ink">Jua typing course</b> and passing its 1-minute typing test at <b className="text-ink">{c.typing.wpm} words a minute</b> with {c.typing.accuracy}% accuracy.
+                </>
+              ) : (
+                <>
+                  For successfully completing the {c.weeks ? `${c.weeks}-week ` : ''}
+                  <b className="text-ink">{c.course}</b> programme at {c.issuedBy}, including the final project and the final test.
+                </>
+              )}
             </p>
 
             {/* Signature, seal and dates. */}
@@ -156,7 +177,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
                 <b className="text-tan">Date of issue:</b> {c.issued}
               </p>
               <p>
-                <b className="text-tan">Programme completion date:</b> {c.completed}
+                <b className="text-tan">{c.typing ? 'Test passed on' : 'Programme completion date'}:</b> {c.completed}
               </p>
               <p className="pt-[0.5cqw] text-ink/60">
                 Scan the QR code or visit <b className="text-ink">{c.verify}</b> to check this certificate.

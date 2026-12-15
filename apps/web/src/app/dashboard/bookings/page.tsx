@@ -10,7 +10,7 @@ import { tutorWeek } from '@/lib/tutor';
 export const dynamic = 'force-dynamic';
 const STATUS: Record<string, [string, string]> = { requested: ['Waiting for approval', 'bg-gold/25 text-ink'], approved: ['Approved', 'bg-emerald-50 text-emerald-800'], declined: ['Declined', 'bg-red-50 text-red-800'], cancelled: ['Cancelled', 'bg-ink/5 text-ink/60'] };
 
-/** Office hours: book a facilitator (who approves). The AI tutor needs no booking (/dashboard/tutor). */
+/** Office hours: book a facilitator (who approves). The AI tutor's monthly session is booked on /dashboard/tutor. */
 export default async function BookingsPage({ searchParams }: { searchParams: Promise<{ with?: string }> }) {
   const picked = (await searchParams).with;
   const { admin, learner } = await portalLearner('/dashboard/bookings');
@@ -87,7 +87,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
         <LogoMark className="h-12 w-12 shrink-0" />
         <span className="min-w-0 flex-1">
           <b className="block font-serif text-lg">AI tutor: {Math.floor(week.left / 60)} of {Math.round(week.limit / 60)} minutes left this month</b>
-          <span className="text-sm text-white/70">No booking needed. Start whenever you are ready.</span>
+          <span className="text-sm text-white/70">Book your monthly session on the AI tutor page; it goes into your calendar.</span>
         </span>
         <span className="rounded-full bg-gold px-5 py-2 text-sm font-semibold text-ink">Open</span>
       </Link>

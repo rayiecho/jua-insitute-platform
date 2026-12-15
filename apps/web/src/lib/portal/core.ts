@@ -104,6 +104,12 @@ export async function issue(admin: Db, userId: string, kind: string, ref: string
   return (await mine('issued_at, code, kind')).data as unknown as { code: string; issued_at: string } | null;
 }
 
+/** The learner's typing certificate: their best passed 1-minute typing test, if any. */
+export async function typingCertificate(admin: Db, userId: string) {
+  const { data } = await admin.from('typing_results').select('id, wpm, accuracy, created_at').eq('user_id', userId).eq('stage', 11).eq('passed', true).order('wpm', { ascending: false }).limit(1).maybeSingle();
+  return (data as { id: string; wpm: number; accuracy: number; created_at: string } | null) ?? null;
+}
+
 export const longDate = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Nairobi' });
 
 export type CourseRecord = {

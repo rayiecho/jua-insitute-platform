@@ -1,3 +1,4 @@
+import { NewProgrammes } from '@/components/site/NewProgrammes';
 import { redirect } from 'next/navigation';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { Reveal } from '@/components/layout/Reveal';
@@ -134,6 +135,9 @@ export default async function ProgrammePage({ searchParams }: { searchParams: Pr
             </div>
           </div>
         </section>
+
+        {/* New programmes for Cohort 1 */}
+        <NewProgrammes tone="card" />
 
         {/* 2. What is it */}
         <section className="mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:px-8">

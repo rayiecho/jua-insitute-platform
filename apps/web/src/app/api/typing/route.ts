@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   // Passing is decided here, from the numbers, never taken from the browser.
   const need = stage > TYPING_STAGES.length ? FINAL_WPM : TYPING_STAGES[stage - 1].wpm;
   const passed = wpm >= need && accuracy >= ACCURACY_TO_PASS;
-  const { error } = await createAdminClient().from('typing_results').insert({ user_id: user.id, stage, wpm, accuracy, passed, device: b.device === 'phone' ? 'phone' : 'keyboard' });
+  const { data, error } = await createAdminClient().from('typing_results').insert({ user_id: user.id, stage, wpm, accuracy, passed, device: b.device === 'phone' ? 'phone' : 'keyboard' }).select('id').single();
   if (error) return NextResponse.json({ ok: false, saved: false }, { status: 503 }); // kept on the device until the table exists
-  return NextResponse.json({ ok: true, passed });
+  return NextResponse.json({ ok: true, passed, id: data.id });
 }

@@ -60,6 +60,7 @@ function Connector({ learner, courseId, onLeave, mode }: { learner: Learner; cou
           if (body.error === 'class_capacity_full') {
             throw new Error('The AI tutor is busy with other learners right now. Please try again in a few minutes.');
           }
+          if (body.error === 'not_booked') throw new Error('Your AI tutor session opens 10 minutes before the time you booked. Book a time on this page if you have not yet.');
           if (body.error === 'week_used') throw new Error("You've used this month's time with the AI tutor. It opens again on the 1st of next month.");
           throw new Error(body.error ?? `Failed to fetch session token (${res.status})`);
         }

@@ -88,7 +88,7 @@ export default async function TodayPage() {
         <Link href="/dashboard/tutor" className="rounded-3xl border border-border bg-white p-5 transition hover:border-gold">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-tan">AI tutor this month</p>
           <p className="mt-2 font-serif text-3xl font-semibold text-ink">{tutorLeft != null ? `${tutorLeft} min` : '—'}</p>
-          <p className="text-sm text-ink/60">of one-on-one coaching left this month · no booking</p>
+          <p className="text-sm text-ink/60">of one-on-one coaching left this month · book a time</p>
         </Link>
         <Link href="/dashboard/progress" className="flex items-center gap-4 rounded-3xl border border-border bg-white p-5 transition hover:border-gold">
           <Ring pct={total ? Math.round((done / total) * 100) : 0} label="of all lessons" />

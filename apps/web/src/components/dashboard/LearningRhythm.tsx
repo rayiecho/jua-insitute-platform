@@ -6,7 +6,7 @@ export const RHYTHM = [
   { what: 'Live class with your facilitator', time: `${CLASS_MIN} min`, when: `every week, weeks 1–${CLASS_WEEKS}`, note: 'For each of your programmes, with your group. The time is in your Calendar.', href: '/dashboard/calendar' },
   { what: 'Live class with the AI tutor', time: `${CLASS_MIN} min`, when: `every week, weeks 1–${CLASS_WEEKS}`, note: 'For each of your programmes, with your group, in Live learning.', href: '/dashboard/calendar' },
   { what: 'Office hour for guidance', time: `${OFFICE_HUMAN_MIN} min`, when: `once a week, all ${COHORT_WEEKS} weeks`, note: 'One-to-one with a facilitator. You book it.', href: '/dashboard/bookings' },
-  { what: 'One-on-one coaching with the AI tutor', time: `${OFFICE_AI_MIN} min`, when: 'once a month', note: 'Start it whenever you like, no booking.', href: '/dashboard/tutor' },
+  { what: 'One-on-one coaching with the AI tutor', time: `${OFFICE_AI_MIN} min`, when: 'once a month', note: 'Book a time that suits you; it goes into your calendar.', href: '/dashboard/tutor' },
   { what: 'The learning platform', time: 'any time', when: 'every day', note: 'Lessons, practice, quizzes and assignments, also offline.', href: '/dashboard/courses' },
 ] as const;
 

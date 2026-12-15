@@ -1,3 +1,4 @@
+import { NewProgrammes } from '@/components/site/NewProgrammes';
 import Link from 'next/link';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { Reveal } from '@/components/layout/Reveal';
@@ -66,6 +67,9 @@ export default async function Home() {
             </Reveal>
           </div>
         </section>
+
+        {/* New programmes for Cohort 1 */}
+        <NewProgrammes tone="card" />
 
         {/* Numbers strip (hidden for now: Admin → Public site) */}
         {site.show_stats && (

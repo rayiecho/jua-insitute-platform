@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ACCURACY_TO_PASS, FINAL_SECONDS, FINAL_TEST, FINAL_WPM, TYPING_STAGES, typingScore } from '@/content/typing';
 
-export type TypingResult = { stage: number; wpm: number; accuracy: number; passed: boolean };
+export type TypingResult = { id?: string; stage: number; wpm: number; accuracy: number; passed: boolean };
 const LOCAL = 'jua-typing-results';
 const FINAL = TYPING_STAGES.length + 1;
 
@@ -139,6 +139,8 @@ export function TypingCourse({ initial, saveOnline }: { initial: TypingResult[];
   const best = (n: number) => results.filter((r) => r.stage === n).sort((a, b) => Number(b.passed) - Number(a.passed) || b.wpm - a.wpm)[0];
   const unlocked = (n: number) => n === 1 || passed.has(n - 1);
   const doneCount = [...passed].filter((n) => n <= FINAL).length;
+  // The certificate: the best passed typing test saved on Jua.
+  const certificate = results.filter((r) => r.stage === FINAL && r.passed && r.id).sort((a, b) => b.wpm - a.wpm)[0]?.id ?? null;
 
   function save(r: TypingResult) {
     setResults((x) => [...x, r]);
@@ -149,7 +151,10 @@ export function TypingCourse({ initial, saveOnline }: { initial: TypingResult[];
       /* no storage */
     }
     const device = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches ? 'phone' : 'keyboard';
-    void fetch('/api/typing', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...r, device }) }).catch(() => undefined);
+    void fetch('/api/typing', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...r, device }) })
+      .then((x) => (x.ok ? x.json() : null))
+      .then((d: { id?: string } | null) => d?.id && setResults((all) => all.map((y) => (y === r ? { ...r, id: d.id } : y))))
+      .catch(() => undefined);
   }
 
   function start(n: number) {
@@ -175,6 +180,11 @@ export function TypingCourse({ initial, saveOnline }: { initial: TypingResult[];
             Ten short stages, then a 1-minute typing test: {FINAL_WPM} words a minute with {ACCURACY_TO_PASS}% of letters right. A few minutes a day is the fastest way to get there.
           </p>
         </div>
+        {certificate && (
+          <a href={`/certificate/${certificate}`} className="rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-ink hover:bg-white">
+            Your typing certificate →
+          </a>
+        )}
         <div className="h-2 w-full overflow-hidden rounded-full bg-white/15 sm:w-56">
           <div className="h-full bg-gold" style={{ width: `${(doneCount / FINAL) * 100}%` }} />
         </div>

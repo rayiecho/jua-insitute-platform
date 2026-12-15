@@ -9,7 +9,7 @@ import { Stamp, stampDate } from '@/components/portal/Stamp';
 import { Qr } from '@/components/portal/Qr';
 import { PrintButton } from '@/components/portal/ui';
 import { DownloadButtons } from '@/components/portal/Download';
-import { courseRecords, fullName, issue, longDate, portalLearner, profileOf, receiptNo, studentNo } from '@/lib/portal/core';
+import { courseRecords, fullName, issue, longDate, portalLearner, profileOf, receiptNo, studentNo, typingCertificate } from '@/lib/portal/core';
 import { SITE } from '@/content/site';
 import { accessSettings, kes as kesFmt, rwf as rwfFmt, usd as usdFmt } from '@/lib/access';
 import { tierName, tierShort } from '@/lib/access/scholarships';
@@ -360,14 +360,15 @@ export default async function DocumentPage({ params }: { params: Promise<{ kind:
       </div>
     );
   } else if (kind === 'cv') {
-    const list = await courseRecords(admin, learner.id);
+    const [list, typing] = await Promise.all([courseRecords(admin, learner.id), typingCertificate(admin, learner.id).catch(() => null)]);
+    const typingRow = typing ? [{ courseId: 'typing', title: `Typing, ${typing.wpm} words a minute`, pct: 100, certificateId: typing.id, completedAt: typing.created_at }] : [];
     body = (
       <CvDocument
         cv={normaliseCv(profile.cv)}
         name={name}
         accountEmail={learner.email}
         photo={profile.photo}
-        courses={list.map((r) => ({ courseId: r.courseId, title: r.title, pct: r.pct, certificateId: r.certificateId, completedAt: r.completedAt }))}
+        courses={[...list.map((r) => ({ courseId: r.courseId, title: r.title, pct: r.pct, certificateId: r.certificateId, completedAt: r.completedAt })), ...typingRow]}
         site="juainstitute.tech"
       />
     );
