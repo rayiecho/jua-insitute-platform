@@ -34,6 +34,11 @@ export const ROLES = {
     about: 'Their own teaching area: learners in their programmes (assigned in Live learning → Facilitators), office hours, classes and class notes, marking, messages and their profile.',
     pages: ['/facilitator'],
   },
+  tutor_coach: {
+    label: 'Tutor Coach',
+    about: "The programmes' AI tutors: playbooks and coaching, knowledge and FAQ, rehearsals, certification exams, transcripts and the flags queue.",
+    pages: ['/admin/tutors'],
+  },
   reviewer: {
     label: 'Scholarship reviewer',
     about: 'Reviews and scores scholarship applications (at /review). No other staff pages.',
@@ -51,6 +56,7 @@ export type Access = { email: string; super: boolean; roles: Role[]; name: strin
 
 /** Names for staff pages (the staff home and role tabs). */
 export const PAGE_LABEL: Record<string, string> = {
+  '/admin/tutors': 'AI tutors',
   '/admin/programme': 'Programme applications',
   '/admin/applications': 'Course applications',
   '/admin/access': 'Access & scholarships',

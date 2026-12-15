@@ -49,6 +49,7 @@ const NAV_GROUPS: Group[] = [
       { href: '/admin/enrollments', label: 'Enrolments', icon: 'book' },
       { href: '/admin/timetable', label: 'Timetable & groups', icon: 'clock' },
       { href: '/admin/classes', label: 'Live learning', icon: 'tutor', also: ['/admin/facilitators'] },
+      { href: '/admin/tutors', label: 'AI tutors', icon: 'tutor', also: ['/admin/tutors/'] },
       { href: '/admin/submissions', label: 'Submissions', icon: 'check' },
       { href: '/admin/mentors', label: 'Mentors & coaches', icon: 'users' },
       { href: '/admin/complaints', label: 'Complaints & community', icon: 'mail' },
@@ -97,7 +98,7 @@ const NAV_GROUPS: Group[] = [
     ],
   },
 ];
-const ROLE_ICON: Record<Role, string> = { admissions: 'inbox', learning: 'users', content: 'layers', finance: 'coins', communications: 'mail', facilitator: 'tutor', reviewer: 'check' };
+const ROLE_ICON: Record<Role, string> = { admissions: 'inbox', learning: 'users', content: 'layers', finance: 'coins', communications: 'mail', facilitator: 'tutor', tutor_coach: 'tutor', reviewer: 'check' };
 const ALL = NAV_GROUPS.flatMap((g) => g.items);
 
 const under = (path: string, href: string) => path === href || path.startsWith(`${href}/`);
