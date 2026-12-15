@@ -30,7 +30,7 @@ export const metadata = {
 };
 
 const STEPS = [
-  ['Your details', 'Confirm your email with a 6-digit code, then tell us about yourself.'],
+  ['Your details', 'Type your email twice, then tell us about yourself.'],
   ['Join the guidance group', 'Our Cohort 1 applications guidance group on WhatsApp, for updates, tips and answers while you apply.'],
   ['Choose how you will fund it', "Self-sponsor, or apply for financial aid: answer 4 quick questions and we'll show you which funding option fits you best."],
   ['Complete your application', 'Including a short essay (or voice note) about your mission and commitment.'],
@@ -135,6 +135,47 @@ export default async function ProgrammePage({ searchParams }: { searchParams: Pr
             </div>
           </div>
         </section>
+
+        {/* The application form, first: everything else about the programme is below it. */}
+        <section id="apply" className="scroll-mt-16 border-b border-border bg-card">
+          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
+            <p className="w-fit rounded-full bg-gold px-4 py-1.5 text-sm font-bold uppercase tracking-wider text-ink">Application form</p>
+            <h2 className="mt-4 font-serif text-3xl font-semibold text-ink sm:text-4xl">{open ? 'Apply here: start your application' : 'Applications are closed'}</h2>
+            <p className="mt-3 max-w-3xl text-lg text-ink/75">
+              {open ? 'This is the form to apply to the Jua Programme. Fill it in step by step: your answers are saved after each step.' : ''} Want to read about the programme first? Everything is explained{' '}
+              <a href="#about" className="font-semibold text-tan underline">
+                below the form
+              </a>
+              : what it is, how it runs, fees and financial aid, rules and dates.
+            </p>
+            <div className="mt-8 grid gap-8 lg:grid-cols-[1.6fr_1fr]">
+              <div className="rounded-[2rem] border-2 border-gold/60 bg-white p-6 sm:p-8">
+                {open ? (
+                  <ProgrammeApply questions={questions} courses={courses} places={cfg.places} group={guidanceLink(cfg)} />
+                ) : (
+                  <p className="text-ink/75">
+                    Applications for {COHORT.name} closed on {COHORT.closesLabel}. The next cohorts run June–August 2027 and October–December 2027. Write to{' '}
+                    <a href="mailto:info@juainstitute.tech" className="font-semibold text-tan underline">
+                      info@juainstitute.tech
+                    </a>{' '}
+                    to hear when they open.
+                  </p>
+                )}
+              </div>
+              {open && (
+                <div className="lg:sticky lg:top-24 lg:self-start">
+                  <JoinUs group={guidanceLink(cfg)} linkedin={cfg.linkedin_url} channel={cfg.community_channel_url} />
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* About the programme: read before or after applying. */}
+        <div id="about" className="scroll-mt-16 bg-ink py-5 text-center text-white">
+          <p className="font-serif text-2xl font-semibold">About the Jua Programme</p>
+          <p className="mt-1 text-sm text-white/70">Read this to understand the programme. When you are ready, go back up to the application form.</p>
+        </div>
 
         {/* New programmes for Cohort 1 */}
         <NewProgrammes tone="card" />
@@ -301,29 +342,6 @@ We never want money to decide who learns.
               ))}
             </dl>
             <p className="mt-5 text-sm italic text-white/60">Next cohorts: June–August 2027 and October–December 2027.</p>
-          </div>
-        </section>
-
-        {/* The application */}
-        <section id="apply" className="scroll-mt-16 border-y border-border bg-card">
-          <div className="mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.6fr] lg:px-8">
-            <div className="lg:sticky lg:top-24 lg:self-start">
-              <SectionTitle title="Start your application" />
-              {open && <JoinUs group={guidanceLink(cfg)} linkedin={cfg.linkedin_url} channel={cfg.community_channel_url} />}
-            </div>
-            <div className="rounded-[2rem] border border-border bg-white p-6 sm:p-8">
-              {open ? (
-                <ProgrammeApply questions={questions} courses={courses} places={cfg.places} group={guidanceLink(cfg)} />
-              ) : (
-                <p className="text-ink/75">
-                  Applications for {COHORT.name} closed on {COHORT.closesLabel}. The next cohorts run June–August 2027 and October–December 2027. Write to{' '}
-                  <a href="mailto:info@juainstitute.tech" className="font-semibold text-tan underline">
-                    info@juainstitute.tech
-                  </a>{' '}
-                  to hear when they open.
-                </p>
-              )}
-            </div>
           </div>
         </section>
 

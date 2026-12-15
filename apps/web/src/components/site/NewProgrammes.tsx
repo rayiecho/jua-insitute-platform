@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Icon } from '@/components/site/blocks';
+import { ButtonLink, Icon } from '@/components/site/blocks';
 import { COHORT } from '@/content/programme';
 
 /** The two newest programmes, promoted on the home and apply pages: skills that turn into income. */
@@ -54,6 +54,11 @@ export function NewProgrammes({ tone = 'light' }: { tone?: 'light' | 'card' }) {
           ))}
         </div>
         <p className="mt-6 text-sm text-ink/60">Phone-first: every task can be done on a smartphone with mobile data. Programmes are assigned by the Jua team after admission.</p>
+        <div className="mt-8 flex justify-center">
+          <ButtonLink href="/programs">
+            Explore all our programs <Icon name="arrow" className="h-4 w-4" />
+          </ButtonLink>
+        </div>
       </div>
     </section>
   );

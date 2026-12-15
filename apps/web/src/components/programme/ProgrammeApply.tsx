@@ -15,7 +15,7 @@ type Draft = {
   token: string; step: number; name: string; email: string; phone: string; dob: string; country: string; district: string; village: string; occupation: string;
   education: string; computer_skills: string; attend: string; programmes: string[]; group_joined: boolean; funding: string; pay_plan: string; refer_ack?: boolean; suggestion: Sug | null;
 };
-type R = { ok: boolean; error?: string; message?: string; url?: string; path?: string; outcome?: string; link?: string; group?: string; draft?: Draft; step?: number } & Partial<Sug>;
+type R = { ok: boolean; need_code?: boolean; error?: string; message?: string; url?: string; path?: string; outcome?: string; link?: string; group?: string; draft?: Draft; step?: number } & Partial<Sug>;
 
 const KEY = 'jua-apply-draft';
 async function post(body: object): Promise<R> {
@@ -80,9 +80,10 @@ const Err = ({ e }: { e: string }) =>
 const STEPS = ['Your details', 'Guidance group', 'Funding', 'Quick questions', 'Your application'];
 
 /**
- * The Jua Programme application, in 5 steps: 1 your details (email confirmed with a code),
+ * The Jua Programme application, in 5 steps: 1 your details (email typed twice, no code),
  * 2 the guidance group, 3 funding, 4 the quick questions (financial aid only), 5 your application.
- * Saved after each step; the applicant comes back by confirming the same email.
+ * Saved after each step. Back on the same device it continues by itself; on another device, the
+ * same email plus a 6-digit code (only then) opens the saved application.
  */
 export function ProgrammeApply({ questions, courses, places, group }: { questions: Q[]; courses: Course[]; places: { full: number; p80: number; p50: number }; group: string }) {
   const [step, setStep] = useState(1);
@@ -96,7 +97,7 @@ export function ProgrammeApply({ questions, courses, places, group }: { question
     top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const [email, setEmail] = useState({ a: '', b: '', code: '', sent: '' });
+  const [email, setEmail] = useState({ a: '', b: '', code: '', sent: '', need: false });
   const [f, setF] = useState({ name: '', phone: '', phone2: '', dob: '', country: 'Kenya', district: '', village: '', occupation: '', occupation_other: '', education: '', computer_skills: '', attend: '' });
   const [programmes, setProgrammes] = useState<string[]>([]);
   const [joined, setJoined] = useState(false);
@@ -223,78 +224,90 @@ export function ProgrammeApply({ questions, courses, places, group }: { question
         })}
       </ol>
 
-      {/* ------------------------------------------------ 1. Your details: first, the email */}
-      {step === 1 && !d && (
-        <div className="space-y-4">
-          <p className="text-ink/75">We send every decision and your admission letter by email, so first we confirm your email address with a 6-digit code. Already started? Use the same email to continue where you left off.</p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Label t="Email address">
-              <input value={email.a} onChange={(e) => setEmail({ ...email, a: e.target.value })} type="email" autoComplete="email" disabled={!!email.sent} className={field} />
-            </Label>
-            <Label t="Type your email again">
-              <input value={email.b} onChange={(e) => setEmail({ ...email, b: e.target.value })} type="email" autoComplete="off" disabled={!!email.sent} onPaste={(e) => e.preventDefault()} className={field} />
-            </Label>
-          </div>
-          {!email.sent ? (
-            <button
-              type="button"
-              disabled={busy || !email.a}
-              className={btn}
-              onClick={async () => {
-                if (email.a.trim().toLowerCase() !== email.b.trim().toLowerCase()) return setErr('The two email addresses are not the same.');
-                setBusy(true);
-                setErr('');
-                const r = await post({ action: 'send_code', email: email.a.trim() });
-                setBusy(false);
-                if (!r.ok) return setErr(r.error ?? 'We could not send the code.');
-                setEmail({ ...email, sent: r.message ?? 'Code sent.' });
-              }}
-            >
-              {busy ? 'Sending…' : 'Send me a code'}
-            </button>
-          ) : (
-            <div className="space-y-3 rounded-2xl bg-card p-4">
-              <p className="text-sm text-ink/75">{email.sent} Check your spam folder if you can&apos;t see it.</p>
-              <div className="flex flex-wrap items-center gap-3">
-                <input value={email.code} onChange={(e) => setEmail({ ...email, code: e.target.value.replace(/\D/g, '').slice(0, 6) })} inputMode="numeric" autoComplete="one-time-code" placeholder="6-digit code" aria-label="6-digit code" className={`${field} w-44 text-center font-mono text-lg tracking-[0.3em]`} />
-                <button
-                  type="button"
-                  disabled={busy || email.code.length !== 6}
-                  className={btn}
-                  onClick={async () => {
-                    setBusy(true);
-                    setErr('');
-                    const r = await post({ action: 'verify_code', email: email.a.trim(), code: email.code });
-                    setBusy(false);
-                    if (!r.ok || !r.draft) return setErr(r.error ?? 'That code did not work.');
-                    load(r.draft);
-                  }}
-                >
-                  Confirm my email
-                </button>
-                <button type="button" onClick={() => setEmail({ ...email, sent: '', code: '' })} className="text-sm font-semibold text-tan underline">
-                  Change email or send again
-                </button>
-              </div>
-            </div>
-          )}
-          <Err e={err} />
-        </div>
-      )}
-
       {/* ------------------------------------------------ 1. Your details */}
-      {step === 1 && d && (
+      {step === 1 && (
         <form
           className="space-y-8"
           onSubmit={async (e) => {
             e.preventDefault();
-            await save('details', f, 2);
+            if (d) return save('details', f, 2);
+            // First time: the email (typed twice) and the details are saved together.
+            if (email.a.trim().toLowerCase() !== email.b.trim().toLowerCase()) return setErr('The two email addresses are not the same. Type the same email in both boxes.');
+            setBusy(true);
+            setErr('');
+            const r = await post({ action: 'start', email: email.a.trim(), email2: email.b.trim(), ...f });
+            setBusy(false);
+            if (r.need_code) {
+              setEmail({ ...email, need: true });
+              return setErr(r.error ?? '');
+            }
+            if (!r.ok || !r.draft) return setErr(r.error ?? 'That did not work. Please try again.');
+            load(r.draft);
+            go(2);
           }}
         >
-          <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-            Email confirmed: <b>{d.email}</b>. Your progress is saved after each step.
-          </p>
+          {d ? (
+            <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+              Your email: <b>{d.email}</b>. Your progress is saved after each step.
+            </p>
+          ) : (
+            <p className="text-ink/75">Fill in this form and press Save and continue. We send every decision and your admission letter by email, so type your email carefully, twice.</p>
+          )}
           <Part t="About you">
+            {!d && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Label t="Email address">
+                  <input value={email.a} onChange={(e) => setEmail({ ...email, a: e.target.value, need: false, sent: '' })} type="email" required maxLength={200} autoComplete="email" className={field} />
+                </Label>
+                <Label t="Type your email again">
+                  <input value={email.b} onChange={(e) => setEmail({ ...email, b: e.target.value, need: false, sent: '' })} type="email" required maxLength={200} autoComplete="off" onPaste={(e) => e.preventDefault()} className={field} />
+                </Label>
+              </div>
+            )}
+            {!d && email.need && (
+              <div className="space-y-3 rounded-2xl bg-card p-4">
+                <p className="text-sm text-ink">You already started an application with this email. To keep it private, we send a 6-digit code to that email, then you carry on where you stopped.</p>
+                {!email.sent ? (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    className={btn}
+                    onClick={async () => {
+                      setBusy(true);
+                      setErr('');
+                      const r = await post({ action: 'send_code', email: email.a.trim() });
+                      setBusy(false);
+                      if (!r.ok) return setErr(r.error ?? 'We could not send the code.');
+                      setEmail({ ...email, sent: r.message ?? 'Code sent.' });
+                    }}
+                  >
+                    {busy ? 'Sending…' : 'Send me a code'}
+                  </button>
+                ) : (
+                  <>
+                    <p className="text-sm text-ink/75">{email.sent} Check your spam folder if you can&apos;t see it.</p>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <input value={email.code} onChange={(e) => setEmail({ ...email, code: e.target.value.replace(/\D/g, '').slice(0, 6) })} inputMode="numeric" autoComplete="one-time-code" placeholder="6-digit code" aria-label="6-digit code" className={`${field} w-44 text-center font-mono text-lg tracking-[0.3em]`} />
+                      <button
+                        type="button"
+                        disabled={busy || email.code.length !== 6}
+                        className={btn}
+                        onClick={async () => {
+                          setBusy(true);
+                          setErr('');
+                          const r = await post({ action: 'verify_code', email: email.a.trim(), code: email.code });
+                          setBusy(false);
+                          if (!r.ok || !r.draft) return setErr(r.error ?? 'That code did not work.');
+                          load(r.draft);
+                        }}
+                      >
+                        Continue my application
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
             <Label t="Full name (as on your ID)">
               <input value={f.name} onChange={set('name')} required maxLength={120} autoComplete="name" className={field} />
             </Label>

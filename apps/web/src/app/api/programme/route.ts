@@ -60,6 +60,34 @@ async function draftBy(admin: Admin, token: unknown) {
 }
 
 /** The Jua Programme application (public, on /apply), saved step by step, and the applicant's own offer page (/apply/offer/<token>). */
+const err = (error: string) => ({ error });
+/** Step 1's answers, checked: the row to save, or what to fix. */
+function detailsRow(b: Record<string, unknown>): { row: Record<string, unknown> } | { error: string } {
+  const name = text(b.name, 120);
+  const phone = text(b.phone, 40);
+  const dob = /^\d{4}-\d{2}-\d{2}$/.test(text(b.dob, 10)) ? text(b.dob, 10) : '';
+  const age = dob ? ageOn(dob) : null;
+  const occ = pick(b.occupation, OCCUPATIONS);
+  const other = text(b.occupation_other, 60);
+  const skills = pick(b.computer_skills, SKILLS);
+  const attend = pick(b.attend, ATTEND);
+  const education = EDUCATION.includes(text(b.education, 60)) ? text(b.education, 60) : null;
+  if (!name || name.split(/\s+/).length < 2) return err('Please give your full name, as on your ID.');
+  if (!/^\+\d{9,15}$/.test(phone.replace(/[\s-]/g, ''))) return err('Please give your WhatsApp number with the country code, for example +254 712 345 678.');
+  if (phone.replace(/[\s-]/g, '') !== text(b.phone2, 40).replace(/[\s-]/g, '')) return err('The two WhatsApp numbers are not the same.');
+  if (age == null || age < 5 || age > 100) return err('Please give your date of birth.');
+  if (!text(b.country, 60) || !text(b.district, 80) || !text(b.village, 80)) return err('Please give your country, county or district, and village or town.');
+  if (!occ || (occ === 'other' && !other)) return err('Please tell us your occupation.');
+  if (!education || !skills || !attend) return err('Please answer every question.');
+  return {
+    row: {
+      name, phone: phone.replace(/[\s-]/g, ''), dob, age, country: text(b.country, 60), district: text(b.district, 80), village: text(b.village, 80),
+      location: [text(b.village, 80), text(b.district, 80), text(b.country, 60)].join(', '),
+      occupation: occ === 'other' ? `other:${other}` : occ, education, computer_skills: skills, attend,
+    },
+  };
+}
+
 export async function POST(request: Request) {
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const admin = createAdminClient();
@@ -70,7 +98,28 @@ export async function POST(request: Request) {
   if (!programmeOpen()) return bad(`Applications for ${COHORT.name} closed on ${COHORT.closesLabel}.`);
   const cfg = await programmeSettings(admin);
 
-  // ---------------------------------------------------------------- step 1: confirm the email with a 6-digit code
+  // ---------------------------------------------------------------- step 1: email (typed twice) and details
+  // A new applicant starts straight away: no code. An email that already has a saved application
+  // needs the 6-digit code to continue (so nobody else can open it by typing that email).
+  if (b.action === 'start') {
+    if (await rateLimited(request, 'programme-start', 8, 15 * 60_000)) return bad('Too many tries. Please wait a few minutes.', 429);
+    const email = text(b.email, 200).toLowerCase();
+    if (!EMAIL.test(email)) return bad('That email address does not look right. Check it and type it again.');
+    if (email !== text(b.email2, 200).toLowerCase()) return bad('The two email addresses are not the same. Type the same email in both boxes.');
+    const { data: existing } = await admin.from('programme_applications').select('id, status, repeat_attempts').eq('cohort', COHORT.key).eq('email', email).maybeSingle();
+    if (existing && existing.status !== 'draft') {
+      await admin.from('programme_applications').update({ repeat_attempts: (existing.repeat_attempts ?? 0) + 1, updated_at: new Date().toISOString() }).eq('id', existing.id);
+      return bad(`An application to ${COHORT.name} with this email has already been sent. One application per person: repeated applications lead to automatic disqualification. To change something, write to info@juainstitute.tech.`, 409);
+    }
+    if (existing) return NextResponse.json({ ok: false, need_code: true, error: 'You already started an application with this email. To keep it private, ask for a 6-digit code below and you will carry on where you stopped.' });
+    const d = detailsRow(b);
+    if ('error' in d) return bad(d.error);
+    const { data: a, error } = await admin.from('programme_applications').insert({ cohort: COHORT.key, email, status: 'draft', draft_step: 2, ...d.row }).select('*').single();
+    if (error || !a) return bad('We could not start your application just now. Please try again in a few minutes.', 500);
+    return NextResponse.json({ ok: true, step: 2, draft: draftOf(a as ProgrammeApp & Record<string, unknown>) });
+  }
+
+  // ---------------------------------------------------------------- returning: confirm the email with a 6-digit code
   if (b.action === 'send_code') {
     if (await rateLimited(request, 'programme-code', 6, 15 * 60_000)) return bad('Too many codes. Please wait a few minutes.', 429);
     const email = text(b.email, 200).toLowerCase();
@@ -139,27 +188,9 @@ export async function POST(request: Request) {
 
   // ---------------------------------------------------------------- step 1: your details
   if (b.action === 'details') {
-    const name = text(b.name, 120);
-    const phone = text(b.phone, 40);
-    const dob = /^\d{4}-\d{2}-\d{2}$/.test(text(b.dob, 10)) ? text(b.dob, 10) : '';
-    const age = dob ? ageOn(dob) : null;
-    const occ = pick(b.occupation, OCCUPATIONS);
-    const other = text(b.occupation_other, 60);
-    const skills = pick(b.computer_skills, SKILLS);
-    const attend = pick(b.attend, ATTEND);
-    const education = EDUCATION.includes(text(b.education, 60)) ? text(b.education, 60) : null;
-    if (!name || name.split(/\s+/).length < 2) return bad('Please give your full name, as on your ID.');
-    if (!/^\+\d{9,15}$/.test(phone.replace(/[\s-]/g, ''))) return bad('Please give your WhatsApp number with the country code, for example +254 712 345 678.');
-    if (phone.replace(/[\s-]/g, '') !== text(b.phone2, 40).replace(/[\s-]/g, '')) return bad('The two WhatsApp numbers are not the same.');
-    if (age == null || age < 5 || age > 100) return bad('Please give your date of birth.');
-    if (!text(b.country, 60) || !text(b.district, 80) || !text(b.village, 80)) return bad('Please give your country, county or district, and village or town.');
-    if (!occ || (occ === 'other' && !other)) return bad('Please tell us your occupation.');
-    if (!education || !skills || !attend) return bad('Please answer every question.');
-    const err = await update({
-      name, phone: phone.replace(/[\s-]/g, ''), dob, age, country: text(b.country, 60), district: text(b.district, 80), village: text(b.village, 80),
-      location: [text(b.village, 80), text(b.district, 80), text(b.country, 60)].join(', '),
-      occupation: occ === 'other' ? `other:${other}` : occ, education, computer_skills: skills, attend, draft_step: step(2),
-    });
+    const d = detailsRow(b);
+    if ('error' in d) return bad(d.error);
+    const err = await update({ ...d.row, draft_step: step(2) });
     return err ?? NextResponse.json({ ok: true, step: 2 });
   }
 
