@@ -27,6 +27,26 @@ export async function GET(request: Request) {
     return (count ?? 0) > 0;
   };
 
+  // 1–3 (the old pay-per-course model: per-course free weeks, per-course scholarship offers and
+  //  "we miss you" reminders) are switched off: Jua now runs as one programme, with admission and the
+  //  scholarship decided at application (step 5). Learners no longer get "your free weeks end" emails.
+  if (process.env.LEGACY_ACCESS_REMINDERS === 'on') await legacyReminders(admin, now, sent, already);
+
+  // 4. Notes are kept for the course and 6 months after (migration 0028): older class notes (with
+  //    their lines) and AI tutor notes are deleted.
+  const keepFrom = new Date(Date.now() - 240 * DAY).toISOString();
+  const [{ count: oldClass }, { count: oldTutor }] = await Promise.all([
+    admin.from('class_notes').delete({ count: 'exact' }).lt('held_at', keepFrom),
+    admin.from('tutor_notes').delete({ count: 'exact' }).lt('created_at', keepFrom),
+  ]);
+
+  // 5. The Jua Programme: offers not accepted in time, and second-instalment reminders.
+  const programme = await programmeDaily(admin).catch((e) => ({ error: (e as Error).message }));
+  return NextResponse.json({ ok: true, ...sent, notes_deleted: (oldClass ?? 0) + (oldTutor ?? 0), programme });
+}
+
+/** The old pay-per-course reminders, kept only behind LEGACY_ACCESS_REMINDERS=on. */
+async function legacyReminders(admin: ReturnType<typeof createAdminClient>, now: string, sent: { expired: number; reminders: number; inactive: number }, already: (userId: string, title: string, sinceDays?: number) => Promise<boolean>) {
   // 1. Offers not accepted in time.
   const { data: late } = await admin.from('scholarship_applications').select('id, user_id, course_id').eq('status', 'awarded').lt('offer_expires_at', now);
   for (const a of late ?? []) {
@@ -70,15 +90,4 @@ export async function GET(request: Request) {
     sent.inactive++;
   }
 
-  // 4. Notes are kept for the course and 6 months after (migration 0028): older class notes (with
-  //    their lines) and AI tutor notes are deleted.
-  const keepFrom = new Date(Date.now() - 240 * DAY).toISOString();
-  const [{ count: oldClass }, { count: oldTutor }] = await Promise.all([
-    admin.from('class_notes').delete({ count: 'exact' }).lt('held_at', keepFrom),
-    admin.from('tutor_notes').delete({ count: 'exact' }).lt('created_at', keepFrom),
-  ]);
-
-  // 5. The Jua Programme: offers not accepted in time, and second-instalment reminders.
-  const programme = await programmeDaily(admin).catch((e) => ({ error: (e as Error).message }));
-  return NextResponse.json({ ok: true, ...sent, notes_deleted: (oldClass ?? 0) + (oldTutor ?? 0), programme });
 }

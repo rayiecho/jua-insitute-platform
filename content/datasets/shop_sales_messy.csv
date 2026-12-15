@@ -1,0 +1,23 @@
+Date,Product,Quantity,Unit price (KES),Amount (KES),Payment
+2027-01-04,Mandazi,19,10,190,Cash
+2027-01-04, mandazi,25,10,250,M-Pesa
+2027-01-05,Samosa,12,25,300,Cash
+2027-01-05,Samosa,4,25,100,M-Pesa
+2027-01-05,Samosa,4,25,100,M-Pesa
+2027-01-06,Juice,4,40,160,M-Pesa
+2027-01-06,Tea,26,15,390,M-Pesa
+2027-01-07,Mandazi,25,10,250,M-Pesa
+2027-01-07,Tea,14,15,210,Cash
+2027-01-08,Tea,29,15,435,M-Pesa
+2027-01-08,Tea,18,15,270/=,M-Pesa
+2027-01-10,Chapati ,10,20,200,M-Pesa
+10/01/2027,Tea,16,15,240,Cash
+2027-01-11,Samosa,9,25,225,M-Pesa
+2027-01-11,CHAPATI,30,20,600,mpesa
+2027-01-12,Tea,28,15,420,M-Pesa
+2027-01-12,Tea,28,15,420,M-Pesa
+2027-01-12,Juice,,40,120,Cash
+2027-01-13,Mandazi,15,10,150,M-Pesa
+2027-01-13,Tea,21,15,315,Cash
+2027-01-14,Tea,29,15,435,M-Pesa
+2027-01-14,Samosa,11,25,275,Cash

@@ -1,0 +1,34 @@
+target_course: data-basics-spreadsheets
+slug_prefix: da1
+# The course itself (created hidden by the loader; make it live in admin → Courses once approved).
+course:
+  title: "Data Analytics, Level 1: Data Basics with Spreadsheets"
+  tagline: "Turn messy records into clear answers with Google Sheets, on a phone."
+  description: "The first level of Jua's Data Analytics track. In eight weeks you learn what data is and how to keep it tidy, then use Google Sheets to sort, filter, clean, add up and compare it: formulas, IF, lookups, conditional formatting and honest charts, using real-looking records from a village shop, a school and a maize market. Week 8 is a capstone: you analyse a real dataset and present what it shows. Everything works on a phone."
+  difficulty: "Beginner"
+last_week: 8
+weeks:
+  1:
+    title: "Data and spreadsheets"
+    summary: "See data everywhere around you, meet Google Sheets on your phone, and enter data neatly."
+  2:
+    title: "Organising data"
+    summary: "Sort, filter and format data so it's easy to read and find what matters."
+  3:
+    title: "Formulas"
+    summary: "Make the spreadsheet calculate for you: simple formulas, SUM, AVERAGE, MIN, MAX and COUNT, and copying formulas correctly."
+  4:
+    title: "Cleaning data"
+    summary: "Spot messy data, clean it with simple tools, and stop mistakes with dropdowns and checks."
+  5:
+    title: "Smart formulas"
+    summary: "Let the spreadsheet make decisions with IF, count and add by condition with COUNTIF and SUMIF, and highlight what matters automatically."
+  6:
+    title: "Charts"
+    summary: "Choose the right chart, make charts on your phone, and keep them honest."
+  7:
+    title: "From data to decisions"
+    summary: "Ask good questions of data, turn numbers into insights with percentages and comparisons, and share results safely."
+  8:
+    title: "Capstone: analyse a real business"
+    summary: "Clean, analyse and present the records of a real small business, with clear recommendations."

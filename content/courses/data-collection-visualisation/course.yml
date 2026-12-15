@@ -1,0 +1,34 @@
+target_course: data-collection-visualisation
+slug_prefix: da2
+# The course itself (created hidden by the loader; make it live in admin → Courses once approved).
+course:
+  title: "Data Analytics, Level 2: Data Collection & Visualisation"
+  tagline: "Collect good data in the field, then show what it means in clear charts and dashboards."
+  description: "The second level of Jua's Data Analytics track, recommended after Level 1. In eight weeks you plan a survey, write fair questions, build forms with Google Forms and KoboToolbox, check the quality of responses, then analyse them with pivot tables and lookups and build a dashboard. Week 8 is a capstone: you run a small survey in your community and present the results. Most of it works on a phone; Looker Studio and the KoboToolbox designer are easier on a computer."
+  difficulty: "Beginner"
+last_week: 8
+weeks:
+  1:
+    title: "Good data starts with good questions"
+    summary: "Understand why organisations collect data, turn goals into research questions and indicators, and collect data ethically."
+  2:
+    title: "Designing surveys"
+    summary: "Choose the right question types, write fair questions, and decide who and how many to ask."
+  3:
+    title: "Digital data collection tools"
+    summary: "Build surveys in Google Forms and KoboToolbox, and test them before collecting."
+  4:
+    title: "Collecting in the field"
+    summary: "Interview respectfully, check data quality while collecting, and manage responses safely."
+  5:
+    title: "Deeper analysis"
+    summary: "Summarise survey data quickly with pivot tables, combine tables with lookups, and compare groups fairly."
+  6:
+    title: "Dashboards and data stories"
+    summary: "Design a clear dashboard, build it, and tell a story with data that leads to action."
+  7:
+    title: "Reporting and careers"
+    summary: "Write a short data report, present to non-technical people, and start your path into data work."
+  8:
+    title: "Capstone: your own survey"
+    summary: "Design and pilot a survey, collect data from 30 people, and present a dashboard and data story."

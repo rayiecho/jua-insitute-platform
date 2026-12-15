@@ -1,0 +1,41 @@
+Respondent,Age,Gender,Village,Has smartphone,Hours online per day,Main phone use,Would join digital skills course,Weekly data spend (KES)
+R01,23,Female,Nyang'oma,Yes,3,Social media,Yes,50
+R02,23,Female,Nyang'oma,No,0,Calls only,Yes,20
+R03,19,Female,Muhoroni,Yes,1,Learning,No,50
+R04,26,Female,Nyang'oma,Yes,1,Social media,Yes,200
+R05,26,Male,Ogwedhi,Yes,4,Entertainment,Maybe,150
+R06,28,Female,Nyang'oma,No,0,Calls only,Yes,50
+R07,25,Female,Koru,Yes,2,WhatsApp,No,50
+R08,29,Male,Koru,No,0,Calls only,No,20
+R09,18,Female,Nyang'oma,Yes,0.5,WhatsApp,Yes,300
+R10,26,Female,Nyang'oma,Yes,5,Social media,No,100
+R11,27,Female,Koru,Yes,2,Entertainment,No,100
+R12,16,Female,Koru,Yes,5,Learning,No,0
+R13,21,Female,Muhoroni,Yes,5,Entertainment,No,100
+R14,23,Male,Koru,Yes,3,Business,Yes,300
+R15,17,Female,Ogwedhi,Yes,5,Learning,Yes,300
+R16,24,Female,Muhoroni,No,0,Calls only,Yes,0
+R17,24,Female,Koru,Yes,4,Calls only,Maybe,150
+R18,17,Male,Muhoroni,Yes,4,Learning,Maybe,0
+R19,30,Female,Muhoroni,Yes,1,Calls only,Yes,500
+R20,28,Male,Nyang'oma,Yes,1,Entertainment,Yes,200
+R21,24,Female,Nyang'oma,Yes,5,Entertainment,Yes,150
+R22,25,Female,Koru,Yes,4,Business,Yes,300
+R23,23,Female,Koru,No,0,Calls only,Maybe,0
+R24,30,Male,Nyang'oma,No,0,Calls only,Yes,50
+R25,24,Male,Ogwedhi,Yes,5,Entertainment,No,300
+R26,27,Female,Muhoroni,No,0,Calls only,No,20
+R27,28,Male,Koru,Yes,0.5,Business,Yes,50
+R28,18,Male,Nyang'oma,Yes,0.5,Learning,No,150
+R29,27,Male,Muhoroni,Yes,0.5,Learning,Yes,200
+R30,16,Female,Muhoroni,Yes,1,Calls only,Yes,100
+R31,18,Male,Nyang'oma,Yes,5,Calls only,Yes,50
+R32,29,Male,Nyang'oma,Yes,3,Calls only,Yes,150
+R33,22,Male,Koru,No,0,Calls only,Maybe,20
+R34,26,Male,Nyang'oma,No,0,Calls only,Maybe,50
+R35,22,Male,Ogwedhi,No,0,Calls only,No,0
+R36,22,Female,Nyang'oma,Yes,2,Social media,Yes,200
+R37,21,Female,Ogwedhi,Yes,2,WhatsApp,Yes,50
+R38,27,Female,Koru,Yes,0.5,Learning,Yes,0
+R39,27,Female,Muhoroni,No,0,Calls only,Maybe,0
+R40,21,Male,Muhoroni,No,0,Calls only,Yes,20
