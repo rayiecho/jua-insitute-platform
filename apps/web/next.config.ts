@@ -40,4 +40,6 @@ export default nextConfig;
 // Only affects local `next dev` — lets Cloudflare bindings (env vars, etc.)
 // resolve correctly in dev without needing a full `wrangler dev` run. No
 // effect on the actual Vercel or Cloudflare production builds.
-initOpenNextCloudflareForDev();
+// Local `next dev` only: it starts Cloudflare's local bindings. During `next build` (CI) it would need
+// a Cloudflare login for the remote AI binding (Workers AI is always remote) and the build fails.
+if (process.env.NODE_ENV === 'development') initOpenNextCloudflareForDev();
