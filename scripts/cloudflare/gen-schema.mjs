@@ -32,22 +32,22 @@ const addUnique = (t, cols, where = '') => {
 const indexes = []; // { name, table, cols, unique, where }
 
 // create table blocks: table-level unique (...) / primary key (...), and inline column unique
-const tableRe = /create table (?:if not exists )?(?:public\.)?([a-z_]+)\s*\(([\s\S]*?)\n\);/gi;
+const tableRe = /create table (?:if not exists )?(?:public\.)?([a-z_][a-z0-9_]*)\s*\(([\s\S]*?)\n\);/gi;
 for (const m of sql.matchAll(tableRe)) {
   const t = m[1];
   const body = m[2];
   for (const u of body.matchAll(/(?:^|,)\s*(?:constraint [a-z_]+ )?unique\s*\(([^)]+)\)/gim)) addUnique(t, u[1].split(',').map((s) => s.trim()));
   for (const line of body.split(/,\n/)) {
-    const c = /^\s*([a-z_]+)\s+[a-z]/i.exec(line);
+    const c = /^\s*([a-z_][a-z0-9_]*)\s+[a-z]/i.exec(line);
     if (c && /\bunique\b/i.test(line) && !/^\s*(unique|constraint|primary)/i.test(line)) addUnique(t, [c[1]]);
   }
 }
 // alter table ... add column x ... unique
-for (const m of sql.matchAll(/alter table (?:if exists )?(?:public\.)?([a-z_]+)\s+add column (?:if not exists )?([a-z_]+)[^;,]*\bunique\b/gi)) addUnique(m[1], [m[2]]);
+for (const m of sql.matchAll(/alter table (?:if exists )?(?:public\.)?([a-z_][a-z0-9_]*)\s+add column (?:if not exists )?([a-z_][a-z0-9_]*)[^;,]*\bunique\b/gi)) addUnique(m[1], [m[2]]);
 // alter table ... add constraint ... unique (a, b)
-for (const m of sql.matchAll(/alter table (?:if exists )?(?:public\.)?([a-z_]+)\s+add constraint [a-z_]+ unique\s*\(([^)]+)\)/gi)) addUnique(m[1], m[2].split(',').map((s) => s.trim()));
+for (const m of sql.matchAll(/alter table (?:if exists )?(?:public\.)?([a-z_][a-z0-9_]*)\s+add constraint [a-z_]+ unique\s*\(([^)]+)\)/gi)) addUnique(m[1], m[2].split(',').map((s) => s.trim()));
 // create [unique] index [if not exists] name on table (cols) [where ...]
-for (const m of sql.matchAll(/create (unique )?index (?:if not exists )?([a-z0-9_]+) on (?:public\.)?([a-z_]+)\s*(?:using [a-z]+\s*)?\(([^;]+?)\)\s*(where [^;]+)?;/gi)) {
+for (const m of sql.matchAll(/create (unique )?index (?:if not exists )?([a-z0-9_]+) on (?:public\.)?([a-z_][a-z0-9_]*)\s*(?:using [a-z]+\s*)?\(([^;]+?)\)\s*(where [^;]+)?;/gi)) {
   const cols = m[4].split(',').map((s) => s.trim());
   if (cols.some((c) => /[()]/.test(c) && !/^(lower|upper)\(/i.test(c))) continue; // expression indexes D1 can't use as-is
   indexes.push({ name: m[2], table: m[3], cols, unique: Boolean(m[1]), where: (m[5] ?? '').trim() });
@@ -57,6 +57,50 @@ for (const m of sql.matchAll(/create (unique )?index (?:if not exists )?([a-z0-9
 for (const m of sql.matchAll(/drop index (?:if exists )?([a-z0-9_]+)/gi)) {
   const i = indexes.findIndex((x) => x.name === m[1]);
   if (i >= 0) indexes.splice(i, 1);
+}
+
+// Column defaults from the migrations (the live schema leaves out defaults of JSON and list columns).
+const migDefaults = new Map(); // "table.col" -> default text
+const DEF = /\bdefault\s+('(?:[^']|'')*'(?:::[a-z_\[\]]+)?|[a-z_]+\([^)]*\)(?:::[a-z_\[\]]+)?|-?[\d.]+|true|false)/i;
+{
+  // create table blocks, line by line
+  let current = null;
+  for (const line of sql.split('\n')) {
+    const open = /create table (?:if not exists )?(?:public\.)?([a-z_][a-z0-9_]*)\s*\(/i.exec(line);
+    if (open) {
+      current = open[1];
+      continue;
+    }
+    if (current && /^\s*\)\s*;/.test(line)) {
+      current = null;
+      continue;
+    }
+    if (!current) continue;
+    const col = /^\s*([a-z_][a-z0-9_]*)\s+[a-z]/i.exec(line);
+    const d = DEF.exec(line);
+    if (col && d && !/^(constraint|primary|unique|check|foreign)$/i.test(col[1])) migDefaults.set(`${current}.${col[1]}`, d[1]);
+  }
+  // alter table statements, each "add column" in them
+  for (const m of sql.matchAll(/alter table (?:if exists )?(?:public\.)?([a-z_][a-z0-9_]*)([^;]*);/gi)) {
+    for (const part of m[2].split(/,\s*(?=add column)/i)) {
+      const c = /add column (?:if not exists )?([a-z_][a-z0-9_]*)\s/i.exec(part);
+      const d = DEF.exec(part);
+      if (c && d) migDefaults.set(`${m[1]}.${c[1]}`, d[1]);
+    }
+  }
+}
+/** A Postgres default for a JSON or list column, as JSON text for SQLite. */
+function jsonDefault(raw, kind) {
+  const v = String(raw).replace(/::[a-z_\[\]]+$/i, '').replace(/^'|'$/g, '').replace(/''/g, "'");
+  if (kind === 'array') {
+    if (/^\{.*\}$/.test(v)) return JSON.stringify(v === '{}' ? [] : v.slice(1, -1).split(',').map((x) => x.trim().replace(/^"|"$/g, '')));
+    if (/^array\[\]/i.test(v)) return '[]';
+  }
+  try {
+    return JSON.stringify(JSON.parse(v));
+  } catch {
+    return null;
+  }
 }
 
 // ---------------------------------------------------------------- tables from the live schema
@@ -77,6 +121,7 @@ const sqliteDefault = (d, kind) => {
   if (/gen_random_uuid|uuid_generate/i.test(s)) return null; // the client fills ids (SQLite has no uuid())
   if (/now\(\)|current_timestamp/i.test(s)) return null; // the client fills times in the same ISO format as before
   if (kind === 'bool') return s === 'true' ? '1' : '0';
+  if (d && typeof d === 'object' && '__json' in d) return `'${d.__json.replace(/'/g, "''")}'`;
   if (kind === 'json' || kind === 'array') return `'${JSON.stringify(typeof d === 'string' ? JSON.parse(s.replace(/^'|'(::[a-z\[\]]+)?$/g, '') || 'null') : d).replace(/'/g, "''")}'`;
   if (typeof d === 'number') return String(d);
   if (/^-?\d+(\.\d+)?$/.test(s)) return s;
@@ -95,9 +140,14 @@ for (const [t, def] of Object.entries(defs).sort()) {
     const ty = sqliteType(p);
     const desc = p.description ?? '';
     if (/<pk\/>/.test(desc)) pk.push(c);
-    const fk = /<fk table='([a-z_]+)' column='([a-z_]+)'\/>/.exec(desc);
+    const fk = /<fk table='([a-z_][a-z0-9_]*)' column='([a-z_][a-z0-9_]*)'\/>/.exec(desc);
     if (fk) fks[c] = { table: fk[1], column: fk[2] };
     let dflt = p.default;
+    // JSON and list defaults come from the migrations.
+    if ((ty.kind === 'json' || ty.kind === 'array') && (dflt === undefined || dflt === null) && migDefaults.has(`${t}.${c}`)) {
+      const j = jsonDefault(migDefaults.get(`${t}.${c}`), ty.kind);
+      if (j !== null) dflt = { __json: j };
+    }
     // jsonb/array defaults arrive as strings like '{}' or '[]'
     if ((ty.kind === 'json' || ty.kind === 'array') && typeof dflt === 'string') dflt = dflt === '{}' && ty.kind === 'array' ? [] : dflt;
     const d = (() => {
@@ -120,6 +170,12 @@ for (const [t, def] of Object.entries(defs).sort()) {
   out.push(`CREATE TABLE IF NOT EXISTS "${t}" (\n${cols.join(',\n')}\n);`);
   meta.tables[t] = { pk, columns: colMeta, fks, uniques: [...(uniques.get(t)?.keys() ?? [])].filter((k) => k.split(',').every((c) => colMeta[c])) };
 }
+// Index columns per table (the client orders joined rows the way Postgres reads them through an index).
+for (const ix of indexes) {
+  const t = meta.tables[ix.table];
+  if (t && !ix.where && ix.cols.every((c) => t.columns[c])) (t.indexes ??= []).push(ix.cols);
+}
+for (const [t, m] of Object.entries(meta.tables)) for (const u of m.uniques) (m.indexes ??= []).push(u.split(','));
 out.push('');
 for (const ix of indexes) {
   if (!meta.tables[ix.table] || !ix.cols.every((c) => meta.tables[ix.table].columns[c.replace(/^(lower|upper)\(|\)$/gi, '')])) continue;
