@@ -86,12 +86,13 @@ export default defineAgent({
     const isGroupClass = Boolean(classSessionId);
     // A scheduled class taught by the programme's own certified AI tutor (programme-tutor.ts), when it has one.
     let classTutor: ClassTutor | null = null;
-    let classInfo: { course_id: string; week_id: string | null } | null = null;
+    let classInfo: { course_id: string; week_id: string | null; session_kind?: string } | null = null;
     if (isGroupClass) {
       try {
-        classInfo = (await supabase.from('class_sessions').select('course_id, week_id').eq('id', classSessionId!).maybeSingle()).data as { course_id: string; week_id: string | null } | null;
+        // select('*'): session_kind exists only after migration 0042.
+        classInfo = (await supabase.from('class_sessions').select('*').eq('id', classSessionId!).maybeSingle()).data as { course_id: string; week_id: string | null; session_kind?: string } | null;
         const { data: enrolled } = await supabase.from('class_session_enrollments').select('user_id').eq('class_session_id', classSessionId!);
-        classTutor = await loadClassTutor(classInfo?.course_id, classInfo?.week_id, (enrolled ?? []).map((e) => e.user_id as string));
+        classTutor = await loadClassTutor(classInfo?.course_id, classInfo?.week_id, (enrolled ?? []).map((e) => e.user_id as string), classInfo?.session_kind === 'office_hours' ? 'office_hours' : 'class');
         if (classTutor) console.log(`[tutor] ${classTutor.name} teaches this class (week ${classTutor.week})`);
       } catch (err) {
         console.error('[tutor] could not load the programme tutor; the general tutor teaches', err);
@@ -425,7 +426,9 @@ ${SHORT_REPLIES_RULE}` : ''}`,
 ${resumeFrom.recent}
 `
               : classTutor
-                ? `Open the class with your greeting: "${classTutor.greeting}" Then follow step 1 of the class structure.`
+                ? classTutor.kind === 'office_hours'
+                  ? `Open the office hour: greet everyone, say you are ${classTutor.name}, and that this is 30 minutes for their questions. Invite them to raise a hand or type a question.`
+                  : `Open the class with your greeting: "${classTutor.greeting}" Then follow step 1 of the class structure.`
                 : opening.openingLine
           } Greet each learner in the room by name (${present.join(', ')}), and within the first minute ask one of them by name a simple, friendly question to get them talking.`
         : opening.openingLine,

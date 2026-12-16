@@ -12,6 +12,7 @@ export type ClassTutor = {
   voice: string | null;
   greeting: string;
   week: number | null;
+  kind: 'class' | 'office_hours';
   systemPrompt: string;
 };
 
@@ -33,7 +34,17 @@ Everyone is muted. Learners raise a hand to speak. Give the floor to ONE learner
 ## When a learner needs a person
 If a learner still does not understand after you have explained the same thing two ways, or asks to talk to a person, say kindly: "Let's get you more help. Book an office hour with a Jua facilitator from your Bookings page." Then carry on with the class.`;
 
-export async function loadClassTutor(courseId: string | null | undefined, weekId: string | null | undefined, presentIds: string[] = []): Promise<ClassTutor | null> {
+const OFFICE_HOURS_STRUCTURE = `## How an office hour runs (30 minutes, up to 10 learners)
+This is NOT a lesson: it is time for the learners' own questions about {programme}.
+1. Welcome (1 min): greet everyone by first name; say it is their time to ask about anything in the course so far.
+2. Questions (about 25 min): learners raise a hand; give the floor to one at a time with giveFloor. Answer from the course, clearly and simply, with a local example, then check they understood. If several learners are stuck on the same thing, explain it once for everyone. If nobody asks, ask the class which lesson felt hardest this week and start there.
+3. Close (2 min): sum up the main points, remind them of this week's lessons and practice, and how to book a facilitator office hour.
+Never do graded work for a learner. Keep each answer short so everyone gets a turn.
+
+## Speaking (floor control)
+Everyone is muted. Give the floor to ONE learner at a time with giveFloor (by first name), say "Go ahead, <name>", then listen. When they finish, or after a minute, thank them and take the floor back with takeFloor. Read typed chat messages as written questions.`;
+
+export async function loadClassTutor(courseId: string | null | undefined, weekId: string | null | undefined, presentIds: string[] = [], kind: 'class' | 'office_hours' = 'class'): Promise<ClassTutor | null> {
   if (!courseId) return null;
   const { data: course } = await supabase.from('courses').select('slug, title').eq('id', courseId).maybeSingle();
   if (!course?.slug) return null;
@@ -54,7 +65,14 @@ export async function loadClassTutor(courseId: string | null | undefined, weekId
 
   const programme = course.title as string;
   const fill = (s: string) => s.replace(/\{programme\}/g, programme).replace(/\{name\}/g, tutor.name).replace(/\{other\}/g, 'the right Jua tutor').replace(/\{otherProgramme\}/g, 'their programme');
-  const weekText = plan?.plan
+  // An office hour covers the whole programme: its key points are every lesson's quiz questions and answers.
+  const allQuiz =
+    kind === 'office_hours'
+      ? ((await supabase.from('tutor_knowledge').select('title, body, week').eq('programme_slug', course.slug).eq('kind', 'lesson').ilike('body', 'Quiz questions%').order('week').limit(120)).data ?? [])
+      : [];
+  const weekText = kind === 'office_hours'
+    ? `## The programme's key points (answer from these and stay within the course)\n${allQuiz.map((l) => `${l.title}: ${String(l.body).replace(/^Quiz questions and answers:\n/, '')}`).join('\n\n').slice(0, 24000) || 'No course knowledge found: answer only what you are sure is in the course, and flag the rest for the Jua team.'}`
+    : plan?.plan
     ? `## This week's approved lesson plan (week ${week})\n${plan.plan}`
     : (lessons ?? []).length
       ? `## This week's lessons (week ${week}): teach from these\n${(lessons ?? []).map((l) => `${l.title}: ${l.body}`).join('\n\n').slice(0, 14000)}`
@@ -72,8 +90,10 @@ export async function loadClassTutor(courseId: string | null | undefined, weekId
 
   const systemPrompt = [
     fill(pb.persona),
-    `You are teaching a LIVE VOICE CLASS of up to 20 learners in ${programme}. Speak in short, clear sentences; this is spoken, not written (no lists, symbols or emojis).`,
-    fill(CLASS_STRUCTURE),
+    kind === 'office_hours'
+      ? `You are running a LIVE VOICE OFFICE HOUR for up to 10 learners in ${programme}. Speak in short, clear sentences; this is spoken, not written (no lists, symbols or emojis).`
+      : `You are teaching a LIVE VOICE CLASS of up to 20 learners in ${programme}. Speak in short, clear sentences; this is spoken, not written (no lists, symbols or emojis).`,
+    fill(kind === 'office_hours' ? OFFICE_HOURS_STRUCTURE : CLASS_STRUCTURE),
     '## Teaching rules',
     fill(pb.teaching_rules),
     '## Scope rules',
@@ -90,7 +110,7 @@ export async function loadClassTutor(courseId: string | null | undefined, weekId
     .filter(Boolean)
     .join('\n\n');
 
-  return { slug: course.slug, name: tutor.name, voice: tutor.voice_id, greeting: tutor.greeting || `Hello everyone, I'm ${tutor.name}, Jua's AI tutor for ${programme}.`, week, systemPrompt };
+  return { slug: course.slug, name: tutor.name, voice: tutor.voice_id, greeting: tutor.greeting || `Hello everyone, I'm ${tutor.name}, Jua's AI tutor for ${programme}.`, week, kind, systemPrompt };
 }
 
 /** After class: what was covered and what was hard, for the next class and for staff. Text only. */

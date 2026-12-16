@@ -5,6 +5,7 @@ import { askClaude } from '@/lib/claude';
 import { modelFor } from '@/lib/claude';
 import { TUTORS, seedPlaybook, tutorFor } from '@/lib/tutors/catalog';
 import { rebuildKnowledge } from '@/lib/tutors/knowledge';
+import { scheduleOfficeHours } from '@/lib/live/officeHours';
 import { tutorAnswer } from '@/lib/tutors/brain';
 import { buildCases, runCases, summarise, type Result } from '@/lib/tutors/exam';
 
@@ -41,6 +42,17 @@ export async function POST(request: Request) {
   };
 
   switch (b.action) {
+    case 'office_hours': {
+      // AI group office hours: which weekdays, what time (Kenya), seats; then schedule the next two weeks.
+      const days = [0, 1, 2, 3, 4, 5, 6].filter((d) => b[`day_${d}`] === '1' || (Array.isArray(b.days) && b.days.includes(d)));
+      const time = /^\d{2}:\d{2}$/.test(String(b.time)) ? String(b.time) : '';
+      const capacity = Math.round(Number(b.capacity));
+      if (!days.length || !time || !(capacity >= 2 && capacity <= 20)) return bad('Choose at least one day, a time, and 2 to 20 seats.');
+      const { error } = await admin.from('app_integrations').upsert({ key: 'office_hours', value: { days: [...new Set(days)].sort(), time, capacity, minutes: 30 }, updated_at: new Date().toISOString() });
+      if (error) return bad(error.message, 500);
+      const r = await scheduleOfficeHours(admin);
+      return NextResponse.json({ ok: true, message: 'error' in r && r.error ? `Saved. Scheduling: ${r.error}` : `Saved. ${r.created} new office hour${r.created === 1 ? '' : 's'} scheduled for the next two weeks.` });
+    }
     case 'seed': {
       // Create any of the ten tutors not yet in the database, with playbook version 1, then build their knowledge.
       let made = 0;

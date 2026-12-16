@@ -16,6 +16,7 @@ export type Slot = {
   booking_mode: 'request' | 'instant' | 'assigned';
   seats_taken: number;
   my_status: 'requested' | 'approved' | 'declined' | 'cancelled' | null;
+  kind: 'class' | 'office_hours';
 };
 
 export const joinWindow = (s: { scheduled_start: string; duration_minutes: number }, now = Date.now()) => {
@@ -36,7 +37,7 @@ export async function slotsForLearner(admin: SupabaseClient, userId: string): Pr
 
   const { data: sessions } = await admin
     .from('class_sessions')
-    .select('id, course_id, scheduled_start, duration_minutes, capacity, booking_mode, status, course:courses(title), week:course_weeks(week_number, title)')
+    .select('*, course:courses(title), week:course_weeks(week_number, title)') // '*': session_kind exists after migration 0042
     .in('course_id', courseIds)
     .eq('status', 'scheduled')
     .gte('scheduled_start', new Date(Date.now() - 3 * 3600_000).toISOString())
@@ -55,12 +56,15 @@ export async function slotsForLearner(admin: SupabaseClient, userId: string): Pr
     const mine = here.find((p) => p.user_id === userId);
     // "Assigned only" classes are visible to the learners the admin added, nobody else.
     if (s.booking_mode === 'assigned' && !mine) continue;
+    // AI office hours are for learners of that programme only.
+    const kind = s.session_kind === 'office_hours' ? 'office_hours' : 'class';
+    if (kind === 'office_hours' && !enrolledIds.includes(s.course_id) && !mine) continue;
     const course = Array.isArray(s.course) ? s.course[0] : s.course;
     const week = Array.isArray(s.week) ? s.week[0] : s.week;
     slots.push({
       id: s.id,
       course_id: s.course_id,
-      course_title: course?.title ?? 'Class',
+      course_title: kind === 'office_hours' ? `AI office hour: ${course?.title ?? 'your programme'}` : (course?.title ?? 'Class'),
       week_number: week?.week_number ?? null,
       week_title: week?.title ?? null,
       scheduled_start: s.scheduled_start,
@@ -69,6 +73,7 @@ export async function slotsForLearner(admin: SupabaseClient, userId: string): Pr
       booking_mode: (s.booking_mode ?? 'request') as Slot['booking_mode'],
       seats_taken: here.filter((p) => (SEAT_TAKING as readonly string[]).includes(p.status)).length,
       my_status: (mine?.status ?? null) as Slot['my_status'],
+      kind,
     });
   }
   return { enrolledCourseIds: enrolledIds, slots };

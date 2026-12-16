@@ -7,6 +7,7 @@ import { oldProgramIds } from '@/lib/courses/old';
 import { T } from '@/content/access-text';
 import { programmeDaily } from '@/lib/programme';
 import { tutorsDaily } from '@/lib/tutors/daily';
+import { scheduleOfficeHours } from '@/lib/live/officeHours';
 
 /**
  * Once a day (GitHub Actions, .github/workflows/daily-access.yml, with CRON_SECRET):
@@ -46,7 +47,9 @@ export async function GET(request: Request) {
 
   // 6. The AI tutors: classes they missed, urgent flags left open, low ratings, 6-month transcript cleanup.
   const tutors = await tutorsDaily(admin).catch((e) => ({ error: (e as Error).message }));
-  return NextResponse.json({ ok: true, ...sent, notes_deleted: (oldClass ?? 0) + (oldTutor ?? 0), programme, tutors });
+  // 7. AI group office hours for the next two weeks.
+  const officeHours = await scheduleOfficeHours(admin).catch((e) => ({ error: (e as Error).message }));
+  return NextResponse.json({ ok: true, ...sent, notes_deleted: (oldClass ?? 0) + (oldTutor ?? 0), programme, tutors, officeHours });
 }
 
 /** The old pay-per-course reminders, kept only behind LEGACY_ACCESS_REMINDERS=on. */

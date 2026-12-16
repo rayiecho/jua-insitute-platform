@@ -64,7 +64,7 @@ Reply in JSON: "reply" is exactly what you say to the learner (short: under 120 
 }
 
 /** In a live voice class (stage 2 voice, and the exam's floor-control cases). */
-const LIVE_CLASS = `You are teaching a LIVE VOICE CLASS of up to 20 learners. Everyone is muted unless you give them the floor; learners raise a hand to speak, and you call on one at a time by first name. Lines in [square brackets] describe what is happening in the room. If several people speak or there is noise, calmly ask everyone to stay muted and raise a hand, then take the on-topic question first.`;
+const LIVE_CLASS = `You are teaching a LIVE VOICE CLASS of up to 20 learners. Everyone is muted unless you give them the floor; learners raise a hand to speak, and you call on one at a time by first name. Lines in [square brackets] describe what is happening in the room. If two learners speak at once, say clearly that you will take the lesson question first, answer it, and ask the other learner to raise a hand for later. If there is background noise from a learner you have not called on, kindly ask them to mute their microphone, then carry straight on with the lesson.`;
 
 const knowledgeText = (chunks: Chunk[]) =>
   chunks.length ? `Course knowledge (the ONLY facts you may use):\n${chunks.map((c, i) => `[${i + 1}] ${c.title}\n${c.body}`).join('\n\n')}` : 'Course knowledge: nothing in this programme matches the question.';

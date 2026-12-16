@@ -27,7 +27,11 @@ export async function tutorsDaily(admin: SupabaseClient) {
       .neq('status', 'cancelled')
       .gte('scheduled_start', new Date(now - 26 * 3600_000).toISOString())
       .lte('scheduled_start', new Date(now - 2 * 3600_000).toISOString());
-    const taught = (classes ?? []).filter((c) => tutorBySlug.has((c.course as unknown as { slug: string } | null)?.slug ?? ''));
+    const withTutor = (classes ?? []).filter((c) => tutorBySlug.has((c.course as unknown as { slug: string } | null)?.slug ?? ''));
+    // Only sessions a learner actually joined: an office hour nobody booked has nothing to teach.
+    const { data: joined } = withTutor.length ? await admin.from('class_session_enrollments').select('class_session_id').in('class_session_id', withTutor.map((c) => c.id)).not('joined_at', 'is', null) : { data: [] };
+    const joinedIds = new Set((joined ?? []).map((j) => j.class_session_id));
+    const taught = withTutor.filter((c) => joinedIds.has(c.id));
     if (taught.length) {
       const { data: memories, error } = await admin.from('tutor_class_memory').select('class_session_id').in('class_session_id', taught.map((c) => c.id));
       if (!error) {
