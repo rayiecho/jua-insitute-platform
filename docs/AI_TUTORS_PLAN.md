@@ -2,13 +2,14 @@
 
 The brief (`Jua_Programme_AI_Tutors_ClaudeCode_Brief.md`), mapped onto what Jua already has, in four stages. Each stage is tested on a private preview before it reaches learners. Nothing in live classes changes until stage 2 has passed its rehearsals.
 
-## Status (15 December 2026)
+## Status (16 December 2026)
 
-- **Certified (exam passed, promoted):** Baraka v6 (57/59), Neema v3 (57/59), Amani v5 (59/59), Zawadi v3 (57/59), Imani v4 (57/59), Kito v3 (57/59), Shiru v3 (59/59), Jabari v3 (58/59). Status "certified": they teach live classes; only the super admin sets "live".
-- **Waiting:** Nuru and Hekima (Data Analytics): their lessons are drafts. Approve the lessons, rebuild knowledge, run the exam.
-- **Stage 2 built:** programme tutor in class (voice, playbook, 7-step class, approved weekly plan or the week's lessons, class and learner memory), floor control (raise hand, one speaker at a time), host controls (mute, remove, take over, end), captions on every tutor reply, resume after an agent restart (recent turns saved every 2 minutes), rating card after each session, class records and transcripts (text only, needs migration 0040).
-- **Stage 3 built:** daily check (classes a tutor missed, safety flags open over a day, low ratings, 6-month transcript deletion), weekly summary email on Mondays with ~10% of classes put in the review queue, booking reminders a day and an hour before (hourly job), learner page to see and clear what tutors remember.
-- **Still to build:** AI group office hours, the rest of the facilitator upgrade (photo, WhatsApp link, notes into learner memory, no-shows, hour logging, cancellation rules), cost-per-cohort estimate, load test.
+- **Models:** the cheaper models are approved and live (Haiku 5.5 for tutor answers, Sonnet 5.5 for grading); the Opus override is removed.
+- **Exams on Haiku:** the first run failed every tutor on the same points (an insult got kindness but no request for respect; in class, the lesson question was not taken first, and a noisy learner was not asked to mute). The shared rules now say these plainly; all ten tutors are being re-examined and promoted when they pass.
+- **Data Analytics:** lessons approved; Nuru and Hekima have their knowledge (168 pieces each) and are in the exam.
+- **Stage 2 built:** programme tutor in class (voice, playbook, 7-step class, approved weekly plan or the week's lessons, class and learner memory), floor control, host controls, captions, resume after a restart, rating card, class records and transcripts (text only).
+- **Stage 3 built:** daily check, weekly summary with review samples, booking reminders a day and an hour before, learner page to see and clear tutor memory, office-hour attendance and facilitator notes into learner memory, volunteer hours, 2-hour cancellation rule, AI group office hours (needs migration 0042).
+- **Still to build:** cost-per-cohort estimate, load test.
 
 ## What already exists (reused, not rebuilt)
 
