@@ -6,7 +6,7 @@ import { LogoMark } from '@/components/brand/Logo';
 import { ClassroomShell } from './ClassroomShell';
 import { TutorSessionRoom } from './TutorSessionRoom';
 import { OtpVerifyForm } from '@/components/auth/OtpVerifyForm';
-import { createBrowserSupabaseClient } from '@/lib/supabase/client';
+import { sendSignInCode } from '@/lib/auth/browser';
 import type { Learner } from '@/lib/learner';
 
 type Status =
@@ -86,8 +86,7 @@ export function TutorLobby() {
   useEffect(() => {
     if (status !== 'not_verified' || codeSent) return;
     setCodeSent(true);
-    const supabase = createBrowserSupabaseClient();
-    void supabase.auth.signInWithOtp({ email });
+    void sendSignInCode(email).catch(() => undefined);
   }, [status, codeSent, email]);
 
   if (status === 'in-session') {

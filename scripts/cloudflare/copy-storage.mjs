@@ -5,11 +5,11 @@
 //   node scripts/cloudflare/copy-storage.mjs <storage.json from list-storage.mjs> <work dir>
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFile } from 'node:child_process';
+import { exec } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
-const run = promisify(execFile);
+const run = promisify(exec);
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const WEB = path.join(REPO, 'apps', 'web');
 const env = Object.fromEntries(
@@ -38,14 +38,15 @@ async function copy(f, n) {
       const buf = Buffer.from(await res.arrayBuffer());
       if (f.size && buf.length !== f.size) throw new Error(`size ${buf.length} ≠ ${f.size}`);
       fs.writeFileSync(tmp, buf);
-      const args = ['wrangler', 'r2', 'object', 'put', id, '--file', tmp, '--remote'];
-      if (f.type) args.push('--content-type', f.type);
-      args.push('--cache-control', r2 === 'jua-learning-media' ? 'public, max-age=31536000' : 'private, max-age=0');
-      await run('npx', args, { cwd: WEB, shell: true, maxBuffer: 1 << 24 });
+      const q = (v) => `"${String(v).replace(/"/g, '')}"`;
+      const cmd = ['npx', 'wrangler', 'r2', 'object', 'put', q(id), '--file', q(tmp), '--remote', ...(f.type ? ['--content-type', q(f.type)] : []), '--cache-control', q(r2 === 'jua-learning-media' ? 'public, max-age=31536000' : 'private, max-age=0')].join(' ');
+      await run(cmd, { cwd: WEB, shell: true, maxBuffer: 1 << 24 });
       fs.rmSync(tmp, { force: true });
       done[id] = f.size;
       return 'copied';
     } catch (e) {
+      const why = String(e.stderr || e.message || e).split(String.fromCharCode(10)).map((l) => l.trim()).filter(Boolean).slice(-2).join(" | ").slice(0, 300);
+      console.log(`  retry ${i + 1} ${id}: ${why}`);
       if (i >= 6) {
         fs.rmSync(tmp, { force: true });
         return `FAILED ${id}: ${String(e.message ?? e).slice(0, 200)}`;
@@ -64,13 +65,13 @@ async function worker() {
     const r = await copy(files[n], n);
     if (r === 'copied') copied++;
     else if (r !== 'skip') failed.push(r);
-    if (r === 'copied' && copied % 25 === 0) {
+    if (r === 'copied') {
       fs.writeFileSync(doneFile, JSON.stringify(done));
       console.log(`${copied} copied (${n + 1}/${files.length})`);
     }
   }
 }
-await Promise.all(Array.from({ length: 6 }, worker));
+await Promise.all(Array.from({ length: Number(process.env.COPY_WORKERS ?? 4) }, worker));
 fs.writeFileSync(doneFile, JSON.stringify(done));
 console.log(`done: ${copied} copied, ${Object.keys(done).length}/${files.length} in R2, ${failed.length} failed`);
 for (const f of failed) console.log(f);

@@ -80,5 +80,19 @@ for (const [table, meta] of Object.entries(schema.tables)) {
   }
   flush();
 }
+// Sign-in accounts (export-auth-users.mjs) into Jua's own sign-in tables (packages/d1/auth.sql).
+const authFile = path.join(dataDir, 'auth_users.json');
+if (fs.existsSync(authFile)) {
+  out.push(fs.readFileSync(path.join(REPO, 'packages', 'd1', 'auth.sql'), 'utf8').replace(/^--.*$/gm, '').trim());
+  out.push('DELETE FROM "auth_sessions";', 'DELETE FROM "auth_codes";', 'DELETE FROM "auth_users";');
+  const users = JSON.parse(fs.readFileSync(authFile, 'utf8'));
+  for (let i = 0; i < users.length; i += 200) {
+    const rows = users
+      .slice(i, i + 200)
+      .map((u) => `(${[u.id, u.email, normTime(u.created_at), normTime(u.last_sign_in_at), normTime(u.email_confirmed_at), JSON.stringify(u.user_metadata ?? {}), JSON.stringify(u.app_metadata ?? {})].map((v) => lit(v ?? null)).join(', ')})`);
+    out.push(`INSERT INTO "auth_users" (id, email, created_at, last_sign_in_at, email_confirmed_at, user_metadata, app_metadata) VALUES\n${rows.join(',\n')};`);
+  }
+  rowsTotal += users.length;
+}
 fs.writeFileSync(outFile, out.join('\n') + '\n');
 console.log(`${rowsTotal} rows, ${out.length} statements (${parted} large row(s) written in parts) → ${outFile}`);

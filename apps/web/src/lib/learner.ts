@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { createBrowserSupabaseClient } from './supabase/client';
+import { signOut as endSignIn } from './auth/browser';
 import { clearOfflineData } from '@/components/app/AppRuntime';
 
 export interface Learner {
@@ -20,7 +20,6 @@ export function useLearnerSession(): { learner: Learner | null; loading: boolean
 
   useEffect(() => {
     let cancelled = false;
-    const supabase = createBrowserSupabaseClient();
 
     async function loadLearner() {
       try {
@@ -39,21 +38,17 @@ export function useLearnerSession(): { learner: Learner | null; loading: boolean
 
     loadLearner();
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(() => {
-      loadLearner();
-    });
+    // Signing in or out in this tab (lib/auth/browser.ts) loads the learner again.
+    window.addEventListener('jua-auth', loadLearner);
 
     return () => {
       cancelled = true;
-      subscription.unsubscribe();
+      window.removeEventListener('jua-auth', loadLearner);
     };
   }, []);
 
   async function signOut() {
-    const supabase = createBrowserSupabaseClient();
-    await supabase.auth.signOut();
+    await endSignIn();
     // Shared hub computers: nothing of this learner stays on the device.
     await clearOfflineData();
     setLearner(null);

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { createBrowserSupabaseClient } from '@/lib/supabase/client';
+import { sendSignInCode, startGoogleSignIn } from '@/lib/auth/browser';
 import { OtpVerifyForm } from './OtpVerifyForm';
 
 const NEXT_COOKIE = 'auth_next';
@@ -61,13 +61,8 @@ export function EmailAuthForm({
     setError(null);
     try {
       stashNext();
-      const supabase = createBrowserSupabaseClient();
-      const { error: oauthError } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo: `${window.location.origin}/auth/callback` },
-      });
-      if (oauthError) throw oauthError;
-      // On success the SDK redirects the browser itself — nothing else to do here.
+      // The server starts Google sign-in and sends the browser on (app/auth/google).
+      startGoogleSignIn();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to start Google sign-in');
       setGoogleSubmitting(false);
@@ -80,14 +75,7 @@ export function EmailAuthForm({
     setError(null);
     try {
       stashNext();
-      const supabase = createBrowserSupabaseClient();
-      const { error: sendError } = await supabase.auth.signInWithOtp({
-        email,
-        options: {
-          data: mode === 'enroll' ? { first_name: firstName, last_name: lastName } : undefined,
-        },
-      });
-      if (sendError) throw sendError;
+      await sendSignInCode(email, mode === 'enroll' ? { first_name: firstName, last_name: lastName } : undefined);
       setSent(true);
       onSent?.();
     } catch (err) {

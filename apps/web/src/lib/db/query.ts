@@ -77,7 +77,7 @@ export function parseSelect(s: string): Field[] {
   const src = s.replace(/\s+/g, ' ').trim();
   const readUntil = () => {
     let depth = 0;
-    let start = i;
+    const start = i;
     while (i < src.length) {
       const ch = src[i];
       if (ch === '(') depth++;

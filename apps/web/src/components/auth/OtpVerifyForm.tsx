@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { createBrowserSupabaseClient } from '@/lib/supabase/client';
+import { sendSignInCode, verifySignInCode } from '@/lib/auth/browser';
 
 // Replaces the magic-link click entirely for email verification. Typing a
 // code in and submitting is a single request/response — verifyOtp() gets
@@ -32,9 +32,7 @@ export function OtpVerifyForm({
     setSubmitting(true);
     setError(null);
     try {
-      const supabase = createBrowserSupabaseClient();
-      const { error: verifyError } = await supabase.auth.verifyOtp({ email, token: code.trim(), type: 'email' });
-      if (verifyError) throw verifyError;
+      await verifySignInCode(email, code.trim());
 
       const res = await fetch('/api/auth/complete-verification', { method: 'POST' });
       const data = await res.json();
@@ -52,9 +50,7 @@ export function OtpVerifyForm({
     setResendState('sending');
     setError(null);
     try {
-      const supabase = createBrowserSupabaseClient();
-      const { error: otpError } = await supabase.auth.signInWithOtp({ email });
-      if (otpError) throw otpError;
+      await sendSignInCode(email);
       setResendState('sent');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to resend the code');

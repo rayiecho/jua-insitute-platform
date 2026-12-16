@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { createBrowserSupabaseClient } from '@/lib/supabase/client';
+import { signOut } from '@/lib/auth/browser';
 
 /** Signs the current (non-staff) account out and reloads the staff sign-in form. */
 export function SwitchAccountButton() {
@@ -10,7 +10,7 @@ export function SwitchAccountButton() {
     <button
       type="button"
       onClick={async () => {
-        await createBrowserSupabaseClient().auth.signOut();
+        await signOut();
         router.refresh();
       }}
       className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink/85"

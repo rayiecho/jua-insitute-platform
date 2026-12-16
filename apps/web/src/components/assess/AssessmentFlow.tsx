@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import Link from 'next/link';
-import { createBrowserSupabaseClient } from '@/lib/supabase/client';
+import { sendSignInCode } from '@/lib/auth/browser';
 import { OtpVerifyForm } from '@/components/auth/OtpVerifyForm';
 import { order, usePageSalt } from '@/lib/learn/shuffle';
 
@@ -85,12 +85,7 @@ export function AssessmentFlow({ courses }: { courses: Course[] }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? 'Failed to submit application');
 
-      const supabase = createBrowserSupabaseClient();
-      const { error: otpError } = await supabase.auth.signInWithOtp({
-        email,
-        options: { data: { first_name: firstName, last_name: lastName } },
-      });
-      if (otpError) throw otpError;
+      await sendSignInCode(email, { first_name: firstName, last_name: lastName });
 
       setAwaitingCode(true);
     } catch (err) {

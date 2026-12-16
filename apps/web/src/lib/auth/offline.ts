@@ -25,7 +25,7 @@ const fromB64u = (s: string) => {
 type Claims = { sub: string; email?: string; exp: number; aud?: string; role?: string; app_metadata?: Record<string, unknown>; user_metadata?: Record<string, unknown> };
 
 /** The token's claims when its signature is Supabase's and it has not long expired; otherwise null. */
-export async function verifyOffline(token: string, now = Date.now() / 1000): Promise<Claims | null> {
+export async function verifyOffline(token: string, now = Date.now() / 1000, grace = GRACE_SECONDS): Promise<Claims | null> {
   try {
     const [h, p, s] = token.split('.');
     if (!h || !p || !s) return null;
@@ -38,7 +38,7 @@ export async function verifyOffline(token: string, now = Date.now() / 1000): Pro
     const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, fromB64u(s), new TextEncoder().encode(`${h}.${p}`));
     if (!ok) return null;
     const claims = JSON.parse(new TextDecoder().decode(fromB64u(p))) as Claims;
-    if (!claims.sub || claims.role !== 'authenticated' || !claims.exp || claims.exp + GRACE_SECONDS < now) return null;
+    if (!claims.sub || claims.role !== 'authenticated' || !claims.exp || claims.exp + grace < now) return null;
     return claims;
   } catch {
     return null;

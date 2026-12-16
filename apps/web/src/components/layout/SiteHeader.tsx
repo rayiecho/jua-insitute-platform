@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { createBrowserSupabaseClient } from '@/lib/supabase/client';
+import { watchUser } from '@/lib/auth/browser';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo } from '@/components/brand/Logo';
@@ -17,13 +17,7 @@ export function SiteHeader() {
   const path = usePathname();
   const [staff, setStaff] = useState(false);
   useEffect(() => {
-    const supabase = createBrowserSupabaseClient();
-    const apply = (session: { user?: { email?: string } } | null) => {
-      setStaff(isAdminEmail(session?.user?.email));
-    };
-    supabase.auth.getSession().then(({ data }) => apply(data.session));
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => apply(session));
-    return () => sub.subscription.unsubscribe();
+    return watchUser((u) => setStaff(isAdminEmail(u?.email ?? undefined)));
   }, []);
   // The learner login button is hidden for now; its place goes to the Jua Programme application.
   // Staff keep the My learning / Staff area switch.
