@@ -1,0 +1,52 @@
+# Renders one ad from the Ad studio on GitHub's machines (free minutes), started by the admin
+# "Make the video" button (apps/web /api/admin/ads). See apps/video/scripts/ad/make-ad.mjs.
+#
+# Uses the same repository secrets as lesson-videos.yml:
+#   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, DEEPGRAM_API_KEY
+name: Ad videos
+
+on:
+  workflow_dispatch:
+    inputs:
+      ad:
+        description: 'The ad id (from the Ad studio)'
+        required: true
+
+concurrency:
+  group: ad-videos
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/video
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/video/package-lock.json
+
+      # Voice lines are cached by their words, so re-making an ad only voices what changed.
+      - name: Restore narration cache
+        uses: actions/cache@v4
+        with:
+          path: apps/video/public/hub-audio
+          key: hub-audio-${{ github.run_id }}
+          restore-keys: hub-audio-
+
+      - run: npm ci
+
+      - name: Render and upload the ad
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DEEPGRAM_API_KEY: ${{ secrets.DEEPGRAM_API_KEY }}
+          # Passed as a variable, never pasted into the command, so the input cannot run code.
+          AD: ${{ inputs.ad }}
+        run: node scripts/ad/make-ad.mjs "$AD"

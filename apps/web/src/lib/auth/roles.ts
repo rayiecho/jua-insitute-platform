@@ -16,8 +16,8 @@ export const ROLES = {
   },
   content: {
     label: 'Content',
-    about: 'The content studio and media, courses, lessons, quizzes, videos and voice.',
-    pages: ['/admin/studio', '/admin/courses', '/admin/lessons', '/admin/quizzes', '/admin/videos', '/admin/voice'],
+    about: 'The content studio and media, courses, lessons, quizzes, videos, ads and voice.',
+    pages: ['/admin/studio', '/admin/courses', '/admin/lessons', '/admin/quizzes', '/admin/videos', '/admin/ads', '/admin/voice'],
   },
   finance: {
     label: 'Finance',
@@ -76,6 +76,7 @@ export const PAGE_LABEL: Record<string, string> = {
   '/admin/lessons': 'Lessons',
   '/admin/quizzes': 'Quizzes',
   '/admin/videos': 'Videos',
+  '/admin/ads': 'Ad studio',
   '/admin/voice': 'Voice',
   '/admin/costs': 'Finance',
   '/admin/fundraising': 'Headquarters fund',

@@ -7,6 +7,7 @@ import scenes from '../scenes.json';
 import { LessonVideo } from './LessonVideo';
 import { loadFont as loadInter } from '@remotion/google-fonts/Inter';
 import { HubLesson, OUTRO_FRAMES } from './hub/HubLesson';
+import { JuaAd, adFrames } from './ad/JuaAd';
 
 loadInter('normal', { weights: ['500', '600', '700', '800'], subsets: ['latin'] });
 
@@ -23,6 +24,9 @@ const DEFAULT_DURATION_FRAMES = scenes.length * FPS * 6;
 export const RemotionRoot = () => {
   return (
     <>
+    {/* Ads from the Ad studio (scripts/ad/make-ad.mjs): the same ad in 9:16 and 16:9. */}
+    <Composition id="JuaAdVertical" component={JuaAd} fps={FPS} width={1080} height={1920} durationInFrames={FPS * 10} defaultProps={{ scenes: [], endLine: 'Apply for Cohort 1' }} calculateMetadata={({ props }) => ({ durationInFrames: adFrames(props.scenes) })} />
+    <Composition id="JuaAdWide" component={JuaAd} fps={FPS} width={1920} height={1080} durationInFrames={FPS * 10} defaultProps={{ scenes: [], endLine: 'Apply for Cohort 1' }} calculateMetadata={({ props }) => ({ durationInFrames: adFrames(props.scenes) })} />
     {/* Hub lessons (each lesson video-script.md), built by scripts/hub/make-video.mjs. */}
     <Composition
       id="HubLesson"

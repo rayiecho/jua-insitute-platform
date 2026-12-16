@@ -65,6 +65,7 @@ const NAV_GROUPS: Group[] = [
       { href: '/admin/lessons', label: 'Lessons', icon: 'layers' },
       { href: '/admin/quizzes', label: 'Quizzes', icon: 'compass' },
       { href: '/admin/videos', label: 'Videos', icon: 'play' },
+      { href: '/admin/ads', label: 'Ad studio', icon: 'play' },
       { href: '/admin/voice', label: 'Voice', icon: 'tutor' },
       { href: '/admin/certificates', label: 'Signatures', icon: 'check' },
     ],
