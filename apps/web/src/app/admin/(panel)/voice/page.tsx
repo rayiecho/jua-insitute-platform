@@ -6,6 +6,9 @@ import { field } from '@/components/portal/styles';
 import { CV_LANGS, voiceSettings } from '@/lib/voice';
 import { tutorSettings } from '@/lib/tutor';
 import { sessionSettings, summarise, type UsageRow } from '@/lib/voiceCost';
+import { CohortCost } from '@/components/admin/CohortCost';
+import { officeHourSettings } from '@/lib/live/officeHours';
+import { programmeSettings } from '@/lib/programme';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Voice · Jua admin' };
@@ -49,6 +52,15 @@ export default async function AdminVoicePage() {
   const flags = sessionSettings(u);
   const before = summarise(u.filter((r) => !flags.get(r.session_id)));
   const after = summarise(u.filter((r) => flags.get(r.session_id)));
+  // Defaults for the cohort estimate: today's settings and counts.
+  const [oh, prog, { count: groups }, { count: certified }] = await Promise.all([
+    officeHourSettings(admin),
+    programmeSettings(admin),
+    admin.from('cohort_groups').select('id', { count: 'exact', head: true }),
+    admin.from('programme_tutors').select('id', { count: 'exact', head: true }).in('status', ['certified', 'live']),
+  ]);
+  const perHour = after.sessions ? after.perHour.total : before.sessions ? before.perHour.total : 1.5;
+  const cohortLearners = Object.values(prog.places as Record<string, number>).reduce((a, b) => a + (Number(b) || 0), 0);
 
   return (
     <div>
@@ -135,6 +147,10 @@ export default async function AdminVoicePage() {
           </tbody>
         </table>
       </div>
+
+      <h2 className="mt-12 font-serif text-xl font-semibold text-ink">Estimated cost per cohort</h2>
+      <p className="mt-1 text-sm text-ink/60">For the current settings: classes, AI office hours and the one-to-one allowance. Change a number to see what a change would cost before you make it.</p>
+      <CohortCost d={{ costPerHour: perHour, learners: cohortLearners || 100, groups: groups || 12, programmes: certified ?? 0, officeHoursPerWeek: oh.days.length, officeHourMinutes: oh.minutes, oneToOneMinutesMonth: tutor.weekly_minutes }} />
 
       <h2 className="mt-12 font-serif text-xl font-semibold text-ink">AI tutor time</h2>
       <p className="mt-1 text-sm text-ink/60">Each learner&apos;s private time with the AI tutor, started without booking. It resets on the 1st of every month (Kenya time).</p>
