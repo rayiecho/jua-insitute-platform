@@ -143,58 +143,25 @@ export function AdEditor({ ad, publicBase }: { ad: Ad; publicBase: string }) {
   const working = ['queued', 'rendering'].includes(status);
   const sample = AD_VOICES.find((v) => v.id === voice)?.sample;
 
+  const fileName = title.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'jua-ad';
+  const download = (url: string | undefined, kind: string) => (url ? `${url.split('?')[0]}?download=${encodeURIComponent(`${fileName}-${kind}.mp4`)}` : undefined);
+  const label = working ? 'Being made' : status === 'ready' ? 'Ready' : status === 'failed' ? 'Failed' : 'Draft';
+  const card = 'rounded-3xl border border-border bg-white p-4';
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
         <Link href="/admin/ads" className="text-sm font-semibold text-tan">
           ← All ads
         </Link>
         <input value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Ad name" className="min-w-0 flex-1 rounded-xl border border-border bg-white px-3 py-2 font-serif text-2xl font-semibold text-ink outline-none focus:border-gold" />
+        <span className={`rounded-full px-3 py-1 text-xs font-bold ${status === 'ready' ? 'bg-emerald-50 text-emerald-800' : working ? 'bg-amber/15 text-ink' : status === 'failed' ? 'bg-red-50 text-red-700' : 'bg-card text-ink/60'}`}>{label}</span>
       </div>
 
-      {/* The finished ad */}
-      {(output.vertical || working || status === 'failed') && (
-        <section className="rounded-3xl border border-border bg-white p-5">
-          {working && <p className="font-semibold text-ink">Making the video… about 3 to 6 minutes. You can leave this page; it carries on.</p>}
-          {status === 'failed' && <p className="font-semibold text-red-700">It did not finish: {error ?? 'unknown problem'}. Fix it and make the video again.</p>}
-          {output.vertical && !working && (
-            <div className="flex flex-wrap items-start gap-6">
-              <div>
-                <p className="mb-2 text-xs font-bold uppercase tracking-wide text-ink/50">Tall (TikTok, Reels, Status)</p>
-                <video src={output.vertical} poster={output.poster} controls className="h-[480px] rounded-2xl bg-ink" />
-                <a href={output.vertical} download className="mt-2 block text-sm font-semibold text-tan">
-                  Download tall video
-                </a>
-              </div>
-              <div className="min-w-[280px] flex-1">
-                <p className="mb-2 text-xs font-bold uppercase tracking-wide text-ink/50">Wide (YouTube, Facebook)</p>
-                <video src={output.wide} poster={output.poster} controls className="w-full max-w-xl rounded-2xl bg-ink" />
-                <a href={output.wide} download className="mt-2 block text-sm font-semibold text-tan">
-                  Download wide video
-                </a>
-              </div>
-            </div>
-          )}
-        </section>
-      )}
-
-      {usage && (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-card px-4 py-2.5 text-sm text-ink/70">
-          <span className="font-semibold text-ink">Picture design</span>
-          <select value={engine} onChange={(e) => setEngine(e.target.value as 'free' | 'google')} className="rounded-lg border border-border bg-white px-2 py-1">
-            <option value="free">Free (Cloudflare FLUX)</option>
-            {usage.connected && <option value="google">Best quality, same people (Google, ${usage.price.toFixed(2)} each)</option>}
-          </select>
-          <span>
-            {engine === 'free'
-              ? `About ${usage.free?.left ?? 0} free pictures left today (resets at 3 am Kenya time). Describe each picture, then press ✨ Design.`
-              : `${usage.used} of ${usage.limit} paid pictures this month (about $${(usage.used * usage.price).toFixed(2)}).`}
-          </span>
-        </div>
-      )}
-
-      {/* Scenes */}
-      <section className="space-y-4">
+      <div className="grid items-start gap-5 xl:grid-cols-[1fr_360px]">
+        {/* Left: the scenes */}
+        <div className="space-y-4">
+          <section className="space-y-4">
         {scenes.map((s, i) => (
           <div key={i} className="grid gap-4 rounded-3xl border border-border bg-white p-4 md:grid-cols-[180px_1fr]">
             <div>
@@ -270,73 +237,122 @@ export function AdEditor({ ad, publicBase }: { ad: Ad; publicBase: string }) {
         )}
       </section>
 
-      {/* Voice, music, ending */}
-      <section className="grid gap-4 rounded-3xl border border-border bg-white p-5 md:grid-cols-3">
-        <label className="text-sm font-semibold text-ink">
-          Voice
-          <div className="mt-1 flex gap-2">
-            <select value={voice} onChange={(e) => setVoice(e.target.value)} className={field}>
-              {AD_VOICES.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.label}
-                </option>
-              ))}
-            </select>
-            {sample && (
-              <button type="button" onClick={() => play(sample)} className="shrink-0 rounded-full border border-border px-3 text-sm" aria-label="Hear this voice">
-                ▶
-              </button>
-            )}
-          </div>
-        </label>
-        <label className="text-sm font-semibold text-ink">
-          Music
-          <select value={music} onChange={(e) => setMusic(e.target.value)} className={`${field} mt-1`}>
-            <option value="warm">Jua music (warm, soft)</option>
-            <option value="none">No music</option>
-          </select>
-        </label>
-        <label className="text-sm font-semibold text-ink">
-          End card line
-          <input value={endLine} onChange={(e) => setEndLine(e.target.value)} maxLength={60} className={`${field} mt-1`} />
-        </label>
-      </section>
+        </div>
 
-      <div className="sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-white/95 p-3 shadow-sm backdrop-blur">
-        <span className="text-sm text-ink/60">
-          {scenes.length} scene{scenes.length === 1 ? '' : 's'} · about {Math.round(total)} seconds
-        </span>
-        <span className="flex-1 text-sm font-semibold text-ink">{msg}</span>
-        <button type="button" onClick={save} className="rounded-full border border-border px-5 py-2 text-sm font-semibold text-ink hover:border-gold">
-          Save
-        </button>
-        <button
-          type="button"
-          disabled={working || busy !== ''}
-          onClick={async () => {
-            setBusy('render');
-            if (await save()) {
-              const d = await post({ action: 'render', id: ad.id });
-              setMsg(d.ok ? (d.message ?? 'Started.') : (d.error ?? 'Could not start.'));
-              if (d.ok) setStatus('queued');
-            }
-            setBusy('');
-          }}
-          className="rounded-full bg-gold px-5 py-2 text-sm font-semibold text-ink disabled:opacity-50"
-        >
-          {working ? 'Making the video…' : output.vertical ? 'Make the video again' : 'Make the video'}
-        </button>
-        <button
-          type="button"
-          onClick={async () => {
-            if (!confirm('Delete this ad?')) return;
-            const d = await post({ action: 'delete', id: ad.id });
-            if (d.ok) router.push('/admin/ads');
-          }}
-          className="text-sm font-semibold text-ink/50 hover:text-red-700"
-        >
-          Delete
-        </button>
+        {/* Right: settings, making and the finished ad */}
+        <aside className="space-y-4 xl:sticky xl:top-20">
+          <section className={`${card} space-y-3`}>
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-ink/50">Settings</p>
+            {usage && (
+              <label className="block text-sm font-semibold text-ink">
+                Picture design
+                <select value={engine} onChange={(e) => setEngine(e.target.value as 'free' | 'google')} className={`${field} mt-1`}>
+                  <option value="free">Free (Cloudflare FLUX)</option>
+                  {usage.connected && <option value="google">Best, same people (Google, ${usage.price.toFixed(2)} each)</option>}
+                </select>
+                <span className="mt-1 block text-xs font-normal text-ink/55">
+                  {engine === 'free' ? `About ${usage.free?.left ?? 0} free pictures left today (resets 3 am Kenya time).` : `${usage.used} of ${usage.limit} paid pictures this month.`}
+                </span>
+              </label>
+            )}
+            <label className="block text-sm font-semibold text-ink">
+              Voice
+              <div className="mt-1 flex gap-2">
+                <select value={voice} onChange={(e) => setVoice(e.target.value)} className={field}>
+                  {AD_VOICES.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.label}
+                    </option>
+                  ))}
+                </select>
+                {sample && (
+                  <button type="button" onClick={() => play(sample)} className="shrink-0 rounded-full border border-border px-3 text-sm" aria-label="Hear this voice">
+                    ▶
+                  </button>
+                )}
+              </div>
+            </label>
+            <label className="block text-sm font-semibold text-ink">
+              Music
+              <select value={music} onChange={(e) => setMusic(e.target.value)} className={`${field} mt-1`}>
+                <option value="warm">Jua music (warm, soft)</option>
+                <option value="none">No music</option>
+              </select>
+            </label>
+            <label className="block text-sm font-semibold text-ink">
+              End card line
+              <input value={endLine} onChange={(e) => setEndLine(e.target.value)} maxLength={60} className={`${field} mt-1`} />
+            </label>
+          </section>
+
+          <section className={`${card} space-y-3`}>
+            <p className="text-sm text-ink/60">
+              {scenes.length} scene{scenes.length === 1 ? '' : 's'} · {scenes.filter((x) => x.image).length} with pictures · about {Math.round(total)} seconds
+            </p>
+            <button
+              type="button"
+              disabled={working || busy !== ''}
+              onClick={async () => {
+                setBusy('render');
+                if (await save()) {
+                  const d = await post({ action: 'render', id: ad.id });
+                  setMsg(d.ok ? (d.message ?? 'Started.') : (d.error ?? 'Could not start.'));
+                  if (d.ok) setStatus('queued');
+                }
+                setBusy('');
+              }}
+              className="w-full rounded-full bg-gold px-5 py-3 font-semibold text-ink disabled:opacity-50"
+            >
+              {working ? 'Making the video… (3 to 6 min)' : output.vertical ? 'Make the video again' : 'Make the video'}
+            </button>
+            <div className="flex items-center justify-between gap-2">
+              <button type="button" onClick={save} className="rounded-full border border-border px-4 py-1.5 text-sm font-semibold text-ink hover:border-gold">
+                Save
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!confirm('Delete this ad?')) return;
+                  const d = await post({ action: 'delete', id: ad.id });
+                  if (d.ok) router.push('/admin/ads');
+                }}
+                className="text-sm font-semibold text-ink/50 hover:text-red-700"
+              >
+                Delete ad
+              </button>
+            </div>
+            {msg && <p className="text-sm font-semibold text-ink">{msg}</p>}
+            {status === 'failed' && <p className="text-sm font-semibold text-red-700">It did not finish: {error ?? 'unknown problem'}. Fix it and make the video again.</p>}
+          </section>
+
+          {output.vertical && !working && (
+            <section className={`${card} space-y-4`}>
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-ink/50">Your ad</p>
+              <div className="flex gap-3">
+                <video src={output.vertical} poster={output.poster} controls preload="metadata" className="aspect-[9/16] w-32 shrink-0 rounded-xl bg-ink object-cover" />
+                <div className="flex min-w-0 flex-col justify-center gap-1">
+                  <p className="font-semibold text-ink">Tall</p>
+                  <p className="text-xs text-ink/55">TikTok, Reels, WhatsApp Status</p>
+                  <a href={download(output.vertical, 'tall')} className="mt-2 inline-flex w-fit rounded-full bg-ink px-4 py-1.5 text-sm font-semibold text-white">
+                    ⬇ Download
+                  </a>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <video src={output.wide} poster={output.poster} controls preload="metadata" className="aspect-video w-full rounded-xl bg-ink" />
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="font-semibold text-ink">Wide</p>
+                    <p className="text-xs text-ink/55">YouTube, Facebook</p>
+                  </div>
+                  <a href={download(output.wide, 'wide')} className="rounded-full bg-ink px-4 py-1.5 text-sm font-semibold text-white">
+                    ⬇ Download
+                  </a>
+                </div>
+              </div>
+            </section>
+          )}
+        </aside>
       </div>
     </div>
   );

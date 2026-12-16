@@ -7,6 +7,11 @@ import { NewAdButton } from '@/components/admin/AdEditor';
 export const dynamic = 'force-dynamic';
 
 const TONE: Record<string, 'green' | 'amber' | 'red' | 'neutral'> = { ready: 'green', queued: 'amber', rendering: 'amber', failed: 'red', draft: 'neutral' };
+const GROUPS: [string, string[]][] = [
+  ['Ready to post', ['ready']],
+  ['Being made', ['queued', 'rendering']],
+  ['Drafts', ['draft', 'failed']],
+];
 const LABEL: Record<string, string> = { ready: 'Ready', queued: 'Starting', rendering: 'Being made', failed: 'Failed', draft: 'Draft' };
 
 /** The Ad studio: Jua's own ads made from still pictures, a voice, music and the Jua end card. */
@@ -23,23 +28,56 @@ export default async function AdsPage() {
       {error ? (
         <p className="rounded-2xl bg-amber/10 px-4 py-3 text-sm text-ink">Run migration 0043_ad_studio.sql in the Supabase SQL editor to turn on the Ad studio.</p>
       ) : (ads ?? []).length ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {(ads ?? []).map((a) => {
-            const out = (a.output ?? {}) as { poster?: string };
+        <div className="space-y-10">
+          {GROUPS.map(([title, statuses]) => {
+            const list = (ads ?? []).filter((a) => statuses.includes(a.status));
+            if (!list.length) return null;
             return (
-              <Link key={a.id} href={`/admin/ads/${a.id}`} className="group overflow-hidden rounded-2xl border border-border bg-white hover:border-gold">
-                <div className="relative aspect-[9/12] bg-gradient-to-br from-ink to-amber">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {out.poster && <img src={out.poster} alt="" className="h-full w-full object-cover" />}
+              <section key={title}>
+                <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-ink/50">
+                  {title} ({list.length})
+                </h2>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+                  {list.map((a) => {
+                    const out = (a.output ?? {}) as { poster?: string; vertical?: string; wide?: string };
+                    const name = String(a.title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'jua-ad';
+                    const dl = (url: string | undefined, kind: string) => (url ? `${url.split('?')[0]}?download=${encodeURIComponent(`${name}-${kind}.mp4`)}` : null);
+                    return (
+                      <div key={a.id} className="flex overflow-hidden rounded-2xl border border-border bg-white hover:border-gold">
+                        <Link href={`/admin/ads/${a.id}`} className="relative aspect-[9/16] w-28 shrink-0 bg-gradient-to-br from-ink to-amber">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          {out.poster && <img src={out.poster} alt="" className="h-full w-full object-cover" />}
+                        </Link>
+                        <div className="flex min-w-0 flex-1 flex-col p-3">
+                          <Link href={`/admin/ads/${a.id}`} className="line-clamp-2 font-semibold text-ink hover:text-tan">
+                            {a.title}
+                          </Link>
+                          <p className="mt-0.5 text-xs text-ink/50">
+                            {((a.scenes ?? []) as unknown[]).length} scenes · {new Date(a.updated_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Africa/Nairobi' })}
+                          </p>
+                          <div className="mt-2">
+                            <Badge tone={TONE[a.status] ?? 'neutral'}>{LABEL[a.status] ?? a.status}</Badge>
+                          </div>
+                          {a.status === 'ready' && (
+                            <div className="mt-auto flex flex-wrap gap-1.5 pt-3">
+                              {dl(out.vertical, 'tall') && (
+                                <a href={dl(out.vertical, 'tall')!} className="rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white">
+                                  ⬇ Tall
+                                </a>
+                              )}
+                              {dl(out.wide, 'wide') && (
+                                <a href={dl(out.wide, 'wide')!} className="rounded-full border border-border px-3 py-1 text-xs font-semibold text-ink hover:border-gold">
+                                  ⬇ Wide
+                                </a>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-                <div className="flex items-center justify-between gap-2 p-3">
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold text-ink">{a.title}</p>
-                    <p className="text-xs text-ink/50">{((a.scenes ?? []) as unknown[]).length} scenes</p>
-                  </div>
-                  <Badge tone={TONE[a.status] ?? 'neutral'}>{LABEL[a.status] ?? a.status}</Badge>
-                </div>
-              </Link>
+              </section>
             );
           })}
         </div>
