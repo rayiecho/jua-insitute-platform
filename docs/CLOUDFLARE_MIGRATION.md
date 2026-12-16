@@ -67,3 +67,8 @@ The same code runs both ways, so switching back is the same step in reverse (unt
 10. Any serious problem: remove `JUA_STORE` (and `STORE`, the GitHub and agent settings) → back on Supabase within minutes. Rows written on D1 meanwhile are copied back by hand.
 
 Rules: applications must never be lost (the switch copies the very last rows); every step can be rolled back until step 9.
+
+## After the switch (16 Dec 2026, 18:24 UTC)
+
+- **Backups**: every night at 01:00 UTC the whole database goes to `jua-private-files/backups/YYYY-MM-DD.json.gz` (30 days kept). On demand: `GET /api/cron/backup` with the internal key. Restore: `restore-backup.mjs` → `to-d1-sql.mjs` → `wrangler d1 execute jua-db --remote --file …` (tested 16 Dec: every row back). D1's own Time Travel (30 days) is a second safety net.
+- **Monitor**: `apps/cron-worker` checks the website, learning app, staff site, database and media every 10 minutes, and reports failed jobs and backups. Alerts go to the staff Gmail through the email worker (from alerts@juainstitute.tech), so they arrive even when the website is down.
