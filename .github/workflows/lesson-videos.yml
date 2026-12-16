@@ -48,10 +48,12 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          # After the move to Cloudflare: Jua's database and files through the web app (scripts/jua-store.mjs).
-          JUA_API_URL: ${{ secrets.JUA_API_URL }}
+          # Jua's database and files, through the web app (scripts/jua-store.mjs). JUA_INTERNAL_KEY is a repository secret.
+          JUA_API_URL: ${{ secrets.JUA_API_URL || 'https://juainstitute.tech' }}
           JUA_INTERNAL_KEY: ${{ secrets.JUA_INTERNAL_KEY }}
           DEEPGRAM_API_KEY: ${{ secrets.DEEPGRAM_API_KEY }}
           # Passed as a variable, never pasted into the command, so the input cannot run code.
           LESSON: ${{ inputs.lesson }}
-        run: node scripts/hub/publish.mjs $LESSON
+        run: |
+          if [ -z "$JUA_INTERNAL_KEY" ]; then echo "::error::Add the JUA_INTERNAL_KEY repository secret (Settings, Secrets and variables, Actions)"; exit 1; fi
+          node scripts/hub/publish.mjs $LESSON

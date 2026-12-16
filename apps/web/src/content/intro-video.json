@@ -1,7 +1,7 @@
 {
-  "video": "https://hlxlbinjuoeaeaouydia.supabase.co/storage/v1/object/public/lesson-videos/site/jua-intro.mp4?v=1796213032424",
-  "captions": "https://hlxlbinjuoeaeaouydia.supabase.co/storage/v1/object/public/lesson-videos/site/jua-intro.vtt?v=1796213032424",
-  "poster": "https://hlxlbinjuoeaeaouydia.supabase.co/storage/v1/object/public/lesson-videos/site/jua-intro.jpg?v=1796213032424",
+  "video": "https://media.juainstitute.tech/lesson-videos/site/jua-intro.mp4?v=1796213032424",
+  "captions": "https://media.juainstitute.tech/lesson-videos/site/jua-intro.vtt?v=1796213032424",
+  "poster": "https://media.juainstitute.tech/lesson-videos/site/jua-intro.jpg?v=1796213032424",
   "seconds": 140,
   "chapters": [
     {
