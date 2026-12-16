@@ -8,6 +8,12 @@ on:
       - "package-lock.json"
   workflow_dispatch: {}
 
+# One deploy at a time, the newest push last: without this, two quick pushes could finish out of order
+# and leave the older code live (seen 16 Dec 2026).
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
