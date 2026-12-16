@@ -1,4 +1,5 @@
 import { NewProgrammes } from '@/components/site/NewProgrammes';
+import { SamePageLinks } from '@/components/site/SamePageLinks';
 import { redirect } from 'next/navigation';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { Reveal } from '@/components/layout/Reveal';
@@ -107,6 +108,7 @@ export default async function ProgrammePage({ searchParams }: { searchParams: Pr
   return (
     <>
       <SiteHeader />
+      <SamePageLinks />
       <main className="flex-1">
         {/* 1. Hero */}
         <section className="relative overflow-hidden bg-ink text-white">
