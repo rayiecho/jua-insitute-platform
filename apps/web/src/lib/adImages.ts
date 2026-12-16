@@ -101,11 +101,18 @@ export async function designPictureFree(admin: SupabaseClient, idea: string, ver
   if (u.neurons + NEURONS['@cf/black-forest-labs/flux-2-klein-4b'] > FREE_DAILY_NEURONS) throw new Error("Today's free pictures are used up (they reset at 3 am Kenya time). Upload a picture instead, or design more tomorrow.");
   const prompt = [idea.trim(), AD_STYLE, vertical ? 'Tall portrait composition, the main subject in the middle third.' : 'Wide composition.'].join(' ').slice(0, 2000);
   const seed = Math.floor(Math.random() * 1_000_000);
+  // FLUX.2 models take their inputs as form data (a "multipart" object).
+  const form = new FormData();
+  form.append('prompt', prompt);
+  form.append('width', String(vertical ? 768 : 1344));
+  form.append('height', String(vertical ? 1344 : 768));
+  form.append('seed', String(seed));
+  const packed = new Response(form);
   const attempts: [string, Record<string, unknown>][] = [
-    ['@cf/black-forest-labs/flux-2-klein-4b', { prompt, width: vertical ? 768 : 1344, height: vertical ? 1344 : 768, seed }],
-    ['@cf/black-forest-labs/flux-1-schnell', { prompt, steps: 8, seed }],
+    ['@cf/black-forest-labs/flux-2-klein-4b', { multipart: { body: packed.body, contentType: packed.headers.get('content-type') } }],
+    ['@cf/black-forest-labs/flux-1-schnell', { prompt, steps: 8 }],
   ];
-  let last = '';
+  const errors: string[] = [];
   for (const [model, input] of attempts) {
     try {
       const out = (await ai.run(model, input)) as { image?: string } | ReadableStream | null;
@@ -117,8 +124,8 @@ export async function designPictureFree(admin: SupabaseClient, idea: string, ver
       const mime = bytes[0] === 0x89 ? 'image/png' : 'image/jpeg';
       return { bytes, mime, model };
     } catch (e) {
-      last = `${model.split('/').pop()}: ${(e as Error).message}`;
+      errors.push(`${model.split('/').pop()}: ${(e as Error).message}`);
     }
   }
-  throw new Error(`The free picture designer did not answer (${last.slice(0, 200)}). Try again, or upload a picture.`);
+  throw new Error(`The free picture designer did not answer (${errors.join(' | ').slice(0, 400)}). Try again, or upload a picture.`);
 }
