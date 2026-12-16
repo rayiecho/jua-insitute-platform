@@ -108,6 +108,7 @@ export function Rehearsal({ slug, name }: { slug: string; name: string }) {
 export function ExamRunner({ slug, candidate, current }: { slug: string; candidate: number; current: number }) {
   const router = useRouter();
   const [version, setVersion] = useState(candidate);
+  const [engine, setEngine] = useState<'text' | 'voice'>('text');
   const [state, setState] = useState<{ done: number; total: number } | null>(null);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
@@ -115,7 +116,7 @@ export function ExamRunner({ slug, candidate, current }: { slug: string; candida
   async function run() {
     setBusy(true);
     setMsg('');
-    const s = await post({ action: 'exam_start', slug, playbook_version: version });
+    const s = await post({ action: 'exam_start', slug, playbook_version: version, engine });
     if (!s.ok) {
       setBusy(false);
       return setMsg(s.error ?? 'Could not start.');
@@ -148,6 +149,13 @@ export function ExamRunner({ slug, candidate, current }: { slug: string; candida
               {v === current ? ' (current)' : v === candidate ? ' (newest)' : ''}
             </option>
           ))}
+        </select>
+      </label>
+      <label className="text-sm text-ink/70">
+        Exam on{' '}
+        <select value={engine} onChange={(e) => setEngine(e.target.value as 'text' | 'voice')} disabled={busy} className="rounded-lg border border-border bg-white px-2 py-1">
+          <option value="text">Written answers (certifies)</option>
+          <option value="voice">Voice class model (what it uses in live classes)</option>
         </select>
       </label>
       <button type="button" onClick={run} disabled={busy} className="rounded-full bg-gold px-5 py-2 text-sm font-semibold text-ink disabled:opacity-50">

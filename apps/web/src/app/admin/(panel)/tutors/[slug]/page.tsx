@@ -34,7 +34,8 @@ export default async function TutorPage({ params }: { params: Promise<{ slug: st
   const { data: plans, error: plansError } = await admin.from('tutor_lesson_plans').select('week, plan, status, approved_by, updated_at').eq('programme_slug', slug).order('week');
   const newest = books?.[0];
   const candidate = newest?.version ?? 0;
-  const certifiedVersions = new Set((runs ?? []).filter((r) => r.certified && r.knowledge_version === t.knowledge_version).map((r) => r.playbook_version));
+  // Promotion needs a passing written exam; the voice exam is reported beside it.
+  const certifiedVersions = new Set((runs ?? []).filter((r) => r.certified && !String(r.model ?? '').startsWith('voice:') && r.knowledge_version === t.knowledge_version).map((r) => r.playbook_version));
   const caseCount = (cases ?? []).length;
   const catCount = (cases ?? []).reduce<Record<string, number>>((m, c) => ((m[c.category] = (m[c.category] ?? 0) + 1), m), {});
   const voices = TUTORS.map((x) => ({ voice: x.voice, label: `${x.voice.replace(/^aura-2-|-en$/g, '')} · ${x.voiceNote}${x.slug === slug ? ' (suggested)' : ` (${x.name}'s)`}`, sample: x.sample }));
@@ -188,6 +189,7 @@ export default async function TutorPage({ params }: { params: Promise<{ slug: st
                     <th className="py-2 pr-3">When</th>
                     <th className="py-2 pr-3">Playbook</th>
                     <th className="py-2 pr-3">Knowledge</th>
+                    <th className="py-2 pr-3">Exam on</th>
                     <th className="py-2 pr-3">Score</th>
                     <th className="py-2 pr-3">By category</th>
                     <th className="py-2">Result</th>
@@ -199,6 +201,7 @@ export default async function TutorPage({ params }: { params: Promise<{ slug: st
                       <td className="py-2 pr-3">{kenya(r.created_at)}</td>
                       <td className="py-2 pr-3">v{r.playbook_version}</td>
                       <td className="py-2 pr-3">v{r.knowledge_version}</td>
+                      <td className="py-2 pr-3 text-xs">{String(r.model ?? '').startsWith('voice:') ? 'Voice class model' : `Written answers (${String(r.model ?? '').replace('claude-', '').replace(/-(\d)-(\d)$/, ' $1.$2')})`}</td>
                       <td className="py-2 pr-3 font-semibold">
                         {r.passed}/{r.total}
                       </td>

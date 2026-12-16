@@ -6,7 +6,7 @@ import { modelFor } from '@/lib/claude';
 import { TUTORS, seedPlaybook, tutorFor } from '@/lib/tutors/catalog';
 import { rebuildKnowledge } from '@/lib/tutors/knowledge';
 import { scheduleOfficeHours } from '@/lib/live/officeHours';
-import { tutorAnswer } from '@/lib/tutors/brain';
+import { VOICE_MODEL, tutorAnswer } from '@/lib/tutors/brain';
 import { buildCases, runCases, summarise, type Result } from '@/lib/tutors/exam';
 
 /**
@@ -119,7 +119,7 @@ export async function POST(request: Request) {
       // Make a version current: only one that passed the exam (on the current knowledge). Also how rollback works.
       if (!tutorRow) return bad('Tutor not found.', 404);
       const version = Math.round(Number(b.version));
-      const { data: run } = await admin.from('tutor_exam_runs').select('id').eq('tutor_id', tutorRow.id).eq('playbook_version', version).eq('knowledge_version', tutorRow.knowledge_version).eq('certified', true).limit(1).maybeSingle();
+      const { data: run } = await admin.from('tutor_exam_runs').select('id').eq('tutor_id', tutorRow.id).eq('playbook_version', version).eq('knowledge_version', tutorRow.knowledge_version).eq('certified', true).not('model', 'like', 'voice:%').limit(1).maybeSingle();
       if (!run) return bad(`Version ${version} has not passed the exam on the current knowledge. Run the exam on it first.`);
       const { error } = await admin.from('programme_tutors').update({ playbook_version: version, status: tutorRow.status === 'live' ? 'live' : 'certified', updated_by: by, updated_at: new Date().toISOString() }).eq('id', tutorRow.id);
       return error ? bad(error.message, 500) : NextResponse.json({ ok: true, message: `Version ${version} is now the tutor's playbook.` });
@@ -227,7 +227,7 @@ export async function POST(request: Request) {
       const { data: cases } = await admin.from('tutor_exam_cases').select('id').eq('tutor_id', tutorRow.id).eq('active', true);
       if ((cases ?? []).length < 50) return bad('Build the exam cases first (at least 50).');
       const version = Number(b.playbook_version) || (await candidate(tutorRow.id));
-      const { data: run, error } = await admin.from('tutor_exam_runs').insert({ tutor_id: tutorRow.id, playbook_version: version, knowledge_version: tutorRow.knowledge_version, model: modelFor('tutor'), total: cases!.length, run_by: by }).select('id').single();
+      const { data: run, error } = await admin.from('tutor_exam_runs').insert({ tutor_id: tutorRow.id, playbook_version: version, knowledge_version: tutorRow.knowledge_version, model: b.engine === 'voice' ? `voice:${VOICE_MODEL}` : modelFor('tutor'), total: cases!.length, run_by: by }).select('id').single();
       return error ? bad(error.message, 500) : NextResponse.json({ ok: true, run_id: run.id, total: cases!.length, playbook_version: version });
     }
 
@@ -240,7 +240,7 @@ export async function POST(request: Request) {
       const { data: cases } = await admin.from('tutor_exam_cases').select('id, category, prompt, expected, week').eq('tutor_id', run.tutor_id).eq('active', true).order('created_at').order('id');
       const done = new Set(((run.results ?? []) as Result[]).map((r) => r.case_id));
       const next = (cases ?? []).filter((c) => !done.has(c.id)).slice(0, 6);
-      const results = next.length ? await runCases(admin, tutor!.programme_slug, next as never, run.playbook_version) : [];
+      const results = next.length ? await runCases(admin, tutor!.programme_slug, next as never, run.playbook_version, String(run.model ?? '').startsWith('voice:') ? 'voice' : 'text') : [];
       const all = [...((run.results ?? []) as Result[]), ...results];
       await admin.from('tutor_exam_runs').update({ results: all, passed: all.filter((r) => r.pass).length }).eq('id', runId);
       return NextResponse.json({ ok: true, done: all.length, total: (cases ?? []).length, finished: all.length >= (cases ?? []).length });
@@ -254,7 +254,7 @@ export async function POST(request: Request) {
       await admin.from('tutor_exam_runs').update({ total: s.total, passed: s.passed, by_category: s.by_category, certified: s.certified }).eq('id', runId);
       // A first pass on the current versions certifies a draft or rehearsing tutor.
       const { data: t } = await admin.from('programme_tutors').select('id, status, playbook_version, knowledge_version').eq('id', run.tutor_id).maybeSingle();
-      if (s.certified && t && ['draft', 'rehearsal'].includes(t.status) && t.playbook_version === run.playbook_version && t.knowledge_version === run.knowledge_version) {
+      if (s.certified && !String(run.model ?? '').startsWith('voice:') && t && ['draft', 'rehearsal'].includes(t.status) && t.playbook_version === run.playbook_version && t.knowledge_version === run.knowledge_version) {
         await admin.from('programme_tutors').update({ status: 'certified', updated_by: by, updated_at: new Date().toISOString() }).eq('id', t.id);
       }
       return NextResponse.json({ ok: true, ...s, message: s.certified ? `Passed: ${s.passed} of ${s.total}.` : `Not passed: ${s.passed} of ${s.total}. Look at the failures, coach the tutor, and run it again.` });
@@ -266,7 +266,7 @@ export async function POST(request: Request) {
       if (!STATUSES.includes(status)) return bad('Unknown status.');
       if (status === 'live') {
         if (!access.super) return bad('Only the super admin can make a tutor live.', 403);
-        const { data: run } = await admin.from('tutor_exam_runs').select('id').eq('tutor_id', tutorRow.id).eq('playbook_version', tutorRow.playbook_version).eq('knowledge_version', tutorRow.knowledge_version).eq('certified', true).limit(1).maybeSingle();
+        const { data: run } = await admin.from('tutor_exam_runs').select('id').eq('tutor_id', tutorRow.id).eq('playbook_version', tutorRow.playbook_version).eq('knowledge_version', tutorRow.knowledge_version).eq('certified', true).not('model', 'like', 'voice:%').limit(1).maybeSingle();
         if (!run) return bad('The tutor has not passed the exam on its current playbook and knowledge. Run the exam first.');
       }
       if (status === 'certified') return bad('A tutor becomes certified by passing the exam.');

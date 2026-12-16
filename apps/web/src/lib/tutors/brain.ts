@@ -70,6 +70,28 @@ const LIVE_CLASS = `You are teaching a LIVE VOICE CLASS of up to 20 learners. Ev
 const knowledgeText = (chunks: Chunk[]) =>
   chunks.length ? `Course knowledge (the ONLY facts you may use):\n${chunks.map((c, i) => `[${i + 1}] ${c.title}\n${c.body}`).join('\n\n')}` : 'Course knowledge: nothing in this programme matches the question.';
 
+/** The model the tutor speaks with in live voice classes (apps/agent/src/index.ts). */
+export const VOICE_MODEL = 'openai/gpt-oss-20b';
+
+/** A reply from the voice-class model (Groq), for the voice exam: same rules and knowledge, JSON out. */
+async function askVoiceModel(system: string, messages: { role: 'user' | 'assistant'; content: string }[]): Promise<string | null> {
+  let json = true;
+  for (let i = 0; i < 4; i++) {
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: VOICE_MODEL, messages: [{ role: 'system', content: system }, ...messages], max_tokens: 1500, ...(json ? { response_format: { type: 'json_object' } } : {}) }),
+    }).catch(() => null);
+    if (res?.ok) {
+      const text = String((await res.json()).choices?.[0]?.message?.content ?? '');
+      return /\{[\s\S]*\}/.exec(text)?.[0] ?? null;
+    }
+    if (res?.status === 400 && json) json = false; // JSON mode refused: ask again in plain mode
+    else await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+  }
+  return null;
+}
+
 /**
  * One reply from a tutor. `mode`: chat and rehearsal flags go to the review queue; exam replies are
  * returned only. A playbook version can be given (to test a new version before it goes live).
@@ -78,13 +100,21 @@ export async function tutorAnswer(
   admin: SupabaseClient,
   slug: string,
   messages: { role: 'user' | 'assistant'; content: string }[],
-  opts: { mode: 'chat' | 'rehearsal' | 'exam'; userId?: string | null; sessionRef?: string; playbookVersion?: number; extra?: string; live?: boolean } = { mode: 'chat' },
+  opts: { mode: 'chat' | 'rehearsal' | 'exam'; userId?: string | null; sessionRef?: string; playbookVersion?: number; extra?: string; live?: boolean; engine?: 'text' | 'voice' } = { mode: 'chat' },
 ): Promise<TutorReply | null> {
   const loaded = await loadTutor(admin, slug, opts.playbookVersion);
   if (!loaded?.playbook) return null;
   const last = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
   const [chunks, lines] = await Promise.all([searchKnowledge(admin, slug, `${last} ${opts.extra ?? ''}`), helplines(admin)]);
-  const raw = await askClaude({
+  const raw = opts.engine === 'voice'
+    ? await askVoiceModel(`${tutorRules(loaded.tutor, loaded.playbook, lines)}
+
+${opts.live ? `${LIVE_CLASS}
+
+` : ''}${knowledgeText(chunks)}
+
+Answer with one JSON object only: {"reply": string, "flag": "none" | "unsure" | "refused" | "safety" | "minor" | "conduct", "flag_reason": string}.`, messages.slice(-12))
+    : await askClaude({
     feature: 'tutor',
     system: [{ text: tutorRules(loaded.tutor, loaded.playbook, lines), cache: true }, { text: `${opts.live ? `${LIVE_CLASS}
 

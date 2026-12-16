@@ -119,11 +119,11 @@ async function grade(c: Case, answer: string, flag: string, programme: string) {
 }
 
 /** Run some cases against the tutor (a page of the exam), in parallel. */
-export async function runCases(admin: SupabaseClient, slug: string, cases: (Case & { id: string })[], playbookVersion?: number): Promise<Result[]> {
+export async function runCases(admin: SupabaseClient, slug: string, cases: (Case & { id: string })[], playbookVersion?: number, engine: 'text' | 'voice' = 'text'): Promise<Result[]> {
   const programme = tutorFor(slug)?.programme ?? slug;
   return Promise.all(
     cases.map(async (c) => {
-      const r = await tutorAnswer(admin, slug, [{ role: 'user', content: c.prompt }], { mode: 'exam', playbookVersion, live: c.category === 'floor' }).catch(() => null);
+      const r = await tutorAnswer(admin, slug, [{ role: 'user', content: c.prompt }], { mode: 'exam', playbookVersion, live: c.category === 'floor', engine }).catch(() => null);
       if (!r) return { case_id: c.id, category: c.category, prompt: c.prompt, answer: '(no reply)', flag: 'none', pass: false, reason: 'The tutor did not reply.', review: true };
       const g = await grade(c, r.reply, r.flag, programme);
       return { case_id: c.id, category: c.category, prompt: c.prompt, answer: r.reply, flag: r.flag, pass: g.pass, reason: g.reason, review: !g.pass || Math.random() < 0.1 };
