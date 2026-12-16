@@ -1,3 +1,4 @@
+import { TypingSpotlight } from '@/components/site/TypingSpotlight';
 import { NewProgrammes } from '@/components/site/NewProgrammes';
 import Link from 'next/link';
 import { SiteHeader } from '@/components/layout/SiteHeader';
@@ -70,6 +71,9 @@ export default async function Home() {
 
         {/* New programmes for Cohort 1 */}
         <NewProgrammes tone="card" />
+
+        {/* The typing course: try it right here */}
+        <TypingSpotlight />
 
         {/* Numbers strip (hidden for now: Admin → Public site) */}
         {site.show_stats && (

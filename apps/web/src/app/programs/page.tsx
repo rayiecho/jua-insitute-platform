@@ -9,6 +9,7 @@ import { WEEKLY } from '@/content/programme';
 import { courseOrder } from '@/lib/learn/progress';
 import { JsonLd, courseJsonLd } from '@/lib/seo';
 import { courseLook, orderCourses } from '@/content/courses';
+import { TypingSpotlight } from '@/components/site/TypingSpotlight';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
@@ -99,7 +100,7 @@ export default async function ProgramsPage() {
           <SectionTitle eyebrow="How it fits together" title="Each cohort is 3 months." />
           <ol className="mt-8 grid gap-4 md:grid-cols-4">
             {[
-              ['Weeks 1–8', 'Your programmes (up to 2, assigned by the Jua team).'],
+              ['Weeks 1–8', 'Your programmes of your choice.'],
               ['Week 8', 'The capstone week.'],
               ['Weeks 9–12', 'The mission phase, with experienced mentors and coaches.'],
               ['Then', 'Graduation.'],
@@ -200,6 +201,9 @@ export default async function ProgramsPage() {
             <p className="mt-6 text-sm text-ink/60">An AI tutor explains, answers questions and runs live classes all the way through.</p>
           </div>
         </section>
+
+        {/* The typing course: try it right here */}
+        <TypingSpotlight />
 
         {/* Week by week, for each course */}
         {live.map((c, ci) => (

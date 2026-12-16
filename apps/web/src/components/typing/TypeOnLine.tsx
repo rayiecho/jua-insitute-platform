@@ -56,13 +56,15 @@ export function Keyboard({ next, flash, shiftOn, onKey }: { next: string; flash:
  * red, and the on-screen keyboard glows on the next key and can be tapped on a phone. Used by the
  * Typing course and the lesson typing practice. `dark` is the lesson look.
  */
-export function TypeOnLine({ target, typed, onType, onBack, finished = false, dark = false, children }: { target: string; typed: string; onType: (ch: string) => void; onBack: () => void; finished?: boolean; dark?: boolean; children?: React.ReactNode }) {
+export function TypeOnLine({ target, typed, onType, onBack, finished = false, dark = false, autoFocus = true, children }: { target: string; typed: string; onType: (ch: string) => void; onBack: () => void; finished?: boolean; dark?: boolean; autoFocus?: boolean; children?: React.ReactNode }) {
   const [focused, setFocused] = useState(false);
   const [flash, setFlash] = useState<{ key: string; ok: boolean } | null>(null);
   const [shiftOn, setShiftOn] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => ref.current?.focus({ preventScroll: true }), [target]);
+  useEffect(() => {
+    if (autoFocus) ref.current?.focus({ preventScroll: true });
+  }, [target, autoFocus]);
   const show = (key: string, ok: boolean) => {
     setFlash({ key, ok });
     if (timer.current) clearTimeout(timer.current);
