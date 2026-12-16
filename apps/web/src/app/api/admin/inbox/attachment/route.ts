@@ -18,5 +18,5 @@ export async function GET(request: Request) {
     .storage.from('inbox-attachments')
     .createSignedUrl(path, 600, url.searchParams.get('download') ? { download: name } : undefined);
   if (error || !data?.signedUrl) return NextResponse.json({ error: 'This attachment is not available. Open it in Gmail.' }, { status: 404 });
-  return NextResponse.redirect(data.signedUrl);
+  return NextResponse.redirect(new URL(data.signedUrl, request.url));
 }

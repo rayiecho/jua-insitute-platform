@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { downloadUrl } from '@/lib/fileLinks';
 import { AD_MOTIONS, AD_VOICES, adPrompt } from '@/lib/ads';
 
 export type Scene = { image: string; narration: string; headline: string; motion: string; idea?: string };
@@ -144,7 +145,7 @@ export function AdEditor({ ad, publicBase }: { ad: Ad; publicBase: string }) {
   const sample = AD_VOICES.find((v) => v.id === voice)?.sample;
 
   const fileName = title.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'jua-ad';
-  const download = (url: string | undefined, kind: string) => (url ? `${url.split('?')[0]}?download=${encodeURIComponent(`${fileName}-${kind}.mp4`)}` : undefined);
+  const download = (url: string | undefined, kind: string) => (url ? downloadUrl(url, `${fileName}-${kind}.mp4`) : undefined);
   const label = working ? 'Being made' : status === 'ready' ? 'Ready' : status === 'failed' ? 'Failed' : 'Draft';
   const card = 'rounded-3xl border border-border bg-white p-4';
 

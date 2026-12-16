@@ -5,6 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { makeClient, type Executor, type Row } from '../../apps/web/src/lib/db/query';
+import { d1Rpc } from '../../apps/web/src/lib/db/d1';
+import { replay } from '../../apps/web/src/lib/db/internal';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const file = path.join(os.tmpdir(), `jua-writes-${Date.now()}.sqlite`);
@@ -19,7 +21,7 @@ const exec: Executor = {
     return { changes: rows.length, rows };
   },
 };
-const db = makeClient(exec);
+const db = makeClient(exec, d1Rpc(exec));
 let fails = 0;
 const check = (name: string, ok: boolean, info?: unknown) => {
   console.log(`${ok ? '  ok  ' : '  FAIL'} ${name}${ok ? '' : ` → ${JSON.stringify(info)}`}`);
@@ -97,6 +99,31 @@ async function main() {
   // time filters agree whatever the input format
   const t1 = await db.from('platform_users').select('id').gte('created_at', '2000-01-01T00:00:00+00:00');
   check('time filter with +00:00 input', (t1.data as Row[]).length >= 1, t1);
+
+  // database functions
+  await db.rpc('add_voice_seconds', { p_user: uid, p_day: '2026-12-16', p_seconds: 30 });
+  const v2 = await db.rpc('add_voice_seconds', { p_user: uid, p_day: '2026-12-16', p_seconds: 12.4 });
+  check('add_voice_seconds adds up', v2.data === 42, v2);
+  const w1 = await db.rpc('add_tutor_seconds', { p_user: uid, p_week: '2026-12-14', p_seconds: -5 });
+  const w2 = await db.rpc('add_tutor_seconds', { p_user: uid, p_week: '2026-12-14', p_seconds: 60 });
+  check('add_tutor_seconds adds up (never below zero)', w1.data === 0 && w2.data === 60, { w1, w2 });
+  const unk = await db.rpc('no_such_fn', {});
+  check('unknown function is an error', unk.error?.code === '42883', unk);
+
+  // the internal API replays recorded calls, and only builder calls
+  const rp = await replay(db, { table: 'courses', calls: [['select', ['id, slug']], ['eq', ['slug', 'test-course']], ['single', []]] });
+  check('internal API replays a query', (rp.data as Row)?.id === cid, rp);
+  const rw = await replay(db, { table: 'courses', calls: [['update', [{ title: 'Renamed' }]], ['eq', ['id', cid]], ['select', ['title']]] });
+  check('internal API replays a write', (rw.data as Row[])?.[0]?.title === 'Renamed', rw);
+  let refused = false;
+  try {
+    await replay(db, { table: 'courses', calls: [['exec', ['DROP TABLE courses']]] });
+  } catch {
+    refused = true;
+  }
+  check('internal API refuses anything but builder calls', refused);
+  const rr = await replay(db, { rpc: 'add_voice_seconds', args: { p_user: uid, p_day: '2026-12-17', p_seconds: 5 } });
+  check('internal API runs database functions', rr.data === 5, rr);
 
   sqlite.close();
   fs.rmSync(file, { force: true });

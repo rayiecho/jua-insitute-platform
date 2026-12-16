@@ -10,30 +10,14 @@ import { fileURLToPath } from 'node:url';
 import { bundle } from '@remotion/bundler';
 import { renderMedia, renderStill, selectComposition } from '@remotion/renderer';
 import { getEnvVar } from '../env.mjs';
+import { publicUrl, putPublic, select, update } from '../jua-store.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const webEnv = path.join(ROOT, '..', 'web', '.env.local');
-const BUCKET = 'lesson-videos';
 const FPS = 30;
 const OVERLAP = 16;
 const log = (...a) => console.log('[ad]', ...a);
 
-const supa = () => ({
-  url: (process.env.SUPABASE_URL ?? getEnvVar('NEXT_PUBLIC_SUPABASE_URL', webEnv)).trim().replace(/\/+$/, ''),
-  key: getEnvVar('SUPABASE_SERVICE_ROLE_KEY', webEnv).trim(),
-});
-async function api(method, p, body, headers = {}) {
-  const { url, key } = supa();
-  const res = await fetch(`${url}${p}`, {
-    method,
-    headers: { apikey: key, Authorization: `Bearer ${key}`, ...(body && !(body instanceof Buffer) ? { 'Content-Type': 'application/json', Prefer: 'return=minimal' } : {}), ...headers },
-    body: body instanceof Buffer ? body : body ? JSON.stringify(body) : undefined,
-  });
-  const text = await res.text();
-  if (!res.ok) throw new Error(`${method} ${p.split('?')[0]}: ${res.status} ${text.slice(0, 300)}`);
-  return text ? JSON.parse(text) : null;
-}
-const setAd = (id, row) => api('PATCH', `/rest/v1/ads?id=eq.${id}`, { ...row, updated_at: new Date().toISOString() });
+const setAd = (id, row) => update('ads', { id }, { ...row, updated_at: new Date().toISOString() });
 
 /** Voice every scene and work out how long each one lasts. */
 async function prepare(ad, pictureFor) {
@@ -108,26 +92,22 @@ async function main() {
   }
   const id = args[0];
   if (!/^[0-9a-f-]{36}$/.test(id ?? '')) throw new Error('Give the ad id.');
-  const [ad] = await api('GET', `/rest/v1/ads?select=*&id=eq.${id}`);
+  const [ad] = await select('ads', { eq: { id } });
   if (!ad) throw new Error('Ad not found.');
   await setAd(id, { status: 'rendering', error: null });
   try {
-    const { url } = supa();
     const dir = path.join(ROOT, 'public', 'ad', id);
     fs.mkdirSync(dir, { recursive: true });
     const scenes = await prepare(ad, async (s, i) => {
       if (!s.image) throw new Error(`Scene ${i + 1} has no picture.`);
-      const res = await fetch(`${url}/storage/v1/object/public/${BUCKET}/${s.image}`);
+      const res = await fetch(publicUrl(s.image));
       if (!res.ok) throw new Error(`Scene ${i + 1}: the picture could not be downloaded (${res.status}).`);
       const name = `${i + 1}.jpg`;
       fs.writeFileSync(path.join(dir, name), Buffer.from(await res.arrayBuffer()));
       return `ad/${id}/${name}`;
     });
     const files = await render(ad, scenes, path.join(ROOT, 'out', 'ad'));
-    const up = async (file, name, type) => {
-      await api('POST', `/storage/v1/object/${BUCKET}/ads/${id}/${name}`, fs.readFileSync(file), { 'Content-Type': type, 'x-upsert': 'true', 'cache-control': 'max-age=31536000' });
-      return `${url}/storage/v1/object/public/${BUCKET}/ads/${id}/${name}?v=${Date.now()}`;
-    };
+    const up = (file, name, type) => putPublic(`ads/${id}/${name}`, fs.readFileSync(file), type);
     const output = { vertical: await up(files.vertical, 'vertical.mp4', 'video/mp4'), wide: await up(files.wide, 'wide.mp4', 'video/mp4'), poster: await up(files.poster, 'poster.jpg', 'image/jpeg') };
     await setAd(id, { status: 'ready', output, rendered_at: new Date().toISOString() });
     log('ready:', output.vertical);

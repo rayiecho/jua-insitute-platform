@@ -1,15 +1,23 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { remoteDb } from './remote-db.js';
 
-const url = process.env.SUPABASE_URL;
-const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+// Jua's database. With JUA_API_URL and JUA_INTERNAL_KEY set (after the move to Cloudflare), it is
+// D1 through the web app's internal API; otherwise Supabase with the service-role key. Same calls.
+const apiUrl = process.env.JUA_API_URL;
+const apiKey = process.env.JUA_INTERNAL_KEY;
+export const onCloudflare = Boolean(apiUrl && apiKey);
 
-if (!url || !serviceRoleKey) {
-  throw new Error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set for the agent worker.');
+function make(): SupabaseClient {
+  if (onCloudflare) return remoteDb(apiUrl!, apiKey!) as unknown as SupabaseClient;
+  const url = process.env.SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceRoleKey) {
+    throw new Error('Set JUA_API_URL and JUA_INTERNAL_KEY (or SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY) for the agent worker.');
+  }
+  // Service-role client: the agent worker is a trusted backend process, so it bypasses RLS by design.
+  return createClient(url, serviceRoleKey);
 }
-
-// Service-role client: the agent worker is a trusted backend process, not an
-// end-user client, so it bypasses RLS by design (see packages/supabase/README.md).
-export const supabase = createClient(url, serviceRoleKey);
+export const supabase = make();
 
 export async function logConnectionEvent(
   sessionRoomName: string,

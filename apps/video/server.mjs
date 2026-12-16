@@ -5,54 +5,23 @@ import express from 'express';
 import { processLesson } from './scripts/generate-lesson-video.mjs';
 import { uploadToYouTube } from './scripts/youtube.mjs';
 import { getEnvVar } from './scripts/env.mjs';
+import { insert, select, update } from './scripts/jua-store.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = __dirname;
 
-const SUPABASE_URL = getEnvVar('NEXT_PUBLIC_SUPABASE_URL', path.join(ROOT, '..', 'web', '.env.local'));
-const SUPABASE_SERVICE_KEY = getEnvVar('SUPABASE_SERVICE_ROLE_KEY', path.join(ROOT, '..', 'web', '.env.local'));
 // Shared secret the admin API route sends — this service is reachable over
 // the public internet (Railway), and it can trigger real spend (Groq,
 // Deepgram, YouTube) and real DB writes, so it isn't left open.
 const WORKER_SECRET = getEnvVar('VIDEO_WORKER_SECRET');
 
-async function supabase(pathAndQuery, init = {}) {
-  const res = await fetch(`${SUPABASE_URL}${pathAndQuery}`, {
-    ...init,
-    headers: {
-      apikey: SUPABASE_SERVICE_KEY,
-      Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`,
-      'Content-Type': 'application/json',
-      ...init.headers,
-    },
-  });
-  if (!res.ok) throw new Error(`Supabase ${pathAndQuery} failed: ${res.status} ${await res.text()}`);
-  return res;
-}
-
-async function createJob(nodeId, kind) {
-  const res = await supabase('/rest/v1/video_jobs', {
-    method: 'POST',
-    headers: { Prefer: 'return=representation' },
-    body: JSON.stringify({ node_id: nodeId, kind, status: 'queued' }),
-  });
-  const [job] = await res.json();
-  return job;
-}
-
-async function updateJob(id, fields) {
-  await supabase(`/rest/v1/video_jobs?id=eq.${id}`, {
-    method: 'PATCH',
-    headers: { Prefer: 'return=minimal' },
-    body: JSON.stringify({ ...fields, updated_at: new Date().toISOString() }),
-  });
-}
+// Jua's database (Supabase or Cloudflare D1, see scripts/jua-store.mjs).
+const createJob = (nodeId, kind) => insert('video_jobs', { node_id: nodeId, kind, status: 'queued' });
+const updateJob = (id, fields) => update('video_jobs', { id }, { ...fields, updated_at: new Date().toISOString() });
 
 async function getNode(nodeIdOrSlug, bySlug = false) {
-  const filter = bySlug ? `slug=eq.${nodeIdOrSlug}` : `id=eq.${nodeIdOrSlug}`;
-  const res = await supabase(`/rest/v1/curriculum_nodes?select=id,slug,title,video_url&${filter}`);
-  const rows = await res.json();
-  if (rows.length === 0) throw new Error(`No lesson found (${bySlug ? 'slug' : 'id'}=${nodeIdOrSlug})`);
+  const rows = await select('curriculum_nodes', { select: 'id,slug,title,video_url', eq: bySlug ? { slug: nodeIdOrSlug } : { id: nodeIdOrSlug } });
+  if (!rows?.length) throw new Error(`No lesson found (${bySlug ? 'slug' : 'id'}=${nodeIdOrSlug})`);
   return rows[0];
 }
 
@@ -158,11 +127,7 @@ app.post('/post-youtube', async (req, res) => {
         description: `${node.title} — part of a real, project-based course at Jua Institute.`,
       });
 
-      await supabase(`/rest/v1/curriculum_nodes?id=eq.${node.id}`, {
-        method: 'PATCH',
-        headers: { Prefer: 'return=minimal' },
-        body: JSON.stringify({ youtube_url: youtubeUrl }),
-      });
+      await update('curriculum_nodes', { id: node.id }, { youtube_url: youtubeUrl });
       await updateJob(job.id, { status: 'succeeded', result_url: youtubeUrl });
     } catch (err) {
       console.error(`[job ${job.id}] FAILED:`, err);
@@ -172,8 +137,7 @@ app.post('/post-youtube', async (req, res) => {
 });
 
 app.get('/jobs/:id', async (req, res) => {
-  const r = await supabase(`/rest/v1/video_jobs?id=eq.${req.params.id}`);
-  const [job] = await r.json();
+  const [job] = (await select('video_jobs', { eq: { id: req.params.id } }).catch(() => [])) ?? [];
   if (!job) return res.status(404).json({ error: 'Job not found' });
   res.json(job);
 });

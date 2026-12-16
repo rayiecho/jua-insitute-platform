@@ -1,7 +1,7 @@
 // Turns the exported Supabase data (export-supabase.mjs) into SQL for D1, with the same value
 // conversions as the D1 client (apps/web/src/lib/db/query.ts): booleans 0/1, JSON and lists as JSON
 // text, times as ISO with Z. Statements stay under D1's 100 KB limit: rows are grouped, and a very
-// large value is written in parts.
+// large value is written in parts. Links to public files point at R2 (media.juainstitute.tech).
 //   node scripts/cloudflare/to-d1-sql.mjs <data dir> <out.sql>
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,6 +31,10 @@ function toDb(meta, v) {
       return typeof v === 'object' ? JSON.stringify(v) : v;
   }
 }
+// Public file links move from Supabase storage to R2 (copy-storage.mjs keeps the same paths).
+const FILES = /(?:https:\/\/[a-z0-9]+\.supabase\.co)?\/storage\/v1\/object\/public\/lesson-videos\//g;
+const MEDIA = 'https://media.juainstitute.tech/lesson-videos/';
+const relink = (v) => (typeof v === 'string' ? v.replace(FILES, MEDIA) : v);
 const lit = (v) => (v === null ? 'NULL' : typeof v === 'number' ? String(v) : `'${String(v).replace(/'/g, "''")}'`);
 const q = (s) => `"${s}"`;
 
@@ -53,13 +57,13 @@ for (const [table, meta] of Object.entries(schema.tables)) {
     size = 0;
   };
   for (const r of rows) {
-    const vals = cols.map((c) => lit(toDb(meta.columns[c], r[c])));
+    const vals = cols.map((c) => lit(relink(toDb(meta.columns[c], r[c]))));
     const tuple = `(${vals.join(', ')})`;
     if (tuple.length > LIMIT) {
       // A very large row: insert it with its biggest value empty, then add that value in parts.
       flush();
       const big = cols.reduce((a, c, i) => (vals[i].length > vals[a].length ? i : a), 0);
-      const raw = String(toDb(meta.columns[cols[big]], r[cols[big]]));
+      const raw = String(relink(toDb(meta.columns[cols[big]], r[cols[big]])));
       const first = [...vals];
       first[big] = "''";
       out.push(`INSERT INTO ${q(table)} (${cols.map(q).join(', ')}) VALUES (${first.join(', ')});`);

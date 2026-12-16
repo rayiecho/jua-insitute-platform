@@ -1,6 +1,6 @@
 // Works through the queue of hub lesson video jobs (video_jobs, status "queued"):
 // builds each video (make-video.mjs), uploads it with its captions and poster to the
-// Supabase "lesson-videos" bucket, and attaches them to the lesson.
+// "lesson-videos" files (Supabase or Cloudflare R2, see ../jua-store.mjs), and attaches them to the lesson.
 //
 //   node scripts/hub/publish.mjs              process every queued hub job
 //   node scripts/hub/publish.mjs itf-w01-l02  build and attach one lesson directly
@@ -9,32 +9,12 @@
 // "Generate" buttons; also runs locally. Keeps going until the queue is empty, so jobs
 // queued while it runs are picked up too.
 import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { getEnvVar } from '../env.mjs';
+import { putPublic, select, update } from '../jua-store.mjs';
 import { makeVideo } from './make-video.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const webEnv = path.join(ROOT, '..', 'web', '.env.local');
-const URL_ = (process.env.SUPABASE_URL ?? getEnvVar('NEXT_PUBLIC_SUPABASE_URL', webEnv) ?? '').trim().replace(/\/+$/, '');
-const KEY = (getEnvVar('SUPABASE_SERVICE_ROLE_KEY', webEnv) ?? '').trim();
-const BUCKET = 'lesson-videos';
-
-async function api(method, p, body, headers = {}) {
-  const res = await fetch(`${URL_}${p}`, {
-    method,
-    headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, ...(body && !(body instanceof Buffer) ? { 'Content-Type': 'application/json' } : {}), ...headers },
-    body: body instanceof Buffer ? body : body ? JSON.stringify(body) : undefined,
-  });
-  const text = await res.text();
-  if (!res.ok) throw new Error(`${method} ${p.split('?')[0]}: ${res.status} ${text.slice(0, 300)}`);
-  return text ? JSON.parse(text) : null;
-}
-
 async function upload(file, name, type) {
-  await api('POST', `/storage/v1/object/${BUCKET}/hub/${name}`, fs.readFileSync(file), { 'Content-Type': type, 'x-upsert': 'true', 'cache-control': 'max-age=31536000' });
   // The version stamp makes browsers fetch the new file after a re-generate.
-  return `${URL_}/storage/v1/object/public/${BUCKET}/hub/${name}?v=${Date.now()}`;
+  return putPublic(`hub/${name}`, fs.readFileSync(file), type);
 }
 
 async function buildAndAttach(externalId, log) {
@@ -45,17 +25,17 @@ async function buildAndAttach(externalId, log) {
     log(`  captions file not uploaded (${e.message.includes('mime') ? 'the bucket does not allow text/vtt yet' : e.message})`);
     return null;
   });
-  await api('PATCH', `/rest/v1/curriculum_nodes?external_id=eq.${encodeURIComponent(externalId)}`, { video_url: video, captions_url: captions, poster_url: poster }, { Prefer: 'return=minimal' });
+  await update('curriculum_nodes', { external_id: externalId }, { video_url: video, captions_url: captions, poster_url: poster });
   log(`Attached to lesson ${externalId}: ${video}`);
   return video;
 }
 
 async function nextJob() {
-  const jobs = await api('GET', `/rest/v1/video_jobs?select=id,node:curriculum_nodes(external_id,title)&kind=eq.generate&status=eq.queued&order=created_at.asc&limit=20`);
+  const jobs = await select('video_jobs', { select: 'id,node:curriculum_nodes(external_id,title)', eq: { kind: 'generate', status: 'queued' }, order: ['created_at', true], limit: 20 });
   return jobs.find((j) => j.node?.external_id) ?? null;
 }
 
-const setJob = (id, fields) => api('PATCH', `/rest/v1/video_jobs?id=eq.${id}`, { ...fields, updated_at: new Date().toISOString() }, { Prefer: 'return=minimal' });
+const setJob = (id, fields) => update('video_jobs', { id }, { ...fields, updated_at: new Date().toISOString() });
 
 const direct = process.argv.slice(2);
 if (direct.length) {

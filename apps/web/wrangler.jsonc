@@ -13,7 +13,13 @@
     "binding": "ASSETS"
   },
   // Learning media (videos, PDFs) uploaded in Admin → Content studio; public at https://media.juainstitute.tech
-  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "jua-learning-media" }],
+  // Jua's files: public learning media, and private files (voice notes, email attachments) with no public address.
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "jua-learning-media" },
+    { "binding": "PRIVATE_FILES", "bucket_name": "jua-private-files" }
+  ],
+  // Jua's database on Cloudflare. Used once the JUA_STORE setting is "cloudflare" (until then, Supabase).
+  "d1_databases": [{ "binding": "DB", "database_name": "jua-db", "database_id": "372ad9a9-5123-4f97-a6d2-d7d010fc83ac" }],
   // Cloudflare Workers AI: the Ad studio's free picture design (stays inside the free daily allowance; src/lib/adImages.ts).
   "ai": { "binding": "AI" },
   // Rate limits shared by every copy of the site (per visitor, per minute). Used by rateLimited() in

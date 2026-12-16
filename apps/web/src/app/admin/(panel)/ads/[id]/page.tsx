@@ -9,8 +9,9 @@ export default async function AdPage({ params }: { params: Promise<{ id: string 
   await assertAdminPage('content');
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const { data } = await createAdminClient().from('ads').select('*').eq('id', id).maybeSingle();
+  const admin = createAdminClient();
+  const { data } = await admin.from('ads').select('*').eq('id', id).maybeSingle();
   if (!data) notFound();
-  const base = `${(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').replace(/\/+$/, '')}/storage/v1/object/public/lesson-videos/`;
+  const base = admin.storage.from('lesson-videos').getPublicUrl('').data.publicUrl.replace(/\/*$/, '/');
   return <AdEditor ad={data as Ad} publicBase={base} />;
 }

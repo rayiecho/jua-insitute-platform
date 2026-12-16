@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { Badge, EmptyState, PageHeader } from '@/components/admin/ui';
+import { downloadUrl } from '@/lib/fileLinks';
 import { NewAdButton } from '@/components/admin/AdEditor';
 
 export const dynamic = 'force-dynamic';
@@ -41,7 +42,7 @@ export default async function AdsPage() {
                   {list.map((a) => {
                     const out = (a.output ?? {}) as { poster?: string; vertical?: string; wide?: string };
                     const name = String(a.title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'jua-ad';
-                    const dl = (url: string | undefined, kind: string) => (url ? `${url.split('?')[0]}?download=${encodeURIComponent(`${name}-${kind}.mp4`)}` : null);
+                    const dl = (url: string | undefined, kind: string) => (url ? downloadUrl(url, `${name}-${kind}.mp4`) : null);
                     return (
                       <div key={a.id} className="flex overflow-hidden rounded-2xl border border-border bg-white hover:border-gold">
                         <Link href={`/admin/ads/${a.id}`} className="relative aspect-[9/16] w-28 shrink-0 bg-gradient-to-br from-ink to-amber">

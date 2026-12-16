@@ -1,5 +1,5 @@
 // Builds the Jua intro video: narrates each chapter (Deepgram, warm female voice), renders
-// JuaIntro, uploads mp4/vtt/jpg to Supabase storage (lesson-videos/site/), and writes the
+// JuaIntro, uploads mp4/vtt/jpg to the public files (lesson-videos/site/, see ../jua-store.mjs), and writes the
 // chapter list the About page uses. Usage: node scripts/intro/make-intro.mjs [--no-upload]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,6 +10,7 @@ import { getEnvVar } from '../env.mjs';
 import { narrate } from '../hub/narrate.mjs';
 import { alignToScript, spoken } from '../hub/align.mjs';
 import { INTRO } from './intro-script.mjs';
+import { publicUrl, putPublic } from '../jua-store.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const WEB = path.join(ROOT, '..', 'web');
@@ -70,20 +71,13 @@ console.log(`Done: ${(fs.statSync(mp4).size / 1048576).toFixed(1)} MB, ${Math.ro
 
 let base = null;
 if (upload) {
-  const URL_ = getEnvVar('NEXT_PUBLIC_SUPABASE_URL', path.join(WEB, '.env.local')).trim().replace(/\/+$/, '');
-  const KEY = getEnvVar('SUPABASE_SERVICE_ROLE_KEY', path.join(WEB, '.env.local')).trim();
   const v = Date.now();
   for (const [file, type] of [[mp4, 'video/mp4'], [vtt, 'text/vtt'], [jpg, 'image/jpeg']]) {
     const name = `site/${path.basename(file)}`;
-    const res = await fetch(`${URL_}/storage/v1/object/lesson-videos/${name}`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${KEY}`, apikey: KEY, 'Content-Type': type, 'x-upsert': 'true', 'cache-control': 'max-age=3600' },
-      body: fs.readFileSync(file),
-    });
-    if (!res.ok) throw new Error(`Upload ${name} failed: ${res.status} ${await res.text()}`);
+    await putPublic(name, fs.readFileSync(file), type, 'max-age=3600');
     console.log(`uploaded ${name}`);
   }
-  base = `${URL_}/storage/v1/object/public/lesson-videos/site`;
+  base = publicUrl('site');
   fs.writeFileSync(
     path.join(WEB, 'src', 'content', 'intro-video.json'),
     `${JSON.stringify({ video: `${base}/jua-intro.mp4?v=${v}`, captions: `${base}/jua-intro.vtt?v=${v}`, poster: `${base}/jua-intro.jpg?v=${v}`, seconds: Math.round(t0 + 2), chapters }, null, 2)}\n`,

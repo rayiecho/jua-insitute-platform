@@ -1,10 +1,17 @@
 import PostalMime from 'postal-mime';
 
+type D1Stmt = { bind(...v: unknown[]): D1Stmt; all<T>(): Promise<{ results: T[] }>; run(): Promise<unknown> };
 interface Env {
   FORWARD_TO: string;
+  /** "cloudflare" after the move: D1 (DB) and R2 (PRIVATE_FILES). Otherwise Supabase. */
+  STORE?: string;
+  DB?: { prepare(sql: string): D1Stmt };
+  PRIVATE_FILES?: { put(key: string, body: ArrayBuffer | Uint8Array, opts?: { httpMetadata?: { contentType?: string } }): Promise<unknown> };
   SUPABASE_URL: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
 }
+const onCloudflare = (env: Env) => env.STORE === 'cloudflare' && Boolean(env.DB && env.PRIVATE_FILES);
+type ThreadRow = { thread_id: string | null; subject: string | null };
 
 interface InboundEmail {
   from: string;
@@ -35,7 +42,7 @@ function htmlToText(html: string) {
     .trim();
 }
 
-/** Private Supabase Storage bucket for email attachments; staff open them from the admin Inbox. */
+/** Private files bucket for email attachments (Supabase storage, or R2 key inbox-attachments/<path>); staff open them from the admin Inbox. */
 const BUCKET = 'inbox-attachments';
 const MAX_ATTACHMENT = 20_000_000;
 
@@ -45,6 +52,10 @@ async function keepAttachment(env: Env, emailId: string, i: number, a: { filenam
   if (!body.byteLength || body.byteLength > MAX_ATTACHMENT) return null;
   const name = (a.filename || `attachment-${i + 1}`).replace(/[^\w.\- ]+/g, '_').slice(-120);
   const path = `${emailId}/${i + 1}-${name}`;
+  if (onCloudflare(env)) {
+    await env.PRIVATE_FILES!.put(`${BUCKET}/${path}`, body, { httpMetadata: { contentType: a.mimeType || 'application/octet-stream' } });
+    return path;
+  }
   const res = await fetch(`${env.SUPABASE_URL}/storage/v1/object/${BUCKET}/${path.split('/').map(encodeURIComponent).join('/')}`, {
     method: 'POST',
     headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`, 'Content-Type': a.mimeType || 'application/octet-stream', 'x-upsert': 'true' },
@@ -58,6 +69,22 @@ const baseSubject = (s: string) => s.replace(/^\s*((re|fw|fwd|aw|sv)\s*:\s*)+/i,
 
 /** Which conversation an incoming email belongs to: by its reply headers, else by subject + sender. */
 async function findThread(env: Env, ids: string[], from: string, subject: string): Promise<string | null> {
+  if (onCloudflare(env)) {
+    if (ids.length) {
+      const list = JSON.stringify(ids.map((i) => i.replace(/"/g, '')));
+      const { results } = await env.DB!.prepare(
+        'SELECT thread_id, subject FROM inbox_emails WHERE message_id IN (SELECT value FROM json_each(?1)) OR alt_message_id IN (SELECT value FROM json_each(?1)) LIMIT 1',
+      ).bind(list).all<ThreadRow>();
+      if (results[0]?.thread_id) return results[0].thread_id;
+    }
+    const want = baseSubject(subject);
+    if (!want) return null;
+    const since = new Date(Date.now() - 90 * 86400_000).toISOString();
+    const { results } = await env.DB!.prepare(
+      "SELECT thread_id, subject FROM inbox_emails WHERE direction = 'out' AND to_address = ? AND created_at >= ? ORDER BY created_at DESC LIMIT 20",
+    ).bind(from, since).all<ThreadRow>();
+    return results.find((r) => r.thread_id && baseSubject(r.subject ?? '') === want)?.thread_id ?? null;
+  }
   const db = (q: string) =>
     fetch(`${env.SUPABASE_URL}/rest/v1/inbox_emails?${q}`, {
       headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` },
@@ -132,6 +159,14 @@ export default {
           },
           body: JSON.stringify(r),
         });
+      if (onCloudflare(env)) {
+        const d1Row: Record<string, unknown> = { ...row, attachments: JSON.stringify(row.attachments), forwarded: row.forwarded ? 1 : 0, created_at: new Date().toISOString() };
+        const cols = Object.keys(d1Row);
+        await env.DB!.prepare(`INSERT INTO inbox_emails (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')}) ON CONFLICT (message_id) DO NOTHING`)
+          .bind(...cols.map((c) => d1Row[c] ?? null))
+          .run();
+        return;
+      }
       let res = await save(row);
       if (res.status === 400) {
         // Before migration 0021 the threading columns do not exist yet: save without them.
