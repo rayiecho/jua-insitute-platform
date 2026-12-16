@@ -1,0 +1,46 @@
+// REHEARSAL COPY of the site (not live): test database jua-db-test, emails kept in test_outbox, never sent.
+// Deploy: npx wrangler deploy -c wrangler.rehearsal.jsonc   Remove: npx wrangler delete jua-rehearsal
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "jua-rehearsal",
+  "workers_dev": true,
+  "compatibility_date": "2026-08-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Plain (non-secret) settings. Secrets are set with `wrangler secret put` and survive deploys.
+  "vars": {
+    "AWS_SES_REGION": "eu-north-1",
+    // Jua runs on Cloudflare: D1 database, R2 files, its own sign-in. Remove to fall back to Supabase.
+    "JUA_STORE": "cloudflare",
+    "EMAIL_DRY_RUN": "1"
+  },
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // Learning media (videos, PDFs) uploaded in Admin → Content studio; public at https://media.juainstitute.tech
+  // Jua's files: public learning media, and private files (voice notes, email attachments) with no public address.
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "jua-learning-media" },
+    { "binding": "PRIVATE_FILES", "bucket_name": "jua-rehearsal-files" }
+  ],
+  // Jua's database on Cloudflare. Used once the JUA_STORE setting is "cloudflare" (until then, Supabase).
+  "d1_databases": [{ "binding": "DB", "database_name": "jua-db-test", "database_id": "1c3fa9ae-519b-47c9-974b-a31b811660b6" }],
+  // Cloudflare Workers AI: the Ad studio's free picture design (stays inside the free daily allowance; src/lib/adImages.ts).
+  "ai": { "binding": "AI" },
+  // Resizes pictures for each screen (next/image through OpenNext); without it phones get full-size originals.
+  "images": { "binding": "IMAGES" },
+  // Rate limits shared by every copy of the site (per visitor, per minute). Used by rateLimited() in
+  // src/lib/auth/guards.ts. namespace_id values are this site's own (other workers keep theirs).
+  "ratelimits": [
+    { "name": "RL_STRICT", "namespace_id": "47201", "simple": { "limit": 8, "period": 60 } },
+    { "name": "RL_NORMAL", "namespace_id": "47202", "simple": { "limit": 40, "period": 60 } },
+    { "name": "RL_LOOSE", "namespace_id": "47203", "simple": { "limit": 180, "period": 60 } }
+  ],
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "jua-rehearsal"
+    }
+  ]
+}

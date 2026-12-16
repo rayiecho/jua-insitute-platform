@@ -12,6 +12,7 @@ const region = () => process.env.AWS_SES_REGION || 'eu-north-1';
 export const fromHeader = () => process.env.EMAIL_FROM || `Jua Institute <${INBOX_ADDRESS}>`;
 
 export function emailConfigured() {
+  if (process.env.EMAIL_DRY_RUN === '1') return true;
   return Boolean(process.env.AWS_SES_ACCESS_KEY_ID && process.env.AWS_SES_SECRET_ACCESS_KEY);
 }
 
@@ -63,6 +64,8 @@ export type OutgoingEmail = {
 
 /** Sends one email. Returns the Message-ID SES gives it (what replies will point back to) and the one we set. */
 export async function sendEmail(mail: OutgoingEmail): Promise<{ messageId: string; ownMessageId: string }> {
+  // Rehearsal copies of the site (EMAIL_DRY_RUN=1) never send: the email is kept in the test outbox table.
+  if (process.env.EMAIL_DRY_RUN === '1') return dryRun(mail);
   if (!emailConfigured()) throw new Error('Email sending is not set up yet (AWS SES keys are missing).');
   const to = clean(mail.to);
   if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(to)) throw new Error(`Not a valid email address: ${to}`);
@@ -116,4 +119,15 @@ export async function sendEmail(mail: OutgoingEmail): Promise<{ messageId: strin
   if (!res.ok || !data.MessageId) throw new Error(`Amazon SES refused the email: ${data.message ?? data.Message ?? res.status}`);
   // SES replaces our Message-ID with its own; replies point at this one.
   return { messageId: `<${data.MessageId}@${region()}.amazonses.com>`, ownMessageId };
+}
+
+/** EMAIL_DRY_RUN=1: keep the email in the table test_outbox instead of sending it (rehearsals only). */
+async function dryRun(mail: OutgoingEmail) {
+  const { getCloudflareContext } = await import('@opennextjs/cloudflare');
+  const { env } = await getCloudflareContext({ async: true });
+  const db = (env as unknown as { DB?: { prepare(s: string): { bind(...v: unknown[]): { run(): Promise<unknown> } } } }).DB;
+  const id = `<${crypto.randomUUID()}@rehearsal.juainstitute.tech>`;
+  await db?.prepare('CREATE TABLE IF NOT EXISTS test_outbox (id TEXT, to_address TEXT, subject TEXT, text TEXT, created_at TEXT)').bind().run();
+  await db?.prepare('INSERT INTO test_outbox VALUES (?, ?, ?, ?, ?)').bind(id, mail.to, mail.subject, mail.text, new Date().toISOString()).run();
+  return { messageId: id, ownMessageId: id };
 }

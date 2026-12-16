@@ -24,6 +24,8 @@
   "d1_databases": [{ "binding": "DB", "database_name": "jua-db", "database_id": "372ad9a9-5123-4f97-a6d2-d7d010fc83ac" }],
   // Cloudflare Workers AI: the Ad studio's free picture design (stays inside the free daily allowance; src/lib/adImages.ts).
   "ai": { "binding": "AI" },
+  // Resizes pictures for each screen (next/image through OpenNext); without it phones get full-size originals.
+  "images": { "binding": "IMAGES" },
   // Rate limits shared by every copy of the site (per visitor, per minute). Used by rateLimited() in
   // src/lib/auth/guards.ts. namespace_id values are this site's own (other workers keep theirs).
   "ratelimits": [
