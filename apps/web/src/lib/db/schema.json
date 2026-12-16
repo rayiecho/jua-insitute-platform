@@ -1,0 +1,4505 @@
+{
+ "tables": {
+  "ads": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "title": {
+     "kind": "text"
+    },
+    "scenes": {
+     "kind": "json"
+    },
+    "voice": {
+     "kind": "text"
+    },
+    "music": {
+     "kind": "text"
+    },
+    "end_line": {
+     "kind": "text"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "output": {
+     "kind": "json"
+    },
+    "error": {
+     "kind": "text"
+    },
+    "created_by": {
+     "kind": "text"
+    },
+    "rendered_at": {
+     "kind": "time"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "updated_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {},
+   "uniques": []
+  },
+  "aid_applications": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "course_id": {
+     "kind": "text"
+    },
+    "kind": {
+     "kind": "text"
+    },
+    "answers": {
+     "kind": "json"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "award": {
+     "kind": "json"
+    },
+    "note": {
+     "kind": "text"
+    },
+    "decided_by": {
+     "kind": "text"
+    },
+    "decided_at": {
+     "kind": "time"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "updated_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    },
+    "course_id": {
+     "table": "courses",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "app_integrations": {
+   "pk": [
+    "key"
+   ],
+   "columns": {
+    "key": {
+     "kind": "text"
+    },
+    "value": {
+     "kind": "json"
+    },
+    "updated_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {},
+   "uniques": []
+  },
+  "bookings": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "kind": {
+     "kind": "text"
+    },
+    "facilitator_id": {
+     "kind": "text"
+    },
+    "class_session_id": {
+     "kind": "text"
+    },
+    "course_id": {
+     "kind": "text"
+    },
+    "topic": {
+     "kind": "text"
+    },
+    "starts_at": {
+     "kind": "time"
+    },
+    "duration_minutes": {
+     "kind": "int"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "meeting_link": {
+     "kind": "text"
+    },
+    "note": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "attendance": {
+     "kind": "text"
+    },
+    "facilitator_notes": {
+     "kind": "text"
+    },
+    "closed_at": {
+     "kind": "time"
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    },
+    "facilitator_id": {
+     "table": "facilitators",
+     "column": "id"
+    },
+    "class_session_id": {
+     "table": "class_sessions",
+     "column": "id"
+    },
+    "course_id": {
+     "table": "courses",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "checkouts": {
+   "pk": [
+    "reference"
+   ],
+   "columns": {
+    "reference": {
+     "kind": "text"
+    },
+    "purpose": {
+     "kind": "text"
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "course_id": {
+     "kind": "text"
+    },
+    "amount_minor": {
+     "kind": "int"
+    },
+    "currency": {
+     "kind": "text"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "donor_name": {
+     "kind": "text"
+    },
+    "donor_email": {
+     "kind": "text"
+    },
+    "payment_id": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "paid_at": {
+     "kind": "time"
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    },
+    "course_id": {
+     "table": "courses",
+     "column": "id"
+    },
+    "payment_id": {
+     "table": "payments",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "class_note_lines": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "note_id": {
+     "kind": "text"
+    },
+    "speaker": {
+     "kind": "text"
+    },
+    "said_at": {
+     "kind": "time"
+    },
+    "text": {
+     "kind": "text"
+    }
+   },
+   "fks": {
+    "note_id": {
+     "table": "class_notes",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "class_notes": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "course_id": {
+     "kind": "text"
+    },
+    "facilitator_id": {
+     "kind": "text"
+    },
+    "title": {
+     "kind": "text"
+    },
+    "held_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "source": {
+     "kind": "text"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "report": {
+     "kind": "json"
+    },
+    "line_count": {
+     "kind": "int"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "updated_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "course_id": {
+     "table": "courses",
+     "column": "id"
+    },
+    "facilitator_id": {
+     "table": "facilitators",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "class_session_enrollments": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "class_session_id": {
+     "kind": "text"
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "joined_at": {
+     "kind": "time"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "status": {
+     "kind": "text"
+    },
+    "requested_at": {
+     "kind": "time"
+    },
+    "decided_at": {
+     "kind": "time"
+    }
+   },
+   "fks": {
+    "class_session_id": {
+     "table": "class_sessions",
+     "column": "id"
+    },
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "class_session_id,user_id"
+   ]
+  },
+  "class_sessions": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "course_id": {
+     "kind": "text"
+    },
+    "week_id": {
+     "kind": "text"
+    },
+    "scheduled_start": {
+     "kind": "time"
+    },
+    "duration_minutes": {
+     "kind": "int"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "capacity": {
+     "kind": "int"
+    },
+    "booking_mode": {
+     "kind": "text"
+    },
+    "group_id": {
+     "kind": "text"
+    },
+    "session_kind": {
+     "kind": "text"
+    }
+   },
+   "fks": {
+    "course_id": {
+     "table": "courses",
+     "column": "id"
+    },
+    "week_id": {
+     "table": "course_weeks",
+     "column": "id"
+    },
+    "group_id": {
+     "table": "cohort_groups",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "classroom_participants": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "session_id": {
+     "kind": "text"
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "joined_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "session_id": {
+     "table": "classroom_sessions",
+     "column": "id"
+    },
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "session_id,user_id"
+   ]
+  },
+  "classroom_sessions": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "room_name": {
+     "kind": "text"
+    },
+    "max_students": {
+     "kind": "int"
+    },
+    "current_status": {
+     "kind": "text"
+    },
+    "current_lesson_state": {
+     "kind": "text"
+    },
+    "active_voice_id": {
+     "kind": "text"
+    },
+    "scheduled_start": {
+     "kind": "time"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "active_voice_id": {
+     "table": "voice_profiles",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "room_name"
+   ]
+  },
+  "code_projects": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "name": {
+     "kind": "text"
+    },
+    "files": {
+     "kind": "json"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "updated_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "cohort_group_members": {
+   "pk": [
+    "group_id",
+    "user_id"
+   ],
+   "columns": {
+    "group_id": {
+     "kind": "text"
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "group_id": {
+     "table": "cohort_groups",
+     "column": "id"
+    },
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "cohort_groups": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "cohort": {
+     "kind": "text"
+    },
+    "course_id": {
+     "kind": "text"
+    },
+    "letter": {
+     "kind": "text"
+    },
+    "facilitator_id": {
+     "kind": "text"
+    },
+    "human_day": {
+     "kind": "int"
+    },
+    "human_min": {
+     "kind": "int"
+    },
+    "ai_day": {
+     "kind": "int"
+    },
+    "ai_min": {
+     "kind": "int"
+    },
+    "meet_link": {
+     "kind": "text"
+    },
+    "published": {
+     "kind": "bool"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "course_id": {
+     "table": "courses",
+     "column": "id"
+    },
+    "facilitator_id": {
+     "table": "facilitators",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "cohort,course_id,letter"
+   ]
+  },
+  "commissions": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "payment_id": {
+     "kind": "text"
+    },
+    "marketer_id": {
+     "kind": "text"
+    },
+    "amount_usd": {
+     "kind": "num"
+    },
+    "month": {
+     "kind": "text"
+    },
+    "paid": {
+     "kind": "bool"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "payment_id": {
+     "table": "payments",
+     "column": "id"
+    },
+    "marketer_id": {
+     "table": "marketers",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "payment_id"
+   ]
+  },
+  "community_posts": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "kind": {
+     "kind": "text"
+    },
+    "title": {
+     "kind": "text"
+    },
+    "body": {
+     "kind": "text"
+    },
+    "course_id": {
+     "kind": "text"
+    },
+    "solved": {
+     "kind": "bool"
+    },
+    "hidden": {
+     "kind": "bool"
+    },
+    "reports": {
+     "kind": "int"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    },
+    "course_id": {
+     "table": "courses",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "community_replies": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "post_id": {
+     "kind": "text"
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "body": {
+     "kind": "text"
+    },
+    "hidden": {
+     "kind": "bool"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "post_id": {
+     "table": "community_posts",
+     "column": "id"
+    },
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "complaints": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "category": {
+     "kind": "text"
+    },
+    "subject": {
+     "kind": "text"
+    },
+    "body": {
+     "kind": "text"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "response": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "updated_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "conversation_summaries": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "session_id": {
+     "kind": "text"
+    },
+    "summary_text": {
+     "kind": "text"
+    },
+    "turn_range_start": {
+     "kind": "int"
+    },
+    "turn_range_end": {
+     "kind": "int"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "session_id": {
+     "table": "classroom_sessions",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "course_assignments": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "node_id": {
+     "kind": "text"
+    },
+    "title": {
+     "kind": "text"
+    },
+    "instructions_markdown": {
+     "kind": "text"
+    },
+    "starter_code": {
+     "kind": "text"
+    },
+    "unit_test_suite_code": {
+     "kind": "text"
+    },
+    "max_score": {
+     "kind": "int"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "node_id": {
+     "table": "curriculum_nodes",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "course_funding": {
+   "pk": [
+    "user_id",
+    "course_id"
+   ],
+   "columns": {
+    "user_id": {
+     "kind": "text"
+    },
+    "course_id": {
+     "kind": "text"
+    },
+    "plan": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "updated_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "price_usd": {
+     "kind": "num"
+    },
+    "founding": {
+     "kind": "bool"
+    },
+    "instalments": {
+     "kind": "int"
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    },
+    "course_id": {
+     "table": "courses",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "course_weeks": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "course_id": {
+     "kind": "text"
+    },
+    "week_number": {
+     "kind": "int"
+    },
+    "title": {
+     "kind": "text"
+    },
+    "summary": {
+     "kind": "text"
+    },
+    "is_final_assessment": {
+     "kind": "bool"
+    },
+    "live_sessions_per_week": {
+     "kind": "int"
+    },
+    "live_session_duration_minutes": {
+     "kind": "int"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "course_id": {
+     "table": "courses",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "course_id,week_number"
+   ]
+  },
+  "courses": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "title": {
+     "kind": "text"
+    },
+    "description": {
+     "kind": "text"
+    },
+    "difficulty_level": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "status": {
+     "kind": "text"
+    },
+    "slug": {
+     "kind": "text"
+    },
+    "tagline": {
+     "kind": "text"
+    }
+   },
+   "fks": {},
+   "uniques": []
+  },
+  "curriculum_node_versions": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "node_id": {
+     "kind": "text"
+    },
+    "title": {
+     "kind": "text"
+    },
+    "goal": {
+     "kind": "text"
+    },
+    "blocks": {
+     "kind": "json"
+    },
+    "content_status": {
+     "kind": "text"
+    },
+    "saved_by": {
+     "kind": "text"
+    },
+    "saved_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "node_id": {
+     "table": "curriculum_nodes",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "curriculum_nodes": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "course_id": {
+     "kind": "text"
+    },
+    "title": {
+     "kind": "text"
+    },
+    "slug": {
+     "kind": "text"
+    },
+    "sequence_order": {
+     "kind": "int"
+    },
+    "markdown_content": {
+     "kind": "text"
+    },
+    "prerequisite_node_id": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "video_url": {
+     "kind": "text"
+    },
+    "week_id": {
+     "kind": "text"
+    },
+    "lesson_type": {
+     "kind": "text"
+    },
+    "youtube_url": {
+     "kind": "text"
+    },
+    "external_id": {
+     "kind": "text"
+    },
+    "goal": {
+     "kind": "text"
+    },
+    "duration_min": {
+     "kind": "int"
+    },
+    "content_status": {
+     "kind": "text"
+    },
+    "blocks": {
+     "kind": "json"
+    },
+    "glossary": {
+     "kind": "json"
+    },
+    "tutor_notes": {
+     "kind": "text"
+    },
+    "captions_url": {
+     "kind": "text"
+    },
+    "poster_url": {
+     "kind": "text"
+    },
+    "studio_edited_at": {
+     "kind": "time"
+    }
+   },
+   "fks": {
+    "course_id": {
+     "table": "courses",
+     "column": "id"
+    },
+    "prerequisite_node_id": {
+     "table": "curriculum_nodes",
+     "column": "id"
+    },
+    "week_id": {
+     "table": "course_weeks",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "slug",
+    "external_id"
+   ]
+  },
+  "email_broadcast_recipients": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "broadcast_id": {
+     "kind": "text"
+    },
+    "email": {
+     "kind": "text"
+    },
+    "first_name": {
+     "kind": "text"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "error": {
+     "kind": "text"
+    },
+    "sent_at": {
+     "kind": "time"
+    }
+   },
+   "fks": {
+    "broadcast_id": {
+     "table": "email_broadcasts",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "broadcast_id,email"
+   ]
+  },
+  "email_broadcasts": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "subject": {
+     "kind": "text"
+    },
+    "body": {
+     "kind": "text"
+    },
+    "audience": {
+     "kind": "json"
+    },
+    "audience_label": {
+     "kind": "text"
+    },
+    "total": {
+     "kind": "int"
+    },
+    "sent": {
+     "kind": "int"
+    },
+    "failed": {
+     "kind": "int"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "created_by": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "finished_at": {
+     "kind": "time"
+    }
+   },
+   "fks": {},
+   "uniques": []
+  },
+  "enrollment_applications": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "first_name": {
+     "kind": "text"
+    },
+    "last_name": {
+     "kind": "text"
+    },
+    "email": {
+     "kind": "text"
+    },
+    "course_id": {
+     "kind": "text"
+    },
+    "education_level": {
+     "kind": "text"
+    },
+    "commitment_hours": {
+     "kind": "text"
+    },
+    "interests": {
+     "kind": "text"
+    },
+    "policy_accepted_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "status": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "recommended_week_id": {
+     "kind": "text"
+    },
+    "topic_scores": {
+     "kind": "json"
+    }
+   },
+   "fks": {
+    "course_id": {
+     "table": "courses",
+     "column": "id"
+    },
+    "recommended_week_id": {
+     "table": "course_weeks",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "enrollments": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "course_id": {
+     "kind": "text"
+    },
+    "last_viewed_node_id": {
+     "kind": "text"
+    },
+    "enrolled_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "last_viewed_at": {
+     "kind": "time"
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    },
+    "course_id": {
+     "table": "courses",
+     "column": "id"
+    },
+    "last_viewed_node_id": {
+     "table": "curriculum_nodes",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "user_id,course_id"
+   ]
+  },
+  "facilitator_courses": {
+   "pk": [
+    "facilitator_id",
+    "course_id"
+   ],
+   "columns": {
+    "facilitator_id": {
+     "kind": "text"
+    },
+    "course_id": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "facilitator_id": {
+     "table": "facilitators",
+     "column": "id"
+    },
+    "course_id": {
+     "table": "courses",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "facilitator_days_off": {
+   "pk": [
+    "facilitator_id",
+    "day"
+   ],
+   "columns": {
+    "facilitator_id": {
+     "kind": "text"
+    },
+    "day": {
+     "kind": "date"
+    }
+   },
+   "fks": {
+    "facilitator_id": {
+     "table": "facilitators",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "facilitator_hours": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "facilitator_id": {
+     "kind": "text"
+    },
+    "weekday": {
+     "kind": "int"
+    },
+    "start_min": {
+     "kind": "int"
+    },
+    "end_min": {
+     "kind": "int"
+    }
+   },
+   "fks": {
+    "facilitator_id": {
+     "table": "facilitators",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "facilitator_messages": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "facilitator_id": {
+     "kind": "text"
+    },
+    "course_id": {
+     "kind": "text"
+    },
+    "title": {
+     "kind": "text"
+    },
+    "body": {
+     "kind": "text"
+    },
+    "sent_to": {
+     "kind": "int"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "facilitator_id": {
+     "table": "facilitators",
+     "column": "id"
+    },
+    "course_id": {
+     "table": "courses",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "facilitators": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "email": {
+     "kind": "text"
+    },
+    "name": {
+     "kind": "text"
+    },
+    "role": {
+     "kind": "text"
+    },
+    "bio": {
+     "kind": "text"
+    },
+    "subjects": {
+     "kind": "text"
+    },
+    "location": {
+     "kind": "text"
+    },
+    "meeting_link": {
+     "kind": "text"
+    },
+    "active": {
+     "kind": "bool"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {},
+   "uniques": [
+    "email"
+   ]
+  },
+  "finance_entries": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "kind": {
+     "kind": "text"
+    },
+    "category": {
+     "kind": "text"
+    },
+    "amount": {
+     "kind": "num"
+    },
+    "currency": {
+     "kind": "text"
+    },
+    "occurred_on": {
+     "kind": "date"
+    },
+    "repeats": {
+     "kind": "text"
+    },
+    "ends_on": {
+     "kind": "date"
+    },
+    "note": {
+     "kind": "text"
+    },
+    "created_by": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {},
+   "uniques": []
+  },
+  "fund_ledger": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "payment_id": {
+     "kind": "text"
+    },
+    "amount_usd": {
+     "kind": "num"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "payment_id": {
+     "table": "payments",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "payment_id"
+   ]
+  },
+  "inbox_emails": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "message_id": {
+     "kind": "text"
+    },
+    "from_address": {
+     "kind": "text"
+    },
+    "from_name": {
+     "kind": "text"
+    },
+    "to_address": {
+     "kind": "text"
+    },
+    "reply_to": {
+     "kind": "text"
+    },
+    "subject": {
+     "kind": "text"
+    },
+    "body": {
+     "kind": "text"
+    },
+    "attachments": {
+     "kind": "json"
+    },
+    "forwarded": {
+     "kind": "bool"
+    },
+    "size": {
+     "kind": "int"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "direction": {
+     "kind": "text"
+    },
+    "thread_id": {
+     "kind": "text"
+    },
+    "in_reply_to": {
+     "kind": "text"
+    },
+    "references_header": {
+     "kind": "text"
+    },
+    "alt_message_id": {
+     "kind": "text"
+    },
+    "sent_by": {
+     "kind": "text"
+    }
+   },
+   "fks": {},
+   "uniques": [
+    "message_id"
+   ]
+  },
+  "inquiries": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "kind": {
+     "kind": "text"
+    },
+    "topic": {
+     "kind": "text"
+    },
+    "name": {
+     "kind": "text"
+    },
+    "organisation": {
+     "kind": "text"
+    },
+    "email": {
+     "kind": "text"
+    },
+    "phone": {
+     "kind": "text"
+    },
+    "country": {
+     "kind": "text"
+    },
+    "village": {
+     "kind": "text"
+    },
+    "county": {
+     "kind": "text"
+    },
+    "message": {
+     "kind": "text"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {},
+   "uniques": []
+  },
+  "issued_documents": {
+   "pk": [
+    "code"
+   ],
+   "columns": {
+    "code": {
+     "kind": "text"
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "kind": {
+     "kind": "text"
+    },
+    "ref": {
+     "kind": "text"
+    },
+    "title": {
+     "kind": "text"
+    },
+    "issued_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "user_id,kind,ref"
+   ]
+  },
+  "learner_profiles": {
+   "pk": [
+    "user_id"
+   ],
+   "columns": {
+    "user_id": {
+     "kind": "text"
+    },
+    "student_no": {
+     "kind": "int"
+    },
+    "phone": {
+     "kind": "text"
+    },
+    "location": {
+     "kind": "text"
+    },
+    "bio": {
+     "kind": "text"
+    },
+    "photo": {
+     "kind": "text"
+    },
+    "cv": {
+     "kind": "json"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "updated_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "student_no"
+   ]
+  },
+  "lesson_completions": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "node_id": {
+     "kind": "text"
+    },
+    "completed_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    },
+    "node_id": {
+     "table": "curriculum_nodes",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "user_id,node_id"
+   ]
+  },
+  "lesson_essays": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "node_id": {
+     "kind": "text"
+    },
+    "block_index": {
+     "kind": "int"
+    },
+    "text": {
+     "kind": "text"
+    },
+    "words": {
+     "kind": "int"
+    },
+    "ai_feedback": {
+     "kind": "json"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "facilitator_feedback": {
+     "kind": "text"
+    },
+    "reviewed_by": {
+     "kind": "text"
+    },
+    "reviewed_at": {
+     "kind": "time"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "updated_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    },
+    "node_id": {
+     "table": "curriculum_nodes",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "user_id,node_id,block_index"
+   ]
+  },
+  "lesson_memory_vectors": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "session_id": {
+     "kind": "text"
+    },
+    "summary_text": {
+     "kind": "text"
+    },
+    "embedding": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    },
+    "session_id": {
+     "table": "classroom_sessions",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "lesson_quiz_attempts": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "node_id": {
+     "kind": "text"
+    },
+    "score": {
+     "kind": "int"
+    },
+    "total": {
+     "kind": "int"
+    },
+    "answers": {
+     "kind": "json"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    },
+    "node_id": {
+     "table": "curriculum_nodes",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "lesson_submissions": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "node_id": {
+     "kind": "text"
+    },
+    "block_id": {
+     "kind": "text"
+    },
+    "text": {
+     "kind": "text"
+    },
+    "link": {
+     "kind": "text"
+    },
+    "file_key": {
+     "kind": "text"
+    },
+    "file_name": {
+     "kind": "text"
+    },
+    "file_size": {
+     "kind": "int"
+    },
+    "file_type": {
+     "kind": "text"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "submitted_at": {
+     "kind": "time"
+    },
+    "score": {
+     "kind": "int"
+    },
+    "feedback": {
+     "kind": "text"
+    },
+    "reviewed_by": {
+     "kind": "text"
+    },
+    "reviewed_at": {
+     "kind": "time"
+    },
+    "updated_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    },
+    "node_id": {
+     "table": "curriculum_nodes",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "user_id,node_id,block_id"
+   ]
+  },
+  "manual_payments": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "course_id": {
+     "kind": "text"
+    },
+    "method": {
+     "kind": "text"
+    },
+    "code": {
+     "kind": "text"
+    },
+    "amount": {
+     "kind": "num"
+    },
+    "currency": {
+     "kind": "text"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "payment_id": {
+     "kind": "text"
+    },
+    "note": {
+     "kind": "text"
+    },
+    "reviewed_by": {
+     "kind": "text"
+    },
+    "reviewed_at": {
+     "kind": "time"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    },
+    "course_id": {
+     "table": "courses",
+     "column": "id"
+    },
+    "payment_id": {
+     "table": "payments",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "marketers": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "name": {
+     "kind": "text"
+    },
+    "phone": {
+     "kind": "text"
+    },
+    "email": {
+     "kind": "text"
+    },
+    "active": {
+     "kind": "bool"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {},
+   "uniques": []
+  },
+  "media_assets": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "key": {
+     "kind": "text"
+    },
+    "url": {
+     "kind": "text"
+    },
+    "title": {
+     "kind": "text"
+    },
+    "kind": {
+     "kind": "text"
+    },
+    "mime": {
+     "kind": "text"
+    },
+    "size_bytes": {
+     "kind": "int"
+    },
+    "tags": {
+     "kind": "array"
+    },
+    "course_id": {
+     "kind": "text"
+    },
+    "in_library": {
+     "kind": "bool"
+    },
+    "uploaded_by": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "course_id": {
+     "table": "courses",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "key"
+   ]
+  },
+  "meet_lines": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "booking_id": {
+     "kind": "text"
+    },
+    "speaker": {
+     "kind": "text"
+    },
+    "said_at": {
+     "kind": "time"
+    },
+    "text": {
+     "kind": "text"
+    }
+   },
+   "fks": {
+    "booking_id": {
+     "table": "bookings",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "meet_reports": {
+   "pk": [
+    "booking_id"
+   ],
+   "columns": {
+    "booking_id": {
+     "kind": "text"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "report": {
+     "kind": "json"
+    },
+    "line_count": {
+     "kind": "int"
+    },
+    "emailed_at": {
+     "kind": "time"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "updated_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "booking_id": {
+     "table": "bookings",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "mentor_requests": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "kind": {
+     "kind": "text"
+    },
+    "topic": {
+     "kind": "text"
+    },
+    "message": {
+     "kind": "text"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "matched_with": {
+     "kind": "text"
+    },
+    "note": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "updated_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "mission_workspaces": {
+   "pk": [
+    "user_id"
+   ],
+   "columns": {
+    "user_id": {
+     "kind": "text"
+    },
+    "data": {
+     "kind": "json"
+    },
+    "updated_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "notifications": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "title": {
+     "kind": "text"
+    },
+    "body": {
+     "kind": "text"
+    },
+    "href": {
+     "kind": "text"
+    },
+    "read_at": {
+     "kind": "time"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "page_views": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "visitor_id": {
+     "kind": "text"
+    },
+    "path": {
+     "kind": "text"
+    },
+    "referrer": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {},
+   "uniques": []
+  },
+  "payments": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "receipt_no": {
+     "kind": "int"
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "course_id": {
+     "kind": "text"
+    },
+    "description": {
+     "kind": "text"
+    },
+    "amount": {
+     "kind": "num"
+    },
+    "currency": {
+     "kind": "text"
+    },
+    "method": {
+     "kind": "text"
+    },
+    "reference": {
+     "kind": "text"
+    },
+    "paid_on": {
+     "kind": "date"
+    },
+    "voided": {
+     "kind": "bool"
+    },
+    "recorded_by": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    },
+    "course_id": {
+     "table": "courses",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "receipt_no"
+   ]
+  },
+  "placement_questions": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "course_id": {
+     "kind": "text"
+    },
+    "topic": {
+     "kind": "text"
+    },
+    "question": {
+     "kind": "text"
+    },
+    "options": {
+     "kind": "json"
+    },
+    "correct_index": {
+     "kind": "int"
+    },
+    "sequence_order": {
+     "kind": "int"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "course_id": {
+     "table": "courses",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "platform_users": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "email": {
+     "kind": "text"
+    },
+    "first_name": {
+     "kind": "text"
+    },
+    "last_name": {
+     "kind": "text"
+    },
+    "preferred_voice_id": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "email_verified": {
+     "kind": "bool"
+    },
+    "education_level": {
+     "kind": "text"
+    },
+    "commitment_hours": {
+     "kind": "text"
+    },
+    "interests": {
+     "kind": "text"
+    },
+    "hub_learner": {
+     "kind": "bool"
+    },
+    "archived_at": {
+     "kind": "time"
+    },
+    "archived_by": {
+     "kind": "text"
+    }
+   },
+   "fks": {
+    "preferred_voice_id": {
+     "table": "voice_profiles",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "email"
+   ]
+  },
+  "portfolios": {
+   "pk": [
+    "user_id"
+   ],
+   "columns": {
+    "user_id": {
+     "kind": "text"
+    },
+    "slug": {
+     "kind": "text"
+    },
+    "published": {
+     "kind": "bool"
+    },
+    "headline": {
+     "kind": "text"
+    },
+    "about": {
+     "kind": "text"
+    },
+    "links": {
+     "kind": "json"
+    },
+    "items": {
+     "kind": "json"
+    },
+    "updated_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "slug"
+   ]
+  },
+  "practice_cards": {
+   "pk": [
+    "user_id",
+    "item_key"
+   ],
+   "columns": {
+    "user_id": {
+     "kind": "text"
+    },
+    "item_key": {
+     "kind": "text"
+    },
+    "course_id": {
+     "kind": "text"
+    },
+    "box": {
+     "kind": "int"
+    },
+    "due_on": {
+     "kind": "date"
+    },
+    "seen": {
+     "kind": "int"
+    },
+    "right_count": {
+     "kind": "int"
+    },
+    "updated_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    },
+    "course_id": {
+     "table": "courses",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "practice_days": {
+   "pk": [
+    "user_id",
+    "course_id",
+    "day"
+   ],
+   "columns": {
+    "user_id": {
+     "kind": "text"
+    },
+    "course_id": {
+     "kind": "text"
+    },
+    "day": {
+     "kind": "date"
+    },
+    "items": {
+     "kind": "int"
+    },
+    "correct": {
+     "kind": "int"
+    },
+    "seconds": {
+     "kind": "int"
+    },
+    "tutor_turns": {
+     "kind": "int"
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    },
+    "course_id": {
+     "table": "courses",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "practice_results": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "node_id": {
+     "kind": "text"
+    },
+    "sim": {
+     "kind": "text"
+    },
+    "data": {
+     "kind": "json"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    },
+    "node_id": {
+     "table": "curriculum_nodes",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "programme_applications": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "cohort": {
+     "kind": "text"
+    },
+    "name": {
+     "kind": "text"
+    },
+    "email": {
+     "kind": "text"
+    },
+    "phone": {
+     "kind": "text"
+    },
+    "age": {
+     "kind": "int"
+    },
+    "location": {
+     "kind": "text"
+    },
+    "situation": {
+     "kind": "text"
+    },
+    "quick": {
+     "kind": "json"
+    },
+    "suggested": {
+     "kind": "text"
+    },
+    "requested": {
+     "kind": "text"
+    },
+    "pay_plan": {
+     "kind": "text"
+    },
+    "mission": {
+     "kind": "text"
+    },
+    "commitment": {
+     "kind": "text"
+    },
+    "voice_path": {
+     "kind": "text"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "award": {
+     "kind": "text"
+    },
+    "repeat_attempts": {
+     "kind": "int"
+    },
+    "note": {
+     "kind": "text"
+    },
+    "decided_at": {
+     "kind": "time"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "updated_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "dob": {
+     "kind": "date"
+    },
+    "country": {
+     "kind": "text"
+    },
+    "district": {
+     "kind": "text"
+    },
+    "attend": {
+     "kind": "text"
+    },
+    "education": {
+     "kind": "text"
+    },
+    "computer_skills": {
+     "kind": "text"
+    },
+    "programmes": {
+     "kind": "array"
+    },
+    "hours": {
+     "kind": "text"
+    },
+    "weekly_ok": {
+     "kind": "bool"
+    },
+    "essay": {
+     "kind": "text"
+    },
+    "voice_seconds": {
+     "kind": "int"
+    },
+    "pledge_name": {
+     "kind": "text"
+    },
+    "agreements": {
+     "kind": "json"
+    },
+    "heard": {
+     "kind": "text"
+    },
+    "referral": {
+     "kind": "text"
+    },
+    "points": {
+     "kind": "int"
+    },
+    "flags": {
+     "kind": "array"
+    },
+    "admission": {
+     "kind": "text"
+    },
+    "conditions": {
+     "kind": "array"
+    },
+    "conditions_met_at": {
+     "kind": "time"
+    },
+    "guardian_path": {
+     "kind": "text"
+    },
+    "verify_call": {
+     "kind": "bool"
+    },
+    "token": {
+     "kind": "text",
+     "autoId": true
+    },
+    "offer_expires_at": {
+     "kind": "time"
+    },
+    "accepted_at": {
+     "kind": "time"
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "reminders": {
+     "kind": "array"
+    },
+    "village": {
+     "kind": "text"
+    },
+    "occupation": {
+     "kind": "text"
+    },
+    "email_verified_at": {
+     "kind": "time"
+    },
+    "group_joined_at": {
+     "kind": "time"
+    },
+    "funding": {
+     "kind": "text"
+    },
+    "draft_step": {
+     "kind": "int"
+    },
+    "submitted_at": {
+     "kind": "time"
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "token"
+   ]
+  },
+  "programme_email_codes": {
+   "pk": [
+    "email"
+   ],
+   "columns": {
+    "email": {
+     "kind": "text"
+    },
+    "code_hash": {
+     "kind": "text"
+    },
+    "expires_at": {
+     "kind": "time"
+    },
+    "attempts": {
+     "kind": "int"
+    },
+    "sent_count": {
+     "kind": "int"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {},
+   "uniques": []
+  },
+  "programme_payments": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "application_id": {
+     "kind": "text"
+    },
+    "cohort": {
+     "kind": "text"
+    },
+    "amount": {
+     "kind": "num"
+    },
+    "currency": {
+     "kind": "text"
+    },
+    "amount_usd": {
+     "kind": "num"
+    },
+    "method": {
+     "kind": "text"
+    },
+    "reference": {
+     "kind": "text"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "note": {
+     "kind": "text"
+    },
+    "decided_by": {
+     "kind": "text"
+    },
+    "decided_at": {
+     "kind": "time"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "application_id": {
+     "table": "programme_applications",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "programme_tutors": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "programme_slug": {
+     "kind": "text"
+    },
+    "name": {
+     "kind": "text"
+    },
+    "pronouns": {
+     "kind": "text"
+    },
+    "personality": {
+     "kind": "text"
+    },
+    "voice_id": {
+     "kind": "text"
+    },
+    "speaking_rate": {
+     "kind": "num"
+    },
+    "greeting": {
+     "kind": "text"
+    },
+    "avatar_url": {
+     "kind": "text"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "playbook_version": {
+     "kind": "int"
+    },
+    "knowledge_version": {
+     "kind": "int"
+    },
+    "updated_by": {
+     "kind": "text"
+    },
+    "updated_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {},
+   "uniques": [
+    "programme_slug"
+   ]
+  },
+  "push_subscriptions": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "endpoint": {
+     "kind": "text"
+    },
+    "p256dh": {
+     "kind": "text"
+    },
+    "auth": {
+     "kind": "text"
+    },
+    "user_agent": {
+     "kind": "text"
+    },
+    "failures": {
+     "kind": "int"
+    },
+    "last_ok_at": {
+     "kind": "time"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "endpoint"
+   ]
+  },
+  "quiz_questions": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "node_id": {
+     "kind": "text"
+    },
+    "question": {
+     "kind": "text"
+    },
+    "options": {
+     "kind": "json"
+    },
+    "correct_index": {
+     "kind": "int"
+    },
+    "explanation": {
+     "kind": "text"
+    },
+    "sequence_order": {
+     "kind": "int"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "node_id": {
+     "table": "curriculum_nodes",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "recycle_bin": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "area": {
+     "kind": "text"
+    },
+    "label": {
+     "kind": "text"
+    },
+    "items": {
+     "kind": "json"
+    },
+    "r2_keys": {
+     "kind": "array"
+    },
+    "deleted_by": {
+     "kind": "text"
+    },
+    "deleted_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "restored_at": {
+     "kind": "time"
+    },
+    "restored_by": {
+     "kind": "text"
+    },
+    "kind": {
+     "kind": "text"
+    },
+    "ref_id": {
+     "kind": "text"
+    }
+   },
+   "fks": {},
+   "uniques": []
+  },
+  "referral_codes": {
+   "pk": [
+    "code"
+   ],
+   "columns": {
+    "code": {
+     "kind": "text"
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "marketer_id": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    },
+    "marketer_id": {
+     "table": "marketers",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "user_id",
+    "marketer_id"
+   ]
+  },
+  "referrals": {
+   "pk": [
+    "user_id"
+   ],
+   "columns": {
+    "user_id": {
+     "kind": "text"
+    },
+    "code": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    },
+    "code": {
+     "table": "referral_codes",
+     "column": "code"
+    }
+   },
+   "uniques": []
+  },
+  "scholarship_applications": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "course_id": {
+     "kind": "text"
+    },
+    "round_id": {
+     "kind": "text"
+    },
+    "tier_requested": {
+     "kind": "text"
+    },
+    "answers": {
+     "kind": "json"
+    },
+    "voice_path": {
+     "kind": "text"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "tier_awarded": {
+     "kind": "text"
+    },
+    "score": {
+     "kind": "json"
+    },
+    "reviewer_note": {
+     "kind": "text"
+    },
+    "decided_by": {
+     "kind": "text"
+    },
+    "decided_at": {
+     "kind": "time"
+    },
+    "offer_expires_at": {
+     "kind": "time"
+    },
+    "accepted_at": {
+     "kind": "time"
+    },
+    "paused_at": {
+     "kind": "time"
+    },
+    "submitted_at": {
+     "kind": "time"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "updated_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    },
+    "course_id": {
+     "table": "courses",
+     "column": "id"
+    },
+    "round_id": {
+     "table": "scholarship_rounds",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "scholarship_rounds": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "name": {
+     "kind": "text"
+    },
+    "opens_at": {
+     "kind": "time"
+    },
+    "closes_at": {
+     "kind": "time"
+    },
+    "cap_full": {
+     "kind": "int"
+    },
+    "cap_partial": {
+     "kind": "int"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {},
+   "uniques": [
+    "name"
+   ]
+  },
+  "session_connection_events": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "session_id": {
+     "kind": "text"
+    },
+    "event_type": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "session_id": {
+     "table": "classroom_sessions",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "session_curriculum_context": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "session_id": {
+     "kind": "text"
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "active_node_id": {
+     "kind": "text"
+    },
+    "active_assignment_id": {
+     "kind": "text"
+    },
+    "session_summary": {
+     "kind": "text"
+    },
+    "next_recommended_node_id": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "session_id": {
+     "table": "classroom_sessions",
+     "column": "id"
+    },
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    },
+    "active_node_id": {
+     "table": "curriculum_nodes",
+     "column": "id"
+    },
+    "active_assignment_id": {
+     "table": "course_assignments",
+     "column": "id"
+    },
+    "next_recommended_node_id": {
+     "table": "curriculum_nodes",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "session_usage_log": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "session_id": {
+     "kind": "text"
+    },
+    "usage_type": {
+     "kind": "text"
+    },
+    "provider": {
+     "kind": "text"
+    },
+    "model": {
+     "kind": "text"
+    },
+    "input_tokens": {
+     "kind": "int"
+    },
+    "output_tokens": {
+     "kind": "int"
+    },
+    "characters_count": {
+     "kind": "int"
+    },
+    "audio_duration_ms": {
+     "kind": "int"
+    },
+    "estimated_cost_usd": {
+     "kind": "num"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "session_id": {
+     "table": "classroom_sessions",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "staff_applications": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "role": {
+     "kind": "text"
+    },
+    "mode": {
+     "kind": "text"
+    },
+    "name": {
+     "kind": "text"
+    },
+    "email": {
+     "kind": "text"
+    },
+    "phone": {
+     "kind": "text"
+    },
+    "location": {
+     "kind": "text"
+    },
+    "experience": {
+     "kind": "text"
+    },
+    "motivation": {
+     "kind": "text"
+    },
+    "availability": {
+     "kind": "text"
+    },
+    "link": {
+     "kind": "text"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "note": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {},
+   "uniques": []
+  },
+  "staff_members": {
+   "pk": [
+    "email"
+   ],
+   "columns": {
+    "email": {
+     "kind": "text"
+    },
+    "name": {
+     "kind": "text"
+    },
+    "roles": {
+     "kind": "array"
+    },
+    "active": {
+     "kind": "bool"
+    },
+    "added_by": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "updated_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {},
+   "uniques": []
+  },
+  "staff_roles": {
+   "pk": [
+    "email"
+   ],
+   "columns": {
+    "email": {
+     "kind": "text"
+    },
+    "role": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {},
+   "uniques": []
+  },
+  "student_assignments_progress": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "assignment_id": {
+     "kind": "text"
+    },
+    "current_code_state": {
+     "kind": "text"
+    },
+    "grading_status": {
+     "kind": "text"
+    },
+    "score_achieved": {
+     "kind": "int"
+    },
+    "ai_feedback_report": {
+     "kind": "text"
+    },
+    "updated_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    },
+    "assignment_id": {
+     "table": "course_assignments",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "user_id,assignment_id"
+   ]
+  },
+  "tutor_class_memory": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "programme_slug": {
+     "kind": "text"
+    },
+    "cohort": {
+     "kind": "text"
+    },
+    "group_ref": {
+     "kind": "text"
+    },
+    "week": {
+     "kind": "int"
+    },
+    "held_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "topics": {
+     "kind": "array"
+    },
+    "confusing": {
+     "kind": "array"
+    },
+    "questions": {
+     "kind": "array"
+    },
+    "recall": {
+     "kind": "json"
+    },
+    "homework": {
+     "kind": "text"
+    },
+    "summary": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "transcript": {
+     "kind": "text"
+    },
+    "attendees": {
+     "kind": "array"
+    },
+    "class_session_id": {
+     "kind": "text"
+    }
+   },
+   "fks": {},
+   "uniques": []
+  },
+  "tutor_coaching": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "tutor_id": {
+     "kind": "text"
+    },
+    "correction": {
+     "kind": "text"
+    },
+    "proposed_rule": {
+     "kind": "text"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "from_session": {
+     "kind": "text"
+    },
+    "by_email": {
+     "kind": "text"
+    },
+    "decided_by": {
+     "kind": "text"
+    },
+    "decided_at": {
+     "kind": "time"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "tutor_id": {
+     "table": "programme_tutors",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "tutor_exam_cases": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "tutor_id": {
+     "kind": "text"
+    },
+    "category": {
+     "kind": "text"
+    },
+    "prompt": {
+     "kind": "text"
+    },
+    "expected": {
+     "kind": "text"
+    },
+    "week": {
+     "kind": "int"
+    },
+    "active": {
+     "kind": "bool"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "tutor_id": {
+     "table": "programme_tutors",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "tutor_exam_runs": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "tutor_id": {
+     "kind": "text"
+    },
+    "playbook_version": {
+     "kind": "int"
+    },
+    "knowledge_version": {
+     "kind": "int"
+    },
+    "model": {
+     "kind": "text"
+    },
+    "total": {
+     "kind": "int"
+    },
+    "passed": {
+     "kind": "int"
+    },
+    "by_category": {
+     "kind": "json"
+    },
+    "results": {
+     "kind": "json"
+    },
+    "certified": {
+     "kind": "bool"
+    },
+    "run_by": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "tutor_id": {
+     "table": "programme_tutors",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "tutor_flags": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "programme_slug": {
+     "kind": "text"
+    },
+    "kind": {
+     "kind": "text"
+    },
+    "priority": {
+     "kind": "text"
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "session_ref": {
+     "kind": "text"
+    },
+    "question": {
+     "kind": "text"
+    },
+    "detail": {
+     "kind": "text"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "closed_by": {
+     "kind": "text"
+    },
+    "closed_at": {
+     "kind": "time"
+    },
+    "note": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "tutor_helplines": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "country": {
+     "kind": "text"
+    },
+    "name": {
+     "kind": "text"
+    },
+    "contact": {
+     "kind": "text"
+    },
+    "what_for": {
+     "kind": "text"
+    },
+    "checked_on": {
+     "kind": "date"
+    },
+    "active": {
+     "kind": "bool"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {},
+   "uniques": []
+  },
+  "tutor_knowledge": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "programme_slug": {
+     "kind": "text"
+    },
+    "kind": {
+     "kind": "text"
+    },
+    "source": {
+     "kind": "text"
+    },
+    "week": {
+     "kind": "int"
+    },
+    "title": {
+     "kind": "text"
+    },
+    "body": {
+     "kind": "text"
+    },
+    "version": {
+     "kind": "int"
+    },
+    "approved": {
+     "kind": "bool"
+    },
+    "search": {
+     "kind": "tsvector"
+    },
+    "updated_by": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {},
+   "uniques": []
+  },
+  "tutor_learner_memory": {
+   "pk": [
+    "user_id",
+    "programme_slug"
+   ],
+   "columns": {
+    "user_id": {
+     "kind": "text"
+    },
+    "programme_slug": {
+     "kind": "text"
+    },
+    "attendance": {
+     "kind": "int"
+    },
+    "recall": {
+     "kind": "json"
+    },
+    "weak_topics": {
+     "kind": "array"
+    },
+    "strong_topics": {
+     "kind": "array"
+    },
+    "language_support": {
+     "kind": "text"
+    },
+    "facilitator_notes": {
+     "kind": "text"
+    },
+    "last_summary": {
+     "kind": "text"
+    },
+    "updated_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "tutor_lesson_plans": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "programme_slug": {
+     "kind": "text"
+    },
+    "week": {
+     "kind": "int"
+    },
+    "plan": {
+     "kind": "text"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "generated_by": {
+     "kind": "text"
+    },
+    "approved_by": {
+     "kind": "text"
+    },
+    "approved_at": {
+     "kind": "time"
+    },
+    "updated_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {},
+   "uniques": [
+    "programme_slug,week"
+   ]
+  },
+  "tutor_notes": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "course_id": {
+     "kind": "text"
+    },
+    "room": {
+     "kind": "text"
+    },
+    "seconds": {
+     "kind": "int"
+    },
+    "report": {
+     "kind": "json"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    },
+    "course_id": {
+     "table": "courses",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "tutor_playbooks": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "tutor_id": {
+     "kind": "text"
+    },
+    "version": {
+     "kind": "int"
+    },
+    "persona": {
+     "kind": "text"
+    },
+    "teaching_rules": {
+     "kind": "text"
+    },
+    "examples": {
+     "kind": "text"
+    },
+    "scope_rules": {
+     "kind": "text"
+    },
+    "safety_rules": {
+     "kind": "text"
+    },
+    "coaching_rules": {
+     "kind": "text"
+    },
+    "changed_by": {
+     "kind": "text"
+    },
+    "reason": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "tutor_id": {
+     "table": "programme_tutors",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "tutor_id,version"
+   ]
+  },
+  "tutor_ratings": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "programme_slug": {
+     "kind": "text"
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "session_ref": {
+     "kind": "text"
+    },
+    "kind": {
+     "kind": "text"
+    },
+    "stars": {
+     "kind": "int"
+    },
+    "confusing": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "tutor_week_use": {
+   "pk": [
+    "user_id",
+    "week_start"
+   ],
+   "columns": {
+    "user_id": {
+     "kind": "text"
+    },
+    "week_start": {
+     "kind": "date"
+    },
+    "seconds": {
+     "kind": "int"
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "typing_results": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "stage": {
+     "kind": "int"
+    },
+    "wpm": {
+     "kind": "int"
+    },
+    "accuracy": {
+     "kind": "int"
+    },
+    "passed": {
+     "kind": "bool"
+    },
+    "device": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "video_jobs": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "node_id": {
+     "kind": "text"
+    },
+    "kind": {
+     "kind": "text"
+    },
+    "status": {
+     "kind": "text"
+    },
+    "error": {
+     "kind": "text"
+    },
+    "result_url": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    },
+    "updated_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "node_id": {
+     "table": "curriculum_nodes",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "voice_contributions": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "day": {
+     "kind": "date"
+    },
+    "language": {
+     "kind": "text"
+    },
+    "recorded": {
+     "kind": "int"
+    },
+    "validated": {
+     "kind": "int"
+    },
+    "sentences": {
+     "kind": "int"
+    },
+    "at_hub": {
+     "kind": "bool"
+    },
+    "confirmed_by": {
+     "kind": "text"
+    },
+    "confirmed_at": {
+     "kind": "time"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "user_id,day,language"
+   ]
+  },
+  "voice_eval_consents": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "volunteer_ref": {
+     "kind": "text"
+    },
+    "signed_on": {
+     "kind": "date"
+    },
+    "form_version": {
+     "kind": "text"
+    },
+    "languages": {
+     "kind": "array"
+    },
+    "age_confirmed_18_plus": {
+     "kind": "bool"
+    },
+    "clip_count": {
+     "kind": "int"
+    },
+    "recorded_by": {
+     "kind": "text"
+    },
+    "withdrawn_at": {
+     "kind": "time"
+    },
+    "notes": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {},
+   "uniques": []
+  },
+  "voice_profiles": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "name": {
+     "kind": "text"
+    },
+    "api_provider": {
+     "kind": "text"
+    },
+    "voice_id_token": {
+     "kind": "text"
+    },
+    "accent": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {},
+   "uniques": []
+  },
+  "voice_usage_daily": {
+   "pk": [
+    "user_id",
+    "day"
+   ],
+   "columns": {
+    "user_id": {
+     "kind": "text"
+    },
+    "day": {
+     "kind": "date"
+    },
+    "stt_seconds": {
+     "kind": "int"
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  },
+  "waitlist_signups": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "email": {
+     "kind": "text"
+    },
+    "course_id": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "course_id": {
+     "table": "courses",
+     "column": "id"
+    }
+   },
+   "uniques": [
+    "email,course_id"
+   ]
+  },
+  "withdrawals": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "course_id": {
+     "kind": "text"
+    },
+    "reason": {
+     "kind": "text"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    },
+    "course_id": {
+     "table": "courses",
+     "column": "id"
+    }
+   },
+   "uniques": []
+  }
+ }
+}
