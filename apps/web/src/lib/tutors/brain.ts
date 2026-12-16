@@ -85,7 +85,7 @@ export async function tutorAnswer(
   const last = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
   const [chunks, lines] = await Promise.all([searchKnowledge(admin, slug, `${last} ${opts.extra ?? ''}`), helplines(admin)]);
   const raw = await askClaude({
-    feature: 'chat',
+    feature: 'tutor',
     system: [{ text: tutorRules(loaded.tutor, loaded.playbook, lines), cache: true }, { text: `${opts.live ? `${LIVE_CLASS}
 
 ` : ''}${knowledgeText(chunks)}` }],

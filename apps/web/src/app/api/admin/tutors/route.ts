@@ -227,7 +227,7 @@ export async function POST(request: Request) {
       const { data: cases } = await admin.from('tutor_exam_cases').select('id').eq('tutor_id', tutorRow.id).eq('active', true);
       if ((cases ?? []).length < 50) return bad('Build the exam cases first (at least 50).');
       const version = Number(b.playbook_version) || (await candidate(tutorRow.id));
-      const { data: run, error } = await admin.from('tutor_exam_runs').insert({ tutor_id: tutorRow.id, playbook_version: version, knowledge_version: tutorRow.knowledge_version, model: modelFor('chat'), total: cases!.length, run_by: by }).select('id').single();
+      const { data: run, error } = await admin.from('tutor_exam_runs').insert({ tutor_id: tutorRow.id, playbook_version: version, knowledge_version: tutorRow.knowledge_version, model: modelFor('tutor'), total: cases!.length, run_by: by }).select('id').single();
       return error ? bad(error.message, 500) : NextResponse.json({ ok: true, run_id: run.id, total: cases!.length, playbook_version: version });
     }
 

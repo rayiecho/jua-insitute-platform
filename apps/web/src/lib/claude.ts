@@ -8,10 +8,11 @@ import Anthropic from '@anthropic-ai/sdk';
  * One model per feature, each set by its own env var; CLAUDE_MODEL, when set, overrides them all
  * (to switch every feature back to one model in one step).
  */
-export type Feature = 'chat' | 'practice' | 'grading' | 'essay' | 'reports';
+export type Feature = 'chat' | 'tutor' | 'practice' | 'grading' | 'essay' | 'reports';
 
 const MODELS: Record<Feature, { env: string; fallback: string }> = {
   chat: { env: 'CLAUDE_MODEL_CHAT', fallback: 'claude-haiku-5-5' }, // lesson help chat
+  tutor: { env: 'CLAUDE_MODEL_TUTOR', fallback: 'claude-haiku-5-5' }, // the programme AI tutors' answers (certified per model)
   practice: { env: 'CLAUDE_MODEL_PRACTICE', fallback: 'claude-haiku-5-5' }, // practice tutor and writing checks
   grading: { env: 'CLAUDE_MODEL_GRADING', fallback: 'claude-sonnet-5-5' }, // marking assignments and capstones
   essay: { env: 'CLAUDE_MODEL_ESSAY', fallback: 'claude-sonnet-5-5' }, // essay feedback
