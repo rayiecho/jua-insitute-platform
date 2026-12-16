@@ -1,12 +1,16 @@
 {
   // Receives mail sent to info@juainstitute.tech (Cloudflare Email Routing rule: "Send to a Worker"),
   // forwards it to the staff Gmail, and saves a copy for the admin Inbox page.
-  // Secrets (set with `wrangler secret put`, never in this file): FORWARD_TO, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
+  // Secrets (set with `wrangler secret put`, never in this file): FORWARD_TO, and until the move SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
   "name": "jua-email-inbox",
   "main": "src/index.ts",
   "compatibility_date": "2025-11-01",
   "compatibility_flags": ["nodejs_compat"],
   "account_id": "362b67f9cbc69a8c2a6181138152cb3c",
   "workers_dev": false,
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // "cloudflare" after the move: the inbox is saved in D1 and attachments in R2 (private). Until then, Supabase.
+  "vars": { "STORE": "supabase" },
+  "d1_databases": [{ "binding": "DB", "database_name": "jua-db", "database_id": "372ad9a9-5123-4f97-a6d2-d7d010fc83ac" }],
+  "r2_buckets": [{ "binding": "PRIVATE_FILES", "bucket_name": "jua-private-files" }]
 }

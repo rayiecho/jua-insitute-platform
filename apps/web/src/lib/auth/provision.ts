@@ -70,9 +70,14 @@ export async function provisionAndVerify(
   const application = pending && !(await oldProgramIds(admin)).has(pending.course_id) ? pending : null;
 
   if (!existing) {
-    const meta = user.user_metadata as { full_name?: string; name?: string };
+    const meta = user.user_metadata as { full_name?: string; name?: string; first_name?: string; last_name?: string };
     let firstName = application?.first_name;
     let lastName = application?.last_name;
+    // The name typed on a sign-up form (kept with the sign-in code) comes before Google's.
+    if (!firstName && meta.first_name) {
+      firstName = meta.first_name;
+      lastName = meta.last_name ?? '';
+    }
     if (!firstName) {
       const googleName = (meta.full_name ?? meta.name ?? '').trim();
       const [first, ...rest] = googleName.split(' ');

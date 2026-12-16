@@ -43,10 +43,10 @@ let rowsTotal = 0;
 let parted = 0;
 for (const [table, meta] of Object.entries(schema.tables)) {
   const file = path.join(dataDir, `${table}.json`);
-  if (!fs.existsSync(file)) continue;
-  const rows = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (!rows.length) continue;
+  // Every table is emptied first, so rows made since (or while testing) never survive a reload.
   out.push(`DELETE FROM ${q(table)};`);
+  const rows = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : [];
+  if (!rows.length) continue;
   const cols = Object.keys(meta.columns);
   let batch = [];
   let size = 0;

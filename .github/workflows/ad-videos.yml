@@ -46,6 +46,9 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          # After the move to Cloudflare: Jua's database and files through the web app (scripts/jua-store.mjs).
+          JUA_API_URL: ${{ secrets.JUA_API_URL }}
+          JUA_INTERNAL_KEY: ${{ secrets.JUA_INTERNAL_KEY }}
           DEEPGRAM_API_KEY: ${{ secrets.DEEPGRAM_API_KEY }}
           # Passed as a variable, never pasted into the command, so the input cannot run code.
           AD: ${{ inputs.ad }}
