@@ -1,9 +1,12 @@
 {
-  // Calls the web app's scheduled jobs: daily (access, AI tutor checks) and hourly (booking reminders).
+  // Calls the web app's scheduled jobs: daily (access, AI tutor checks), hourly (booking reminders) nightly (database backup), and every 10 minutes the monitor (alerts by email).
   // Secret (set with `wrangler secret put CRON_SECRET`, never in this file): the same CRON_SECRET as the web app.
   "name": "jua-daily-jobs",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
-  "triggers": { "crons": ["0 4 * * *", "0 * * * *"] },
-  "vars": { "SITE": "https://juainstitute.tech" }
+  "triggers": { "crons": ["0 4 * * *", "0 * * * *", "0 1 * * *", "*/10 * * * *"] },
+  "vars": { "SITE": "https://juainstitute.tech" },
+  // The monitor keeps its state in Jua's database (table monitor_state) and sends alerts through the email worker.
+  "d1_databases": [{ "binding": "DB", "database_name": "jua-db", "database_id": "372ad9a9-5123-4f97-a6d2-d7d010fc83ac" }],
+  "services": [{ "binding": "MAILER", "service": "jua-email-inbox" }]
 }

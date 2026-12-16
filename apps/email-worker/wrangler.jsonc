@@ -12,5 +12,7 @@
   // "cloudflare" after the move: the inbox is saved in D1 and attachments in R2 (private). Until then, Supabase.
   "vars": { "STORE": "cloudflare" },
   "d1_databases": [{ "binding": "DB", "database_name": "jua-db", "database_id": "372ad9a9-5123-4f97-a6d2-d7d010fc83ac" }],
-  "r2_buckets": [{ "binding": "PRIVATE_FILES", "bucket_name": "jua-private-files" }]
+  "r2_buckets": [{ "binding": "PRIVATE_FILES", "bucket_name": "jua-private-files" }],
+  // Alerts from Jua's monitor (apps/cron-worker, through a service binding) to the staff Gmail (FORWARD_TO).
+  "send_email": [{ "name": "ALERTS" }]
 }

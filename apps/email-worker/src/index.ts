@@ -1,4 +1,6 @@
 import PostalMime from 'postal-mime';
+// @ts-expect-error: provided by the Workers runtime
+import { EmailMessage } from 'cloudflare:email';
 
 type D1Stmt = { bind(...v: unknown[]): D1Stmt; all<T>(): Promise<{ results: T[] }>; run(): Promise<unknown> };
 interface Env {
@@ -7,6 +9,8 @@ interface Env {
   STORE?: string;
   DB?: { prepare(sql: string): D1Stmt };
   PRIVATE_FILES?: { put(key: string, body: ArrayBuffer | Uint8Array, opts?: { httpMetadata?: { contentType?: string } }): Promise<unknown> };
+  /** Sends alerts (Cloudflare Email Routing; only to verified addresses such as FORWARD_TO). */
+  ALERTS?: { send(m: unknown): Promise<void> };
   SUPABASE_URL: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
 }
@@ -101,7 +105,43 @@ async function findThread(env: Env, ids: string[], from: string, subject: string
   return rows.find((r) => r.thread_id && baseSubject(r.subject ?? '') === want)?.thread_id ?? null;
 }
 
+/** A plain-text alert email to the staff Gmail, from alerts@juainstitute.tech. */
+async function sendAlert(env: Env, subject: string, text: string) {
+  if (!env.ALERTS) throw new Error('ALERTS binding missing');
+  const crlf = String.fromCharCode(13, 10);
+  const clean = (v: string) => v.split(String.fromCharCode(13)).join(" ").split(String.fromCharCode(10)).join(" ").slice(0, 200);
+  const b64 = (v: string) => btoa(String.fromCharCode(...new TextEncoder().encode(v)));
+  const body = b64(text).match(/.{1,76}/g)?.join(crlf) ?? "";
+  const raw = [
+    "From: Jua alerts <alerts@juainstitute.tech>",
+    `To: ${env.FORWARD_TO}`,
+    `Subject: =?UTF-8?B?${b64(clean(subject))}?=`,
+    `Message-ID: <${crypto.randomUUID()}@juainstitute.tech>`,
+    `Date: ${new Date().toUTCString()}`,
+    "MIME-Version: 1.0",
+    "Content-Type: text/plain; charset=UTF-8",
+    "Content-Transfer-Encoding: base64",
+    "",
+    body,
+  ].join(crlf);
+  await env.ALERTS.send(new EmailMessage('alerts@juainstitute.tech', env.FORWARD_TO, raw));
+}
+
 export default {
+  /** Only reachable from Jua's own workers (service binding; this worker has no public address). */
+  async fetch(request: Request, env: Env) {
+    if (request.method !== 'POST' || new URL(request.url).pathname !== '/alert') return new Response('Not found', { status: 404 });
+    const b = (await request.json().catch(() => ({}))) as { subject?: string; text?: string };
+    if (!b.subject || !b.text) return new Response('subject and text needed', { status: 400 });
+    try {
+      await sendAlert(env, b.subject, b.text.slice(0, 20_000));
+      return new Response('sent');
+    } catch (e) {
+      console.error('alert not sent', e);
+      return new Response(String(e), { status: 500 });
+    }
+  },
+
   async email(message: InboundEmail, env: Env) {
     // Read the raw message once: forwarding and parsing both need it.
     const raw = await new Response(message.raw).arrayBuffer();
