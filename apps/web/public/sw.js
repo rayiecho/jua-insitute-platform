@@ -20,7 +20,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(SHELL)
-      .then((c) => c.addAll(['/offline', '/app/icon-192.png', '/app/icon-512.png', '/app.webmanifest']))
+      .then((c) => c.addAll(['/offline', '/app/icon-192-v2.png', '/app/icon-512-v2.png', '/app.webmanifest']))
       .then(() => self.skipWaiting()),
   );
 });
@@ -189,8 +189,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(m.title, {
       body: m.body,
-      icon: '/app/icon-192.png',
-      badge: '/app/icon-192.png',
+      icon: '/app/icon-192-v2.png',
+      badge: '/app/icon-192-v2.png',
       tag: m.tag,
       data: { url: m.url },
     }),
