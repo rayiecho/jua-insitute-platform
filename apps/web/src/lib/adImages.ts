@@ -93,19 +93,21 @@ export async function freeUsage(admin: SupabaseClient) {
 }
 
 type AiBinding = { run: (model: string, input: Record<string, unknown>) => Promise<unknown> };
-export async function designPictureFree(admin: SupabaseClient, idea: string, vertical: boolean): Promise<{ bytes: Uint8Array; mime: string; model: string }> {
+/** Picture size and style: the Ad studio uses tall or wide with the ad style; other uses (tutor avatars, lesson pictures) give their own. */
+export type PictureShape = { width: number; height: number; style: string | null };
+export async function designPictureFree(admin: SupabaseClient, idea: string, vertical: boolean, shape?: PictureShape): Promise<{ bytes: Uint8Array; mime: string; model: string }> {
   const { env } = await getCloudflareContext({ async: true });
   const ai = (env as unknown as { AI?: AiBinding }).AI;
   if (!ai) throw new Error('Free picture design is not connected (the Workers AI binding is missing).');
   const u = await freeUsage(admin);
   if (u.neurons + NEURONS['@cf/black-forest-labs/flux-2-klein-4b'] > FREE_DAILY_NEURONS) throw new Error("Today's free pictures are used up (they reset at 3 am Kenya time). Upload a picture instead, or design more tomorrow.");
-  const prompt = [idea.trim(), AD_STYLE, vertical ? 'Tall portrait composition, the main subject in the middle third.' : 'Wide composition.'].join(' ').slice(0, 2000);
+  const prompt = (shape ? [idea.trim(), shape.style ?? ''] : [idea.trim(), AD_STYLE, vertical ? 'Tall portrait composition, the main subject in the middle third.' : 'Wide composition.']).join(' ').trim().slice(0, 2000);
   const seed = Math.floor(Math.random() * 1_000_000);
   // FLUX.2 models take their inputs as form data (a "multipart" object).
   const form = new FormData();
   form.append('prompt', prompt);
-  form.append('width', String(vertical ? 768 : 1344));
-  form.append('height', String(vertical ? 1344 : 768));
+  form.append('width', String(shape?.width ?? (vertical ? 768 : 1344)));
+  form.append('height', String(shape?.height ?? (vertical ? 1344 : 768)));
   form.append('seed', String(seed));
   const packed = new Response(form);
   const attempts: [string, Record<string, unknown>][] = [
