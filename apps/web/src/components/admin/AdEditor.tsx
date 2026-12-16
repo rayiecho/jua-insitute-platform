@@ -67,6 +67,23 @@ export function AdEditor({ ad, publicBase }: { ad: Ad; publicBase: string }) {
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState('');
   const [copied, setCopied] = useState(-1);
+  const [usage, setUsage] = useState<{ connected: boolean; used: number; limit: number; price: number } | null>(null);
+  const [notSame, setNotSame] = useState<Record<number, boolean>>({});
+  useEffect(() => {
+    void post({ action: 'usage' }).then((d) => d.ok && setUsage(d as never));
+  }, []);
+  const design = async (i: number) => {
+    const s = scenes[i];
+    setBusy(`design-${i}`);
+    setMsg('');
+    const refs = notSame[i] ? [] : scenes.slice(0, i).map((x) => x.image).filter(Boolean).slice(-3);
+    const d = await post({ action: 'design', id: ad.id, idea: s.idea ?? '', vertical: true, refs });
+    setBusy('');
+    if (!d.ok) return setMsg(d.error ?? 'No picture this time.');
+    set(i, { image: String(d.path) });
+    if (d.usage) setUsage((u) => (u ? { ...u, ...(d.usage as object) } : u));
+    setMsg(d.message ?? 'Designed.');
+  };
   const audio = useRef<HTMLAudioElement | null>(null);
 
   const set = (i: number, patch: Partial<Scene>) => setScenes((all) => all.map((s, j) => (j === i ? { ...s, ...patch } : s)));
@@ -160,6 +177,14 @@ export function AdEditor({ ad, publicBase }: { ad: Ad; publicBase: string }) {
         </section>
       )}
 
+      {usage && (
+        <p className={`rounded-2xl px-4 py-2.5 text-sm ${usage.connected ? 'bg-card text-ink/70' : 'bg-amber/10 text-ink'}`}>
+          {usage.connected
+            ? `Picture design: ${usage.used} of ${usage.limit} pictures this month (about $${(usage.used * usage.price).toFixed(2)} so far, $${usage.price.toFixed(2)} each). Describe each picture, then press ✨ Design.`
+            : 'Picture design is not connected yet. Until it is, copy each prompt into Google Flow or ChatGPT and upload the picture.'}
+        </p>
+      )}
+
       {/* Scenes */}
       <section className="space-y-4">
         {scenes.map((s, i) => (
@@ -189,6 +214,15 @@ export function AdEditor({ ad, publicBase }: { ad: Ad; publicBase: string }) {
                 <input value={s.idea ?? ''} onChange={(e) => set(i, { idea: e.target.value })} placeholder="Picture idea, e.g. a young woman typing on her phone outside the Ogwedhi hub at sunset" className={`${field} min-w-0 flex-1`} />
                 <button
                   type="button"
+                  disabled={!usage?.connected || busy !== '' || (s.idea ?? '').trim().length < 8}
+                  onClick={() => design(i)}
+                  className="rounded-full bg-ink px-4 py-1.5 text-sm font-semibold text-white disabled:opacity-40"
+                  title={usage?.connected ? 'Google designs this picture in the Jua style' : 'Connect picture design first (GEMINI_API_KEY)'}
+                >
+                  {busy === `design-${i}` ? 'Designing… (about 20 s)' : s.image ? '✨ Design again' : '✨ Design this picture'}
+                </button>
+                <button
+                  type="button"
                   onClick={() => {
                     void navigator.clipboard.writeText(adPrompt(s.idea ?? '', true));
                     setCopied(i);
@@ -197,9 +231,15 @@ export function AdEditor({ ad, publicBase }: { ad: Ad; publicBase: string }) {
                   className="rounded-full border border-border px-3 py-1.5 text-sm font-semibold text-ink hover:border-gold"
                   title="Copies a full prompt in the Jua style: paste it into Google Flow or ChatGPT to make the picture"
                 >
-                  {copied === i ? 'Copied ✓' : 'Copy picture prompt'}
+                  {copied === i ? 'Copied ✓' : 'Copy prompt'}
                 </button>
               </div>
+              {i > 0 && (
+                <label className="flex items-center gap-2 text-xs text-ink/60">
+                  <input type="checkbox" checked={!notSame[i]} onChange={(e) => setNotSame({ ...notSame, [i]: !e.target.checked })} />
+                  Same people as the earlier scenes (keeps your characters looking the same)
+                </label>
+              )}
               <input value={s.headline} onChange={(e) => set(i, { headline: e.target.value })} maxLength={60} placeholder="Headline on screen (optional, short), e.g. 90 of 100 places are scholarships" className={field} />
               <textarea value={s.narration} onChange={(e) => set(i, { narration: e.target.value })} maxLength={300} rows={2} placeholder="What the voice says in this scene (one or two short sentences)" className={field} />
               <div className="flex flex-wrap items-center gap-3 text-sm">
