@@ -67,7 +67,8 @@ export function AdEditor({ ad, publicBase }: { ad: Ad; publicBase: string }) {
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState('');
   const [copied, setCopied] = useState(-1);
-  const [usage, setUsage] = useState<{ connected: boolean; used: number; limit: number; price: number } | null>(null);
+  const [usage, setUsage] = useState<{ connected: boolean; used: number; limit: number; price: number; free?: { left: number; count: number } } | null>(null);
+  const [engine, setEngine] = useState<'free' | 'google'>('free');
   const [notSame, setNotSame] = useState<Record<number, boolean>>({});
   useEffect(() => {
     void post({ action: 'usage' }).then((d) => d.ok && setUsage(d as never));
@@ -76,12 +77,12 @@ export function AdEditor({ ad, publicBase }: { ad: Ad; publicBase: string }) {
     const s = scenes[i];
     setBusy(`design-${i}`);
     setMsg('');
-    const refs = notSame[i] ? [] : scenes.slice(0, i).map((x) => x.image).filter(Boolean).slice(-3);
-    const d = await post({ action: 'design', id: ad.id, idea: s.idea ?? '', vertical: true, refs });
+    const refs = engine !== 'google' || notSame[i] ? [] : scenes.slice(0, i).map((x) => x.image).filter(Boolean).slice(-3);
+    const d = await post({ action: 'design', id: ad.id, idea: s.idea ?? '', vertical: true, refs, engine });
     setBusy('');
     if (!d.ok) return setMsg(d.error ?? 'No picture this time.');
     set(i, { image: String(d.path) });
-    if (d.usage) setUsage((u) => (u ? { ...u, ...(d.usage as object) } : u));
+    void post({ action: 'usage' }).then((x) => x.ok && setUsage(x as never));
     setMsg(d.message ?? 'Designed.');
   };
   const audio = useRef<HTMLAudioElement | null>(null);
@@ -178,11 +179,18 @@ export function AdEditor({ ad, publicBase }: { ad: Ad; publicBase: string }) {
       )}
 
       {usage && (
-        <p className={`rounded-2xl px-4 py-2.5 text-sm ${usage.connected ? 'bg-card text-ink/70' : 'bg-amber/10 text-ink'}`}>
-          {usage.connected
-            ? `Picture design: ${usage.used} of ${usage.limit} pictures this month (about $${(usage.used * usage.price).toFixed(2)} so far, $${usage.price.toFixed(2)} each). Describe each picture, then press ✨ Design.`
-            : 'Picture design is not connected yet. Until it is, copy each prompt into Google Flow or ChatGPT and upload the picture.'}
-        </p>
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-card px-4 py-2.5 text-sm text-ink/70">
+          <span className="font-semibold text-ink">Picture design</span>
+          <select value={engine} onChange={(e) => setEngine(e.target.value as 'free' | 'google')} className="rounded-lg border border-border bg-white px-2 py-1">
+            <option value="free">Free (Cloudflare FLUX)</option>
+            {usage.connected && <option value="google">Best quality, same people (Google, ${usage.price.toFixed(2)} each)</option>}
+          </select>
+          <span>
+            {engine === 'free'
+              ? `About ${usage.free?.left ?? 0} free pictures left today (resets at 3 am Kenya time). Describe each picture, then press ✨ Design.`
+              : `${usage.used} of ${usage.limit} paid pictures this month (about $${(usage.used * usage.price).toFixed(2)}).`}
+          </span>
+        </div>
       )}
 
       {/* Scenes */}
@@ -214,10 +222,10 @@ export function AdEditor({ ad, publicBase }: { ad: Ad; publicBase: string }) {
                 <input value={s.idea ?? ''} onChange={(e) => set(i, { idea: e.target.value })} placeholder="Picture idea, e.g. a young woman typing on her phone outside the Ogwedhi hub at sunset" className={`${field} min-w-0 flex-1`} />
                 <button
                   type="button"
-                  disabled={!usage?.connected || busy !== '' || (s.idea ?? '').trim().length < 8}
+                  disabled={busy !== '' || (s.idea ?? '').trim().length < 8}
                   onClick={() => design(i)}
                   className="rounded-full bg-ink px-4 py-1.5 text-sm font-semibold text-white disabled:opacity-40"
-                  title={usage?.connected ? 'Google designs this picture in the Jua style' : 'Connect picture design first (GEMINI_API_KEY)'}
+                  title="Designs this picture in the Jua style"
                 >
                   {busy === `design-${i}` ? 'Designing… (about 20 s)' : s.image ? '✨ Design again' : '✨ Design this picture'}
                 </button>
@@ -234,7 +242,7 @@ export function AdEditor({ ad, publicBase }: { ad: Ad; publicBase: string }) {
                   {copied === i ? 'Copied ✓' : 'Copy prompt'}
                 </button>
               </div>
-              {i > 0 && (
+              {i > 0 && engine === 'google' && (
                 <label className="flex items-center gap-2 text-xs text-ink/60">
                   <input type="checkbox" checked={!notSame[i]} onChange={(e) => setNotSame({ ...notSame, [i]: !e.target.checked })} />
                   Same people as the earlier scenes (keeps your characters looking the same)

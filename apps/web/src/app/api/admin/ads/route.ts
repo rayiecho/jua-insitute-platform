@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { AD_MOTIONS, AD_VOICES } from '@/lib/ads';
-import { IMAGE_PRICE_USD, designPicture, imageUsage } from '@/lib/adImages';
+import { IMAGE_PRICE_USD, designPicture, designPictureFree, freeUsage, imageUsage } from '@/lib/adImages';
 
 /**
  * The Ad studio (/admin/ads): create and edit ads (scenes of a picture, the words the voice says,
@@ -66,18 +66,24 @@ export async function POST(request: Request) {
         if (data) refs.push(new Uint8Array(await data.arrayBuffer()));
       }
       try {
-        const pic = await designPicture(admin, idea, b.vertical !== false, refs);
-        const path = `ads/${b.id}/design-${crypto.randomUUID()}.jpg`;
+        // Free (Cloudflare FLUX) unless Google is chosen and connected.
+        const google = b.engine === 'google' && Boolean(process.env.GEMINI_API_KEY);
+        const pic = google ? await designPicture(admin, idea, b.vertical !== false, refs) : await designPictureFree(admin, idea, b.vertical !== false);
+        const path = `ads/${b.id}/design-${crypto.randomUUID()}.${pic.mime === 'image/png' ? 'png' : 'jpg'}`;
         const { error } = await admin.storage.from(BUCKET).upload(path, pic.bytes, { contentType: pic.mime, cacheControl: '31536000' });
         if (error) return bad(`The picture was made but not saved: ${error.message}`, 500);
-        const usage = await imageUsage(admin);
-        return NextResponse.json({ ok: true, path, usage, message: `Designed (about $${IMAGE_PRICE_USD.toFixed(2)}). ${usage.used} of ${usage.limit} pictures this month.` });
+        if (google) {
+          const usage = await imageUsage(admin);
+          return NextResponse.json({ ok: true, path, message: `Designed by Google (about $${IMAGE_PRICE_USD.toFixed(2)}). ${usage.used} of ${usage.limit} paid pictures this month.` });
+        }
+        const free = await freeUsage(admin);
+        return NextResponse.json({ ok: true, path, free, message: `Designed free. About ${free.left} more free pictures today.` });
       } catch (e) {
         return bad((e as Error).message, 502);
       }
     }
     case 'usage': {
-      return NextResponse.json({ ok: true, connected: Boolean(process.env.GEMINI_API_KEY), ...(await imageUsage(admin)), price: IMAGE_PRICE_USD });
+      return NextResponse.json({ ok: true, connected: Boolean(process.env.GEMINI_API_KEY), ...(await imageUsage(admin)), price: IMAGE_PRICE_USD, free: await freeUsage(admin) });
     }
     case 'render': {
       if (!isId(b.id)) return bad('Ad not found.');

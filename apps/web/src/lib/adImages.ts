@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { AD_STYLE } from '@/lib/ads';
 
 /**
@@ -70,4 +71,54 @@ export async function designPicture(admin: SupabaseClient, idea: string, vertica
     throw new Error(`Google did not make the picture (${res.status}): ${text.slice(0, 200)}`);
   }
   throw new Error('Google is busy. Try again in a minute.');
+}
+
+// ---------------------------------------------------------------- free: Cloudflare Workers AI
+/**
+ * Free pictures from Cloudflare Workers AI (FLUX), inside the free allowance of 10,000 neurons a
+ * day (resets 00:00 UTC; https://developers.cloudflare.com/workers-ai/platform/pricing/). Each
+ * picture's cost is estimated high and design stops at FREE_DAILY_NEURONS, so it never costs money.
+ * FLUX.2 klein 4B (tall pictures) first; FLUX.1 schnell (square) if klein refuses the request.
+ */
+const FREE_DAILY_NEURONS = 8000;
+const NEURONS: Record<string, number> = { '@cf/black-forest-labs/flux-2-klein-4b': 320, '@cf/black-forest-labs/flux-1-schnell': 100 };
+const utcDay = () => new Date().toISOString().slice(0, 10);
+
+export async function freeUsage(admin: SupabaseClient) {
+  const { data } = await admin.from('app_integrations').select('value').eq('key', 'ad_images_free').maybeSingle();
+  const v = (data?.value ?? {}) as { day?: string; neurons?: number; count?: number };
+  const today = v.day === utcDay();
+  const neurons = today ? Number(v.neurons) || 0 : 0;
+  return { neurons, count: today ? Number(v.count) || 0 : 0, left: Math.max(0, Math.floor((FREE_DAILY_NEURONS - neurons) / NEURONS['@cf/black-forest-labs/flux-2-klein-4b'])) };
+}
+
+type AiBinding = { run: (model: string, input: Record<string, unknown>) => Promise<unknown> };
+export async function designPictureFree(admin: SupabaseClient, idea: string, vertical: boolean): Promise<{ bytes: Uint8Array; mime: string; model: string }> {
+  const { env } = await getCloudflareContext({ async: true });
+  const ai = (env as unknown as { AI?: AiBinding }).AI;
+  if (!ai) throw new Error('Free picture design is not connected (the Workers AI binding is missing).');
+  const u = await freeUsage(admin);
+  if (u.neurons + NEURONS['@cf/black-forest-labs/flux-2-klein-4b'] > FREE_DAILY_NEURONS) throw new Error("Today's free pictures are used up (they reset at 3 am Kenya time). Upload a picture instead, or design more tomorrow.");
+  const prompt = [idea.trim(), AD_STYLE, vertical ? 'Tall portrait composition, the main subject in the middle third.' : 'Wide composition.'].join(' ').slice(0, 2000);
+  const seed = Math.floor(Math.random() * 1_000_000);
+  const attempts: [string, Record<string, unknown>][] = [
+    ['@cf/black-forest-labs/flux-2-klein-4b', { prompt, width: vertical ? 768 : 1344, height: vertical ? 1344 : 768, seed }],
+    ['@cf/black-forest-labs/flux-1-schnell', { prompt, steps: 8, seed }],
+  ];
+  let last = '';
+  for (const [model, input] of attempts) {
+    try {
+      const out = (await ai.run(model, input)) as { image?: string } | ReadableStream | null;
+      let b64 = out && typeof out === 'object' && 'image' in out ? (out as { image?: string }).image : undefined;
+      if (!b64 && out instanceof ReadableStream) b64 = Buffer.from(await new Response(out).arrayBuffer()).toString('base64');
+      if (!b64) throw new Error('no picture in the answer');
+      await admin.from('app_integrations').upsert({ key: 'ad_images_free', value: { day: utcDay(), neurons: u.neurons + NEURONS[model], count: u.count + 1 }, updated_at: new Date().toISOString() });
+      const bytes = new Uint8Array(Buffer.from(b64, 'base64'));
+      const mime = bytes[0] === 0x89 ? 'image/png' : 'image/jpeg';
+      return { bytes, mime, model };
+    } catch (e) {
+      last = `${model.split('/').pop()}: ${(e as Error).message}`;
+    }
+  }
+  throw new Error(`The free picture designer did not answer (${last.slice(0, 200)}). Try again, or upload a picture.`);
 }

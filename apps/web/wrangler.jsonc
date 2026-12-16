@@ -14,6 +14,8 @@
   },
   // Learning media (videos, PDFs) uploaded in Admin → Content studio; public at https://media.juainstitute.tech
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "jua-learning-media" }],
+  // Cloudflare Workers AI: the Ad studio's free picture design (stays inside the free daily allowance; src/lib/adImages.ts).
+  "ai": { "binding": "AI" },
   // Rate limits shared by every copy of the site (per visitor, per minute). Used by rateLimited() in
   // src/lib/auth/guards.ts. namespace_id values are this site's own (other workers keep theirs).
   "ratelimits": [
