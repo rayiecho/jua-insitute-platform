@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { mayLearn } from '@/lib/learnerGate';
 import { rateLimited, requireUser } from '@/lib/auth/guards';
 import { EMAIL_SCHEMA, WRITING_SCHEMA, askClaude } from '@/lib/claude';
+import { groqChat } from '@/lib/aiFallback';
 
 /**
  * The practice AI for "AI for everyday life" (ai-chat-sim). Jua's own tutor model behind a safety
@@ -43,7 +44,7 @@ async function groq(body: Record<string, unknown>) {
   // is cut off and refused. Two more tries, because a refused answer usually comes out right the next time.
   const full = body.model === CHAT_MODEL ? { ...body, reasoning_effort: 'low', max_tokens: Number(body.max_tokens ?? 500) + 600 } : body;
   for (let i = 0; ; i++) {
-    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const res = await groqChat({
       method: 'POST',
       headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(full),

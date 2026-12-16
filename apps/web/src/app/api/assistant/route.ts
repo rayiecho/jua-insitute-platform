@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { rateLimited } from '@/lib/auth/guards';
 import { assistantPrompt } from '@/lib/assistantFacts';
+import { groqChat } from '@/lib/aiFallback';
 
 // Text support widget — separate from the live voice tutor (which teaches
 // curriculum). This one answers "how do I enroll", "why can't I join a
@@ -29,7 +30,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Assistant is not configured' }, { status: 500 });
   }
 
-  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+  const res = await groqChat({
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({

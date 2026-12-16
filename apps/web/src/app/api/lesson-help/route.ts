@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { mayLearn } from '@/lib/learnerGate';
 import { askClaude } from '@/lib/claude';
 import { rateLimited, requireUser } from '@/lib/auth/guards';
+import { groqChat } from '@/lib/aiFallback';
 
 // Contextual, Socratic help scoped to the specific lesson/assignment a
 // learner is stuck on — separate from the site-wide ChatWidget (which
@@ -74,7 +75,7 @@ ${context.feedback}`);
   });
   if (better) return NextResponse.json({ reply: better }, { headers: { 'x-jua-tier': '1' } });
 
-  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+  const res = await groqChat({
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({

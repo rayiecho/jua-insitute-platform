@@ -48,8 +48,23 @@ async function page(key: string, url: string, check?: (body: string) => string |
   }
 }
 
-function checks(): Promise<Result>[] {
+/** Claude's credit (and the AI safety net), from /api/cron/ai-status. */
+async function aiStatus(env: Env): Promise<Result> {
+  const key = 'AI help (Claude credit)';
+  try {
+    const res = await fetch(`${env.SITE}/api/cron/ai-status`, { headers: { authorization: `Bearer ${env.CRON_SECRET}` }, signal: AbortSignal.timeout(20_000) });
+    const b = (await res.json().catch(() => ({}))) as { ok?: boolean; problem?: string };
+    if (res.status === 503 && b.problem) return { key, ok: false, detail: b.problem };
+    return { key, ok: true, detail: `HTTP ${res.status}` };
+  } catch {
+    // The website checks report an unreachable site; this one is only about the credit.
+    return { key, ok: true, detail: 'not checked' };
+  }
+}
+
+function checks(env: Env): Promise<Result>[] {
   return [
+    aiStatus(env),
     page('Website (juainstitute.tech)', 'https://juainstitute.tech/'),
     page('Learning app sign-in (elearn.)', 'https://elearn.juainstitute.tech/login'),
     page('Staff site sign-in (admins.)', 'https://admins.juainstitute.tech/admin/login'),
@@ -73,7 +88,7 @@ async function record(env: Env, results: Result[]) {
   // The very first run says hello, which also proves alerts reach the staff inbox.
   const started = (await env.DB.prepare('SELECT key FROM monitor_state WHERE key = ?').bind('_started').all<{ key: string }>()).results.length > 0;
   if (!started) {
-    const sent = await alert(env, 'Jua monitor is on', `From now on, every 10 minutes Jua checks the website, the learning app, the staff site, the database and the videos, and every night it backs up the database.
+    const sent = await alert(env, 'Jua monitor is on', `From now on, every 10 minutes Jua checks the website, the learning app, the staff site, the database, the videos and the Claude credit, and every night it backs up the database.
 
 If something stops working, an email like this one tells you what and since when. Nothing to do now.`);
     if (sent) await env.DB.prepare('INSERT INTO monitor_state (key, detail) VALUES (?, ?)').bind('_started', new Date().toISOString()).run();
@@ -118,7 +133,7 @@ export default {
       if (event.cron === NIGHTLY) results.push(await job(env, '/api/cron/backup'));
       else if (event.cron === HOURLY) results.push(await job(env, '/api/cron/hourly'));
       else if (event.cron === DAILY) results.push(await job(env, '/api/cron/access'));
-      else results.push(...(await Promise.all(checks())));
+      else results.push(...(await Promise.all(checks(env))));
       await record(env, results);
     };
     ctx.waitUntil(work());

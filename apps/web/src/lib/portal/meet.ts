@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { isAdmin } from '@/lib/auth/guards';
 import { EMAIL_RE, fullName, one, tryEmail, type Db } from './core';
 import { askClaude, obj } from '@/lib/claude';
+import { groqChat } from '@/lib/aiFallback';
 
 type Fac = { name: string; email: string; active: boolean };
 type Who = { first_name: string; last_name: string; email: string };
@@ -69,7 +70,7 @@ export async function writeReport(transcript: string): Promise<Report | null> {
   const best = ok(await askClaude({ feature: 'reports', system: [{ text: PROMPT, cache: true }], messages: [{ role: 'user', content: transcript }], schema: SCHEMA, maxTokens: 6000 }));
   if (best) return best;
   for (let i = 0; i < 3; i++) {
-    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const res = await groqChat({
       method: 'POST',
       headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ model: 'openai/gpt-oss-20b', reasoning_effort: 'low', max_tokens: 5000, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: `${PROMPT}\nJSON shape: {"summary":"","topics":[{"title":"","notes":""}],"questions":[{"question":"","answer":""}],"agreed":[""],"next_steps":[""]}` }, { role: 'user', content: transcript.slice(0, 24_000) }] }),

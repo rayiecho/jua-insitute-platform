@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { askClaude, obj } from '@/lib/claude';
 import { TUTORS, tutorFor } from '@/lib/tutors/catalog';
 import { searchKnowledge, type Chunk } from '@/lib/tutors/knowledge';
+import { groqChat } from '@/lib/aiFallback';
 
 /**
  * The tutors' brain, shared by text chat, rehearsals, the certification exam and (stage 2) voice:
@@ -77,7 +78,7 @@ export const VOICE_MODEL = 'openai/gpt-oss-20b';
 async function askVoiceModel(system: string, messages: { role: 'user' | 'assistant'; content: string }[]): Promise<string | null> {
   let json = true;
   for (let i = 0; i < 4; i++) {
-    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const res = await groqChat({
       method: 'POST',
       headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ model: VOICE_MODEL, messages: [{ role: 'system', content: system }, ...messages], max_tokens: 1500, ...(json ? { response_format: { type: 'json_object' } } : {}) }),

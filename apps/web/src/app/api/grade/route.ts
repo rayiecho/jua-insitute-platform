@@ -6,6 +6,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { REVIEW_SCHEMA, askClaude } from '@/lib/claude';
 import { buildGradingScript, runPython } from '@/lib/sandbox';
+import { groqChat } from '@/lib/aiFallback';
 
 // Section 4.6 — Cost-Gated Grading. This is the margin protector: the LLM is
 // only ever called after the sandbox has already run the code, and never at
@@ -230,7 +231,7 @@ Sandbox output:
 ${input.sandboxOutput || '(clean run, no output captured)'}`, input.maxScore);
   if (claude) return claude;
 
-  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+  const res = await groqChat({
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -304,7 +305,7 @@ Learner's submission:
 ${input.response}`, input.maxScore);
   if (claude) return claude;
 
-  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+  const res = await groqChat({
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({

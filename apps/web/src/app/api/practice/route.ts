@@ -5,6 +5,7 @@ import { getSessionUser, isAdmin, rateLimited } from '@/lib/auth/guards';
 import { bumpDay, kenyaDay, practicePool, recordAnswer } from '@/lib/practice';
 import { askClaude } from '@/lib/claude';
 import { T } from '@/content/access-text';
+import { groqChat } from '@/lib/aiFallback';
 
 /**
  * Practice: check an answer (answers never go to the browser first), mark a flashcard, finish a
@@ -18,7 +19,7 @@ async function tutorReply(system: string, messages: { role: 'user' | 'assistant'
   const claude = await askClaude({ feature: 'practice', system: [{ text: system, cache: true }], messages, maxTokens: 500, cacheConversation: true });
   if (claude) return claude;
   if (!process.env.GROQ_API_KEY) return null;
-  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+  const res = await groqChat({
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ model: 'openai/gpt-oss-20b', reasoning_effort: 'low', max_tokens: 900, messages: [{ role: 'system', content: system }, ...messages] }),

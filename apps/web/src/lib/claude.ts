@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { createAdminClient } from '@/lib/supabase/admin';
 
 /**
  * Claude, for the work where quality matters most: marking assignments, feedback on writing, session
@@ -72,10 +73,32 @@ export async function askClaude(o: ClaudeAsk): Promise<string | null> {
     const r = await client.messages.create(claudeRequest(o) as Parameters<typeof client.messages.create>[0] & { stream?: false });
     if (r.stop_reason === 'refusal' || r.stop_reason === 'max_tokens') return null;
     const text = r.content.map((b) => (b.type === 'text' ? b.text : '')).join('').trim();
+    void noteCredit(true);
     return text || null;
   } catch (e) {
-    console.error('claude unavailable', (e as Error).message);
+    const msg = (e as Error).message ?? '';
+    console.error('claude unavailable', msg);
+    if (/credit balance is too low|billing/i.test(msg)) void noteCredit(false);
     return null;
+  }
+}
+
+/**
+ * Whether Claude's credit has run out, for the monitor (/api/cron/ai-status). Written only when it
+ * changes (remembered per copy of the site), so normal answers cost no extra database writes.
+ */
+let creditKnown: boolean | null = null;
+async function noteCredit(ok: boolean) {
+  if (creditKnown === ok) return;
+  creditKnown = ok;
+  try {
+    const admin = createAdminClient();
+    const { data } = await admin.from('app_integrations').select('value').eq('key', 'claude_credit').maybeSingle();
+    const was = ((data?.value ?? {}) as { empty_since?: string | null }).empty_since ?? null;
+    if (ok === !was) return;
+    await admin.from('app_integrations').upsert({ key: 'claude_credit', value: { empty_since: ok ? null : new Date().toISOString() }, updated_at: new Date().toISOString() });
+  } catch {
+    creditKnown = null;
   }
 }
 
