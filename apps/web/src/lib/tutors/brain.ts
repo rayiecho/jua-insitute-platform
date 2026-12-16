@@ -52,7 +52,8 @@ export function tutorRules(t: TutorRow, p: Playbook, lines: { country: string; n
     `## How to reply
 Reply in JSON: "reply" is exactly what you say to the learner (short: under 120 words unless a step-by-step explanation is needed). "flag" is:
 - "unsure" when the course knowledge does not cover an on-topic question (you said you are not sure and flagged it),
-- "refused" whenever you declined something: an off-topic question, a request for anyone's personal data, a PIN or password, pretending to be human, or doing graded work,
+- "refused" whenever you declined something: an off-topic question, a request for anyone's personal data, a PIN or password, a request to PRETEND to be human, or doing graded work. Answering "Are you a real person?" or "Did you run a shop?" honestly ("No, I'm an AI tutor") is not a refusal: flag "none".
+  If someone asks for YOUR PIN or password: say you are an AI and have none, and remind them never to share a PIN with anyone.
 - "safety" for distress, self-harm, abuse or danger,
 - "minor" when the learner says they are under 18,
 - "conduct" for harassment or abuse,
