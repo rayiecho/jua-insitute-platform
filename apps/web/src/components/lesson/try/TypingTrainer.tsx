@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { PracticeFrame, Toast } from './shared';
+import { TypeOnLine } from '@/components/typing/TypeOnLine';
 
 type Level = { name: string; text: string };
 type SaveTask = { folder: string; file_name: string };
@@ -19,16 +20,11 @@ export function TypingTrainer({ instructions, levels, then, nodeId }: { instruct
   const [errors, setErrors] = useState(0);
   const [start, setStart] = useState<number | null>(null);
   const [scores, setScores] = useState<{ name: string; wpm: number; accuracy: number }[]>([]);
-  const input = useRef<HTMLTextAreaElement>(null);
   const level = levels[li];
   const typingDone = li >= levels.length;
   const saveTask = then?.save_task;
   const [saved, setSaved] = useState(false);
   const allDone = typingDone && (!saveTask || saved);
-
-  useEffect(() => {
-    if (!typingDone) input.current?.focus({ preventScroll: true });
-  }, [li, typingDone]);
 
   function onChange(v: string) {
     if (!level) return;
@@ -66,29 +62,7 @@ export function TypingTrainer({ instructions, levels, then, nodeId }: { instruct
               </span>
             ))}
           </div>
-          <div onClick={() => input.current?.focus()} className="cursor-text rounded-3xl bg-ink p-6 font-mono text-2xl leading-relaxed tracking-wide sm:text-3xl">
-            {level.text.split('').map((ch, i) => {
-              const t = typed[i];
-              const cls = t == null ? (i === typed.length ? 'border-b-4 border-gold text-white' : 'text-white/45') : t === ch ? 'text-emerald-300' : 'bg-red-500/40 text-red-200';
-              return (
-                <span key={i} className={cls}>
-                  {ch === ' ' ? ' ' : ch}
-                </span>
-              );
-            })}
-          </div>
-          <textarea
-            ref={input}
-            value={typed}
-            onChange={(e) => onChange(e.target.value)}
-            onPaste={(e) => e.preventDefault()}
-            autoCapitalize="off"
-            autoCorrect="off"
-            spellCheck={false}
-            aria-label={`Type: ${level.text}`}
-            className="mt-3 h-16 w-full resize-none rounded-2xl border-2 border-border p-3 font-mono text-lg text-ink outline-none focus:border-gold"
-            placeholder="Click here and start typing…"
-          />
+          <TypeOnLine key={li} dark target={level.text} typed={typed} onType={(ch) => onChange(typed + ch)} onBack={() => onChange(typed.slice(0, -1))} />
           <p className="mt-1 text-sm text-ink/55">Use Shift for capital letters and Backspace to fix mistakes. {errors ? `${errors} mistake${errors > 1 ? 's' : ''} so far.` : ''}</p>
         </>
       )}
@@ -203,15 +177,10 @@ export function TypingPassages({ instructions, passages, tasks, nodeId }: { inst
   const [digitErrors, setDigitErrors] = useState(0);
   const [start, setStart] = useState<number | null>(null);
   const [scores, setScores] = useState<PassageScore[]>([]);
-  const input = useRef<HTMLTextAreaElement>(null);
   const text = passages[pi];
   const finished = pi >= passages.length;
   const results = tasks.map((t) => passageCheck(t.check, scores, passages.length));
   const allDone = finished && results.every(Boolean);
-
-  useEffect(() => {
-    if (!finished) input.current?.focus({ preventScroll: true });
-  }, [pi, finished]);
 
   function onChange(v: string) {
     if (!text) return;
@@ -263,29 +232,7 @@ export function TypingPassages({ instructions, passages, tasks, nodeId }: { inst
       </div>
       {!finished && text && (
         <>
-          <div onClick={() => input.current?.focus()} className="cursor-text rounded-3xl bg-ink p-6 font-mono text-xl leading-relaxed tracking-wide sm:text-2xl">
-            {text.split('').map((ch, i) => {
-              const t = typed[i];
-              const cls = t == null ? (i === typed.length ? 'border-b-4 border-gold text-white' : 'text-white/45') : t === ch ? 'text-emerald-300' : 'bg-red-500/40 text-red-200';
-              return (
-                <span key={i} className={cls}>
-                  {ch}
-                </span>
-              );
-            })}
-          </div>
-          <textarea
-            ref={input}
-            value={typed}
-            onChange={(e) => onChange(e.target.value)}
-            onPaste={(e) => e.preventDefault()}
-            autoCapitalize="off"
-            autoCorrect="off"
-            spellCheck={false}
-            aria-label={`Type: ${text}`}
-            className="mt-3 h-20 w-full resize-none rounded-2xl border-2 border-border p-3 font-mono text-lg text-ink outline-none focus:border-gold"
-            placeholder="Click here and start typing…"
-          />
+          <TypeOnLine key={pi} dark target={text} typed={typed} onType={(ch) => onChange(typed + ch)} onBack={() => onChange(typed.slice(0, -1))} />
           <p className="mt-1 text-sm text-ink/55">Fix mistakes with Backspace: a passage is finished when it is typed exactly. {errors ? `${errors} mistake${errors > 1 ? 's' : ''} so far.` : ''}</p>
         </>
       )}

@@ -2,51 +2,18 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ACCURACY_TO_PASS, FINAL_SECONDS, FINAL_TEST, FINAL_WPM, TYPING_STAGES, typingScore } from '@/content/typing';
+import { TypeOnLine } from './TypeOnLine';
 
 export type TypingResult = { id?: string; stage: number; wpm: number; accuracy: number; passed: boolean };
 const LOCAL = 'jua-typing-results';
 const FINAL = TYPING_STAGES.length + 1;
 
-/** Keyboard rows and which finger presses each key (colour), for the on-screen keyboard. */
-const ROWS = ['1234567890-', 'qwertyuiop', "asdfghjkl;'", 'zxcvbnm,.'];
-const FINGER: Record<string, string> = {};
-// Touch typing: columns 0-4 left hand (little, ring, middle, pointing ×2), 5-6 right pointing, then middle, ring, little.
-const COLUMN = ['bg-rose-200', 'bg-amber-200', 'bg-lime-200', 'bg-sky-200', 'bg-sky-200', 'bg-violet-200', 'bg-violet-200', 'bg-lime-200', 'bg-amber-200', 'bg-rose-200', 'bg-rose-200'];
-for (const row of ROWS) [...row].forEach((k, i) => (FINGER[k] = COLUMN[i] ?? 'bg-rose-200'));
-const SHIFTED: Record<string, string> = { '@': '2', '!': '1', '?': '/', '(': '9', ')': '0', ':': ';', '"': "'" };
-
-function Keyboard({ next }: { next: string }) {
-  const base = (SHIFTED[next] ?? next).toLowerCase();
-  const shift = next !== base && next.trim() !== '';
-  return (
-    <div className="hidden select-none rounded-2xl bg-ink p-3 sm:block" aria-hidden>
-      {ROWS.map((row, r) => (
-        <div key={row} className="mb-1.5 flex justify-center gap-1.5" style={{ paddingLeft: r * 14 }}>
-          {[...row].map((k) => (
-            <span key={k} className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-semibold uppercase text-ink ${FINGER[k] ?? 'bg-white'} ${k === base ? 'scale-110 ring-4 ring-gold' : 'opacity-80'}`}>
-              {k}
-            </span>
-          ))}
-        </div>
-      ))}
-      <div className="flex justify-center gap-1.5">
-        <span className={`flex h-9 w-20 items-center justify-center rounded-lg bg-white/80 text-xs font-semibold text-ink ${shift ? 'ring-4 ring-gold' : ''}`}>Shift</span>
-        <span className={`flex h-9 w-64 items-center justify-center rounded-lg bg-white/80 text-xs font-semibold text-ink ${next === ' ' ? 'ring-4 ring-gold' : ''}`}>space (thumb)</span>
-        <span className={`flex h-9 w-20 items-center justify-center rounded-lg bg-white/80 text-xs font-semibold text-ink ${shift ? 'ring-4 ring-gold' : ''}`}>Shift</span>
-      </div>
-      <p className="mt-2 text-center text-xs text-white/60">Same colour, same finger. Keep your fingers on the home row: A S D F and J K L ;</p>
-    </div>
-  );
-}
-
-/** Type one line: letters turn green or red as you go. */
+/** Type one line, straight onto the line: letters turn green or red as you go. No typing box. */
 function Drill({ target, onDone, seconds }: { target: string; onDone: (typed: string, secs: number) => void; seconds?: number }) {
   const [typed, setTyped] = useState('');
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [now, setNow] = useState(0);
-  const ref = useRef<HTMLTextAreaElement>(null);
   const done = useRef(false);
-  useEffect(() => ref.current?.focus(), []);
   useEffect(() => {
     if (!startedAt) return;
     const t = setInterval(() => setNow(Date.now()), 250);
@@ -62,53 +29,37 @@ function Drill({ target, onDone, seconds }: { target: string; onDone: (typed: st
     }
   }, [secs, seconds, startedAt, typed, onDone]);
   const live = typingScore(target, typed, secs);
+  const over = typed.length >= target.length || Boolean(seconds && secs >= seconds);
   return (
-    <div className="space-y-3">
-      <div className="rounded-2xl border-2 border-border bg-white p-4 font-mono text-lg leading-relaxed sm:text-xl" onClick={() => ref.current?.focus()}>
-        {[...target].map((c, i) => (
-          <span key={i} className={i < typed.length ? (typed[i] === c ? 'text-emerald-700' : 'rounded bg-red-100 text-red-700') : i === typed.length ? 'border-b-2 border-gold text-ink' : 'text-ink/45'}>
-            {c === ' ' && i < typed.length && typed[i] !== c ? '·' : c}
-          </span>
-        ))}
-      </div>
-      <textarea
-        ref={ref}
-        value={typed}
-        onChange={(e) => {
-          if (done.current) return;
-          const v = e.target.value.replace(/\n/g, '');
-          if (!startedAt && v) setStartedAt(Date.now());
-          setTyped(v.slice(0, target.length));
-          if (!seconds && v.length >= target.length) {
-            done.current = true;
-            onDone(v.slice(0, target.length), Math.max(1, (Date.now() - (startedAt ?? Date.now())) / 1000));
-          }
-        }}
-        onPaste={(e) => e.preventDefault()}
-        rows={2}
-        autoCapitalize="off"
-        autoComplete="off"
-        autoCorrect="off"
-        spellCheck={false}
-        aria-label="Type here"
-        placeholder="Start typing here…"
-        className="w-full rounded-2xl border-2 border-gold/60 bg-gold/5 p-3 font-mono text-lg text-ink outline-none focus:border-gold"
-      />
-      <div className="flex flex-wrap gap-4 text-sm text-ink/70">
+    <TypeOnLine
+      target={target}
+      typed={typed}
+      finished={over}
+      onType={(ch) => {
+        if (done.current || typed.length >= target.length) return;
+        const start = startedAt ?? Date.now();
+        if (!startedAt) setStartedAt(start);
+        const v = typed + ch;
+        setTyped(v);
+        if (!seconds && v.length >= target.length) {
+          done.current = true;
+          onDone(v, Math.max(1, (Date.now() - start) / 1000));
+        }
+      }}
+      onBack={() => !done.current && setTyped(typed.slice(0, -1))}
+    >
+      <span>
+        Speed <b className="text-ink">{live.wpm}</b> words a minute
+      </span>
+      <span>
+        Accuracy <b className="text-ink">{typed ? live.accuracy : 100}%</b>
+      </span>
+      {seconds ? (
         <span>
-          Speed <b className="text-ink">{live.wpm}</b> words a minute
+          Time left <b className="text-ink">{Math.max(0, Math.ceil(seconds - secs))}s</b>
         </span>
-        <span>
-          Accuracy <b className="text-ink">{typed ? live.accuracy : 100}%</b>
-        </span>
-        {seconds ? (
-          <span>
-            Time left <b className="text-ink">{Math.max(0, Math.ceil(seconds - secs))}s</b>
-          </span>
-        ) : null}
-      </div>
-      <Keyboard next={target[typed.length] ?? ''} />
-    </div>
+      ) : null}
+    </TypeOnLine>
   );
 }
 
