@@ -57,11 +57,17 @@ function Captions({ words, vertical }) {
   for (let i = 0; i < words.length; i += per) groups.push(words.slice(i, i + per));
   const g = groups.find((grp) => t < grp[grp.length - 1].e + 0.15) ?? groups[groups.length - 1];
   if (t < g[0].s - 0.25) return null;
+  // Exactly one word lights up: the one being said now.
+  let lit = -1;
+  g.forEach((w, i) => {
+    if (t >= w.s - 0.04) lit = i;
+  });
+  if (lit >= 0 && t > g[lit].e + 0.3) lit = -1;
   return (
-    <div style={{ position: 'absolute', left: '6%', right: '6%', ...(vertical ? { top: '64%' } : { bottom: '11%' }), display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: vertical ? '0 22px' : '0 18px' }}>
+    <div style={{ position: 'absolute', left: '6%', right: '6%', ...(vertical ? { top: '64%' } : { bottom: '11%' }), display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: vertical ? '4px 30px' : '2px 24px' }}>
       {g.map((w, i) => {
         const shown = interpolate(t, [w.s - 0.12, w.s + 0.05], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-        const active = t >= w.s - 0.05 && t <= w.e + 0.08;
+        const active = i === lit;
         return (
           <span
             key={i}
@@ -72,7 +78,7 @@ function Captions({ words, vertical }) {
               lineHeight: 1.15,
               color: active ? GOLD : '#ffffff',
               opacity: 0.25 + shown * 0.75,
-              transform: `translateY(${(1 - shown) * 14}px) scale(${active ? 1.06 : 1})`,
+              transform: `translateY(${(1 - shown) * 14}px) scale(${active ? 1.04 : 1})`,
               textShadow: '0 4px 18px rgba(0,0,0,0.65), 0 2px 4px rgba(0,0,0,0.6)',
               display: 'inline-block',
             }}
