@@ -21,7 +21,7 @@ export const COURSE_PATH: CourseLook[] = [
   {
     slug: 'it-program',
     anchor: 'it-fundamentals',
-    step: 'Step 1 · Start here',
+    step: 'Start here',
     icon: 'laptop',
     short: 'From your first click to confident computer use',
     cover: '/programs/it/cover.webp',
@@ -32,7 +32,7 @@ export const COURSE_PATH: CourseLook[] = [
   {
     slug: 'google-workspace',
     anchor: 'google-workspace',
-    step: 'Step 2 · For work',
+    step: 'For work',
     icon: 'mail',
     short: 'Docs, Sheets, Gmail and Drive, the tools of work',
     cover: '/programs/gws/cover.webp',
@@ -40,17 +40,19 @@ export const COURSE_PATH: CourseLook[] = [
     weekCovers: {},
     later: '',
   },
-  { slug: 'web-basics', anchor: 'web-basics', step: 'Step 2 · Build websites', icon: 'globe', short: 'Build a website and put it online', cover: null, coverAlt: '', weekCovers: {}, later: '' },
+  { slug: 'web-basics', anchor: 'web-basics', step: 'Build websites', icon: 'globe', short: 'Build a website and put it online', cover: null, coverAlt: '', weekCovers: {}, later: '' },
   { slug: 'phones-money-safety', anchor: 'phones-money-safety', step: 'Everyday skills', icon: 'phone', short: 'Your phone, mobile money and staying safe', cover: null, coverAlt: '', weekCovers: {}, later: '' },
   { slug: 'ai-everyday-life', anchor: 'ai-everyday-life', step: 'Everyday skills', icon: 'tutor', short: 'Use AI to help with work, study and life', cover: null, coverAlt: '', weekCovers: {}, later: '' },
   { slug: 'english-level-1', anchor: 'english-level-1', step: 'Language · Online', icon: 'users', short: 'Listen, speak, read and write with confidence', cover: null, coverAlt: '', weekCovers: {}, later: '' },
   { slug: 'digital-marketing-business', anchor: 'digital-marketing', step: 'Earn · Business', icon: 'phone', short: 'Market a real business on WhatsApp, Facebook, Instagram and TikTok', cover: null, coverAlt: '', weekCovers: {}, later: '' },
+  { slug: 'data-basics-spreadsheets', anchor: 'data-basics', step: 'Data · Level 1', icon: 'grid', short: 'Spreadsheets, formulas, cleaning data and your first charts', cover: null, coverAlt: '', weekCovers: {}, later: '' },
+  { slug: 'data-collection-visualisation', anchor: 'data-collection', step: 'Data · Level 2', icon: 'grid', short: 'Surveys, clean data, pivot tables and dashboards', cover: null, coverAlt: '', weekCovers: {}, later: '' },
   { slug: 'entrepreneurship-basics', anchor: 'entrepreneurship', step: 'Earn · Business', icon: 'grow', short: 'Turn a problem around you into a tested business idea', cover: null, coverAlt: '', weekCovers: {}, later: '' },
 ];
 
 /** The look for any course: its entry above, or a sensible default for a new course. */
 export function courseLook(slug: string, index: number): CourseLook {
-  return COURSE_PATH.find((c) => c.slug === slug) ?? { slug, anchor: slug, step: `Step ${index + 1}`, icon: 'compass', short: '', cover: null, coverAlt: '', weekCovers: {}, later: '' };
+  return COURSE_PATH.find((c) => c.slug === slug) ?? { slug, anchor: slug, step: 'Programme', icon: 'compass', short: '', cover: null, coverAlt: '', weekCovers: {}, later: '' };
 }
 
 /** Live courses in path order: listed ones first, then the rest by title. */
