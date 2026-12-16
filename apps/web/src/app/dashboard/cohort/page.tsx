@@ -23,7 +23,7 @@ export default async function CohortPage() {
       {!place ? (
         <div className="mt-6 rounded-3xl bg-card p-8 text-center">
           <p className="text-ink/70">Your cohort appears here once you are admitted to the Jua Programme.</p>
-          <Link href="/apply" className="mt-4 inline-block rounded-full bg-gold px-6 py-2.5 font-semibold text-ink">
+          <Link href="/apply#apply" className="mt-4 inline-block rounded-full bg-gold px-6 py-2.5 font-semibold text-ink">
             Apply for {COHORT.name}
           </Link>
         </div>

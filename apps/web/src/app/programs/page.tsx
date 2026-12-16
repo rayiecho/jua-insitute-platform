@@ -156,7 +156,7 @@ export default async function ProgramsPage() {
           </div>
           <p className="mt-6 text-center text-sm text-ink/60">
             US$50 for the full 3-month programme, with Jua Foundation Scholarships covering 100%, 80% or 50%.{' '}
-            <a href="/apply" className="font-semibold text-tan underline">
+            <a href="/apply#apply" className="font-semibold text-tan underline">
               Apply for Cohort 1 2027
             </a>
           </p>
@@ -245,7 +245,7 @@ export default async function ProgramsPage() {
                 })}
               </div>
               <div className="mt-8">
-                <ButtonLink href={c.enrolled ? `/programs/${c.slug}` : '/apply'}>{c.enrolled ? 'Continue learning' : 'Apply for Cohort 1 2027'}</ButtonLink>
+                <ButtonLink href={c.enrolled ? `/programs/${c.slug}` : '/apply#apply'}>{c.enrolled ? 'Continue learning' : 'Apply for Cohort 1 2027'}</ButtonLink>
               </div>
             </div>
           </section>

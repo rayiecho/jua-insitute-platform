@@ -15,7 +15,7 @@ export default function NotFound() {
         <Link href="/" className="rounded-full bg-ink px-6 py-3 font-semibold text-white">
           Home
         </Link>
-        <Link href="/apply" className="rounded-full bg-gold px-6 py-3 font-semibold text-ink">
+        <Link href="/apply#apply" className="rounded-full bg-gold px-6 py-3 font-semibold text-ink">
           Apply for Cohort 1 2027
         </Link>
         <Link href="/contact" className="rounded-full bg-white px-6 py-3 font-semibold text-ink ring-1 ring-border">

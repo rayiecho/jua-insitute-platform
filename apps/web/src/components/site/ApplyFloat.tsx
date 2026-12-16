@@ -25,7 +25,7 @@ export function ApplyFloat() {
   return (
     <div className={`pointer-events-none fixed inset-x-0 bottom-6 z-40 flex justify-start px-5 sm:justify-center transition-all duration-300 print:hidden ${shown ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'}`} aria-hidden={!shown}>
       <Link
-        href="/apply"
+        href="/apply#apply"
         tabIndex={shown ? 0 : -1}
         className="pointer-events-auto flex items-center gap-2 rounded-full bg-gold px-6 py-3 font-semibold text-ink shadow-2xl ring-4 ring-gold/25 transition hover:scale-[1.03] hover:bg-amber hover:text-white"
       >

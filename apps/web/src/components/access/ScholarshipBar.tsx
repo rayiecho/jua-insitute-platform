@@ -4,7 +4,7 @@ import { COHORT } from '@/content/programme';
 /** The thin gold bar on every public page: Cohort 1 and the Jua Foundation Scholarships, pointing to /apply. */
 export function ScholarshipBar() {
   return (
-    <Link href="/apply" className="block bg-gold px-4 py-2 text-center text-sm font-semibold text-ink hover:bg-amber hover:text-white print:hidden">
+    <Link href="/apply#apply" className="block bg-gold px-4 py-2 text-center text-sm font-semibold text-ink hover:bg-amber hover:text-white print:hidden">
       {COHORT.name} starts {COHORT.startsLabel} · 100 places · Jua Foundation Scholarships available · <span className="underline">Apply by 15 January →</span>
     </Link>
   );

@@ -34,7 +34,7 @@ export default async function Home() {
           <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 pt-12 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:px-8 lg:pt-0">
             <div className="py-6 lg:py-24">
               <Reveal>
-                <a href="/apply" className="mb-6 inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold hover:text-ink">
+                <a href="/apply#apply" className="mb-6 inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold hover:text-ink">
                   Cohort 1 begins {COHORT.startsLabel} · {places} places · Applications close {COHORT.closesLabel}
                 </a>
               </Reveal>
@@ -53,7 +53,7 @@ export default async function Home() {
               </Reveal>
               <Reveal delay={240}>
                 <div className="mt-9 flex flex-wrap gap-3">
-                  <ButtonLink href="/apply">
+                  <ButtonLink href="/apply#apply">
                     Apply for Cohort 1 2027 <Icon name="arrow" className="h-4 w-4" />
                   </ButtonLink>
                   <ButtonLink href="#how-it-works" tone="outline-light">
@@ -235,7 +235,7 @@ export default async function Home() {
                 </div>
               ))}
             </dl>
-            <ButtonLink href="/apply" className="mt-6">
+            <ButtonLink href="/apply#apply" className="mt-6">
               Apply for Cohort 1 2027 <Icon name="arrow" className="h-4 w-4" />
             </ButtonLink>
           </div>
@@ -271,7 +271,7 @@ export default async function Home() {
           title="Talent is everywhere in rural Africa. Jua makes sure opportunity reaches it too."
           actions={
             <>
-              <ButtonLink href="/apply" tone="dark">
+              <ButtonLink href="/apply#apply" tone="dark">
                 Apply for Cohort 1 2027
               </ButtonLink>
               <ButtonLink href="/get-involved" tone="outline">
