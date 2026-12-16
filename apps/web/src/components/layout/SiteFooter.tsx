@@ -46,7 +46,13 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-white/45 sm:px-6 lg:px-8">
-          <span>Jua Institute · Founded by Regan Ayiecho · Ogwedhi, Kisumu County, Kenya · © {new Date().getFullYear()}</span>
+          <span>
+            Jua Institute · Founded by{' '}
+            <a href={SITE.founder.url} target="_blank" rel="noreferrer" className="underline decoration-white/30 underline-offset-2 hover:text-white">
+              {SITE.founder.name}
+            </a>{' '}
+            · Ogwedhi, Kisumu County, Kenya · © {new Date().getFullYear()} · Powered By Jua Foundation Scholarship
+          </span>
           <span className="flex gap-5">
             <Link href="/terms" className="hover:text-white">
               Terms
