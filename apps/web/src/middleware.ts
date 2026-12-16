@@ -3,7 +3,7 @@ import { updateSession } from '@/lib/supabase/middleware';
 import { ADMIN_HOST, ADMIN_ORIGIN, APP_HOST, APP_ORIGIN, SITE_ORIGIN } from '@/lib/supabase/cookie-domain';
 
 /** The public website's pages: on the learning app they open on juainstitute.tech. */
-const SITE_PAGES = ['/about', '/programs', '/hubs', '/get-involved', '/faq', '/contact', '/apply', '/support', '/careers', '/volunteer', '/financial-aid', '/programme', '/assess', '/enroll', '/p'];
+const SITE_PAGES = ['/about', '/programs', '/hubs', '/get-involved', '/faq', '/contact', '/apply', '/support', '/careers', '/volunteer', '/financial-aid', '/scholarships', '/programme', '/assess', '/enroll', '/p'];
 /** Learner pages: on juainstitute.tech they open in the learning app. */
 const APP_PAGES = ['/dashboard', '/learn', '/install'];
 /** Staff pages: they open on admins.juainstitute.tech. */
