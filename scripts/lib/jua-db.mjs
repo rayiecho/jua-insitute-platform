@@ -95,3 +95,27 @@ export async function rest(method, pathAndQuery, body, prefer = 'return=represen
     }
   }
 }
+
+/** Builder-style client, like Supabase's: db.from('t').select(...).eq(...). Reads only retry. */
+export function juaDb() {
+  const { api, key } = settings();
+  const METHODS = ['select', 'insert', 'upsert', 'update', 'delete', 'eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'in', 'is', 'like', 'ilike', 'not', 'match', 'filter', 'or', 'textSearch', 'order', 'limit', 'range', 'single', 'maybeSingle'];
+  const send = async (body, canRetry) => {
+    for (let i = 0; ; i++) {
+      try {
+        const res = await fetch(`${api}/api/internal/db`, { method: 'POST', headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } catch (e) {
+        if (!canRetry || i >= 4) return { data: null, error: { message: e.message }, count: null };
+        await new Promise((z) => setTimeout(z, 1000 * 2 ** i));
+      }
+    }
+  };
+  class Query {
+    constructor(table) { this.table = table; this.calls = []; }
+    then(ok, bad) { const write = this.calls.some(([m]) => ['insert', 'upsert', 'update', 'delete'].includes(m)); return send({ table: this.table, calls: this.calls }, !write).then(ok, bad); }
+  }
+  for (const m of METHODS) Query.prototype[m] = function (...args) { this.calls.push([m, args]); return this; };
+  return { from: (t) => new Query(t), rpc: (name, args = {}) => send({ rpc: name, args }, false) };
+}

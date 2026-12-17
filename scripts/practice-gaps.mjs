@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { rest } from './lib/jua-db.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const env = Object.fromEntries(
@@ -17,13 +18,8 @@ const env = Object.fromEntries(
     .filter((l) => l.includes('='))
     .map((l) => [l.slice(0, l.indexOf('=')).trim(), l.slice(l.indexOf('=') + 1).trim()]),
 );
-const U = env.NEXT_PUBLIC_SUPABASE_URL.replace(/\/+$/, '');
-const H = { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` };
-const get = async (q) => {
-  const r = await fetch(`${U}/rest/v1/${q}`, { headers: H });
-  if (!r.ok) throw new Error(`${q}: ${await r.text()}`);
-  return r.json();
-};
+// Jua's database (Cloudflare D1) through the web app's internal API.
+const get = (q) => rest('GET', q);
 
 const NEED_ITEMS = 30;
 const NEED_TASKS = 2;

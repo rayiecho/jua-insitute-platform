@@ -8,10 +8,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
+import { juaDb } from './lib/jua-db.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(path.join(root, 'apps/web/package.json'));
-const { createClient } = require('@supabase/supabase-js');
 const { PRICES, summarise, sessionSettings } = await import(pathToFileURL(path.join(root, 'apps/web/src/lib/voiceCost.ts')).href);
 
 const env = Object.fromEntries(
@@ -20,7 +20,8 @@ const env = Object.fromEntries(
     return [l.slice(0, i), l.slice(i + 1).trim().replace(/^"|"$/g, '')];
   }),
 );
-const db = createClient(env.NEXT_PUBLIC_SUPABASE_URL.trim(), env.SUPABASE_SERVICE_ROLE_KEY);
+// Jua's database (Cloudflare D1) through the web app's internal API.
+const db = juaDb();
 const { data: rows, error } = await db.from('session_usage_log').select('session_id, usage_type, provider, model, input_tokens, output_tokens, characters_count, audio_duration_ms, created_at').order('created_at');
 if (error) throw error;
 
