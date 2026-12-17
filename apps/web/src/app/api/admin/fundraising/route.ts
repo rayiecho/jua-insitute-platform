@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { PHASE1_GOAL } from '@/content/support';
 
 /** Staff: set the headquarters progress bar on /support (raised, contributors, goal). */

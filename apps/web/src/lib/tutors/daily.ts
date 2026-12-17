@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 import { ADMIN_EMAIL } from '@/lib/auth/admin-email';
 import { sendEmail } from '@/lib/email/send';
 
@@ -12,7 +12,7 @@ const DAY = 86_400_000;
  *  - class transcripts older than 6 months are deleted (text only; the summary stays).
  * Staff get one email, only when something needs attention.
  */
-export async function tutorsDaily(admin: SupabaseClient) {
+export async function tutorsDaily(admin: JuaDb) {
   const now = Date.now();
   const problems: string[] = [];
 
@@ -91,7 +91,7 @@ export async function tutorsDaily(admin: SupabaseClient) {
 }
 
 /** Last week, per programme: classes, ratings, flags; plus review samples. Returns the email text. */
-async function weeklySummary(admin: SupabaseClient, now: number) {
+async function weeklySummary(admin: JuaDb, now: number) {
   const since = new Date(now - 7 * DAY).toISOString();
   const [{ data: tutors }, { data: classes }, { data: ratings }, { data: flags }, { count: openAll }] = await Promise.all([
     admin.from('programme_tutors').select('programme_slug, name, status, playbook_version'),

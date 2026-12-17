@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/guards';
 import { moveToBin } from '@/lib/recycle';
 import type { Role } from '@/lib/auth/roles';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { notify, receiptNo, tryEmail } from '@/lib/portal/core';
 import { isPhoto, savePhoto } from '@/lib/portal/photos';
 import { AID_KINDS, awardFor, feeSettings, type AidKind } from '@/lib/fees';

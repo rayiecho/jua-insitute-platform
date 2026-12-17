@@ -1,5 +1,5 @@
 import { AgentSessionEventTypes, ChatContext, type ConversationItemAddedEvent, type LLM, type voice } from '@livekit/agents';
-import { supabase } from './supabase.js';
+import { db } from './db.js';
 
 const TOKEN_THRESHOLD = 3000; // Section 7 — start at ~3,000 tokens, tune from real usage
 const CHARS_PER_TOKEN_ESTIMATE = 4; // rough heuristic until a real tokenizer is wired in
@@ -98,7 +98,7 @@ export class CompactionManager {
       newCtx.insert(tail);
       await agent.updateChatCtx(newCtx);
 
-      const { data: sessionRow } = await supabase
+      const { data: sessionRow } = await db
         .from('classroom_sessions')
         .select('id')
         .eq('room_name', this.sessionRoomName)
@@ -106,7 +106,7 @@ export class CompactionManager {
 
       if (!sessionRow) return;
 
-      await supabase.from('conversation_summaries').insert({
+      await db.from('conversation_summaries').insert({
         session_id: sessionRow.id,
         summary_text: summaryText,
         turn_range_start: turnRangeStart,

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { requireStaff } from '@/lib/auth/staff';
 import { accessSettings, cleanSettings } from '@/lib/access';
 import { scoreApplication, slots, tierFree, tierName, tierShort, TIERS, type Round } from '@/lib/access/scholarships';

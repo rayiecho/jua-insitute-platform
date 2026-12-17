@@ -3,7 +3,7 @@ import { llm, voice as voiceNs, type voice } from '@livekit/agents';
 import { RoomServiceClient, TrackSource as PermSource } from 'livekit-server-sdk';
 import { z } from 'zod';
 import { publishJson } from './room-interactions.js';
-import { supabase } from './supabase.js';
+import { db } from './db.js';
 
 /**
  * The live classroom: who is really in the room (by name, as they join and leave), quick quizzes
@@ -19,7 +19,7 @@ export type Picture = { url: string; caption: string };
 /** Lesson illustrations for this course (this week first), so the tutor can show real pictures. */
 export async function loadCoursePictures(courseId: string | null | undefined, weekId?: string | null): Promise<Picture[]> {
   if (!courseId) return [];
-  const { data } = await supabase.from('curriculum_nodes').select('week_id, blocks, content_status').eq('course_id', courseId).not('external_id', 'is', null);
+  const { data } = await db.from('curriculum_nodes').select('week_id, blocks, content_status').eq('course_id', courseId).not('external_id', 'is', null);
   const pics: (Picture & { here: boolean })[] = [];
   for (const n of data ?? []) {
     if (n.content_status === 'draft') continue;

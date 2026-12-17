@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 
 /**
  * Planned maintenance windows (Admin -> Settings -> Maintenance): times when a provider (for example
@@ -7,13 +7,13 @@ import type { SupabaseClient } from '@supabase/supabase-js';
  */
 export type Window = { id: string; start: string; end: string; note: string; announced?: boolean };
 
-export async function maintenanceWindows(admin: SupabaseClient): Promise<Window[]> {
+export async function maintenanceWindows(admin: JuaDb): Promise<Window[]> {
   const { data } = await admin.from('app_integrations').select('value').eq('key', 'maintenance').maybeSingle();
   const list = ((data?.value as { windows?: Window[] } | null)?.windows ?? []).filter((w) => w && w.start && w.end);
   return list.sort((a, b) => a.start.localeCompare(b.start));
 }
 
-export async function saveWindows(admin: SupabaseClient, windows: Window[]) {
+export async function saveWindows(admin: JuaDb, windows: Window[]) {
   // Past windows are dropped after a week.
   const keep = windows.filter((w) => Date.parse(w.end) > Date.now() - 7 * 86_400_000);
   return admin.from('app_integrations').upsert({ key: 'maintenance', value: { windows: keep }, updated_at: new Date().toISOString() });

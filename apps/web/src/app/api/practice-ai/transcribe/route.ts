@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { mayLearn } from '@/lib/learnerGate';
 import { rateLimited, requireUser } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { VOICE_LIMIT_MESSAGE, addVoiceSeconds, voiceAllowance, voiceSettings } from '@/lib/voice';
 
 /**

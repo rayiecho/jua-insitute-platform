@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSessionUser, rateLimited } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { mayLearn } from '@/lib/learnerGate';
 import { pushToUsers } from '@/lib/push';
 

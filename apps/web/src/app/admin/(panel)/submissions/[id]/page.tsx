@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PageHeader } from '@/components/admin/ui';
 import { assertAdminPage } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import type { ProjectState } from '@/lib/learn/project';
 import { ProjectFiles } from './ProjectFiles';
 

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { cleanTutorSettings } from '@/lib/tutor';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { getSessionUser, rateLimited } from '@/lib/auth/guards';
 import { staffAccess } from '@/lib/auth/guards';
 import { has } from '@/lib/auth/roles';

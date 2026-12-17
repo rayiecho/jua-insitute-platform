@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSessionUser, rateLimited } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 
 /** A learner clears what an AI tutor remembers about them (one programme, or all). Their own data only. */
 export async function POST(request: Request) {

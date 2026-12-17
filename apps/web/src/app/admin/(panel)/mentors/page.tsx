@@ -1,4 +1,4 @@
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { Badge, EmptyState, PageHeader } from '@/components/admin/ui';
 import { MentorRequestForm } from '@/components/admin/MentorRequest';

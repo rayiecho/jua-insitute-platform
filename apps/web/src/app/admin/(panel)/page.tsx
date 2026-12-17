@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { oldProgramIds } from '@/lib/courses/old';
 import { assertAdminPage, getSessionUser, staffAccess } from '@/lib/auth/guards';
 import { StaffHome } from '@/components/admin/StaffHome';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { Badge, MiniBars, Panel, StatCard } from '@/components/admin/ui';
 
 export const dynamic = 'force-dynamic';

@@ -7,7 +7,7 @@ import { roleTitle } from '@/content/roles';
 import { pageOf } from '@/lib/admin/paging';
 import { assertAdminPage, getSessionUser, staffAccess } from '@/lib/auth/guards';
 import { has } from '@/lib/auth/roles';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { longDate } from '@/lib/portal/core';
 import { emailConfigured } from '@/lib/email/send';
 import { TeamEmail } from '@/components/admin/TeamEmail';

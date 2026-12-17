@@ -1,11 +1,11 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 import { INBOX_ADDRESS, sendEmail } from '@/lib/email/send';
 
 /**
  * Send an email from info@ (Jua email design) and keep it in the Inbox, in the same conversation as
  * anything else with this person, so their reply threads under it.
  */
-export async function sendFromInbox(admin: SupabaseClient, o: { to: string; subject: string; text: string; by: string }) {
+export async function sendFromInbox(admin: JuaDb, o: { to: string; subject: string; text: string; by: string }) {
   const to = o.to.toLowerCase();
   const { data: last } = await admin
     .from('inbox_emails')

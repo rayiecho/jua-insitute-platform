@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { UrlPager } from '@/components/admin/Pager';
 import { pageOf } from '@/lib/admin/paging';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { EmptyState, PageHeader, StatCard } from '@/components/admin/ui';
 import { courseOrder } from '@/lib/learn/progress';

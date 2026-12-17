@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { OfferActions } from '@/components/programme/OfferActions';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { accessSettings } from '@/lib/access';
 import { paystackReady } from '@/lib/paystack';
 import { longDate } from '@/lib/portal/core';

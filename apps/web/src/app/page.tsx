@@ -8,7 +8,7 @@ import { ButtonLink, CtaBand, Eyebrow, Icon, SectionTitle } from '@/components/s
 import { NUMBERS, PROBLEMS, SITE } from '@/content/site';
 import { FounderName, FounderPhoto } from '@/components/site/Founder';
 import { HONESTY, Positioning } from '@/components/site/Positioning';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { siteSettings } from '@/lib/site-settings';
 import { programmeSettings } from '@/lib/programme';
 import { COHORT, DATES, FEE, LEAVE, PHASES, TIERS } from '@/content/programme';

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { getConnection, uploadFromUrl, youtubeConfigured } from '@/lib/youtube';
 
 const SITE = 'https://juainstitute.tech';

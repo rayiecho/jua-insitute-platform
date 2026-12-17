@@ -1,4 +1,4 @@
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { CONFIRM, FAQS, SITE } from '@/content/site';
 import { HIRING, ROLES, hiringOpen } from '@/content/roles';
 import { orderCourses } from '@/content/courses';

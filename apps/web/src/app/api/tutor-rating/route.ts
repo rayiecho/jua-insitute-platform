@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSessionUser, rateLimited } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 
 /** A learner's rating after a class or AI tutor session (1-5 stars, what was confusing). 1-2 stars raise a flag for review. */
 export async function POST(request: Request) {

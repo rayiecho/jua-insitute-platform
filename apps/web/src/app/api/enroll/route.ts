@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { mayLearn } from '@/lib/learnerGate';
-import { createAdminClient } from '@/lib/supabase/admin';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/server/admin';
+import { createServerSupabaseClient } from '@/lib/server/server';
 import { canJoin } from '@/lib/access';
 import { isAdmin, rateLimited } from '@/lib/auth/guards';
 

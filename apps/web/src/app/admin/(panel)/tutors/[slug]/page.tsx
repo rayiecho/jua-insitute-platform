@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { assertAdminPage } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { Badge, PageHeader, Panel } from '@/components/admin/ui';
 import { ActionButton, ActionForm, Field } from '@/components/portal/ui';
 import { field } from '@/components/portal/styles';

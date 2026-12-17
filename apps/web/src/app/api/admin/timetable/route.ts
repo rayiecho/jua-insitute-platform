@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { COHORT } from '@/content/programme';
 import { CLASS_MIN, CLASS_WEEKS, DAYS, buildPlan, classStart, hm } from '@/lib/timetable';
 import { cohortGroups, toPlan } from '@/lib/groups';

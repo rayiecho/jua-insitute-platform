@@ -10,8 +10,6 @@
   // Plain (non-secret) settings. Secrets are set with `wrangler secret put` and survive deploys.
   "vars": {
     "AWS_SES_REGION": "eu-north-1",
-    // Jua runs on Cloudflare: D1 database, R2 files, its own sign-in. Remove to fall back to Supabase.
-    "JUA_STORE": "cloudflare",
     "EMAIL_DRY_RUN": "1"
   },
   "assets": {
@@ -24,7 +22,7 @@
     { "binding": "MEDIA", "bucket_name": "jua-learning-media" },
     { "binding": "PRIVATE_FILES", "bucket_name": "jua-rehearsal-files" }
   ],
-  // Jua's database on Cloudflare. Used once the JUA_STORE setting is "cloudflare" (until then, Supabase).
+  // Jua's database (Cloudflare D1).
   "d1_databases": [{ "binding": "DB", "database_name": "jua-db-test", "database_id": "1c3fa9ae-519b-47c9-974b-a31b811660b6" }],
   // Cloudflare Workers AI: the Ad studio's free picture design (stays inside the free daily allowance; src/lib/adImages.ts).
   "ai": { "binding": "AI" },

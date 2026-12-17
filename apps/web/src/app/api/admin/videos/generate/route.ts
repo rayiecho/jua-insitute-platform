@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { ADMIN_EMAIL } from '@/lib/auth/guards';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { createServerSupabaseClient } from '@/lib/server/server';
 
 
 // Proxies to the video-worker service on Railway (apps/video/server.mjs) —

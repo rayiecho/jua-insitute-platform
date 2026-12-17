@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { internalAllowed } from '@/lib/db/internal';
 import { files } from '@/lib/files';
 import { makeClip, videoSpend, MONTHLY_CAP_USD } from '@/lib/adVideo';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import type { VideoModelId } from '@/lib/adVideoModels';
 
 /**

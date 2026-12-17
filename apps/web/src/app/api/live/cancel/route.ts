@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { requireUser } from '@/lib/auth/guards';
 
 /** A learner gives up their seat or withdraws a request (frees the seat for someone else). */

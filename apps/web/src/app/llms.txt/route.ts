@@ -1,4 +1,4 @@
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { BELIEFS, CONFIRM, FAQS, SITE } from '@/content/site';
 import { COHORT, DATES, PHASES, TIERS, WEEKLY } from '@/content/programme';
 import { PHASE1, PHASE2, kes } from '@/content/support';

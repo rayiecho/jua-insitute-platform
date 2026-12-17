@@ -1,4 +1,4 @@
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { PHASE1_GOAL } from '@/content/support';
 
 /** The headquarters progress bar, set by staff at /admin/fundraising (app_integrations, key "fundraising"). */

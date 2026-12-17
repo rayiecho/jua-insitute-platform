@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { UrlPager } from '@/components/admin/Pager';
 import { pageOf } from '@/lib/admin/paging';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { EmptyState, PageHeader } from '@/components/admin/ui';
 import { ActionForm, Field } from '@/components/portal/ui';
@@ -10,7 +10,7 @@ import { PROJECT_MARK, type ProjectState } from '@/lib/learn/project';
 import { PRACTICE_DONE, practiceIndexes } from '@/lib/learn/practices';
 import { WEIGHTS, learnerScores, scoreCache } from '@/lib/learn/scores';
 import { oldProgramIds } from '@/lib/courses/old';
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -161,7 +161,7 @@ function Views({ view, children }: { view: string; children: React.ReactNode }) 
 const name = (u: { first_name?: string | null; last_name?: string | null; email?: string | null } | undefined) => `${u?.first_name ?? ''} ${u?.last_name ?? ''}`.trim() || u?.email || 'Learner';
 
 /** Lesson assignments handed in (lessons completed), newest first, with each learner's best quiz score. */
-async function lessonsView(admin: SupabaseClient, sp: Record<string, string | undefined>) {
+async function lessonsView(admin: JuaDb, sp: Record<string, string | undefined>) {
   const old = await oldProgramIds(admin);
   const { data } = await admin
     .from('lesson_completions')
@@ -225,7 +225,7 @@ async function lessonsView(admin: SupabaseClient, sp: Record<string, string | un
 }
 
 /** Each learner's overall score per programme: lesson assignments 60%, capstone 40%. */
-async function scoresView(admin: SupabaseClient, sp: Record<string, string | undefined>) {
+async function scoresView(admin: JuaDb, sp: Record<string, string | undefined>) {
   const old = await oldProgramIds(admin);
   const { data: enr } = await admin.from('enrollments').select('user_id, course_id').limit(5000);
   const learners = [...new Set((enr ?? []).filter((e) => !old.has(e.course_id)).map((e) => e.user_id as string))];

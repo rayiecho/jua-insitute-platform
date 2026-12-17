@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { askClaude } from '@/lib/claude';
 import { modelFor } from '@/lib/claude';
 import { TUTORS, seedPlaybook, tutorFor } from '@/lib/tutors/catalog';

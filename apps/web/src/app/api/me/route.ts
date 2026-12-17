@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createServerSupabaseClient } from '@/lib/server/server';
+import { createAdminClient } from '@/lib/server/admin';
 
 // The real-auth replacement for the old localStorage-based learner lookup.
 // Reads the authenticated user from the session cookie, then uses the admin

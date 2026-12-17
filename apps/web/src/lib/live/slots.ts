@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 
 /** Live class booking rules, shared by the learner page, the booking routes and the join check. */
 export const JOIN_WINDOW_BEFORE_MINUTES = 10;
@@ -28,7 +28,7 @@ export const joinWindow = (s: { scheduled_start: string; duration_minutes: numbe
  * Upcoming classes for every open course (so newcomers can book their first class) plus any
  * course the learner is enrolled in, with seats and their own status. Booking enrols them.
  */
-export async function slotsForLearner(admin: SupabaseClient, userId: string): Promise<{ enrolledCourseIds: string[]; slots: Slot[] }> {
+export async function slotsForLearner(admin: JuaDb, userId: string): Promise<{ enrolledCourseIds: string[]; slots: Slot[] }> {
   const { data: enrollments } = await admin.from('enrollments').select('course_id').eq('user_id', userId);
   const enrolledIds = (enrollments ?? []).map((e) => e.course_id);
   const { data: live } = await admin.from('courses').select('id').eq('status', 'live');

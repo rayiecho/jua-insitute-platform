@@ -1,5 +1,5 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
-import type { User } from '@supabase/supabase-js';
+import type { AuthUser } from '@/lib/db/types';
 import type { D1 } from '@/lib/db/d1';
 import { sendEmail } from '@/lib/email/send';
 
@@ -75,7 +75,7 @@ export const toUser = (r: UserRow) =>
     user_metadata: parse(r.user_metadata),
     app_metadata: { provider: 'email', ...parse(r.app_metadata) },
     identities: [],
-  }) as unknown as User;
+  }) as unknown as AuthUser;
 
 export async function userByEmail(email: string) {
   const { DB } = await env();
@@ -161,7 +161,7 @@ If you did not ask to sign in, you can ignore this email: nobody can sign in wit
 Jua Institute`;
 
 /** Checks the code; on success the account exists (made if new) and the code is used up. */
-export async function verifyCode(emailIn: string, codeIn: string): Promise<{ ok: true; user: User } | { ok: false; error: string; status: number }> {
+export async function verifyCode(emailIn: string, codeIn: string): Promise<{ ok: true; user: AuthUser } | { ok: false; error: string; status: number }> {
   const email = normEmail(emailIn);
   const code = codeIn.replace(/\D/g, '');
   const bad = { ok: false as const, error: 'That code is wrong or has expired. Check the latest email, or send a new code.', status: 400 };
@@ -191,7 +191,7 @@ export async function createSession(userId: string, userAgent?: string | null) {
   return token;
 }
 /** The signed-in user for a session token, or null. A session in use is extended (at most once a day). */
-export async function userForToken(token: string | null | undefined): Promise<User | null> {
+export async function userForToken(token: string | null | undefined): Promise<AuthUser | null> {
   if (!token || token.length < 20 || token.length > 100) return null;
   const { DB } = await env();
   const id = await sha256(token);

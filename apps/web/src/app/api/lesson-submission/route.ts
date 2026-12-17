@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { mayLearn } from '@/lib/learnerGate';
 import { getSessionUser } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { FIELD_SEP, assignmentAt, composeFields, fieldOfFile, missingFields } from '@/lib/submissions';
 import { words } from '@/content/programme';
 import { QUIZ_PASS_MARK } from '@/lib/learn/progress';

@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 
 /**
  * Course projects (the capstone in a course's last lesson). A lesson's certificate rule names
@@ -7,7 +7,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
  * student_assignments_progress), so learners see it under Assignments and staff under
  * Submissions, with the published link.
  */
-type Db = SupabaseClient;
+type Db = JuaDb;
 export const PROJECT_MARK = 'jua-project';
 export type ProjectState = { steps: number; total: number; needsLink?: boolean; url?: string | null; simulator?: boolean; files?: Record<string, string>; submittedAt?: string };
 

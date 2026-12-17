@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 
 /**
  * The finance page's numbers, worked out in one place. Everything is shown in Kenyan
@@ -71,7 +71,7 @@ export function entryAmountIn(e: Entry, from: Date, to: Date, s: FinanceSettings
 
 export type UsageRow = { session_id: string; usage_type: string; estimated_cost_usd: number; audio_duration_ms: number; created_at: string };
 
-export async function loadFinance(admin: SupabaseClient, period: Period) {
+export async function loadFinance(admin: JuaDb, period: Period) {
   const [{ data: settingsRow }, entriesRes, { data: usage }, { data: completions }, { data: enrollments }] = await Promise.all([
     admin.from('app_integrations').select('value').eq('key', 'finance').maybeSingle(),
     admin.from('finance_entries').select('*').order('occurred_on', { ascending: false }),

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { designPictureFree } from '@/lib/adImages';
 import { internalAllowed } from '@/lib/db/internal';
 import { files } from '@/lib/files';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 
 /**
  * Jua's own tools only: design one picture with the free designer (Workers AI, inside the free daily

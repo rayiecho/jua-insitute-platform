@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { mayLearn } from '@/lib/learnerGate';
 import { getSessionUser } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { mediaBucket } from '@/lib/media';
 import { FIELD_FILES_MAX, FIELD_SEP, FILE_ACCEPT, FILE_MAX, assignmentAt, fieldFileBlock, mayMark, takesFiles } from '@/lib/submissions';
 

@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { getSessionUser, staffAccess } from '@/lib/auth/guards';
 import { has } from '@/lib/auth/roles';
 

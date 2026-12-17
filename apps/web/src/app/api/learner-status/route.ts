@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { getSessionUser } from '@/lib/auth/guards';
 
 // Classes are scheduled cohort sessions now, not "join anytime" — a learner

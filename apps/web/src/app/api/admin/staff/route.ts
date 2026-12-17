@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { ADMIN_EMAIL, requireAdmin } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { EMAIL_RE, tryEmail } from '@/lib/portal/core';
-import { ADMIN_ORIGIN } from '@/lib/supabase/cookie-domain';
+import { ADMIN_ORIGIN } from '@/lib/server/cookie-domain';
 import { ROLES, ROLE_KEYS } from '@/lib/auth/roles';
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });

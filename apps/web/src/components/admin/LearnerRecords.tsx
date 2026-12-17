@@ -1,6 +1,6 @@
 import { ActionButton, ActionForm, Field } from '@/components/portal/ui';
 import { field } from '@/components/portal/styles';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { receiptNo, studentNo } from '@/lib/portal/core';
 
 /** On a learner's admin page: student number, fee payments (receipts), and resetting their work. */

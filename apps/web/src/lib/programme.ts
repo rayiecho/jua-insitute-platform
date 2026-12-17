@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 import { tryEmail, notify } from '@/lib/portal/core';
 import { accessSettings, toUsd } from '@/lib/access';
 import { afterPayment, useReferral as recordReferral } from '@/lib/access/money';
@@ -10,7 +10,7 @@ import { COHORT, SIGNATURE, TIERS, cleanProgrammeSettings, tierOf, type Programm
  * Admitted learners study their chosen programmes on the cohort's weekly schedule (lib/access reads
  * the admitted application: week 1 opens on the cohort start date).
  */
-type Db = SupabaseClient;
+type Db = JuaDb;
 export const SITE_URL = 'https://juainstitute.tech';
 export const offerUrl = (token: string) => `${SITE_URL}/apply/offer/${token}`;
 export const letterUrl = (token: string) => `${SITE_URL}/apply/letter/${token}`;
@@ -211,7 +211,7 @@ export async function ensureAccount(admin: Db, app: ProgrammeApp): Promise<strin
       // Already signed up once (an auth user without a profile yet).
       for (let page = 1; page <= 20 && !userId; page++) {
         const { data: list } = await admin.auth.admin.listUsers({ page, perPage: 200 });
-        userId = list?.users.find((u) => u.email?.toLowerCase() === email)?.id ?? null;
+        userId = list?.users.find((u: { id: string; email?: string }) => u.email?.toLowerCase() === email)?.id ?? null;
         if (!list || list.users.length < 200) break;
       }
     }

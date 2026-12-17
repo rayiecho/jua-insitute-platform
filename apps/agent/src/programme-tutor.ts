@@ -1,4 +1,4 @@
-import { supabase } from './supabase.js';
+import { db } from './db.js';
 
 /**
  * The programme's dedicated AI tutor for a live class (docs/AI_TUTORS_PLAN.md, stage 2): its name,
@@ -46,21 +46,21 @@ Everyone is muted. Give the floor to ONE learner at a time with giveFloor (by fi
 
 export async function loadClassTutor(courseId: string | null | undefined, weekId: string | null | undefined, presentIds: string[] = [], kind: 'class' | 'office_hours' = 'class'): Promise<ClassTutor | null> {
   if (!courseId) return null;
-  const { data: course } = await supabase.from('courses').select('slug, title').eq('id', courseId).maybeSingle();
+  const { data: course } = await db.from('courses').select('slug, title').eq('id', courseId).maybeSingle();
   if (!course?.slug) return null;
-  const { data: tutor } = await supabase.from('programme_tutors').select('id, name, voice_id, greeting, status, playbook_version').eq('programme_slug', course.slug).maybeSingle();
+  const { data: tutor } = await db.from('programme_tutors').select('id, name, voice_id, greeting, status, playbook_version').eq('programme_slug', course.slug).maybeSingle();
   if (!tutor || !['live', 'certified'].includes(tutor.status)) return null;
-  const { data: book } = await supabase.from('tutor_playbooks').select('persona, teaching_rules, examples, scope_rules, safety_rules, coaching_rules').eq('tutor_id', tutor.id).eq('version', tutor.playbook_version).maybeSingle();
+  const { data: book } = await db.from('tutor_playbooks').select('persona, teaching_rules, examples, scope_rules, safety_rules, coaching_rules').eq('tutor_id', tutor.id).eq('version', tutor.playbook_version).maybeSingle();
   if (!book) return null;
   const pb = book as Playbook;
 
-  const week = weekId ? ((await supabase.from('course_weeks').select('week_number').eq('id', weekId).maybeSingle()).data?.week_number as number | undefined) ?? null : null;
+  const week = weekId ? ((await db.from('course_weeks').select('week_number').eq('id', weekId).maybeSingle()).data?.week_number as number | undefined) ?? null : null;
   const [{ data: plan }, { data: lessons }, { data: lastClasses }, { data: learners }, { data: lines }] = await Promise.all([
-    week ? supabase.from('tutor_lesson_plans').select('plan').eq('programme_slug', course.slug).eq('week', week).eq('status', 'approved').maybeSingle() : Promise.resolve({ data: null }),
-    week ? supabase.from('tutor_knowledge').select('title, body').eq('programme_slug', course.slug).eq('kind', 'lesson').eq('week', week).limit(80) : Promise.resolve({ data: [] }),
-    supabase.from('tutor_class_memory').select('week, summary, confusing').eq('programme_slug', course.slug).order('held_at', { ascending: false }).limit(2),
-    presentIds.length ? supabase.from('tutor_learner_memory').select('user_id, weak_topics, language_support, facilitator_notes').eq('programme_slug', course.slug).in('user_id', presentIds) : Promise.resolve({ data: [] }),
-    supabase.from('tutor_helplines').select('country, name, contact, what_for').eq('active', true),
+    week ? db.from('tutor_lesson_plans').select('plan').eq('programme_slug', course.slug).eq('week', week).eq('status', 'approved').maybeSingle() : Promise.resolve({ data: null }),
+    week ? db.from('tutor_knowledge').select('title, body').eq('programme_slug', course.slug).eq('kind', 'lesson').eq('week', week).limit(80) : Promise.resolve({ data: [] }),
+    db.from('tutor_class_memory').select('week, summary, confusing').eq('programme_slug', course.slug).order('held_at', { ascending: false }).limit(2),
+    presentIds.length ? db.from('tutor_learner_memory').select('user_id, weak_topics, language_support, facilitator_notes').eq('programme_slug', course.slug).in('user_id', presentIds) : Promise.resolve({ data: [] }),
+    db.from('tutor_helplines').select('country, name, contact, what_for').eq('active', true),
   ]);
 
   const programme = course.title as string;
@@ -68,7 +68,7 @@ export async function loadClassTutor(courseId: string | null | undefined, weekId
   // An office hour covers the whole programme: its key points are every lesson's quiz questions and answers.
   const allQuiz =
     kind === 'office_hours'
-      ? ((await supabase.from('tutor_knowledge').select('title, body, week').eq('programme_slug', course.slug).eq('kind', 'lesson').ilike('body', 'Quiz questions%').order('week').limit(120)).data ?? [])
+      ? ((await db.from('tutor_knowledge').select('title, body, week').eq('programme_slug', course.slug).eq('kind', 'lesson').ilike('body', 'Quiz questions%').order('week').limit(120)).data ?? [])
       : [];
   const weekText = kind === 'office_hours'
     ? `## The programme's key points (answer from these and stay within the course)\n${allQuiz.map((l) => `${l.title}: ${String(l.body).replace(/^Quiz questions and answers:\n/, '')}`).join('\n\n').slice(0, 24000) || 'No course knowledge found: answer only what you are sure is in the course, and flag the rest for the Jua team.'}`
@@ -116,19 +116,19 @@ export async function loadClassTutor(courseId: string | null | undefined, weekId
 /** After class: what was covered and what was hard, for the next class and for staff. Text only. */
 export async function saveClassMemory(m: { slug: string; week: number | null; classSessionId: string | null; groupRef: string | null; attendees: string[]; summary: string; topics: string[]; confusing: string[]; questions: string[]; recall: Record<string, unknown>; transcript: string; homework: string }) {
   const base = { programme_slug: m.slug, week: m.week, group_ref: m.groupRef, summary: m.summary, topics: m.topics, confusing: m.confusing, questions: m.questions, recall: m.recall, homework: m.homework || null };
-  const { error } = await supabase.from('tutor_class_memory').insert({ ...base, class_session_id: m.classSessionId, attendees: m.attendees, transcript: m.transcript.slice(0, 200000) });
+  const { error } = await db.from('tutor_class_memory').insert({ ...base, class_session_id: m.classSessionId, attendees: m.attendees, transcript: m.transcript.slice(0, 200000) });
   // Before migration 0040 (transcript, attendees, class_session_id) the summary is still kept.
-  if (error) await supabase.from('tutor_class_memory').insert(base);
+  if (error) await db.from('tutor_class_memory').insert(base);
 }
 
 /** Each learner's memory: attendance, and topics they got wrong in the recall quiz become weak topics. */
 export async function updateLearnerMemory(slug: string, learnerIds: string[], wrongByLearner: Map<string, string[]>, rightByLearner: Map<string, string[]>) {
   for (const id of learnerIds) {
-    const { data: cur } = await supabase.from('tutor_learner_memory').select('attendance, weak_topics, strong_topics').eq('user_id', id).eq('programme_slug', slug).maybeSingle();
+    const { data: cur } = await db.from('tutor_learner_memory').select('attendance, weak_topics, strong_topics').eq('user_id', id).eq('programme_slug', slug).maybeSingle();
     const wrong = wrongByLearner.get(id) ?? [];
     const right = rightByLearner.get(id) ?? [];
     const weak = [...new Set([...((cur?.weak_topics as string[] | null) ?? []).filter((t) => !right.includes(t)), ...wrong])].slice(-12);
     const strong = [...new Set([...((cur?.strong_topics as string[] | null) ?? []).filter((t) => !wrong.includes(t)), ...right])].slice(-12);
-    await supabase.from('tutor_learner_memory').upsert({ user_id: id, programme_slug: slug, attendance: ((cur?.attendance as number | undefined) ?? 0) + 1, weak_topics: weak, strong_topics: strong, updated_at: new Date().toISOString() }, { onConflict: 'user_id,programme_slug' });
+    await db.from('tutor_learner_memory').upsert({ user_id: id, programme_slug: slug, attendance: ((cur?.attendance as number | undefined) ?? 0) + 1, weak_topics: weak, strong_topics: strong, updated_at: new Date().toISOString() }, { onConflict: 'user_id,programme_slug' });
   }
 }

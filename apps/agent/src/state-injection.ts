@@ -1,9 +1,9 @@
 import type { voice } from '@livekit/agents';
-import { onCloudflare, supabase } from './supabase.js';
+import { db } from './db.js';
 
 const DEBOUNCE_MS = 1750; // Section 7 — start at ~1.5–2s, tune from real usage
-const REALTIME_TABLE = 'student_assignments_progress';
-const POLL_MS = 2500; // on Cloudflare there is no realtime feed: check the learner's latest save instead
+const STATE_TABLE = 'student_assignments_progress';
+const POLL_MS = 2500; // the learner's latest save is checked every 2.5 s (Jua's database has no live feed)
 
 // Section 4.1 — Shared Focus. Injects the learner's live code/design/draft state
 // into the LLM prompt, but only on a debounced pause-in-typing or when the
@@ -11,7 +11,6 @@ const POLL_MS = 2500; // on Cloudflare there is no realtime feed: check the lear
 export class StateInjector {
   private latestState: string | null = null;
   private debounceTimer: ReturnType<typeof setTimeout> | null = null;
-  private channel: ReturnType<typeof supabase.channel> | null = null;
   private poll: ReturnType<typeof setInterval> | null = null;
   private lastSeen: string | null = null;
 
@@ -19,25 +18,14 @@ export class StateInjector {
     private readonly session: voice.AgentSession,
     private readonly learnerId: string,
   ) {
-    if (onCloudflare) {
-      void this.check(true);
-      this.poll = setInterval(() => void this.check(false), POLL_MS);
-      return;
-    }
-    this.channel = supabase
-      .channel(`state-injection:${this.learnerId}`)
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: REALTIME_TABLE, filter: `user_id=eq.${this.learnerId}` },
-        (payload) => this.onStateChange(payload.new.current_code_state as string | null),
-      )
-      .subscribe();
+    void this.check(true);
+    this.poll = setInterval(() => void this.check(false), POLL_MS);
   }
 
   /** The learner's most recent save; a newer one than last time is a change (the first look only notes it). */
   private async check(first: boolean) {
-    const { data } = await supabase
-      .from(REALTIME_TABLE)
+    const { data } = await db
+      .from(STATE_TABLE)
       .select('current_code_state, updated_at')
       .eq('user_id', this.learnerId)
       .order('updated_at', { ascending: false })
@@ -87,6 +75,5 @@ export class StateInjector {
   dispose() {
     if (this.debounceTimer) clearTimeout(this.debounceTimer);
     if (this.poll) clearInterval(this.poll);
-    if (this.channel) void supabase.removeChannel(this.channel);
   }
 }

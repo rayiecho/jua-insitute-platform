@@ -1,5 +1,5 @@
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createServerSupabaseClient } from '@/lib/server/server';
+import { createAdminClient } from '@/lib/server/admin';
 import { isAdmin } from '@/lib/auth/guards';
 import { EMAIL_RE, fullName, one, tryEmail, type Db } from './core';
 import { askClaude, obj } from '@/lib/claude';

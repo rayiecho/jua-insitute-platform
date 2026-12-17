@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 
 /**
  * Claude, for the work where quality matters most: marking assignments, feedback on writing, session

@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 import { COHORT } from '@/content/programme';
 
 /**
@@ -8,7 +8,7 @@ import { COHORT } from '@/content/programme';
 const DAY = 86_400_000;
 export type CohortPlace = { cohort: string; name: string; startsAt: number; week: number; phase: 'before' | 'skills' | 'mission' | 'after'; award: string | null; payPlan: string | null; programmes: string[]; attend: string | null };
 
-export async function cohortOf(admin: SupabaseClient, userId: string, now = Date.now()): Promise<CohortPlace | null> {
+export async function cohortOf(admin: JuaDb, userId: string, now = Date.now()): Promise<CohortPlace | null> {
   const { data } = await admin.from('programme_applications').select('cohort, award, pay_plan, programmes, attend').eq('user_id', userId).eq('status', 'admitted').order('created_at', { ascending: false }).limit(1).maybeSingle();
   if (!data) return null;
   const startsAt = Date.parse(COHORT.startsAt);

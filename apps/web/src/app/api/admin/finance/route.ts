@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { moveToBin } from '@/lib/recycle';
 import { requireAdmin } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { DEFAULT_SETTINGS, EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '@/lib/finance';
 
 /** Staff: record money in or out (POST), remove an entry (DELETE ?id=), or save the rates and fee (PUT). */

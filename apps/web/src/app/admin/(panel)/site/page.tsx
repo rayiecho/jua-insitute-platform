@@ -1,7 +1,7 @@
 import { PageHeader, Panel } from '@/components/admin/ui';
 import { ActionForm } from '@/components/portal/ui';
 import { assertAdminPage } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { siteSettings } from '@/lib/site-settings';
 
 export const dynamic = 'force-dynamic';

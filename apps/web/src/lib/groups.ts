@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 import { COHORT } from '@/content/programme';
 import { CLASS_MIN, CLASS_WEEKS, classStart, type PlanGroup } from '@/lib/timetable';
 
@@ -17,7 +17,7 @@ export type GroupRow = {
 };
 
 /** Every group in the cohort with its members. */
-export async function cohortGroups(admin: SupabaseClient, cohort = COHORT.key) {
+export async function cohortGroups(admin: JuaDb, cohort = COHORT.key) {
   const { data, error } = await admin.from('cohort_groups').select('*').eq('cohort', cohort).order('letter');
   if (error) return { groups: [] as (GroupRow & { members: string[] })[], error };
   const ids = (data ?? []).map((g) => g.id);
@@ -54,7 +54,7 @@ export function classEvents(groups: GroupRow[]): ClassEvent[] {
 }
 
 /** The published groups a learner is in. */
-export async function learnerGroups(admin: SupabaseClient, userId: string) {
+export async function learnerGroups(admin: JuaDb, userId: string) {
   const { data: mem, error } = await admin.from('cohort_group_members').select('group_id').eq('user_id', userId);
   if (error || !mem?.length) return [] as GroupRow[];
   const { data } = await admin.from('cohort_groups').select('*').in('id', mem.map((m) => m.group_id)).eq('published', true);

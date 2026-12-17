@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 
 /**
  * Each programme's knowledge: chunks of its own approved lessons (text, tips, warnings, quizzes with
@@ -26,7 +26,7 @@ function pieces(text: string) {
 }
 
 /** The chunks for one programme, from its approved (not draft) lessons. */
-export async function programmeChunks(admin: SupabaseClient, slug: string): Promise<Chunk[]> {
+export async function programmeChunks(admin: JuaDb, slug: string): Promise<Chunk[]> {
   const { data: course } = await admin.from('courses').select('id').eq('slug', slug).maybeSingle();
   if (!course) return [];
   const [{ data: nodes }, { data: weeks }] = await Promise.all([
@@ -58,7 +58,7 @@ export async function programmeChunks(admin: SupabaseClient, slug: string): Prom
 }
 
 /** Rebuild a programme's lesson knowledge (the FAQ is kept). Returns the new version and chunk count. */
-export async function rebuildKnowledge(admin: SupabaseClient, slug: string, by: string) {
+export async function rebuildKnowledge(admin: JuaDb, slug: string, by: string) {
   const chunks = await programmeChunks(admin, slug);
   const { data: tutor } = await admin.from('programme_tutors').select('id, knowledge_version').eq('programme_slug', slug).maybeSingle();
   const version = (tutor?.knowledge_version ?? 0) + 1;
@@ -75,7 +75,7 @@ export async function rebuildKnowledge(admin: SupabaseClient, slug: string, by: 
 const STOP = new Set(['what', 'when', 'where', 'which', 'with', 'that', 'this', 'there', 'their', 'about', 'have', 'does', 'from', 'your', 'would', 'could', 'should', 'please', 'tell', 'explain', 'mean', 'means', 'how', 'why', 'the', 'and', 'for', 'are', 'can', 'you', 'is', 'do', 'it', 'a', 'an', 'to', 'of', 'in', 'on', 'me', 'my', 'i', 'already', 'finished', 'still', 'understand', 'don', 'dont', 'one', 'answer', 'choices', 'were', 'help', 'know', 'really', 'again', 'just', 'want', 'get']);
 
 /** The best-matching knowledge for a question, from this programme only (FAQ first when it matches). */
-export async function searchKnowledge(admin: SupabaseClient, slug: string, query: string, limit = 6) {
+export async function searchKnowledge(admin: JuaDb, slug: string, query: string, limit = 6) {
   // Quoted text ("How are you?") is looked up as an exact phrase first: it is often all common words.
   const quoted = [...query.matchAll(/["“]([^"”]{3,80})["”]/g)].map((m) => m[1].trim()).slice(0, 3);
   const exact: Chunk[] = [];
@@ -108,7 +108,7 @@ export async function searchKnowledge(admin: SupabaseClient, slug: string, query
 }
 
 /** This week's lessons in full: the lesson plan for a live class (the brief: "the week's 3 lessons"). */
-export async function weekKnowledge(admin: SupabaseClient, slug: string, week: number) {
+export async function weekKnowledge(admin: JuaDb, slug: string, week: number) {
   const { data } = await admin.from('tutor_knowledge').select('title, body, source, week, kind').eq('programme_slug', slug).eq('kind', 'lesson').eq('week', week).limit(200);
   return (data ?? []) as Chunk[];
 }

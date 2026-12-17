@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { notFound } from 'next/navigation';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { TableShell } from '@/components/admin/ui';
 
 const CAT_OFFSET_HOURS = 2;

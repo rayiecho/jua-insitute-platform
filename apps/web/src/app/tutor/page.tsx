@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { LiveClasses } from '@/components/tutor/LiveClasses';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { createServerSupabaseClient } from '@/lib/server/server';
 
 export const dynamic = 'force-dynamic';
 

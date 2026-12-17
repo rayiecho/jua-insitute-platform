@@ -1,4 +1,4 @@
-import { supabase } from './supabase.js';
+import { db } from './db.js';
 import { sharedNotesBriefing } from './learning-loop.js';
 
 export interface OpeningContext {
@@ -153,7 +153,7 @@ async function fetchCurrentCurriculumContext(
   // is for at join time (TutorLobby's program picker) — honor that over
   // guessing from recency, mirroring resolveActiveNode in
   // apps/web/src/app/api/livekit-token/route.ts.
-  let enrollmentQuery = supabase
+  let enrollmentQuery = db
     .from('enrollments')
     .select('course_id, last_viewed_node_id, course:courses(title)')
     .eq('user_id', learnerId);
@@ -172,7 +172,7 @@ async function fetchCurrentCurriculumContext(
   let assignmentInstructions: string | null = null;
 
   // Prefer an assignment actually in progress within THIS course.
-  const { data: inProgressRows } = await supabase
+  const { data: inProgressRows } = await db
     .from('student_assignments_progress')
     .select(
       'assignment:course_assignments(title, instructions_markdown, node:curriculum_nodes(title, markdown_content, video_url, week_id, course_id))',
@@ -194,7 +194,7 @@ async function fetchCurrentCurriculumContext(
 
   // Otherwise, wherever they last read within this program.
   if (!node && enrollment.last_viewed_node_id) {
-    const { data: lastViewed } = await supabase
+    const { data: lastViewed } = await db
       .from('curriculum_nodes')
       .select('title, markdown_content, video_url, week_id')
       .eq('id', enrollment.last_viewed_node_id)
@@ -204,7 +204,7 @@ async function fetchCurrentCurriculumContext(
 
   // Enrolled but haven't opened a lesson yet — start of the program.
   if (!node) {
-    const { data: firstNode } = await supabase
+    const { data: firstNode } = await db
       .from('curriculum_nodes')
       .select('title, markdown_content, video_url, week_id')
       .eq('course_id', enrollment.course_id)
@@ -229,7 +229,7 @@ async function fetchCurrentCurriculumContext(
   let sessionDurationMinutes: number | null = null;
 
   if (node.week_id) {
-    const { data: week } = await supabase
+    const { data: week } = await db
       .from('course_weeks')
       .select('week_number, title, summary, live_session_duration_minutes')
       .eq('id', node.week_id)
@@ -241,7 +241,7 @@ async function fetchCurrentCurriculumContext(
       sessionDurationMinutes = week.live_session_duration_minutes;
     }
 
-    const { data: weekNodes } = await supabase
+    const { data: weekNodes } = await db
       .from('curriculum_nodes')
       .select('title')
       .eq('week_id', node.week_id)
@@ -278,7 +278,7 @@ async function fetchCurrentCurriculumContext(
 export async function buildGroupOpeningContext(classSessionId: string): Promise<OpeningContext> {
   const room = `class-${classSessionId}`;
 
-  const { data: session } = await supabase
+  const { data: session } = await db
     .from('class_sessions')
     .select('course_id, week_id, duration_minutes, course:courses(title)')
     .eq('id', classSessionId)
@@ -287,7 +287,7 @@ export async function buildGroupOpeningContext(classSessionId: string): Promise<
   const course = session ? (Array.isArray(session.course) ? session.course[0] : session.course) : null;
   const courseTitle = course?.title ?? null;
 
-  const { data: enrollmentRows } = await supabase
+  const { data: enrollmentRows } = await db
     .from('class_session_enrollments')
     .select('learner:platform_users(first_name, last_name)')
     .eq('class_session_id', classSessionId);
@@ -302,7 +302,7 @@ export async function buildGroupOpeningContext(classSessionId: string): Promise<
   let weekLessonTitles: string[] = [];
 
   if (session?.week_id) {
-    const { data: week } = await supabase
+    const { data: week } = await db
       .from('course_weeks')
       .select('week_number, title, summary')
       .eq('id', session.week_id)
@@ -312,7 +312,7 @@ export async function buildGroupOpeningContext(classSessionId: string): Promise<
       weekTitle = week.title;
       weekSummary = week.summary;
     }
-    const { data: weekNodes } = await supabase
+    const { data: weekNodes } = await db
       .from('curriculum_nodes')
       .select('title')
       .eq('week_id', session.week_id)
@@ -368,7 +368,7 @@ export async function buildGroupOpeningContext(classSessionId: string): Promise<
 }
 
 async function fetchRecentSessionSummariesByRoom(room: string): Promise<string[]> {
-  const { data: sessionRow } = await supabase
+  const { data: sessionRow } = await db
     .from('classroom_sessions')
     .select('id')
     .eq('room_name', room)
@@ -376,7 +376,7 @@ async function fetchRecentSessionSummariesByRoom(room: string): Promise<string[]
 
   if (!sessionRow) return [];
 
-  const { data } = await supabase
+  const { data } = await db
     .from('conversation_summaries')
     .select('summary_text')
     .eq('session_id', sessionRow.id)
@@ -407,7 +407,7 @@ async function fetchRecentSessionSummariesByRoom(room: string): Promise<string[]
 // has run long enough to compact. That's expected to be the normal case at
 // the current 45-minute class length, not the exception.
 async function fetchRecentSessionSummaries(learnerId: string): Promise<string[]> {
-  const { data: sessionRow } = await supabase
+  const { data: sessionRow } = await db
     .from('classroom_sessions')
     .select('id')
     .eq('room_name', `learner-${learnerId}`)
@@ -415,7 +415,7 @@ async function fetchRecentSessionSummaries(learnerId: string): Promise<string[]>
 
   if (!sessionRow) return [];
 
-  const { data } = await supabase
+  const { data } = await db
     .from('conversation_summaries')
     .select('summary_text')
     .eq('session_id', sessionRow.id)

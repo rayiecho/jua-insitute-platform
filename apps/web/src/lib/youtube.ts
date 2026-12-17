@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 
 /**
  * Posting lesson videos to the Jua YouTube channel, straight from the website (no separate
@@ -18,7 +18,7 @@ export function youtubeConfigured() {
   return Boolean(process.env.YOUTUBE_CLIENT_ID && process.env.YOUTUBE_CLIENT_SECRET);
 }
 
-export async function getConnection(admin: SupabaseClient): Promise<YouTubeConnection | null> {
+export async function getConnection(admin: JuaDb): Promise<YouTubeConnection | null> {
   const { data, error } = await admin.from('app_integrations').select('value').eq('key', 'youtube').maybeSingle();
   if (error || !data) return null;
   return data.value as YouTubeConnection;

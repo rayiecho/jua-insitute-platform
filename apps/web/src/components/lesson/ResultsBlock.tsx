@@ -1,4 +1,4 @@
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import Link from 'next/link';
 import { computeResults, requirementText, type ResultsConfig } from '@/lib/learn/results';
 

@@ -7,7 +7,7 @@ import { ButtonLink, Icon, Rays, SectionTitle } from '@/components/site/blocks';
 import { ProgrammeApply } from '@/components/programme/ProgrammeApply';
 import { Positioning } from '@/components/site/Positioning';
 import { COHORT, DATES, FEE, LEAVE, PHASES, SCREEN, TIERS, WEEKLY, guidanceLink, programmeOpen } from '@/content/programme';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { programmeSettings } from '@/lib/programme';
 import { paystackReady } from '@/lib/paystack';
 import { orderCourses } from '@/content/courses';

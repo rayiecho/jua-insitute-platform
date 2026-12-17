@@ -12,7 +12,7 @@ import { useLearnerSession } from '@/lib/learner';
 import { ModeToggle } from '@/components/layout/ModeToggle';
 import { AppRuntime } from '@/components/app/AppRuntime';
 import { InstallButton } from '@/components/app/InstallApp';
-import { SITE_ORIGIN } from '@/lib/supabase/cookie-domain';
+import { SITE_ORIGIN } from '@/lib/server/cookie-domain';
 import { BOTTOM, BOTTOM_LABEL, NAV_GROUPS, NAV_ITEMS, activeItem } from './nav';
 
 type Note = { id: string; title: string; body: string | null; href: string | null; read_at: string | null; created_at: string };

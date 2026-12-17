@@ -1,4 +1,4 @@
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 
 // LiveKit Cloud's free "Build" plan (2026-08-22 planning discussion) — a
 // real hard cap, not a soft/metered one: Build has no payment method on

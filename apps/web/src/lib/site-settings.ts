@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 
 /**
  * Switches for the public site (app_integrations key "site"), set in Admin → Public site.
@@ -7,7 +7,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 export type SiteSettings = { show_stats: boolean; show_team: boolean; show_intro_video: boolean };
 export const SITE_DEFAULTS: SiteSettings = { show_stats: false, show_team: false, show_intro_video: false };
 
-export async function siteSettings(admin: SupabaseClient): Promise<SiteSettings> {
+export async function siteSettings(admin: JuaDb): Promise<SiteSettings> {
   const { data } = await admin.from('app_integrations').select('value').eq('key', 'site').maybeSingle();
   const v = (data?.value ?? {}) as Partial<SiteSettings>;
   return {

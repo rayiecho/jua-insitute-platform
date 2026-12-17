@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { moveToBin } from '@/lib/recycle';
 import { requireAdmin } from '@/lib/auth/guards';
 import { notifyMany, programmeLearners } from '@/lib/portal/core';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import type { Block } from '@/lib/learn/blocks';
 
 /**

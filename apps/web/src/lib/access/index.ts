@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 import { computeAccess, type Access, type RuleSettings, type Tier } from './rules';
 import { oldProgramIds } from '@/lib/courses/old';
 import { COHORT, cleanProgrammeSettings } from '@/content/programme';
@@ -8,7 +8,7 @@ import { COHORT, cleanProgrammeSettings } from '@/content/programme';
  * docs/access-and-scholarships-plan.md for the design). Settings live in app_integrations
  * (key "access") and are edited at /admin/access/settings; the defaults below apply until then.
  */
-type Db = SupabaseClient;
+type Db = JuaDb;
 
 export type AccessSettings = RuleSettings & {
   founding_price_enabled: boolean;

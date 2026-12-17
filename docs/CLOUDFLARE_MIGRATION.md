@@ -72,3 +72,14 @@ Rules: applications must never be lost (the switch copies the very last rows); e
 
 - **Backups**: every night at 01:00 UTC the whole database goes to `jua-private-files/backups/YYYY-MM-DD.json.gz` (30 days kept). On demand: `GET /api/cron/backup` with the internal key. Restore: `restore-backup.mjs` → `to-d1-sql.mjs` → `wrangler d1 execute jua-db --remote --file …` (tested 16 Dec: every row back). D1's own Time Travel (30 days) is a second safety net.
 - **Monitor**: `apps/cron-worker` checks the website, learning app, staff site, database and media every 10 minutes, and reports failed jobs and backups. Alerts go to the staff Gmail through the email worker (from alerts@juainstitute.tech), so they arrive even when the website is down.
+
+## Step 9: removing Supabase (branch `remove-supabase`, ready 17 Dec)
+
+All Supabase code is gone on that branch: no Supabase packages, no Supabase settings, sign-in and data are Jua's own (D1, R2, lib/auth/jua.ts). Type names come from `apps/web/src/lib/db/types.ts`; `lib/supabase` is now `lib/server`. Tested: type checks (web, agent), write tests, full build (no Supabase code in the bundle), preview pages, sign-in check, database health.
+
+On the day (after the fallback week, about 23 Dec):
+1. Merge `remove-supabase` into master and push (deploys the web app, email worker, agent).
+2. Remove the old settings: Worker secrets `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`; email worker `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`; agent (`lk agent update-secrets`) `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`; GitHub secrets `SUPABASE_*`, `NEXT_PUBLIC_SUPABASE_*`.
+3. Cancel the Supabase project (the owner).
+
+Schema changes from now on are SQL for D1 (`wrangler d1 execute jua-db --remote --file …`, kept in `packages/d1/`); `packages/supabase/migrations` stays as the history of how the schema was built.

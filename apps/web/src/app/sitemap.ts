@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { PUBLIC_PAGES, SITE_URL } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';

@@ -1,7 +1,7 @@
 import { PageHeader, Panel } from '@/components/admin/ui';
 import { SignatureForm } from '@/components/admin/SignatureForm';
 import { assertAdminPage } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { DOCS, signatories, type DocKind } from '@/lib/portal/signatory';
 import { SITE } from '@/content/site';
 

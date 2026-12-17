@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 import { accessSettings, type AccessSettings } from './index';
 import { TIER_PCT, type Tier } from './rules';
 import { T } from '@/content/access-text';
@@ -7,7 +7,7 @@ import { T } from '@/content/access-text';
  * Jua Foundation Scholarships: rounds and slots, the suggested score, and award decisions.
  * The system suggests; a person decides (admin review at /admin/access).
  */
-type Db = SupabaseClient;
+type Db = JuaDb;
 export const TIERS: Tier[] = ['full', 'p80', 'p50'];
 export const tierName = (t: Tier | null | undefined) => (t ? T.tiers[t].name : '');
 /** "Full", "80%" or "50%", as in the award letter. */

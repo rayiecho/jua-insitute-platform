@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/admin';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/server/admin';
+import { createServerSupabaseClient } from '@/lib/server/server';
 
 // Reads/writes student_assignments_progress.current_code_state — the Shared
 // Focus data the agent's state-injection subscribes to (Section 4.1). Goes

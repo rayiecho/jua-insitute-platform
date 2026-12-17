@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { LessonEditor } from '@/components/admin/studio/LessonEditor';
 import { assertAdminPage } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import type { Block } from '@/lib/learn/blocks';
 
 export const dynamic = 'force-dynamic';

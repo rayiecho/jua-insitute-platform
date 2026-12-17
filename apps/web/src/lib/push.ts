@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 import { VAPID_PUBLIC_KEY } from '@/lib/pushPublic';
 
 /**
@@ -71,7 +71,7 @@ async function vapidAuth(endpoint: string) {
 type Sub = { id: string; endpoint: string; p256dh: string; auth: string; failures: number };
 
 /** Send one message to every device of these learners. Never throws: a failed push never breaks the action. */
-export async function pushToUsers(admin: SupabaseClient, userIds: string[], msg: PushMessage) {
+export async function pushToUsers(admin: JuaDb, userIds: string[], msg: PushMessage) {
   if (!userIds.length || !process.env.VAPID_PRIVATE_JWK) return { sent: 0 };
   const subs: Sub[] = [];
   for (let i = 0; i < userIds.length; i += 150) {

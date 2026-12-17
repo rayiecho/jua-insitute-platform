@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Paper } from '@/components/portal/Paper';
 import { DownloadButtons } from '@/components/portal/Download';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { issue, longDate } from '@/lib/portal/core';
 import { signatories } from '@/lib/portal/signatory';
 import { dueOf, ensureAccount, loadApp, offerUrl } from '@/lib/programme';

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { accessSettings, loadAccess, usd, type AccessSettings } from '@/lib/access';
 import { currentRound, slots, tierName, type Round, type Score } from '@/lib/access/scholarships';
 import { weekOpensAt } from '@/lib/access/rules';

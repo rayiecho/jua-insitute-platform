@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { PageHeader } from '@/components/admin/ui';
 import { EntryActions, FinanceSettingsForm, RecordMoney } from '@/components/admin/FinanceControls';

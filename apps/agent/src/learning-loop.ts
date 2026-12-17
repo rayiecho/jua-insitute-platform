@@ -1,4 +1,4 @@
-import { supabase } from './supabase.js';
+import { db } from './db.js';
 
 /**
  * The weekly learning loop (migration 0028): the AI tutor reads what the facilitator taught (class
@@ -22,10 +22,10 @@ export async function sharedNotesBriefing(learnerId: string, courseId?: string):
   try {
     const [cls, office, mine] = await Promise.all([
       courseId
-        ? supabase.from('class_notes').select('title, held_at, report').eq('course_id', courseId).eq('status', 'ready').order('held_at', { ascending: false }).limit(2)
+        ? db.from('class_notes').select('title, held_at, report').eq('course_id', courseId).eq('status', 'ready').order('held_at', { ascending: false }).limit(2)
         : Promise.resolve({ data: [] as { title: string; held_at: string; report: Report }[] }),
-      supabase.from('bookings').select('topic, starts_at, facilitator:facilitators(name), report:meet_reports(status, report)').eq('user_id', learnerId).eq('kind', 'human').eq('status', 'approved').lt('starts_at', new Date().toISOString()).order('starts_at', { ascending: false }).limit(3),
-      supabase.from('tutor_notes').select('created_at, report').eq('user_id', learnerId).order('created_at', { ascending: false }).limit(2),
+      db.from('bookings').select('topic, starts_at, facilitator:facilitators(name), report:meet_reports(status, report)').eq('user_id', learnerId).eq('kind', 'human').eq('status', 'approved').lt('starts_at', new Date().toISOString()).order('starts_at', { ascending: false }).limit(3),
+      db.from('tutor_notes').select('created_at, report').eq('user_id', learnerId).order('created_at', { ascending: false }).limit(2),
     ]);
     const parts: string[] = [];
     for (const c of (cls.data ?? []) as { title: string; held_at: string; report: Report }[]) {
@@ -51,7 +51,7 @@ export async function sharedNotesBriefing(learnerId: string, courseId?: string):
 
 /** Adds this session's seconds to the learner's weekly AI tutor time. */
 export async function recordWeeklyUse(learnerId: string, weekStart: string, seconds: number) {
-  const { error } = await supabase.rpc('add_tutor_seconds', { p_user: learnerId, p_week: weekStart, p_seconds: Math.max(0, Math.round(seconds)) });
+  const { error } = await db.rpc('add_tutor_seconds', { p_user: learnerId, p_week: weekStart, p_seconds: Math.max(0, Math.round(seconds)) });
   if (error) console.error('[learning-loop] could not record weekly use', error.message);
 }
 
@@ -97,7 +97,7 @@ export async function writeTutorNote(o: { learnerId: string; learnerName: string
       if (!res.ok) continue;
       const report = valid(((await res.json()) as { choices?: { message?: { content?: string } }[] }).choices?.[0]?.message?.content);
       if (!report) continue;
-      const { error } = await supabase.from('tutor_notes').insert({ user_id: o.learnerId, course_id: o.courseId ?? null, room: o.room, seconds: Math.round(o.seconds), report });
+      const { error } = await db.from('tutor_notes').insert({ user_id: o.learnerId, course_id: o.courseId ?? null, room: o.room, seconds: Math.round(o.seconds), report });
       if (error) console.error('[learning-loop] could not save tutor note', error.message);
       return;
     } catch (err) {

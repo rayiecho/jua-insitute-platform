@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { assertAdminPage } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { AdEditor, type Ad } from '@/components/admin/AdEditor';
 
 export const dynamic = 'force-dynamic';

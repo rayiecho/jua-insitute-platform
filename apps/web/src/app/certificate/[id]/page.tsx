@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { computeResults, type ResultsConfig } from '@/lib/learn/results';
 import { loadAccess } from '@/lib/access';
 import { isAdminEmail } from '@/lib/auth/admin-email';

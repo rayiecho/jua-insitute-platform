@@ -2,7 +2,7 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 import { Reveal } from '@/components/layout/Reveal';
 import { ButtonLink, Icon, PageHero, SectionTitle } from '@/components/site/blocks';
 import { COHORT, FEE, PLEDGE, REFERRAL_RULE, TIERS, programmeOpen } from '@/content/programme';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { programmeSettings } from '@/lib/programme';
 import { paystackReady } from '@/lib/paystack';
 

@@ -1,6 +1,6 @@
 import { assertAdminPage, getSessionUser, staffAccess } from '@/lib/auth/guards';
 import { ROLE_KEYS } from '@/lib/auth/roles';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { EmptyState, PageHeader } from '@/components/admin/ui';
 import { ActionButton } from '@/components/portal/ui';
 import { LearnerBinEmail } from '@/components/admin/LearnerBinEmail';

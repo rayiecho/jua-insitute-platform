@@ -1,10 +1,10 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 import { courseRecords, fullName } from '@/lib/portal/core';
 
 /** Everything a portfolio shows: what the learner wrote, plus what Jua knows (programmes, certificates, mission). */
 export type PortfolioRow = { slug: string | null; published: boolean; headline: string | null; about: string | null; links: { label: string; url: string }[]; items: { title: string; text: string; url: string }[] };
 
-export async function portfolioData(admin: SupabaseClient, userId: string) {
+export async function portfolioData(admin: JuaDb, userId: string) {
   const [{ data: row }, { data: user }, records, { data: mission }] = await Promise.all([
     admin.from('portfolios').select('slug, published, headline, about, links, items').eq('user_id', userId).maybeSingle(),
     admin.from('platform_users').select('first_name, last_name').eq('id', userId).maybeSingle(),

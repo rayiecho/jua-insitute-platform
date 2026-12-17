@@ -1,5 +1,5 @@
 import type { voice } from '@livekit/agents';
-import { supabase } from './supabase.js';
+import { db } from './db.js';
 
 // Section 5 Phase 5 / Section 6 — cost monitoring. Rates below are published
 // list prices, checked 2026-08-17 (livekit.com/pricing, deepgram.com/pricing)
@@ -41,7 +41,7 @@ export async function logSessionUsage(
   extra: { settings: string | null; cachedChars: number } = { settings: null, cachedChars: 0 },
 ) {
   try {
-    const { data: sessionRow } = await supabase
+    const { data: sessionRow } = await db
       .from('classroom_sessions')
       .select('id')
       .eq('room_name', roomName)
@@ -122,7 +122,7 @@ export async function logSessionUsage(
     if (extra.settings) rows.push({ session_id: sessionRow.id, usage_type: 'settings', provider: 'jua', model: extra.settings, characters_count: 0, ...zero });
     if (extra.cachedChars) rows.push({ session_id: sessionRow.id, usage_type: 'tts_cached', provider: 'jua', model: 'phrase-cache', characters_count: extra.cachedChars, ...zero });
 
-    await supabase.from('session_usage_log').insert(rows);
+    await db.from('session_usage_log').insert(rows);
   } catch {
     // best-effort, see comment above
   }

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 
 // Supabase's free tier pauses a project after ~1 week with no activity —
 // confirmed real risk (2026-08-22 infra planning): if that happens, sign-in,

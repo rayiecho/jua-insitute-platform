@@ -1,4 +1,4 @@
-import type { createAdminClient } from '@/lib/supabase/admin';
+import type { createAdminClient } from '@/lib/server/admin';
 import { oldProgramIds } from '@/lib/courses/old';
 import { courseOrder } from '@/lib/learn/progress';
 

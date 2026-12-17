@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { mayLearn } from '@/lib/learnerGate';
 import { requireUser, rateLimited } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { recordProject } from '@/lib/learn/project';
 
 const SIMS = new Set(['typing-trainer', 'project', 'mouse-practice', 'workspace', 'ai-plan', 'placement']);

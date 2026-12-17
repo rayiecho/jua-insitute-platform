@@ -5,8 +5,8 @@ import { createSession, ensureUser, setSessionCookies } from '@/lib/auth/jua';
 import { provisionAndVerify } from '@/lib/auth/provision';
 import { staffAccess } from '@/lib/auth/guards';
 import { isStaffAccess } from '@/lib/auth/roles';
-import { cookieDomainFor } from '@/lib/supabase/cookie-domain';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { cookieDomainFor } from '@/lib/server/cookie-domain';
+import { createAdminClient } from '@/lib/server/admin';
 
 const NEXT_COOKIE = 'auth_next';
 

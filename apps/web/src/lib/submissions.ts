@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 import type { AssignmentField, Block, FileKind } from '@/lib/learn/blocks';
 import { facilitatorContext } from '@/lib/facilitator';
 
@@ -18,7 +18,7 @@ export const FILE_ACCEPT: Record<FileKind, { label: string; accept: string; ok: 
 export type Assignment = Extract<Block, { type: 'assignment' }>;
 
 /** The assignment block with this id in this lesson, with the lesson's course (or null). */
-export async function assignmentAt(admin: SupabaseClient, nodeId: string, blockId: string) {
+export async function assignmentAt(admin: JuaDb, nodeId: string, blockId: string) {
   if (!/^[0-9a-f-]{36}$/i.test(nodeId) || !/^[\w-]{8,64}$/.test(blockId)) return null;
   const { data } = await admin.from('curriculum_nodes').select('id, title, slug, course_id, blocks').eq('id', nodeId).maybeSingle();
   const b = (data?.blocks as Block[] | null)?.find((x) => x.type === 'assignment' && x.id === blockId);

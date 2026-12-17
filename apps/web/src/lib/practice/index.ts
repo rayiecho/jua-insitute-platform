@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 import type { Block, GlossaryEntry, QuizQuestion } from '@/lib/learn/blocks';
 import { loadAccess, type CourseAccess } from '@/lib/access';
 
@@ -11,7 +11,7 @@ import { loadAccess, type CourseAccess } from '@/lib/access';
  * Spaced repetition: each item sits in a box (0-5); a right answer moves it up and brings it back
  * later (1, 3, 7, 14, 30 days); a wrong one sends it back to box 0 for tomorrow.
  */
-type Db = SupabaseClient;
+type Db = JuaDb;
 export const BOX_DAYS = [0, 1, 3, 7, 14, 30];
 
 export type QItem = { kind: 'q'; key: string; week: number; lesson: string; slug: string; q: QuizQuestion };

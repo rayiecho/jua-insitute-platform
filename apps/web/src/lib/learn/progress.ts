@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 import { lessonWeekAccess } from '@/lib/access';
 import { isAdminEmail } from '@/lib/auth/admin-email';
 
@@ -26,7 +26,7 @@ const NODE_FIELDS = 'id, title, slug, sequence_order, week_id, lesson_type';
  * Draft lessons (written but not yet reviewed) are left out unless `includeDrafts`
  * (staff previews), so learners never see or wait on them.
  */
-export async function courseOrder(admin: SupabaseClient, courseId: string, opts: { includeDrafts?: boolean } = {}) {
+export async function courseOrder(admin: JuaDb, courseId: string, opts: { includeDrafts?: boolean } = {}) {
   const [{ data: weeks }, nodesResult] = await Promise.all([
     admin.from('course_weeks').select('id, week_number, title, summary, is_final_assessment').eq('course_id', courseId).order('week_number', { ascending: true }),
     admin.from('curriculum_nodes').select(`${NODE_FIELDS}, content_status`).eq('course_id', courseId),
@@ -44,7 +44,7 @@ export async function courseOrder(admin: SupabaseClient, courseId: string, opts:
 }
 
 /** Is this lesson open for this learner (its week is open, and any starting test is done)? */
-export async function isUnlocked(admin: SupabaseClient, userId: string, nodeId: string) {
+export async function isUnlocked(admin: JuaDb, userId: string, nodeId: string) {
   const { data: node } = await admin.from('curriculum_nodes').select('*').eq('id', nodeId).maybeSingle();
   if (!node) return { ok: false as const, reason: 'not_found' };
   // A draft is only reachable by staff testing it; judge it in the order staff see (drafts included).

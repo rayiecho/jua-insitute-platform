@@ -1,4 +1,4 @@
-import type { createAdminClient } from '@/lib/supabase/admin';
+import type { createAdminClient } from '@/lib/server/admin';
 
 type Db = ReturnType<typeof createAdminClient>;
 

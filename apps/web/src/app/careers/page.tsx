@@ -8,7 +8,7 @@ import { field } from '@/components/portal/styles';
 import { ENGAGEMENTS, FACILITATOR_PROGRAMMES, HIRING, hiringOpen } from '@/content/roles';
 import { CONFIRM, SITE } from '@/content/site';
 import { PHASE1_GOAL, WHATSAPP_GROUP } from '@/content/support';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { orderCourses } from '@/content/courses';
 
 export const dynamic = 'force-dynamic';

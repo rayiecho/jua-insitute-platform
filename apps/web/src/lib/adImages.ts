@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { AD_STYLE } from '@/lib/ads';
 
@@ -15,19 +15,19 @@ export const DEFAULT_MONTHLY_LIMIT = 150;
 
 const month = () => new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 7);
 
-export async function imageUsage(admin: SupabaseClient) {
+export async function imageUsage(admin: JuaDb) {
   const { data } = await admin.from('app_integrations').select('value').eq('key', 'ad_images').maybeSingle();
   const v = (data?.value ?? {}) as { month?: string; count?: number; limit?: number };
   const limit = Number(v.limit) > 0 ? Number(v.limit) : DEFAULT_MONTHLY_LIMIT;
   return { used: v.month === month() ? Number(v.count) || 0 : 0, limit };
 }
-async function countOne(admin: SupabaseClient) {
+async function countOne(admin: JuaDb) {
   const u = await imageUsage(admin);
   await admin.from('app_integrations').upsert({ key: 'ad_images', value: { month: month(), count: u.used + 1, limit: u.limit }, updated_at: new Date().toISOString() });
 }
 
 /** Design one picture. `refs` are earlier pictures (JPEG bytes) whose people should appear again. */
-export async function designPicture(admin: SupabaseClient, idea: string, vertical: boolean, refs: Uint8Array[] = []): Promise<{ bytes: Uint8Array; mime: string }> {
+export async function designPicture(admin: JuaDb, idea: string, vertical: boolean, refs: Uint8Array[] = []): Promise<{ bytes: Uint8Array; mime: string }> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error('Picture design is not connected yet: add the GEMINI_API_KEY secret.');
   const u = await imageUsage(admin);
@@ -84,7 +84,7 @@ const FREE_DAILY_NEURONS = 8000;
 const NEURONS: Record<string, number> = { '@cf/black-forest-labs/flux-2-klein-4b': 320, '@cf/black-forest-labs/flux-1-schnell': 100 };
 const utcDay = () => new Date().toISOString().slice(0, 10);
 
-export async function freeUsage(admin: SupabaseClient) {
+export async function freeUsage(admin: JuaDb) {
   const { data } = await admin.from('app_integrations').select('value').eq('key', 'ad_images_free').maybeSingle();
   const v = (data?.value ?? {}) as { day?: string; neurons?: number; count?: number };
   const today = v.day === utcDay();
@@ -95,7 +95,7 @@ export async function freeUsage(admin: SupabaseClient) {
 type AiBinding = { run: (model: string, input: Record<string, unknown>) => Promise<unknown> };
 /** Picture size and style: the Ad studio uses tall or wide with the ad style; other uses (tutor avatars, lesson pictures) give their own. */
 export type PictureShape = { width: number; height: number; style: string | null };
-export async function designPictureFree(admin: SupabaseClient, idea: string, vertical: boolean, shape?: PictureShape): Promise<{ bytes: Uint8Array; mime: string; model: string }> {
+export async function designPictureFree(admin: JuaDb, idea: string, vertical: boolean, shape?: PictureShape): Promise<{ bytes: Uint8Array; mime: string; model: string }> {
   const { env } = await getCloudflareContext({ async: true });
   const ai = (env as unknown as { AI?: AiBinding }).AI;
   if (!ai) throw new Error('Free picture design is not connected (the Workers AI binding is missing).');

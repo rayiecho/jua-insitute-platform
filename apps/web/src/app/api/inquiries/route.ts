@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { rateLimited } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 
 // Public website forms (Get involved, Hub request, Contact). Validated here,
 // stored in `inquiries`, read on /admin/inquiries. No login needed.

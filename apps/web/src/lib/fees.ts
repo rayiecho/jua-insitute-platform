@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 
 /**
  * Tuition and financial aid (migration 0025). Every course costs the same fee (US$50 unless staff
@@ -8,7 +8,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
  * Scholarships: partial (80% of tuition and a data stipend), full (all tuition, transport to the
  * hub and a stipend), or data support on its own. Stipend amounts are set by staff.
  */
-type Db = SupabaseClient;
+type Db = JuaDb;
 
 /** Enrolments before this keep their course free (fees began on 6 December 2026, Kenya time). */
 export const FEES_FROM = '2026-12-06T00:00:00+03:00';

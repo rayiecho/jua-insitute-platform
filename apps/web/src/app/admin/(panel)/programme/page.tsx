@@ -5,7 +5,7 @@ import { ActionButton, ActionForm } from '@/components/portal/ui';
 import { field } from '@/components/portal/styles';
 import { pageOf } from '@/lib/admin/paging';
 import { assertAdminPage } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { longDate } from '@/lib/portal/core';
 import { placesUsed, programmeSettings, type ProgrammeApp } from '@/lib/programme';
 import { ATTEND, COHORT, HOURS, SCREEN, SKILLS, SUGGESTIONS, TIERS, occupationLabel, screenLabel, tierOf } from '@/content/programme';

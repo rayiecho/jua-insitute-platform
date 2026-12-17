@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { requireAdmin } from '@/lib/auth/guards';
 import { checkAgentMinutesBudget } from '@/lib/livekitBudget';
 

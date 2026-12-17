@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/guards';
 import { notifyMany, programmeLearners } from '@/lib/portal/core';
 import { moveToBin } from '@/lib/recycle';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { MEDIA_ORIGIN, kindOf, mediaBucket, newKey } from '@/lib/media';
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });

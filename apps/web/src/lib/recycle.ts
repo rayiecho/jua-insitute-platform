@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 
 /**
  * The recycle bin (migration 0033). Staff deletes go through moveToBin: the rows are copied into
@@ -7,7 +7,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
  */
 type Part = { table: string; match: Record<string, string | number | boolean>; in?: [string, (string | number)[]] };
 
-export async function moveToBin(admin: SupabaseClient, o: { area: string; label: string; by: string; parts: Part[]; r2Keys?: string[] }): Promise<{ ok: true; count: number } | { ok: false; error: string }> {
+export async function moveToBin(admin: JuaDb, o: { area: string; label: string; by: string; parts: Part[]; r2Keys?: string[] }): Promise<{ ok: true; count: number } | { ok: false; error: string }> {
   const items: { table: string; rows: Record<string, unknown>[] }[] = [];
   for (const p of o.parts) {
     let q = admin.from(p.table).select('*');
@@ -33,7 +33,7 @@ export async function moveToBin(admin: SupabaseClient, o: { area: string; label:
 }
 
 /** Put a binned item back, in the order it was saved (parents before children). */
-export async function restoreFromBin(admin: SupabaseClient, id: string, by: string): Promise<{ ok: boolean; message: string }> {
+export async function restoreFromBin(admin: JuaDb, id: string, by: string): Promise<{ ok: boolean; message: string }> {
   const { data: item } = await admin.from('recycle_bin').select('*').eq('id', id).is('restored_at', null).maybeSingle();
   if (!item) return { ok: false, message: 'Not found, or already restored.' };
   if (item.kind === 'learner') {
@@ -57,7 +57,7 @@ export async function restoreFromBin(admin: SupabaseClient, id: string, by: stri
  * archived, hidden from staff lists, and (not being admitted) have no access to learning. The bin
  * item says who they are and what they did, so the super admin can decide: email, restore, or delete.
  */
-export async function archiveLearner(admin: SupabaseClient, userId: string, by: string): Promise<{ ok: boolean; label?: string; error?: string }> {
+export async function archiveLearner(admin: JuaDb, userId: string, by: string): Promise<{ ok: boolean; label?: string; error?: string }> {
   const { data: u } = await admin.from('platform_users').select('id, email, first_name, last_name, created_at, archived_at').eq('id', userId).maybeSingle();
   if (!u) return { ok: false, error: 'Learner not found.' };
   if (u.archived_at) return { ok: true, label: 'already in the bin' };

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/admin';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/server/admin';
+import { createServerSupabaseClient } from '@/lib/server/server';
 import { getSessionUser, isAdmin, rateLimited } from '@/lib/auth/guards';
 import { loadAccess, nextAmountUsd } from '@/lib/access';
 import { currentRound, scoreApplication, slots, tierFree, TIERS } from '@/lib/access/scholarships';

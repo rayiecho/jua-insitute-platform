@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { rateLimited } from '@/lib/auth/guards';
 import { ENGAGEMENTS, FACILITATOR_PROGRAMMES, HIRING, ROLES, hiringOpen } from '@/content/roles';
 

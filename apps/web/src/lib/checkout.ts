@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 import { verifyPayment } from '@/lib/paystack';
 import { feeSettings } from '@/lib/fees';
 import { notify, receiptNo } from '@/lib/portal/core';
@@ -9,7 +9,7 @@ import { afterPayment } from '@/lib/access/money';
  * receipt), a gift is added to the headquarters fund. Safe to call many times: only the first
  * call that moves the checkout from pending to paid does anything.
  */
-type Db = SupabaseClient;
+type Db = JuaDb;
 type Row = { reference: string; purpose: 'tuition' | 'donation'; user_id: string | null; course_id: string | null; amount_minor: number; currency: 'KES' | 'USD'; status: string; donor_name: string | null; created_at: string };
 
 export async function settleCheckout(admin: Db, reference: string): Promise<'paid' | 'pending' | 'failed' | 'unknown'> {

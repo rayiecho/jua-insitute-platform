@@ -6,7 +6,7 @@ import { stt as sttNs, tts as ttsNs, type VAD } from '@livekit/agents';
 import * as deepgram from '@livekit/agents-plugin-deepgram';
 import * as openai from '@livekit/agents-plugin-openai';
 import { AudioFrame } from '@livekit/rtc-node';
-import { supabase } from './supabase.js';
+import { db } from './db.js';
 
 /**
  * Voice settings and swappable speech providers (docs/voice-and-common-voice-plan.md).
@@ -50,7 +50,7 @@ const MODES = ['cloud', 'local', 'hybrid'];
 
 export async function loadVoiceSettings(): Promise<VoiceSettings> {
   try {
-    const { data } = await supabase.from('app_integrations').select('value').eq('key', 'voice').maybeSingle();
+    const { data } = await db.from('app_integrations').select('value').eq('key', 'voice').maybeSingle();
     const v = (data?.value ?? {}) as Partial<Record<keyof VoiceSettings, unknown>>;
     const s: VoiceSettings = {
       short_replies: v.short_replies === true,

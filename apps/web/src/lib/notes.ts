@@ -1,4 +1,4 @@
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { getSessionUser, isAdmin } from '@/lib/auth/guards';
 import { one, type Db } from '@/lib/portal/core';
 import { writeReport, type Report } from '@/lib/portal/meet';

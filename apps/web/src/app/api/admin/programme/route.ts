@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { COHORT, SCREEN, SUGGESTIONS, TIERS, cleanProgrammeSettings, tierOf } from '@/content/programme';
 import { confirmPayment, enrol, ensureAccount, kesOf, loadApp, mail, placesUsed, programmeSettings, send, type ProgrammeApp } from '@/lib/programme';
 

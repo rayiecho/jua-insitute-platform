@@ -1,6 +1,6 @@
 import { UrlPager } from '@/components/admin/Pager';
 import { pageOf } from '@/lib/admin/paging';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { DeleteQuizQuestionButton } from '@/components/admin/DeleteQuizQuestionButton';
 import { PageHeader, Card } from '@/components/admin/ui';

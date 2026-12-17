@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { mayLearn } from '@/lib/learnerGate';
 import { requireUser, rateLimited } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { isUnlocked, QUIZ_PASS_MARK } from '@/lib/learn/progress';
 import { PRACTICE_DONE, lessonWorkMissing, practiceIndexes, practicesDone, practicesMissing } from '@/lib/learn/practices';
 

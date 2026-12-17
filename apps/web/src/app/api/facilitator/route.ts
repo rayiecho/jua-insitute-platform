@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { pushInBackground, pushToUsers } from '@/lib/push';
 import { moveToBin } from '@/lib/recycle';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { getSessionUser } from '@/lib/auth/guards';
 import { notify, one, tryEmail } from '@/lib/portal/core';
 import { isPhoto, savePhoto } from '@/lib/portal/photos';

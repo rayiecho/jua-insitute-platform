@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-import { AuthHashHandler } from "@/components/auth/AuthHashHandler";
 import { AuthErrorBanner } from "@/components/auth/AuthErrorBanner";
 import { ChatWidget } from "@/components/assistant/ChatWidget";
 import { PageTracker } from "@/components/analytics/PageTracker";
@@ -72,7 +71,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <AuthErrorBanner />
-        <AuthHashHandler />
         <PageTracker />
         <JsonLd data={organizationJsonLd()} />
         {children}

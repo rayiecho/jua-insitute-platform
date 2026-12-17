@@ -3,14 +3,9 @@
 import { useState } from 'react';
 import { sendSignInCode, verifySignInCode } from '@/lib/auth/browser';
 
-// Replaces the magic-link click entirely for email verification. Typing a
-// code in and submitting is a single request/response — verifyOtp() gets
-// the session tokens directly in its API response and hands them to
-// @supabase/ssr's storage adapter itself, the same way any other auth call
-// does. There's no redirect, no URL fragment, and no dependency on
-// detectSessionInUrl (which is what kept silently breaking — see
-// AuthHashHandler's comments for the full history). This is the reliable
-// path.
+// Email verification by code: typing the code and submitting is one request (/api/auth/verify),
+// which signs the browser in by setting the session cookie (lib/auth/jua.ts). No redirect, no link to
+// click, nothing that depends on the email app opening the right browser.
 export function OtpVerifyForm({
   email,
   onVerified,

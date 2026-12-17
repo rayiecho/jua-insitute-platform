@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { createAdminClient } from '@/lib/supabase/admin';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/server/admin';
+import { createServerSupabaseClient } from '@/lib/server/server';
 import { isUnlocked } from '@/lib/learn/progress';
 import { PROJECT_MARK, stepsNeeded, type ProjectState } from '@/lib/learn/project';
 import { WEIGHTS, learnerScores, type CourseScore } from '@/lib/learn/scores';

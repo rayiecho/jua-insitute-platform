@@ -21,12 +21,8 @@ const NEXT_COOKIE = 'auth_next';
 // email address."
 //
 // `next` is stashed in a cookie rather than passed through the redirect
-// URL — confirmed live (2026-08-18) that Supabase truncates whatever
-// path/query we request down to the bare origin regardless of Redirect URL
-// config, so a query param would just get silently dropped. The cookie
-// survives the round-trip regardless of what Supabase does to the URL —
-// still needed for the Google OAuth path (see AuthHashHandler), which does
-// redirect through Supabase.
+// URL: the cookie survives the round-trip through Google sign-in (/auth/google → Google →
+// /auth/google/callback), which reads it to send the person back where they started.
 export function EmailAuthForm({
   mode,
   next,

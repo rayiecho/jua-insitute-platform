@@ -3,11 +3,8 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
-// Surfaces failures from AuthHashHandler that would otherwise only show up
-// in the browser console — a magic-link click that fails partway through
-// (session established but the server-side verify call errors, say) needs
-// to be visible on-screen, not silently swallowed, or "not verified" just
-// keeps recurring with no way to tell why.
+// Shows a sign-in failure passed back in the address (?authError=…, e.g. from Google sign-in) on
+// screen, so it is never silently swallowed and the person can see what went wrong.
 export function AuthErrorBanner() {
   return (
     <Suspense fallback={null}>

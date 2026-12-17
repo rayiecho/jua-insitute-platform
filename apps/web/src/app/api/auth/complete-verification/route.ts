@@ -1,14 +1,13 @@
 import { NextResponse } from 'next/server';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createServerSupabaseClient } from '@/lib/server/server';
+import { createAdminClient } from '@/lib/server/admin';
 import { provisionAndVerify } from '@/lib/auth/provision';
 import { staffAccess } from '@/lib/auth/guards';
 import { isStaffAccess } from '@/lib/auth/roles';
 
-// Called by AuthHashHandler right after it establishes the session from the
-// magic-link hash (setSession) — this is the one place that actually marks
-// the learner verified and (if they were mid-enrollment) creates their
-// enrollment. See lib/auth/provision.ts for why this can't happen at
+// Called by the sign-in forms right after a code signs the browser in: the
+// one place that marks the learner verified and (if they were mid-enrollment)
+// creates their enrollment. See lib/auth/provision.ts for why this can't happen at
 // application time.
 export async function POST() {
   const supabase = await createServerSupabaseClient();

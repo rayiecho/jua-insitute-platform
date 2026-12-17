@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 import { courseOrder, type FlatNode } from '@/lib/learn/progress';
 import { oldProgramIds } from '@/lib/courses/old';
 import { PROJECT_MARK } from '@/lib/learn/project';
@@ -46,7 +46,7 @@ type Structure = { weeks: { id: string; week_number: number }[]; flat: FlatNode[
 const pctOf = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : null);
 const hasWork = (blocks: unknown) => Array.isArray(blocks) && blocks.some((b) => ['quiz', 'try'].includes((b as { type?: string })?.type ?? ''));
 
-async function structure(admin: SupabaseClient, courseId: string, cache?: Map<string, Structure>): Promise<Structure> {
+async function structure(admin: JuaDb, courseId: string, cache?: Map<string, Structure>): Promise<Structure> {
   const hit = cache?.get(courseId);
   if (hit) return hit;
   const [{ weeks, flat }, { data }] = await Promise.all([courseOrder(admin, courseId), admin.from('curriculum_nodes').select('id, blocks').eq('course_id', courseId)]);
@@ -56,7 +56,7 @@ async function structure(admin: SupabaseClient, courseId: string, cache?: Map<st
 }
 
 /** One learner's lesson assignments, capstone and overall score, per programme they study. */
-export async function learnerScores(admin: SupabaseClient, userId: string, cache?: Map<string, Structure>): Promise<CourseScore[]> {
+export async function learnerScores(admin: JuaDb, userId: string, cache?: Map<string, Structure>): Promise<CourseScore[]> {
   const [{ data: enr }, old] = await Promise.all([admin.from('enrollments').select('course_id, course:courses(title, slug, status)').eq('user_id', userId), oldProgramIds(admin)]);
   const courses = (enr ?? []).filter((e) => !old.has(e.course_id));
   if (!courses.length) return [];

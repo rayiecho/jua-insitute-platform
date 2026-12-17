@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { ADMIN_LIVE_TABS, SectionTabs } from '@/components/portal/SectionTabs';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { getMonthlyLiveKitUsage } from '@/lib/livekitBudget';
 import { PageHeader, Card, TableShell } from '@/components/admin/ui';
 

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/admin';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/server/admin';
+import { createServerSupabaseClient } from '@/lib/server/server';
 import { getSessionUser, isAdmin, rateLimited } from '@/lib/auth/guards';
 import { AID_KINDS, chargeFor, courseFee, feeSettings, kes, usd, type AidKind } from '@/lib/fees';
 import { startPayment } from '@/lib/paystack';

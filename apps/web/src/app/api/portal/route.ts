@@ -2,10 +2,10 @@ import { kenyaMonthEnds, kenyaMonthStart, kenyaWeekStart, tutorWeek } from '@/li
 import { cleanDate, type CvV2 } from '@/lib/cv';
 import { NextResponse } from 'next/server';
 import { mayLearn } from '@/lib/learnerGate';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { getSessionUser, isAdmin, rateLimited } from '@/lib/auth/guards';
 import { ADMIN_EMAIL } from '@/lib/auth/admin-email';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { createServerSupabaseClient } from '@/lib/server/server';
 import { classEvents, learnerGroups, overlapsClass } from '@/lib/groups';
 import { AI_AT_ONCE, OFFICE_MIN, OFFICE_PER_WEEK, SLOT_MIN, aiSlots, facilitatorSlots } from '@/lib/portal/booking';
 import { fullName, notify, one, profileOf, tryEmail, type Cv } from '@/lib/portal/core';

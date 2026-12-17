@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { createAdminClient } from '@/lib/supabase/admin';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/server/admin';
+import { createServerSupabaseClient } from '@/lib/server/server';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { ProgramSyllabus } from '@/components/programs/ProgramSyllabus';
 import { ProgressRing, LessonTypeIcon } from '@/components/learn/LessonType';

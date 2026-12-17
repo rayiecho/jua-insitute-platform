@@ -2,7 +2,7 @@
 # "Make the video" button (apps/web /api/admin/ads). See apps/video/scripts/ad/make-ad.mjs.
 #
 # Uses the same repository secrets as lesson-videos.yml:
-#   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, DEEPGRAM_API_KEY
+#   JUA_INTERNAL_KEY, DEEPGRAM_API_KEY
 name: Ad videos
 
 on:
@@ -44,8 +44,6 @@ jobs:
 
       - name: Render and upload the ad
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           # Jua's database and files, through the web app (scripts/jua-store.mjs). JUA_INTERNAL_KEY is a repository secret.
           JUA_API_URL: ${{ secrets.JUA_API_URL || 'https://juainstitute.tech' }}
           JUA_INTERNAL_KEY: ${{ secrets.JUA_INTERNAL_KEY }}

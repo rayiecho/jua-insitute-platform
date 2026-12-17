@@ -1,4 +1,4 @@
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 
 /** Small counts of things waiting, shown next to staff menu items and on the staff home. */
 export async function staffCounts(): Promise<Record<string, number>> {

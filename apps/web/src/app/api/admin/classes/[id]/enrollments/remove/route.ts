@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { moveToBin } from '@/lib/recycle';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { requireAdmin } from '@/lib/auth/guards';
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {

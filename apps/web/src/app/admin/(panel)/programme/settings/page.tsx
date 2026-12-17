@@ -3,7 +3,7 @@ import { PageHeader, Panel } from '@/components/admin/ui';
 import { ActionForm } from '@/components/portal/ui';
 import { field } from '@/components/portal/styles';
 import { assertAdminPage } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { programmeSettings } from '@/lib/programme';
 import { COHORT, SCREEN, TIERS, guidanceLink } from '@/content/programme';
 

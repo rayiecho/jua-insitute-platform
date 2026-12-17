@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { asSentence, maintenanceWindows, upcoming, windowLabel } from '@/lib/maintenance';
 
 export const dynamic = 'force-dynamic';

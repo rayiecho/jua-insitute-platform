@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { bookingReminders } from '@/lib/portal/reminders';
 
 /** Every hour (apps/cron-worker): booking reminders a day before and about an hour before. */

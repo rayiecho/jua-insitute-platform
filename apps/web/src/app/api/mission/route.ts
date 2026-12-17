@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSessionUser, rateLimited } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { tryEmail } from '@/lib/portal/core';
 import { INBOX_ADDRESS } from '@/lib/email/send';
 

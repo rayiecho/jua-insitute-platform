@@ -3,7 +3,7 @@ import { ActionButton, ActionForm, Field, PhotoPicker } from '@/components/porta
 import { field } from '@/components/portal/styles';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { ADMIN_LIVE_TABS, SectionTabs } from '@/components/portal/SectionTabs';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { fullName, one } from '@/lib/portal/core';
 import { aiBooking } from '@/lib/portal/booking';
 import { photoUrls } from '@/lib/portal/photos';

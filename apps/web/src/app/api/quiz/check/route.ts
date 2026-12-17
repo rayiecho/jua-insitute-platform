@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { rateLimited } from '@/lib/auth/guards';
 
 // Check one quiz answer. The answer key never goes to the browser: the

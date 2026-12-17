@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { requireAdmin } from '@/lib/auth/guards';
 
 /** Admin approves or declines a learner's request for a seat (plain form POST from the class page). */

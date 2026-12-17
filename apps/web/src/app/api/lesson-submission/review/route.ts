@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { notify } from '@/lib/portal/core';
 import { mayMark } from '@/lib/submissions';
 

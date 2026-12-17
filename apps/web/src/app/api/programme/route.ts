@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { rateLimited } from '@/lib/auth/guards';
 import { paystackReady, startPayment, verifyPayment } from '@/lib/paystack';
 import { accessSettings } from '@/lib/access';

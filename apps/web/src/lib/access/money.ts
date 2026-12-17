@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 import { accessSettings, toUsd } from './index';
 import { notify, receiptNo, tryEmail } from '@/lib/portal/core';
 
@@ -8,7 +8,7 @@ import { notify, receiptNo, tryEmail } from '@/lib/portal/core';
  * Manual M-Pesa/MoMo confirmations and Paystack both end here, so an automatic M-Pesa or MoMo
  * integration only has to call recordTuition() too.
  */
-type Db = SupabaseClient;
+type Db = JuaDb;
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 /** In-app notification and an email. */

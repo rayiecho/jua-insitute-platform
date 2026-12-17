@@ -6,7 +6,7 @@ import { ActionButton, ActionForm } from '@/components/portal/ui';
 import { field } from '@/components/portal/styles';
 import { StudioMoveTo } from '@/components/admin/studio/StudioBits';
 import { assertAdminPage } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 
 export const dynamic = 'force-dynamic';
 const TONE = { live: 'green', reviewed: 'green', draft: 'amber' } as const;

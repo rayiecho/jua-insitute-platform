@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { PageHeader } from '@/components/admin/ui';
 import { MediaLibrary } from '@/components/admin/studio/MediaLibrary';
 import { assertAdminPage } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 
 export const dynamic = 'force-dynamic';
 

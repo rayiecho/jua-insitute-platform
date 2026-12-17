@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { AD_MOTIONS, AD_VOICES } from '@/lib/ads';
 import { IMAGE_PRICE_USD, designPicture, designPictureFree, freeUsage, imageUsage } from '@/lib/adImages';
 import { makeClip, videoSpend, MONTHLY_CAP_USD } from '@/lib/adVideo';

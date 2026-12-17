@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 import { askClaude, obj } from '@/lib/claude';
 import { TUTORS, tutorFor } from '@/lib/tutors/catalog';
 import { searchKnowledge, type Chunk } from '@/lib/tutors/knowledge';
@@ -20,14 +20,14 @@ const REPLY_SCHEMA = obj({
   flag_reason: { type: 'string' },
 });
 
-export async function loadTutor(admin: SupabaseClient, slug: string, playbookVersion?: number) {
+export async function loadTutor(admin: JuaDb, slug: string, playbookVersion?: number) {
   const { data: tutor } = await admin.from('programme_tutors').select('*').eq('programme_slug', slug).maybeSingle();
   if (!tutor) return null;
   const { data: playbook } = await admin.from('tutor_playbooks').select('*').eq('tutor_id', tutor.id).eq('version', playbookVersion ?? tutor.playbook_version).maybeSingle();
   return { tutor: tutor as TutorRow, playbook: (playbook as Playbook | null) ?? null };
 }
 
-async function helplines(admin: SupabaseClient) {
+async function helplines(admin: JuaDb) {
   const { data } = await admin.from('tutor_helplines').select('country, name, contact, what_for').eq('active', true);
   return (data ?? []) as { country: string; name: string; contact: string; what_for: string }[];
 }
@@ -98,7 +98,7 @@ async function askVoiceModel(system: string, messages: { role: 'user' | 'assista
  * returned only. A playbook version can be given (to test a new version before it goes live).
  */
 export async function tutorAnswer(
-  admin: SupabaseClient,
+  admin: JuaDb,
   slug: string,
   messages: { role: 'user' | 'assistant'; content: string }[],
   opts: { mode: 'chat' | 'rehearsal' | 'exam'; userId?: string | null; sessionRef?: string; playbookVersion?: number; extra?: string; live?: boolean; engine?: 'text' | 'voice' } = { mode: 'chat' },

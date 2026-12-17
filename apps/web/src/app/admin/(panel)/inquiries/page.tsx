@@ -1,6 +1,6 @@
 import { UrlPager } from '@/components/admin/Pager';
 import { pageOf } from '@/lib/admin/paging';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { EmptyState, PageHeader, TableShell } from '@/components/admin/ui';
 import { InquiryStatus } from '@/components/admin/InquiryStatus';

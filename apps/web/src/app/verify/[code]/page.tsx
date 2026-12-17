@@ -1,4 +1,4 @@
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { fullName, longDate, one } from '@/lib/portal/core';
 

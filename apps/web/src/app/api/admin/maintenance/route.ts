@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { asSentence, maintenanceWindows, saveWindows, windowLabel } from '@/lib/maintenance';
 import { notifyMany, programmeLearners } from '@/lib/portal/core';
 

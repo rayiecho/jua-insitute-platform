@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { rateLimited } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 
 // Real page-view logging, nothing more — no third-party analytics vendor,
 // no fingerprinting. visitor_id is a random cookie-based id the client

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ADMIN_EMAIL } from '@/lib/auth/guards';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createServerSupabaseClient } from '@/lib/server/server';
+import { createAdminClient } from '@/lib/server/admin';
 
 
 // Reads job status straight from Supabase (the video-worker service writes

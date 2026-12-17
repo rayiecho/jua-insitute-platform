@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { mayLearn } from '@/lib/learnerGate';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { getSessionUser, rateLimited, staffAccess } from '@/lib/auth/guards';
 import { has } from '@/lib/auth/roles';
 import { QUIZ_PASS_MARK, isUnlocked } from '@/lib/learn/progress';

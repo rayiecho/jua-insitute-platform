@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { PageHeader } from '@/components/admin/ui';
 import { assertAdminPage } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { orderCourses } from '@/content/courses';
 
 export const dynamic = 'force-dynamic';

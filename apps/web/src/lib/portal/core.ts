@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { pushInBackground, pushToUsers } from '@/lib/push';
-import { createAdminClient } from '@/lib/supabase/admin';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/server/admin';
+import { createServerSupabaseClient } from '@/lib/server/server';
 import { courseOrder } from '@/lib/learn/progress';
 import { oldProgramIds } from '@/lib/courses/old';
 import { computeResults, requirementText, type ResultsConfig } from '@/lib/learn/results';

@@ -1,6 +1,6 @@
 import type { Room } from '@livekit/rtc-node';
 import type { voice } from '@livekit/agents';
-import { supabase } from './supabase.js';
+import { db } from './db.js';
 
 const CHAT_TOPIC = 'lk.chat'; // LiveKit's standard text-stream topic — matches useChat() on the web client
 
@@ -50,6 +50,6 @@ export class ChatListener {
 }
 
 async function resolveLearnerName(identity: string): Promise<string> {
-  const { data } = await supabase.from('platform_users').select('first_name').eq('id', identity).maybeSingle();
+  const { data } = await db.from('platform_users').select('first_name').eq('id', identity).maybeSingle();
   return data?.first_name ?? 'The learner';
 }

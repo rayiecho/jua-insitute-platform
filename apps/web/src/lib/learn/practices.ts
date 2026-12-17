@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 
 /**
  * "Try it yourself" practices are required: a lesson completes only when every practice in it is done.
@@ -15,13 +15,13 @@ export function practiceIndexes(blocks: unknown): number[] {
 }
 
 /** Which practices of this lesson the learner has finished (block positions). */
-export async function practicesDone(admin: SupabaseClient, userId: string, nodeId: string): Promise<Set<number>> {
+export async function practicesDone(admin: JuaDb, userId: string, nodeId: string): Promise<Set<number>> {
   const { data } = await admin.from('practice_results').select('data').eq('user_id', userId).eq('node_id', nodeId).eq('sim', PRACTICE_DONE);
   return new Set((data ?? []).map((r) => Number((r.data as { block?: unknown })?.block)).filter((n) => Number.isInteger(n)));
 }
 
 /** Null when nothing is missing; otherwise how many practices are done out of how many. */
-export async function practicesMissing(admin: SupabaseClient, userId: string, node: { id: string; blocks: unknown; lesson_type?: string | null }) {
+export async function practicesMissing(admin: JuaDb, userId: string, node: { id: string; blocks: unknown; lesson_type?: string | null }) {
   if (node.lesson_type === 'quiz') return null;
   const need = practiceIndexes(node.blocks);
   if (!need.length) return null;
@@ -34,7 +34,7 @@ export const practicesMessage = (m: { done: number; total: number }) =>
   `Finish every "Try it yourself" practice in this lesson first: ${m.done} of ${m.total} done.`;
 
 /** Assignments (and capstones) in this lesson that the learner has not handed in yet. */
-export async function handInsMissing(admin: SupabaseClient, userId: string, node: { id: string; blocks: unknown }) {
+export async function handInsMissing(admin: JuaDb, userId: string, node: { id: string; blocks: unknown }) {
   const ids = Array.isArray(node.blocks) ? (node.blocks as { type?: string; id?: string }[]).filter((b) => b.type === 'assignment' && b.id).map((b) => b.id!) : [];
   if (!ids.length) return 0;
   const { data } = await admin.from('lesson_submissions').select('block_id').eq('user_id', userId).eq('node_id', node.id).in('block_id', ids).in('status', ['submitted', 'reviewed']);
@@ -42,7 +42,7 @@ export async function handInsMissing(admin: SupabaseClient, userId: string, node
 }
 
 /** Everything a lesson still needs besides its quiz: practices done and work handed in. Null when nothing is missing. */
-export async function lessonWorkMissing(admin: SupabaseClient, userId: string, node: { id: string; blocks: unknown; lesson_type?: string | null }) {
+export async function lessonWorkMissing(admin: JuaDb, userId: string, node: { id: string; blocks: unknown; lesson_type?: string | null }) {
   const practices = await practicesMissing(admin, userId, node);
   if (practices) return { practices, message: practicesMessage(practices) };
   const handIns = await handInsMissing(admin, userId, node);

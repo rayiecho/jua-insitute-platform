@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 
 /**
  * AI group office hours (docs/AI_TUTORS_PLAN.md, stage 3): for each live programme whose AI tutor
@@ -10,7 +10,7 @@ export type OfficeHourSettings = { days: number[]; time: string; capacity: numbe
 export const OFFICE_HOUR_DEFAULTS: OfficeHourSettings = { days: [2, 4], time: '17:00', capacity: 10, minutes: 30 };
 export const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-export async function officeHourSettings(admin: SupabaseClient): Promise<OfficeHourSettings> {
+export async function officeHourSettings(admin: JuaDb): Promise<OfficeHourSettings> {
   const { data } = await admin.from('app_integrations').select('value').eq('key', 'office_hours').maybeSingle();
   const v = (data?.value ?? {}) as Partial<OfficeHourSettings>;
   return {
@@ -22,7 +22,7 @@ export async function officeHourSettings(admin: SupabaseClient): Promise<OfficeH
 }
 
 /** Create the next 14 days of office hours that do not exist yet. */
-export async function scheduleOfficeHours(admin: SupabaseClient, now = Date.now()) {
+export async function scheduleOfficeHours(admin: JuaDb, now = Date.now()) {
   const s = await officeHourSettings(admin);
   const { data: tutors } = await admin.from('programme_tutors').select('programme_slug').in('status', ['certified', 'live']);
   const slugs = (tutors ?? []).map((t) => t.programme_slug as string);

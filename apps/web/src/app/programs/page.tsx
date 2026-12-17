@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { createAdminClient } from '@/lib/supabase/admin';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/server/admin';
+import { createServerSupabaseClient } from '@/lib/server/server';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { Reveal } from '@/components/layout/Reveal';
 import { ButtonLink, CtaBand, Icon, PageHero, Rays, SectionTitle } from '@/components/site/blocks';

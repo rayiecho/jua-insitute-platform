@@ -2,7 +2,7 @@
 # "Generate" buttons (apps/web /api/admin/videos/hub). See apps/video/scripts/hub/publish.mjs.
 #
 # Needs three repository secrets (Settings → Secrets and variables → Actions):
-#   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, DEEPGRAM_API_KEY
+#   JUA_INTERNAL_KEY, DEEPGRAM_API_KEY
 name: Lesson videos
 
 on:
@@ -46,8 +46,6 @@ jobs:
 
       - name: Build and publish videos
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           # Jua's database and files, through the web app (scripts/jua-store.mjs). JUA_INTERNAL_KEY is a repository secret.
           JUA_API_URL: ${{ secrets.JUA_API_URL || 'https://juainstitute.tech' }}
           JUA_INTERNAL_KEY: ${{ secrets.JUA_INTERNAL_KEY }}

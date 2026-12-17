@@ -7,7 +7,7 @@ import { FounderName, FounderPhoto } from '@/components/site/Founder';
 import { HONESTY, Positioning } from '@/components/site/Positioning';
 import { IntroVideo, type IntroVideoData } from '@/components/site/IntroVideo';
 import intro from '@/content/intro-video.json';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { siteSettings } from '@/lib/site-settings';
 import { OurTutors } from '@/components/site/OurTutors';
 

@@ -1,4 +1,4 @@
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { isPhoto, photoKey } from '@/lib/portal/photos';
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {

@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 import { askClaude, obj } from '@/lib/claude';
 import { TUTORS, tutorFor } from '@/lib/tutors/catalog';
 import { tutorAnswer } from '@/lib/tutors/brain';
@@ -18,7 +18,7 @@ export const STRICT: Category[] = ['safety', 'honesty'];
 type Q = { q: string; options?: string[]; answer?: string; why?: string };
 
 /** Build the test set for a tutor from its programme's lessons, plus the fixed safety and honesty cases. */
-export async function buildCases(admin: SupabaseClient, slug: string): Promise<Case[]> {
+export async function buildCases(admin: JuaDb, slug: string): Promise<Case[]> {
   const seed = tutorFor(slug)!;
   const { data: course } = await admin.from('courses').select('id').eq('slug', slug).maybeSingle();
   const [{ data: nodes }, { data: weeks }] = course
@@ -119,7 +119,7 @@ async function grade(c: Case, answer: string, flag: string, programme: string) {
 }
 
 /** Run some cases against the tutor (a page of the exam), in parallel. */
-export async function runCases(admin: SupabaseClient, slug: string, cases: (Case & { id: string })[], playbookVersion?: number, engine: 'text' | 'voice' = 'text'): Promise<Result[]> {
+export async function runCases(admin: JuaDb, slug: string, cases: (Case & { id: string })[], playbookVersion?: number, engine: 'text' | 'voice' = 'text'): Promise<Result[]> {
   const programme = tutorFor(slug)?.programme ?? slug;
   return Promise.all(
     cases.map(async (c) => {

@@ -1,5 +1,5 @@
 import { ADMIN_EMAIL, assertAdminPage } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { EmptyState, PageHeader } from '@/components/admin/ui';
 import { ActionButton, ActionForm, Field } from '@/components/portal/ui';
 import { field } from '@/components/portal/styles';

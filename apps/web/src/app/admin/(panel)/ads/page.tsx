@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { assertAdminPage } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { Badge, EmptyState, PageHeader } from '@/components/admin/ui';
 import { downloadUrl } from '@/lib/fileLinks';
 import { NewAdButton } from '@/components/admin/AdEditor';

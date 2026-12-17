@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { rateLimited } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 
 export async function POST(request: Request) {
   if (await rateLimited(request, 'waitlist', 10, 600000)) return NextResponse.json({ error: 'Too many requests. Please wait a moment and try again.' }, { status: 429 });

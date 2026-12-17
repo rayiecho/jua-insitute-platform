@@ -1,4 +1,4 @@
-import type { User } from '@supabase/supabase-js';
+import type { AuthUser } from '@/lib/db/types';
 
 /**
  * Staying signed in while Supabase's sign-in service cannot be reached (maintenance, an outage).
@@ -47,7 +47,7 @@ export async function verifyOffline(token: string, now = Date.now() / 1000, grac
 
 /** The signed-in person from verified claims, shaped like Supabase's user. */
 export const userFromClaims = (c: Claims) =>
-  ({ id: c.sub, email: c.email, aud: c.aud ?? 'authenticated', role: c.role, app_metadata: c.app_metadata ?? {}, user_metadata: c.user_metadata ?? {}, created_at: '' }) as unknown as User;
+  ({ id: c.sub, email: c.email, aud: c.aud ?? 'authenticated', role: c.role, app_metadata: c.app_metadata ?? {}, user_metadata: c.user_metadata ?? {}, created_at: '' }) as unknown as AuthUser;
 
 /** Did Supabase fail to answer (as opposed to saying "nobody is signed in")? */
 export const authUnreachable = (e: unknown) => {

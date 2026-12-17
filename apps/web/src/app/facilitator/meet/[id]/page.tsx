@@ -2,7 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 import { MeetRoom } from '@/components/portal/MeetRoom';
 import { getSessionUser } from '@/lib/auth/guards';
 import { fullName, one } from '@/lib/portal/core';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Session · Jua Institute', robots: { index: false } };

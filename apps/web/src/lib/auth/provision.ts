@@ -1,10 +1,9 @@
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { JuaDb, AuthUser } from '@/lib/db/types';
 import { oldProgramIds } from '@/lib/courses/old';
 import { canJoin } from '@/lib/access';
 
-// Runs once per learner, right after their email is confirmed real — either
-// via the magic-link click (AuthHashHandler → /api/auth/complete-verification)
-// or, defensively, a PKCE code exchange (auth/callback). Two jobs:
+// Runs once per learner, right after their email is confirmed real: after a sign-in code
+// (/api/auth/complete-verification) or Google sign-in (/auth/google/callback). Two jobs:
 //
 // 1. Provision platform_users if this is the first time we've seen this
 //    auth user — pulling name/education/commitment/interests from the
@@ -28,8 +27,8 @@ import { canJoin } from '@/lib/access';
 // because this used to hardcode that default and every caller treated it as
 // authoritative over their own `next`.
 export async function provisionAndVerify(
-  admin: SupabaseClient,
-  user: User,
+  admin: JuaDb,
+  user: AuthUser,
 ): Promise<{ redirectTo: string | null; error?: string }> {
   const { data: existing } = await admin
     .from('platform_users')

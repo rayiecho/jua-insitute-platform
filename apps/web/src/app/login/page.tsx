@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { APP_METADATA, APP_VIEWPORT } from '@/lib/app-meta';
 import { redirect } from 'next/navigation';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { createServerSupabaseClient } from '@/lib/server/server';
 import { isAdmin } from '@/lib/auth/guards';
 import { EmailAuthForm } from '@/components/auth/EmailAuthForm';
 import { LogoMark } from '@/components/brand/Logo';

@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 import { tell } from '@/lib/access/money';
 import { sendEmail } from '@/lib/email/send';
 
@@ -12,7 +12,7 @@ const time = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: 
  * pop-up and an email; for office hours the facilitator gets an email too. Each reminder is sent
  * once: its notice link carries the booking id, and a sent one is never sent again.
  */
-export async function bookingReminders(admin: SupabaseClient, now = Date.now()) {
+export async function bookingReminders(admin: JuaDb, now = Date.now()) {
   const sent = { day: 0, hour: 0 };
   const windows: [keyof typeof sent, number, number][] = [
     ['day', 23 * H, 25 * H],

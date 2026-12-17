@@ -1,9 +1,10 @@
 /**
- * Jua's database through the Jua web app's internal API (/api/internal/db), with the same calls as the
- * Supabase client: db.from('table').select(…).eq(…), db.rpc(name, args). The query is recorded here
- * and run on Cloudflare D1 by the web app. Keep in step with packages/d1/remote.mjs.
+ * Jua's database through the Jua web app's internal API (/api/internal/db), with the familiar builder
+ * calls: db.from('table').select(…).eq(…), db.rpc(name, args). The query is recorded here
+ * and run on Cloudflare D1 by the web app. Keep in step with scripts/lib/jua-db.mjs.
  */
-type Result = { data: any; error: { message: string; code?: string } | null; count: number | null };
+import type { DbResult, Table } from './db-types.js';
+type Result = DbResult<any>;
 const METHODS = [
   'select', 'insert', 'upsert', 'update', 'delete',
   'eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'in', 'is', 'like', 'ilike', 'not', 'match', 'filter', 'or', 'textSearch',
@@ -18,11 +19,11 @@ export function remoteDb(base: string, key: string) {
       try {
         const res = await fetch(url, { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         if (res.status >= 500 && canRetry && i < 3) throw new Error(`status ${res.status}`);
-        if (!res.ok) return { data: null, error: { message: `Jua API ${res.status}`, code: String(res.status) }, count: null };
+        if (!res.ok) return { data: null, error: { message: `Jua API ${res.status}`, code: String(res.status) }, count: null, status: 0, statusText: 'error' };
         return (await res.json()) as Result;
       } catch (e) {
         // Reads are retried; a write is never sent twice.
-        if (!canRetry || i >= 3) return { data: null, error: { message: e instanceof Error ? e.message : String(e), code: 'NETWORK' }, count: null };
+        if (!canRetry || i >= 3) return { data: null, error: { message: e instanceof Error ? e.message : String(e), code: 'NETWORK' }, count: null, status: 0, statusText: 'error' };
         await new Promise((r) => setTimeout(r, 500 * 2 ** i));
       }
     }
@@ -42,7 +43,7 @@ export function remoteDb(base: string, key: string) {
     };
   }
   return {
-    from: (table: string) => new Query(table) as any,
-    rpc: (name: string, args: Record<string, unknown> = {}) => send({ rpc: name, args }, false),
+    from: (table: string) => new Query(table) as unknown as Table,
+    rpc: (name: string, args: Record<string, unknown> = {}): PromiseLike<DbResult<any>> => send({ rpc: name, args }, false),
   };
 }

@@ -4,7 +4,7 @@ import { ActionButton, ActionForm } from '@/components/portal/ui';
 import { field } from '@/components/portal/styles';
 import { pageOf } from '@/lib/admin/paging';
 import { assertAdminPage } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { fullName, longDate, one } from '@/lib/portal/core';
 
 export const dynamic = 'force-dynamic';

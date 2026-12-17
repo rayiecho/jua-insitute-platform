@@ -18,14 +18,13 @@ import { RoomServiceClient } from 'livekit-server-sdk';
 import { buildOpeningContext, buildGroupOpeningContext } from './continuity.js';
 import { StateInjector } from './state-injection.js';
 import { CompactionManager } from './compaction.js';
-import { logConnectionEvent } from './supabase.js';
+import { db, logConnectionEvent } from './db.js';
 import { logSessionUsage } from './cost-tracking.js';
 import { HandRaiseListener, publishJson, publishPreparedVideo } from './room-interactions.js';
 import { createTeachingScreenTools } from './teaching-screen.js';
 import { ChatListener } from './chat-listener.js';
 import { Classroom, loadCoursePictures } from './classroom.js';
 import { loadClassTutor, saveClassMemory, updateLearnerMemory, type ClassTutor } from './programme-tutor.js';
-import { supabase } from './supabase.js';
 import { recordWeeklyUse, writeTutorNote } from './learning-loop.js';
 import { SimliAvatarSession } from './simli-avatar.js';
 import { FIXED, PhraseCache, SHORT_REPLIES_RULE, changedFromDefaults, loadVoiceSettings, makeStt, makeTts, settingsLabel } from './providers.js';
@@ -90,8 +89,8 @@ export default defineAgent({
     if (isGroupClass) {
       try {
         // select('*'): session_kind exists only after migration 0042.
-        classInfo = (await supabase.from('class_sessions').select('*').eq('id', classSessionId!).maybeSingle()).data as { course_id: string; week_id: string | null; session_kind?: string } | null;
-        const { data: enrolled } = await supabase.from('class_session_enrollments').select('user_id').eq('class_session_id', classSessionId!);
+        classInfo = (await db.from('class_sessions').select('*').eq('id', classSessionId!).maybeSingle()).data as { course_id: string; week_id: string | null; session_kind?: string } | null;
+        const { data: enrolled } = await db.from('class_session_enrollments').select('user_id').eq('class_session_id', classSessionId!);
         classTutor = await loadClassTutor(classInfo?.course_id, classInfo?.week_id, (enrolled ?? []).map((e) => e.user_id as string), classInfo?.session_kind === 'office_hours' ? 'office_hours' : 'class');
         if (classTutor) console.log(`[tutor] ${classTutor.name} teaches this class (week ${classTutor.week})`);
       } catch (err) {
@@ -101,7 +100,7 @@ export default defineAgent({
     // A class that was interrupted (the agent restarted) carries on from where it was.
     let resumeFrom: { recent: string; minutes: number } | null = null;
     if (classTutor && classSessionId) {
-      const { data: st } = await supabase.from('app_integrations').select('value').eq('key', `class_state:${classSessionId}`).maybeSingle();
+      const { data: st } = await db.from('app_integrations').select('value').eq('key', `class_state:${classSessionId}`).maybeSingle();
       const v = st?.value as { recent?: string; saved_at?: string; minutes?: number } | null;
       if (v?.recent && v.saved_at && Date.now() - Date.parse(v.saved_at) < 50 * 60_000) resumeFrom = { recent: v.recent, minutes: v.minutes ?? 0 };
     }
@@ -231,10 +230,10 @@ export default defineAgent({
     let pictures: Awaited<ReturnType<typeof loadCoursePictures>> = [];
     try {
       const classCourse = classSessionId
-        ? (await supabase.from('class_sessions').select('course_id, week_id').eq('id', classSessionId).maybeSingle()).data
+        ? (await db.from('class_sessions').select('course_id, week_id').eq('id', classSessionId).maybeSingle()).data
         : courseId
           ? { course_id: courseId, week_id: null }
-          : (await supabase.from('enrollments').select('course_id').eq('user_id', learnerId).order('last_viewed_at', { ascending: false, nullsFirst: false }).limit(1).maybeSingle()).data;
+          : (await db.from('enrollments').select('course_id').eq('user_id', learnerId).order('last_viewed_at', { ascending: false, nullsFirst: false }).limit(1).maybeSingle()).data;
       pictures = await loadCoursePictures(classCourse?.course_id, (classCourse as { week_id?: string | null } | null)?.week_id ?? null);
     } catch (err) {
       console.error('[classroom] could not load course pictures', err);
@@ -264,7 +263,7 @@ export default defineAgent({
         .slice(-14)
         .map((m) => `${m.role === 'assistant' ? classTutor!.name : 'Learner'}: ${m.textContent ?? ''}`)
         .join('\n');
-      await supabase.from('app_integrations').upsert({ key: `class_state:${classSessionId}`, value: { recent, saved_at: new Date().toISOString(), minutes: Math.round((Date.now() - sessionStartedAt) / 60000) }, updated_at: new Date().toISOString() });
+      await db.from('app_integrations').upsert({ key: `class_state:${classSessionId}`, value: { recent, saved_at: new Date().toISOString(), minutes: Math.round((Date.now() - sessionStartedAt) / 60000) }, updated_at: new Date().toISOString() });
     };
     const stateTimer = classTutor ? setInterval(() => void saveState().catch(() => undefined), 120_000) : null;
     session.on(AgentSessionEventTypes.Close, () => {

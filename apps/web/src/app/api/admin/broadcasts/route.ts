@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { requireAdmin } from '@/lib/auth/guards';
 import { parseAudience, resolveAudience } from '@/lib/email/audience';
 import { emailConfigured } from '@/lib/email/send';

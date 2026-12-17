@@ -3,7 +3,7 @@ import { Qr } from '@/components/portal/Qr';
 import { AppRuntime } from '@/components/app/AppRuntime';
 import { InstallPanel } from '@/components/app/InstallApp';
 import { APP_METADATA, APP_VIEWPORT } from '@/lib/app-meta';
-import { APP_ORIGIN } from '@/lib/supabase/cookie-domain';
+import { APP_ORIGIN } from '@/lib/server/cookie-domain';
 
 export const metadata = { ...APP_METADATA, title: 'Get the Jua app', description: 'Install the Jua learning app on your phone or computer: one tap, no app store, works offline.' };
 export const viewport = APP_VIEWPORT;

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { requireAdmin } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { exchangeCode } from '@/lib/youtube';
 
 /** Google returns here after "Connect YouTube"; the lasting login is saved for server use only. */

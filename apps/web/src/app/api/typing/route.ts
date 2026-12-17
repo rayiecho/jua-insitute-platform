@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { mayLearn } from '@/lib/learnerGate';
 import { rateLimited, requireUser } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { ACCURACY_TO_PASS, FINAL_WPM, TYPING_STAGES } from '@/content/typing';
 
 /** Save one typing stage or test result (the typing course, required for every learner). */

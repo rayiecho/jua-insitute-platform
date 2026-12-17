@@ -1,7 +1,7 @@
 import { AccessToken, AgentDispatchClient, RoomServiceClient, TrackSource } from 'livekit-server-sdk';
 import { NextResponse } from 'next/server';
 import { mayLearn } from '@/lib/learnerGate';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { getSessionUser, isAdmin, staffAccess } from '@/lib/auth/guards';
 import { canJoin } from '@/lib/access';
 import { MIN_START_SECONDS, isAiRoom, tutorSettings, tutorWeek } from '@/lib/tutor';

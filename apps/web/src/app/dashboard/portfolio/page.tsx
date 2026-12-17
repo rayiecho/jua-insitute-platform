@@ -1,6 +1,6 @@
 import { portalLearner } from '@/lib/portal/core';
 import { portfolioData } from '@/lib/portfolio';
-import { SITE_ORIGIN } from '@/lib/supabase/cookie-domain';
+import { SITE_ORIGIN } from '@/lib/server/cookie-domain';
 import { PortfolioEditor } from '@/components/dashboard/PortfolioEditor';
 
 export const dynamic = 'force-dynamic';

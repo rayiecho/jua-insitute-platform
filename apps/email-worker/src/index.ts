@@ -5,16 +5,12 @@ import { EmailMessage } from 'cloudflare:email';
 type D1Stmt = { bind(...v: unknown[]): D1Stmt; all<T>(): Promise<{ results: T[] }>; run(): Promise<unknown> };
 interface Env {
   FORWARD_TO: string;
-  /** "cloudflare" after the move: D1 (DB) and R2 (PRIVATE_FILES). Otherwise Supabase. */
-  STORE?: string;
-  DB?: { prepare(sql: string): D1Stmt };
-  PRIVATE_FILES?: { put(key: string, body: ArrayBuffer | Uint8Array, opts?: { httpMetadata?: { contentType?: string } }): Promise<unknown> };
+  /** Jua's database (D1) and private files (R2). */
+  DB: { prepare(sql: string): D1Stmt };
+  PRIVATE_FILES: { put(key: string, body: ArrayBuffer | Uint8Array, opts?: { httpMetadata?: { contentType?: string } }): Promise<unknown> };
   /** Sends alerts (Cloudflare Email Routing; only to verified addresses such as FORWARD_TO). */
   ALERTS?: { send(m: unknown): Promise<void> };
-  SUPABASE_URL: string;
-  SUPABASE_SERVICE_ROLE_KEY: string;
 }
-const onCloudflare = (env: Env) => env.STORE === 'cloudflare' && Boolean(env.DB && env.PRIVATE_FILES);
 type ThreadRow = { thread_id: string | null; subject: string | null };
 
 interface InboundEmail {
@@ -46,7 +42,7 @@ function htmlToText(html: string) {
     .trim();
 }
 
-/** Private files bucket for email attachments (Supabase storage, or R2 key inbox-attachments/<path>); staff open them from the admin Inbox. */
+/** Email attachments are kept privately in R2 (key inbox-attachments/<path>); staff open them from the admin Inbox. */
 const BUCKET = 'inbox-attachments';
 const MAX_ATTACHMENT = 20_000_000;
 
@@ -56,53 +52,28 @@ async function keepAttachment(env: Env, emailId: string, i: number, a: { filenam
   if (!body.byteLength || body.byteLength > MAX_ATTACHMENT) return null;
   const name = (a.filename || `attachment-${i + 1}`).replace(/[^\w.\- ]+/g, '_').slice(-120);
   const path = `${emailId}/${i + 1}-${name}`;
-  if (onCloudflare(env)) {
-    await env.PRIVATE_FILES!.put(`${BUCKET}/${path}`, body, { httpMetadata: { contentType: a.mimeType || 'application/octet-stream' } });
-    return path;
-  }
-  const res = await fetch(`${env.SUPABASE_URL}/storage/v1/object/${BUCKET}/${path.split('/').map(encodeURIComponent).join('/')}`, {
-    method: 'POST',
-    headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`, 'Content-Type': a.mimeType || 'application/octet-stream', 'x-upsert': 'true' },
-    body,
-  }).catch(() => null);
-  if (!res?.ok) console.error('attachment not kept', name, res?.status, res ? await res.text().catch(() => '') : 'no response');
-  return res?.ok ? path : null;
+  await env.PRIVATE_FILES.put(`${BUCKET}/${path}`, body, { httpMetadata: { contentType: a.mimeType || 'application/octet-stream' } });
+  return path;
 }
 
 const baseSubject = (s: string) => s.replace(/^\s*((re|fw|fwd|aw|sv)\s*:\s*)+/i, '').trim().toLowerCase();
 
 /** Which conversation an incoming email belongs to: by its reply headers, else by subject + sender. */
 async function findThread(env: Env, ids: string[], from: string, subject: string): Promise<string | null> {
-  if (onCloudflare(env)) {
-    if (ids.length) {
-      const list = JSON.stringify(ids.map((i) => i.replace(/"/g, '')));
-      const { results } = await env.DB!.prepare(
-        'SELECT thread_id, subject FROM inbox_emails WHERE message_id IN (SELECT value FROM json_each(?1)) OR alt_message_id IN (SELECT value FROM json_each(?1)) LIMIT 1',
-      ).bind(list).all<ThreadRow>();
-      if (results[0]?.thread_id) return results[0].thread_id;
-    }
-    const want = baseSubject(subject);
-    if (!want) return null;
-    const since = new Date(Date.now() - 90 * 86400_000).toISOString();
-    const { results } = await env.DB!.prepare(
-      "SELECT thread_id, subject FROM inbox_emails WHERE direction = 'out' AND to_address = ? AND created_at >= ? ORDER BY created_at DESC LIMIT 20",
-    ).bind(from, since).all<ThreadRow>();
-    return results.find((r) => r.thread_id && baseSubject(r.subject ?? '') === want)?.thread_id ?? null;
-  }
-  const db = (q: string) =>
-    fetch(`${env.SUPABASE_URL}/rest/v1/inbox_emails?${q}`, {
-      headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` },
-    }).then((r) => (r.ok ? (r.json() as Promise<{ thread_id: string | null; subject: string | null }[]>) : []));
   if (ids.length) {
-    const list = ids.map((i) => `"${i.replace(/"/g, '')}"`).join(',');
-    const rows = await db(`select=thread_id,subject&or=${encodeURIComponent(`(message_id.in.(${list}),alt_message_id.in.(${list}))`)}&limit=1`);
-    if (rows[0]?.thread_id) return rows[0].thread_id;
+    const list = JSON.stringify(ids.map((i) => i.replace(/"/g, '')));
+    const { results } = await env.DB.prepare(
+      'SELECT thread_id, subject FROM inbox_emails WHERE message_id IN (SELECT value FROM json_each(?1)) OR alt_message_id IN (SELECT value FROM json_each(?1)) LIMIT 1',
+    ).bind(list).all<ThreadRow>();
+    if (results[0]?.thread_id) return results[0].thread_id;
   }
   const want = baseSubject(subject);
   if (!want) return null;
   const since = new Date(Date.now() - 90 * 86400_000).toISOString();
-  const rows = await db(`select=thread_id,subject&direction=eq.out&to_address=eq.${encodeURIComponent(from)}&created_at=gte.${since}&order=created_at.desc&limit=20`);
-  return rows.find((r) => r.thread_id && baseSubject(r.subject ?? '') === want)?.thread_id ?? null;
+  const { results } = await env.DB.prepare(
+    "SELECT thread_id, subject FROM inbox_emails WHERE direction = 'out' AND to_address = ? AND created_at >= ? ORDER BY created_at DESC LIMIT 20",
+  ).bind(from, since).all<ThreadRow>();
+  return results.find((r) => r.thread_id && baseSubject(r.subject ?? '') === want)?.thread_id ?? null;
 }
 
 /** A plain-text alert email to the staff Gmail, from alerts@juainstitute.tech. */
@@ -188,32 +159,11 @@ export default {
         forwarded,
         size: message.rawSize,
       };
-      const save = (r: object) =>
-        fetch(`${env.SUPABASE_URL}/rest/v1/inbox_emails?on_conflict=message_id`, {
-          method: 'POST',
-          headers: {
-            apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-            Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-            'Content-Type': 'application/json',
-            Prefer: 'resolution=ignore-duplicates,return=minimal',
-          },
-          body: JSON.stringify(r),
-        });
-      if (onCloudflare(env)) {
-        const d1Row: Record<string, unknown> = { ...row, attachments: JSON.stringify(row.attachments), forwarded: row.forwarded ? 1 : 0, created_at: new Date().toISOString() };
-        const cols = Object.keys(d1Row);
-        await env.DB!.prepare(`INSERT INTO inbox_emails (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')}) ON CONFLICT (message_id) DO NOTHING`)
-          .bind(...cols.map((c) => d1Row[c] ?? null))
-          .run();
-        return;
-      }
-      let res = await save(row);
-      if (res.status === 400) {
-        // Before migration 0021 the threading columns do not exist yet: save without them.
-        const { thread_id: _t, direction: _d, in_reply_to: _i, references_header: _r, ...basic } = row;
-        res = await save(basic);
-      }
-      if (!res.ok) console.error('save failed', res.status, await res.text());
+      const d1Row: Record<string, unknown> = { ...row, attachments: JSON.stringify(row.attachments), forwarded: row.forwarded ? 1 : 0, created_at: new Date().toISOString() };
+      const cols = Object.keys(d1Row);
+      await env.DB.prepare(`INSERT INTO inbox_emails (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')}) ON CONFLICT (message_id) DO NOTHING`)
+        .bind(...cols.map((c) => d1Row[c] ?? null))
+        .run();
     } catch (e) {
       console.error('parse/save failed', e);
     }

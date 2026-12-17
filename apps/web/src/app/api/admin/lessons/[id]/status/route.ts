@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { requireAdmin } from '@/lib/auth/guards';
 
 /** Staff review: a hub lesson goes from draft to reviewed (visible to learners), or back. */

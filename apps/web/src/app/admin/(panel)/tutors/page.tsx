@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { assertAdminPage } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { Badge, EmptyState, PageHeader, Panel } from '@/components/admin/ui';
 import { ActionButton, ActionForm } from '@/components/portal/ui';
 import { DAY_NAMES, officeHourSettings } from '@/lib/live/officeHours';

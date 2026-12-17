@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { moveToBin } from '@/lib/recycle';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { requireAdmin } from '@/lib/auth/guards';
 
 // No access control yet — same posture as the rest of /admin (see

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { notFound } from 'next/navigation';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { createServerSupabaseClient } from '@/lib/server/server';
 
 /**
  * The one place access rules live for API routes. Every route that reads or
@@ -9,32 +9,25 @@ import { createServerSupabaseClient } from '@/lib/supabase/server';
  */
 
 import { cache } from 'react';
-import { authUnreachable, userFromClaims, verifyOffline } from './offline';
+import type { AuthUser } from '@/lib/db/types';
 import { cookies } from 'next/headers';
 import { ADMIN_EMAIL, isAdminEmail } from './admin-email';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 import { has, isRole, type Access, type Role } from './roles';
 export { ADMIN_EMAIL };
 export const VIEW_AS_COOKIE = 'jua_view_as';
 
-export async function getSessionUser() {
-  // Local design previews only: `JUA_DEV_ADMIN=1 next dev` views admin pages
-  // as the admin without an email code. Dead in production: NODE_ENV is
-  // always "production" in a deployed build, so this branch never runs there.
+/** Who is signed in on this browser (Jua's own sign-in, lib/auth/jua.ts), or null. */
+export async function getSessionUser(): Promise<AuthUser | null> {
+  // Local design previews only:  views admin pages as the admin without an
+  // email code. Dead in production: NODE_ENV is always "production" in a deployed build.
   if (process.env.NODE_ENV === 'development' && process.env.JUA_DEV_ADMIN === '1') {
-    return { id: 'dev-admin', email: ADMIN_EMAIL } as unknown as Awaited<ReturnType<Awaited<ReturnType<typeof createServerSupabaseClient>>['auth']['getUser']>>['data']['user'];
+    return { id: 'dev-admin', email: ADMIN_EMAIL, created_at: '', user_metadata: {}, app_metadata: {} };
   }
-  const supabase = await createServerSupabaseClient();
   const {
     data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (user || !error || !authUnreachable(error)) return user;
-  // Supabase did not answer (maintenance, an outage): trust the sign-in this browser already holds,
-  // but only if Supabase's own public key proves it is genuine (lib/auth/offline.ts).
-  const { data } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
-  const claims = data.session?.access_token ? await verifyOffline(data.session.access_token) : null;
-  return claims ? userFromClaims(claims) : null;
+  } = await (await createServerSupabaseClient()).auth.getUser();
+  return (user as AuthUser | null) ?? null;
 }
 
 export const isAdmin = isAdminEmail;

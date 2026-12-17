@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { rateLimited } from '@/lib/auth/guards';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '@/lib/server/admin';
 
 // Serves the placement quiz for a chosen program. Deliberately never
 // includes correct_index — unlike the existing quiz_questions/QuizLesson

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { createServerSupabaseClient } from '@/lib/server/server';
 
 /** Who is signed in on this browser: { user: { id, email, user_metadata } | null }. Never cached. */
 export async function GET() {

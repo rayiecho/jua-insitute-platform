@@ -1,5 +1,5 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JuaDb } from '@/lib/db/types';
 import { VIDEO_MONTHLY_CAP_USD, clipCost, clipSeconds, videoModel, type VideoModelId } from '@/lib/adVideoModels';
 
 /**
@@ -12,7 +12,7 @@ export const MONTHLY_CAP_USD = VIDEO_MONTHLY_CAP_USD;
 const KEY = 'ad_video_spend';
 const month = () => new Date().toISOString().slice(0, 7);
 
-export async function videoSpend(admin: SupabaseClient) {
+export async function videoSpend(admin: JuaDb) {
   const { data } = await admin.from('app_integrations').select('value').eq('key', KEY).maybeSingle();
   const v = (data?.value ?? {}) as { month?: string; usd?: number; clips?: number };
   return v.month === month() ? { usd: Number(v.usd) || 0, clips: Number(v.clips) || 0 } : { usd: 0, clips: 0 };
@@ -41,7 +41,7 @@ function plain(e: unknown) {
 }
 
 /** Makes one clip; returns the video's bytes and what it cost. Refuses when the month's cap would be passed. */
-export async function makeClip(admin: SupabaseClient, a: ClipAsk) {
+export async function makeClip(admin: JuaDb, a: ClipAsk) {
   const model = videoModel(a.model);
   const seconds = clipSeconds(model, a.seconds);
   const draft = Boolean(a.draft && model.draft);
