@@ -8,7 +8,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { bundle } from '@remotion/bundler';
-import { renderMedia, renderStill, selectComposition } from '@remotion/renderer';
+import { getVideoMetadata, renderMedia, renderStill, selectComposition } from '@remotion/renderer';
 import { getEnvVar } from '../env.mjs';
 import { publicUrl, putPublic, select, update } from '../jua-store.mjs';
 
@@ -20,7 +20,7 @@ const log = (...a) => console.log('[ad]', ...a);
 const setAd = (id, row) => update('ads', { id }, { ...row, updated_at: new Date().toISOString() });
 
 /** Voice every scene and work out how long each one lasts. */
-async function prepare(ad, pictureFor) {
+async function prepare(ad, pictureFor, clipFor = async () => null) {
   process.env.JUA_VIDEO_VOICE = ad.voice || 'aura-2-thalia-en';
   const { narrate } = await import('../hub/narrate.mjs');
   const { alignToScript } = await import('../hub/align.mjs');
@@ -29,6 +29,10 @@ async function prepare(ad, pictureFor) {
   const scenes = [];
   for (const [i, s] of ad.scenes.entries()) {
     const image = await pictureFor(s, i);
+    // A scene brought to life in the Ad studio plays its moving clip instead of the camera move.
+    const clip = s.clip ? await clipFor(s, i) : null;
+    let clipSeconds = 0;
+    if (clip) clipSeconds = (await getVideoMetadata(path.join(ROOT, 'public', clip))).durationInSeconds ?? 0;
     const text = String(s.narration ?? '').trim();
     let audio = null, words = [], voiceSeconds = 0;
     if (text) {
@@ -39,8 +43,8 @@ async function prepare(ad, pictureFor) {
     }
     // Long enough for the words plus a breath, never shorter than 3.4 s; plus the crossfade.
     const seconds = Math.max(3.4, voiceSeconds + 0.9);
-    scenes.push({ image, headline: String(s.headline ?? '').trim() || null, motion: s.motion || 'auto', audio, words, voiceSeconds, frames: Math.round(seconds * FPS) + OVERLAP });
-    log(`scene ${i + 1}: ${seconds.toFixed(1)} s${text ? '' : ' (no voice)'}`);
+    scenes.push({ image, clip, clipSeconds, headline: String(s.headline ?? '').trim() || null, motion: s.motion || 'auto', audio, words, voiceSeconds, frames: Math.round(seconds * FPS) + OVERLAP });
+    log(`scene ${i + 1}: ${seconds.toFixed(1)} s${text ? '' : ' (no voice)'}${clip ? `, moving clip ${clipSeconds.toFixed(1)} s` : ''}`);
   }
   return scenes;
 }
@@ -70,13 +74,18 @@ async function render(ad, scenes, outDir) {
 async function main() {
   const args = process.argv.slice(2);
   if (args[0] === '--test') {
-    // A local test ad: { id, scenes: [{ file, narration, headline, motion }], voice, music, end_line }
+    // A local test ad: { id, scenes: [{ file, clip?, narration, headline, motion }], voice, music, end_line }
+    // ("clip": a local .mp4 that plays instead of the still picture, like a scene brought to life)
     const ad = JSON.parse(fs.readFileSync(args[1], 'utf8'));
     const dir = path.join(ROOT, 'public', 'ad', ad.id);
     fs.mkdirSync(dir, { recursive: true });
     const scenes = await prepare(ad, async (s, i) => {
       const name = `${i + 1}${path.extname(s.file)}`;
       fs.copyFileSync(s.file, path.join(dir, name));
+      return `ad/${ad.id}/${name}`;
+    }, async (s, i) => {
+      const name = `${i + 1}.mp4`;
+      fs.copyFileSync(s.clip, path.join(dir, name));
       return `ad/${ad.id}/${name}`;
     });
     if (args[2] === '--props-only') {
@@ -103,6 +112,12 @@ async function main() {
       const res = await fetch(publicUrl(s.image));
       if (!res.ok) throw new Error(`Scene ${i + 1}: the picture could not be downloaded (${res.status}).`);
       const name = `${i + 1}.jpg`;
+      fs.writeFileSync(path.join(dir, name), Buffer.from(await res.arrayBuffer()));
+      return `ad/${id}/${name}`;
+    }, async (s, i) => {
+      const res = await fetch(publicUrl(s.clip));
+      if (!res.ok) throw new Error(`Scene ${i + 1}: the moving clip could not be downloaded (${res.status}).`);
+      const name = `${i + 1}.mp4`;
       fs.writeFileSync(path.join(dir, name), Buffer.from(await res.arrayBuffer()));
       return `ad/${id}/${name}`;
     });

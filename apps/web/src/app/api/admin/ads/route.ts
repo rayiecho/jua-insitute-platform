@@ -3,6 +3,8 @@ import { requireAdmin } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { AD_MOTIONS, AD_VOICES } from '@/lib/ads';
 import { IMAGE_PRICE_USD, designPicture, designPictureFree, freeUsage, imageUsage } from '@/lib/adImages';
+import { makeClip, videoSpend, MONTHLY_CAP_USD } from '@/lib/adVideo';
+import { VIDEO_MODELS, videoModel } from '@/lib/adVideoModels';
 
 /**
  * The Ad studio (/admin/ads): create and edit ads (scenes of a picture, the words the voice says,
@@ -39,6 +41,11 @@ export async function POST(request: Request) {
         headline: text(s.headline, 60),
         idea: text(s.idea, 300),
         motion: MOTIONS.includes(String(s.motion)) ? String(s.motion) : 'auto',
+        // Brought to life: the moving clip made from the picture (action "animate").
+        clip: typeof s.clip === 'string' && s.clip.startsWith(`ads/${b.id}/clip-`) ? s.clip : '',
+        clip_idea: text(s.clip_idea, 400),
+        clip_draft: s.clip_draft === true,
+        clip_flow: s.clip_flow === true,
       }));
       const { error } = await admin
         .from('ads')
@@ -78,6 +85,52 @@ export async function POST(request: Request) {
         }
         const free = await freeUsage(admin);
         return NextResponse.json({ ok: true, path, free, message: `Designed free. About ${free.left} more free pictures today.` });
+      } catch (e) {
+        return bad((e as Error).message, 502);
+      }
+    }
+    case 'video_usage': {
+      return NextResponse.json({ ok: true, ...(await videoSpend(admin)), cap: MONTHLY_CAP_USD, models: VIDEO_MODELS });
+    }
+    case 'animate': {
+      // Bring one scene's picture to life: a short moving clip (lib/adVideo.ts), paid from Cloudflare credit.
+      if (!isId(b.id)) return bad('Ad not found.');
+      const { data: ad } = await admin.from('ads').select('scenes').eq('id', b.id).maybeSingle();
+      const scenes = ((ad?.scenes ?? []) as Record<string, unknown>[]).map((x) => ({ ...x }));
+      const i = Number(b.index);
+      const s = scenes[i];
+      if (!s) return bad('Save the ad first, then bring the scene to life.');
+      if (!s.image) return bad('Add a picture to this scene first.');
+      const idea = text(b.idea, 400);
+      const model = videoModel(b.model);
+      const pub = (p: unknown) => admin.storage.from(BUCKET).getPublicUrl(String(p)).data.publicUrl;
+      const next = scenes[i + 1]?.image;
+      const flow = b.flow === true && model.endPicture && Boolean(next);
+      const prompt = [
+        idea || 'Bring this picture gently to life: natural movement of the people, light and air, as in a real moment.',
+        flow ? 'End exactly on the second picture, moving there smoothly.' : '',
+        'Keep the people, faces, clothes and colours exactly as in the picture. Warm, hopeful mood. No text, no letters, no logos.',
+      ]
+        .filter(Boolean)
+        .join(' ');
+      try {
+        const clip = await makeClip(admin, { prompt, image: pub(s.image), lastFrame: flow ? pub(next) : undefined, seconds: Math.max(2, Number(b.seconds) || 4), model: model.id, vertical: true, hd: b.hd === true, draft: b.draft === true });
+        const path = `ads/${b.id}/clip-${i + 1}-${crypto.randomUUID().slice(0, 8)}.mp4`;
+        const { error } = await admin.storage.from(BUCKET).upload(path, new Uint8Array(clip.bytes), { contentType: 'video/mp4', cacheControl: '31536000' });
+        if (error) return bad(`The clip was made but not saved: ${error.message}`, 500);
+        scenes[i] = { ...s, clip: path, clip_idea: idea, clip_draft: clip.draft, clip_flow: flow };
+        await admin.from('ads').update({ scenes, updated_at: new Date().toISOString() }).eq('id', b.id);
+        const spent = await videoSpend(admin);
+        return NextResponse.json({
+          ok: true,
+          path,
+          draft: clip.draft,
+          cost: clip.cost,
+          seconds: clip.seconds,
+          spent,
+          cap: MONTHLY_CAP_USD,
+          message: `${clip.draft ? 'Draft' : 'Sharp'} clip made (${clip.seconds} s, $${clip.cost.toFixed(2)}). This month: $${spent.usd.toFixed(2)} of $${MONTHLY_CAP_USD}.`,
+        });
       } catch (e) {
         return bad((e as Error).message, 502);
       }

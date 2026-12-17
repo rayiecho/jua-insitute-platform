@@ -3,10 +3,11 @@ import { internalAllowed } from '@/lib/db/internal';
 import { files } from '@/lib/files';
 import { makeClip, videoSpend, MONTHLY_CAP_USD } from '@/lib/adVideo';
 import { createAdminClient } from '@/lib/supabase/admin';
+import type { VideoModelId } from '@/lib/adVideoModels';
 
 /**
- * Jua's own tools only: one moving-picture clip for an ad (lib/adVideo.ts), kept as a draft at
- * lesson-videos/drafts/video/<path>. POST { prompt, path, seconds, image?, last_frame?, aspect?, draft?, seed? }
+ * Jua's own tools only (tests and comparisons): one moving clip, kept as a draft at
+ * lesson-videos/drafts/video/<path>. POST { prompt, path, seconds, model?, image?, last_frame?, vertical?, hd?, draft?, seed? }
  */
 export async function POST(request: Request) {
   if (!(await internalAllowed(request))) return new Response('Forbidden', { status: 403 });
@@ -20,7 +21,9 @@ export async function POST(request: Request) {
       image: typeof b.image === 'string' ? b.image : undefined,
       lastFrame: typeof b.last_frame === 'string' ? b.last_frame : undefined,
       seconds: Number(b.seconds) || 5,
-      aspect: typeof b.aspect === 'string' ? b.aspect : undefined,
+      model: typeof b.model === 'string' ? (b.model as VideoModelId) : undefined,
+      vertical: b.vertical !== false,
+      hd: b.hd === true,
       draft: b.draft === true,
       seed: typeof b.seed === 'number' ? b.seed : undefined,
     });
@@ -28,7 +31,7 @@ export async function POST(request: Request) {
     const up = await files.from('lesson-videos').upload(key, clip.bytes, { contentType: 'video/mp4', cacheControl: 'public, max-age=3600' });
     if (up.error) throw new Error(up.error.message);
     const spent = await videoSpend(admin);
-    return NextResponse.json({ ok: true, url: files.from('lesson-videos').getPublicUrl(key).data.publicUrl, cost: clip.cost, month: { ...spent, cap: MONTHLY_CAP_USD } });
+    return NextResponse.json({ ok: true, url: files.from('lesson-videos').getPublicUrl(key).data.publicUrl, cost: clip.cost, seconds: clip.seconds, model: clip.model, month: { ...spent, cap: MONTHLY_CAP_USD } });
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 502 });
   }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Audio, Easing, Freeze, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { loadFont as loadFraunces } from '@remotion/google-fonts/Fraunces';
 import { loadFont as loadInter } from '@remotion/google-fonts/Inter';
 import { JuaLogo } from '../JuaLogo';
@@ -91,6 +91,19 @@ function Captions({ words, vertical }) {
   );
 }
 
+/**
+ * A scene brought to life (a moving clip made in the Ad studio): it plays in place of the camera
+ * move. A clip that is a little shorter or longer than its scene is slowed or sped up to fit
+ * (never past 0.6x or 1.5x); if it is still too short, its last frame holds.
+ */
+function MovingPicture({ scene, frame }) {
+  const sceneSeconds = scene.frames / FPS;
+  const rate = scene.clipSeconds ? Math.min(1.5, Math.max(0.6, scene.clipSeconds / sceneSeconds)) : 1;
+  const playable = scene.clipSeconds ? Math.max(1, Math.floor((scene.clipSeconds * FPS) / rate) - 2) : scene.frames;
+  const video = <OffthreadVideo src={staticFile(scene.clip)} muted playbackRate={rate} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: 'scale(1.02)' }} />;
+  return frame < playable ? video : <Freeze frame={playable}>{video}</Freeze>;
+}
+
 /** One scene: the moving picture, its headline and its words. */
 function Scene({ scene, index, vertical }) {
   const frame = useCurrentFrame();
@@ -106,7 +119,7 @@ function Scene({ scene, index, vertical }) {
   const headOut = interpolate(frame, [scene.frames - OVERLAP - 6, scene.frames - OVERLAP + 4], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   return (
     <AbsoluteFill style={{ opacity: enter, filter: blur ? `blur(${blur}px)` : undefined, overflow: 'hidden', backgroundColor: INK }}>
-      <Img src={staticFile(scene.image)} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${cam.scale}) translate(${cam.x}%, ${cam.y}%)`, willChange: 'transform' }} />
+      {scene.clip ? <MovingPicture scene={scene} frame={frame} /> : <Img src={staticFile(scene.image)} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${cam.scale}) translate(${cam.x}%, ${cam.y}%)`, willChange: 'transform' }} />}
       {/* Warm grade and depth: a soft gold glow, a vignette, and shade where the words sit. */}
       <AbsoluteFill style={{ background: `radial-gradient(ellipse at 30% 20%, rgba(232,169,60,0.16), transparent 55%)`, mixBlendMode: 'soft-light' }} />
       <AbsoluteFill style={{ background: 'radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.38) 100%)' }} />

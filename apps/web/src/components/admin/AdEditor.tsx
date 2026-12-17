@@ -5,8 +5,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { downloadUrl } from '@/lib/fileLinks';
 import { AD_MOTIONS, AD_VOICES, adPrompt } from '@/lib/ads';
+import { DEFAULT_VIDEO_MODEL, VIDEO_MODELS, clipCost, clipSeconds, videoModel, type VideoModelId } from '@/lib/adVideoModels';
 
-export type Scene = { image: string; narration: string; headline: string; motion: string; idea?: string };
+/** A scene: a picture (still, or brought to life as a moving clip), the voice's words and a headline. */
+export type Scene = { image: string; narration: string; headline: string; motion: string; idea?: string; clip?: string; clip_idea?: string; clip_draft?: boolean; clip_flow?: boolean };
 export type Ad = { id: string; title: string; scenes: Scene[]; voice: string; music: string; end_line: string; status: string; output: { vertical?: string; wide?: string; poster?: string }; error: string | null };
 
 const post = async (body: Record<string, unknown>) => {
@@ -71,9 +73,28 @@ export function AdEditor({ ad, publicBase }: { ad: Ad; publicBase: string }) {
   const [usage, setUsage] = useState<{ connected: boolean; used: number; limit: number; price: number; free?: { left: number; count: number } } | null>(null);
   const [engine, setEngine] = useState<'free' | 'google'>('free');
   const [notSame, setNotSame] = useState<Record<number, boolean>>({});
+  // Moving pictures: which model, how sharp, and this month's spend.
+  const [videoModelId, setVideoModelId] = useState<VideoModelId>(DEFAULT_VIDEO_MODEL);
+  const [hd, setHd] = useState(false);
+  const [videoUsage, setVideoUsage] = useState<{ usd: number; cap: number; clips: number } | null>(null);
+  const vm = videoModel(videoModelId);
   useEffect(() => {
     void post({ action: 'usage' }).then((d) => d.ok && setUsage(d as never));
+    void post({ action: 'video_usage' }).then((d) => d.ok && setVideoUsage(d as never));
   }, []);
+  const animate = async (i: number, draft: boolean) => {
+    const s = scenes[i];
+    setBusy(`clip-${i}`);
+    setMsg('');
+    // The server reads the saved scenes, so save first.
+    if (!(await save())) return setBusy('');
+    const d = await post({ action: 'animate', id: ad.id, index: i, idea: s.clip_idea ?? '', model: videoModelId, hd, draft, flow: s.clip_flow === true, seconds: secondsFor(s) });
+    setBusy('');
+    if (!d.ok) return setMsg(d.error ?? 'No clip this time.');
+    set(i, { clip: String(d.path), clip_draft: d.draft === true });
+    if (d.spent) setVideoUsage({ ...(d.spent as { usd: number; clips: number }), cap: Number(d.cap) });
+    setMsg(d.message ?? 'Clip made.');
+  };
   const design = async (i: number) => {
     const s = scenes[i];
     setBusy(`design-${i}`);
@@ -167,7 +188,9 @@ export function AdEditor({ ad, publicBase }: { ad: Ad; publicBase: string }) {
           <div key={i} className="grid gap-4 rounded-3xl border border-border bg-white p-4 md:grid-cols-[180px_1fr]">
             <div>
               <label className={`relative flex aspect-[9/16] cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed ${s.image ? 'border-transparent' : 'border-border hover:border-gold'} bg-card text-center text-sm text-ink/55`}>
-                {s.image ? (
+                {s.clip ? (
+                  <video src={`${publicBase}${s.clip}`} poster={s.image ? `${publicBase}${s.image}` : undefined} autoPlay loop muted playsInline className="absolute inset-0 h-full w-full object-cover" />
+                ) : s.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={`${publicBase}${s.image}`} alt="" className="absolute inset-0 h-full w-full object-cover" />
                 ) : (
@@ -175,7 +198,7 @@ export function AdEditor({ ad, publicBase }: { ad: Ad; publicBase: string }) {
                 )}
                 <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && upload(i, e.target.files[0])} />
               </label>
-              {s.image && <p className="mt-1 text-center text-xs text-ink/45">Click the picture to change it</p>}
+              {s.image && <p className="mt-1 text-center text-xs text-ink/45">{s.clip ? `Moving (${s.clip_draft ? 'draft' : 'sharp'}) · click to change the picture` : 'Click the picture to change it'}</p>}
             </div>
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
@@ -228,6 +251,40 @@ export function AdEditor({ ad, publicBase }: { ad: Ad; publicBase: string }) {
                 </select>
                 <span className="text-ink/50">about {secondsFor(s).toFixed(0)} seconds</span>
               </div>
+              {s.image && (
+                <div className="space-y-2 rounded-2xl border border-gold/40 bg-gold/5 p-3">
+                  <p className="text-sm font-semibold text-ink">🎬 Bring this picture to life</p>
+                  <input
+                    value={s.clip_idea ?? ''}
+                    onChange={(e) => set(i, { clip_idea: e.target.value })}
+                    maxLength={400}
+                    placeholder="What moves? e.g. she walks toward the town and looks up at the buildings (or leave empty: gentle natural movement)"
+                    className={field}
+                  />
+                  {i < scenes.length - 1 && vm.endPicture && scenes[i + 1]?.image && (
+                    <label className="flex items-center gap-2 text-xs text-ink/65">
+                      <input type="checkbox" checked={s.clip_flow === true} onChange={(e) => set(i, { clip_flow: e.target.checked })} />
+                      Flow into the next scene (the clip ends on scene {i + 2}&apos;s picture)
+                    </label>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {vm.draft && (
+                      <button type="button" disabled={busy !== ''} onClick={() => animate(i, true)} className="rounded-full border border-border bg-white px-3 py-1.5 text-sm font-semibold text-ink hover:border-gold disabled:opacity-40" title="A quick, lower-quality version to check the movement">
+                        {busy === `clip-${i}` ? 'Making… (about a minute)' : `Draft · about $${clipCost(vm, clipSeconds(vm, secondsFor(s)), hd, true).toFixed(2)}`}
+                      </button>
+                    )}
+                    <button type="button" disabled={busy !== ''} onClick={() => animate(i, false)} className="rounded-full bg-ink px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-40">
+                      {busy === `clip-${i}` ? 'Making… (about a minute)' : `${s.clip ? 'Make it sharp' : 'Bring to life'} · about $${clipCost(vm, clipSeconds(vm, secondsFor(s)), hd, false).toFixed(2)}`}
+                    </button>
+                    {s.clip && (
+                      <button type="button" onClick={() => set(i, { clip: '', clip_draft: false })} className="text-sm font-semibold text-ink/55 hover:text-red-700">
+                        Use the still picture
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-xs text-ink/50">{clipSeconds(vm, secondsFor(s))} s clip, {hd ? '1080p' : '720p'}, {vm.label}. Moving clips are paid from Cloudflare credit.</p>
+                </div>
+              )}
             </div>
           </div>
         ))}
@@ -255,6 +312,26 @@ export function AdEditor({ ad, publicBase }: { ad: Ad; publicBase: string }) {
                   {engine === 'free' ? `About ${usage.free?.left ?? 0} free pictures left today (resets 3 am Kenya time).` : `${usage.used} of ${usage.limit} paid pictures this month.`}
                 </span>
               </label>
+            )}
+            <label className="block text-sm font-semibold text-ink">
+              Moving pictures
+              <select value={videoModelId} onChange={(e) => setVideoModelId(e.target.value as VideoModelId)} className={`${field} mt-1`}>
+                {VIDEO_MODELS.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.label} · ${m.price[hd ? 1 : 0].toFixed(2)}/s
+                  </option>
+                ))}
+              </select>
+              <span className="mt-1 block text-xs font-normal text-ink/55">{vm.note}</span>
+            </label>
+            <label className="flex items-center gap-2 text-sm text-ink/70">
+              <input type="checkbox" checked={hd} onChange={(e) => setHd(e.target.checked)} />
+              Extra sharp (1080p, costs about twice as much)
+            </label>
+            {videoUsage && (
+              <p className="text-xs text-ink/55">
+                This month: ${videoUsage.usd.toFixed(2)} of ${videoUsage.cap} for moving pictures ({videoUsage.clips} clip{videoUsage.clips === 1 ? '' : 's'}).
+              </p>
             )}
             <label className="block text-sm font-semibold text-ink">
               Voice
