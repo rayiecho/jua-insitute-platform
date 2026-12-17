@@ -9,6 +9,7 @@ import { IntroVideo, type IntroVideoData } from '@/components/site/IntroVideo';
 import intro from '@/content/intro-video.json';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { siteSettings } from '@/lib/site-settings';
+import { OurTutors } from '@/components/site/OurTutors';
 
 export const metadata = {
   title: 'Our story',
@@ -19,7 +20,9 @@ export const dynamic = 'force-dynamic';
 
 export default async function AboutPage() {
   // The intro video (old model) and the team are hidden for now: Admin → Public site.
-  const site = await siteSettings(createAdminClient());
+  const admin = createAdminClient();
+  const [site, { data: tutors }] = await Promise.all([siteSettings(admin), admin.from('programme_tutors').select('programme_slug').in('status', ['certified', 'live'])]);
+  const certified = (tutors ?? []).map((t) => t.programme_slug as string);
   return (
     <>
       <SiteHeader />
@@ -138,6 +141,9 @@ export default async function AboutPage() {
             ))}
           </div>
         </section>
+
+        {/* Our AI tutors: the certified ones, from the database */}
+        <OurTutors certified={certified} />
 
         {/* Team */}
         {site.show_team && (
