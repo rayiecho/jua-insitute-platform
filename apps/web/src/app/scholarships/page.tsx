@@ -15,16 +15,15 @@ export const metadata = {
 };
 
 const STEPS: [string, string][] = [
-  ['Apply on the application form', 'One form for everyone: your details, then how you will fund your place.'],
-  ['Choose financial aid', 'Answer 4 quick questions about your situation. We show you which scholarship fits you best.'],
+  ['Apply on the application form', 'One form on one page for everyone. Where it asks how you will fund your place, choose the scholarship.'],
   ['Tell us about your mission', 'A short essay or a voice note about the change you want to make and your commitment.'],
   ['Get your answer by email', "We review every financial aid application and email your decision. If you're offered a scholarship, accept it and pay your share (if any) to confirm your place."],
 ];
 
 const FAQ: [string, string][] = [
   ['Who are the scholarships for?', 'Young people with real need and real commitment: ready to learn, ready to give at least 5 hours a week, and ready to attend one live class every week for 3 months.'],
-  ['How do you decide?', 'From your answers to the 4 quick questions, your essay or voice note, and your commitment. Places are limited, so not everyone who applies for financial aid receives it.'],
-  ['Do I apply for the scholarship separately?', 'No. There is one application. When you reach the funding step, choose financial aid.'],
+  ['How do you decide?', 'From your full application: your situation, your essay or voice note, and your commitment. Places are limited, so not everyone who applies for financial aid receives it.'],
+  ['Do I apply for the scholarship separately?', 'No. There is one application. Where the form asks how you will fund your place, choose the scholarship.'],
   ["What if I can't pay the full US$50 at once?", 'Self-sponsored learners can pay in 2 instalments. If paying is hard, apply for financial aid.'],
   ['Can my scholarship be withdrawn?', "Only if you don't keep your commitment, give false information or break the Code of Conduct, and you'll be warned first (except for false information)."],
 ];

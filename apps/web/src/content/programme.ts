@@ -127,6 +127,8 @@ export type ProgrammeSettings = {
   linkedin_url: string;
   /** The Jua Institute General Community Channel on WhatsApp, shown beside the form. */
   community_channel_url: string;
+  /** The Jua headquarters group on WhatsApp, shown with the other links and as a QR code. */
+  hq_group_url: string;
 };
 
 export const PROGRAMME_DEFAULTS: ProgrammeSettings = {
@@ -147,6 +149,7 @@ export const PROGRAMME_DEFAULTS: ProgrammeSettings = {
   cohort_guidance_group_link: {},
   linkedin_url: 'https://www.linkedin.com/company/juainstitute',
   community_channel_url: '',
+  hq_group_url: '',
 };
 
 /** A saved link, kept only when it is the right kind of address. */
@@ -175,6 +178,7 @@ export function cleanProgrammeSettings(v: Record<string, unknown> | null | undef
     ),
     linkedin_url: v?.linkedin_url === undefined ? d.linkedin_url : link(v.linkedin_url, /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\//),
     community_channel_url: link(v?.community_channel_url, /^https:\/\/(whatsapp\.com\/channel|www\.whatsapp\.com\/channel|chat\.whatsapp\.com|wa\.me)\//),
+    hq_group_url: link(v?.hq_group_url, /^https:\/\/(chat\.whatsapp\.com|wa\.me|whatsapp\.com|www\.whatsapp\.com)\//),
   };
 }
 
@@ -294,3 +298,17 @@ export const DATES = [
   ['Programme starts', COHORT.startsLabel, true],
   ['Graduation', 'End of April 2027', false],
 ] as const;
+
+/** Jua's links for applicants and visitors (buttons and QR codes): Apply, the groups and channels that are set. */
+export type JuaLink = { key: string; title: string; note: string; url: string; action: string; tone: 'gold' | 'whatsapp' | 'linkedin' | 'ink' };
+export function juaLinks(cfg: ProgrammeSettings, opts: { apply?: boolean } = {}): JuaLink[] {
+  const group = cfg.cohort_guidance_group_link[COHORT.key] ?? '';
+  const list: (JuaLink | null)[] = [
+    opts.apply === false ? null : { key: 'apply', title: `Apply for ${COHORT.name}`, note: 'The application form, on one page.', url: 'https://juainstitute.tech/apply', action: 'Apply now', tone: 'gold' },
+    group ? { key: 'group', title: `${COHORT.name} Application Group`, note: 'WhatsApp group for applicants: updates, tips and answers.', url: group, action: 'Join the group', tone: 'whatsapp' } : null,
+    cfg.community_channel_url ? { key: 'channel', title: 'Jua Community Channel', note: 'WhatsApp channel for announcements from Jua Institute.', url: cfg.community_channel_url, action: 'Follow the channel', tone: 'ink' } : null,
+    cfg.linkedin_url ? { key: 'linkedin', title: 'Jua Institute on LinkedIn', note: 'News, opportunities and stories from the Jua community.', url: cfg.linkedin_url, action: 'Follow on LinkedIn', tone: 'linkedin' } : null,
+    cfg.hq_group_url ? { key: 'hq', title: 'Jua Headquarters group', note: 'WhatsApp group of the Jua headquarters in Ogwedhi.', url: cfg.hq_group_url, action: 'Join the group', tone: 'whatsapp' } : null,
+  ];
+  return list.filter((x): x is JuaLink => Boolean(x));
+}

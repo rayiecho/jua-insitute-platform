@@ -28,12 +28,12 @@ export default async function ProgrammeSettingsPage() {
       <PageHeader title="Links & settings" description="The links applicants see, and the screening points and thresholds (they suggest an option; they never decide an award)." />
       <ActionForm url="/api/admin/programme" action="settings" submit="Save settings" keep className="space-y-6">
         <Panel title="Links for applicants">
-          <p className="mb-4 text-sm text-ink/65">Shown beside the application form on /apply as three steps, and in the “application received” email. A link left empty is simply not shown.</p>
+          <p className="mb-4 text-sm text-ink/65">Shown to applicants once they have sent their application (with QR codes), on /apply, the home and About pages as QR codes, and in the “application received” email. A link left empty is simply not shown.</p>
           <div className="space-y-4">
             <label className="block text-sm font-semibold text-ink">
               1. {COHORT.name} Application Group (WhatsApp group)
               <input name="guidance_link" type="url" defaultValue={guidanceLink(cfg)} placeholder="https://chat.whatsapp.com/…" className={`${field} mt-1 font-normal`} />
-              <span className="mt-1 block text-xs font-normal text-ink/55">Also step 2 of the form: applicants tick that they joined. Empty: that step is skipped.</span>
+              <span className="mt-1 block text-xs font-normal text-ink/55">Applicants are invited to join it after they send their application.</span>
             </label>
             <label className="block text-sm font-semibold text-ink">
               2. Jua Institute on LinkedIn
@@ -42,6 +42,10 @@ export default async function ProgrammeSettingsPage() {
             <label className="block text-sm font-semibold text-ink">
               3. Jua Institute General Community Channel (WhatsApp channel)
               <input name="community_channel_url" type="url" defaultValue={cfg.community_channel_url} placeholder="https://whatsapp.com/channel/…" className={`${field} mt-1 font-normal`} />
+            </label>
+            <label className="block text-sm font-semibold text-ink">
+              4. Jua Headquarters group (WhatsApp group)
+              <input name="hq_group_url" type="url" defaultValue={cfg.hq_group_url} placeholder="https://chat.whatsapp.com/…" className={`${field} mt-1 font-normal`} />
             </label>
           </div>
         </Panel>

@@ -98,14 +98,15 @@ export async function dueOf(admin: Db, app: Pick<ProgrammeApp, 'id' | 'award' | 
 // ------------------------------------------------------------------ emails (A3)
 
 export const mail = {
-  received: (a: ProgrammeApp, suggestion: string, group: string, follow: { linkedin?: string; channel?: string } = {}) => ({
+  received: (a: ProgrammeApp, suggestion: string, group: string, follow: { linkedin?: string; channel?: string; hq?: string } = {}) => ({
     subject: "We've received your Jua application",
     text: sign(
-      `Hi ${first(a.name)}, thank you for applying to the Jua Programme, ${COHORT.name} (${COHORT.datesLabel}). Your suggested option is: ${suggestion}. This is not your final award. We'll review your full application and email your decision. Please don't submit another application: repeated applications lead to automatic disqualification. Shortlisted applicants for full scholarships may receive a short call from our team.${group ? `
+      `Hi ${first(a.name)}, thank you for applying to the Jua Programme, ${COHORT.name} (${COHORT.datesLabel}). ${suggestion ? `Your suggested option is: ${suggestion}. This is not your final award.` : 'You applied for a Jua Foundation Scholarship.'} We'll review your full application and email your decision. Please don't submit another application: repeated applications lead to automatic disqualification. Shortlisted applicants for full scholarships may receive a short call from our team.${group ? `
 
 The ${COHORT.name} Application Group: ${group}` : ''}${follow.linkedin ? `
 Follow Jua Institute on LinkedIn: ${follow.linkedin}` : ''}${follow.channel ? `
-Follow the Jua Institute General Community Channel: ${follow.channel}` : ''}`,
+Follow the Jua Institute General Community Channel: ${follow.channel}` : ''}${follow.hq ? `
+Join the Jua Headquarters group: ${follow.hq}` : ''}`,
     ),
   }),
   // Not in the brief (see the summary): the email that carries the 6-digit code.

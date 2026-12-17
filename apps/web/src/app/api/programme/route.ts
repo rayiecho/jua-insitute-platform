@@ -4,7 +4,7 @@ import { rateLimited } from '@/lib/auth/guards';
 import { paystackReady, startPayment, verifyPayment } from '@/lib/paystack';
 import { accessSettings } from '@/lib/access';
 import {
-  AGREEMENTS, ATTEND, COHORT, EDUCATION, ESSAY_MIN, HEARD, HOURS, OCCUPATIONS, SCREEN, SKILLS, SUGGESTIONS, VOICE_MAX_S, VOICE_MIN_S,
+  AGREEMENTS, ATTEND, COHORT, EDUCATION, HEARD, HOURS, OCCUPATIONS, SCREEN, SKILLS, SUGGESTIONS, VOICE_MAX_S, VOICE_MIN_S,
   ageOn, guidanceLink, programmeOpen, screen, screenComplete, words, type Screen,
 } from '@/content/programme';
 import { sendEmail } from '@/lib/email/send';
@@ -13,7 +13,7 @@ import { admit, conditionsText, confirmPayment, dueOf, loadApp, mail, offerUrl, 
 /** Jua's LinkedIn page and community channel, for the "application received" email. */
 const followLinks = async (admin: Parameters<typeof programmeSettings>[0]) => {
   const c = await programmeSettings(admin);
-  return { linkedin: c.linkedin_url, channel: c.community_channel_url };
+  return { linkedin: c.linkedin_url, channel: c.community_channel_url, hq: c.hq_group_url };
 };
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -166,7 +166,7 @@ export async function POST(request: Request) {
   }
 
   if (b.action === 'voice_url') {
-    if (!(await draftBy(admin, b.draft))) return bad('Please confirm your email first.', 401);
+    // The one-page form records the voice note before anything is saved, so no saved application is needed.
     if (await rateLimited(request, 'programme-voice', 8, 10 * 60_000)) return bad('Too many tries. Please wait a few minutes.', 429);
     const path = `programme/${COHORT.key}/${crypto.randomUUID()}.webm`;
     const { data, error } = await admin.storage.from('scholarship-voice').createSignedUploadUrl(path);
@@ -174,8 +174,48 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, url: data.signedUrl, path });
   }
 
+  // ---------------------------------------------------------------- the one-page application: everything at once
+  // Details, the money choice and the application arrive together; the application is saved, then admitted
+  // exactly as before (the checks and emails below). An unfinished application saved by the old step-by-step
+  // form, with the same email, is completed by this one.
+  let applying: (ProgrammeApp & Record<string, unknown>) | null = null;
+  if (b.action === 'apply') {
+    if (text(b.website, 100)) return NextResponse.json({ ok: true, outcome: 'received', message: 'Thank you.' }); // bots
+    const email = text(b.email, 200).toLowerCase();
+    if (!EMAIL.test(email)) return bad('That email address does not look right. Check it and type it again.');
+    if (email !== text(b.email2, 200).toLowerCase()) return bad('The two email addresses are not the same. Type the same email in both boxes.');
+    const { data: existing } = await admin.from('programme_applications').select('id, status, repeat_attempts').eq('cohort', COHORT.key).eq('email', email).maybeSingle();
+    if (existing && existing.status !== 'draft') {
+      await admin.from('programme_applications').update({ repeat_attempts: (existing.repeat_attempts ?? 0) + 1, updated_at: new Date().toISOString() }).eq('id', existing.id);
+      return bad(`An application to ${COHORT.name} with this email has already been sent. One application per person: repeated applications lead to automatic disqualification. To change something, write to info@juainstitute.tech.`, 409);
+    }
+    const d = detailsRow(b);
+    if ('error' in d) return bad(d.error);
+    const funding = b.funding === 'self' ? 'self' : b.funding === 'aid' ? 'aid' : null;
+    if (!funding) return bad('Please choose whether you are applying for a scholarship or paying yourself.');
+    if (funding === 'aid' && b.refer_ack !== true) return bad('Please tick that you understand scholarship recipients must refer 2 to 3 new learners to Jua.');
+    const self = funding === 'self';
+    const row = {
+      ...d.row,
+      funding,
+      pay_plan: self ? (b.pay_plan === 'two' ? 'two' : 'full') : null,
+      agreements: self ? {} : { refer_ack: true },
+      suggested: self ? 'self' : null,
+      requested: self ? 'self' : null,
+      quick: {},
+      points: null,
+      draft_step: 5,
+      updated_at: new Date().toISOString(),
+    };
+    const { data: saved, error } = existing
+      ? await admin.from('programme_applications').update(row).eq('id', existing.id).eq('status', 'draft').select('*').single()
+      : await admin.from('programme_applications').insert({ cohort: COHORT.key, email, status: 'draft', ...row }).select('*').single();
+    if (error || !saved) return bad('We could not send your application just now. Please try again in a few minutes.', 500);
+    applying = saved as ProgrammeApp & Record<string, unknown>;
+  }
+
   // Every other step needs the applicant's saved application.
-  const a = await draftBy(admin, b.draft);
+  const a = applying ?? (await draftBy(admin, b.draft));
   if (!a) return bad('Your saved application was not found. Please confirm your email again.', 401);
   const step = (n: number) => Math.max(Number(a.draft_step) || 1, n);
   const update = async (row: Record<string, unknown>) => {
@@ -225,16 +265,16 @@ export async function POST(request: Request) {
     return err ?? NextResponse.json({ ok: true, step: 5, suggestion: r.suggestion, ...SUGGESTIONS[r.suggestion] });
   }
 
-  if (b.action !== 'submit') return bad('Unknown action.');
+  if (b.action !== 'submit' && b.action !== 'apply') return bad('Unknown action.');
 
-  // ---------------------------------------------------------------- step 5: the application
+  // ---------------------------------------------------------------- the application (and admission)
+  // The guidance group and the quick questions are no longer part of applying: the group is offered once the
+  // application is sent, and staff decide awards from the full application.
   if (await rateLimited(request, 'programme', 6, 10 * 60_000)) return bad('Too many tries. Please wait a few minutes.', 429);
   if (text(b.website, 100)) return NextResponse.json({ ok: true, outcome: 'received', message: 'Thank you.' }); // bots
-  if (!a.name || !a.dob) return bad('Please complete step 1, your details.');
-  if (guidanceLink(cfg) && !a.group_joined_at) return bad('Please complete step 2, the guidance group.');
-  if (a.funding !== 'self' && a.funding !== 'aid') return bad('Please complete step 3, funding.');
-  if (a.funding === 'aid' && !(a.agreements as Record<string, unknown> | null)?.refer_ack) return bad('Please go back to step 3 and tick that you will refer 2 to 3 new learners to Jua.');
-  if (a.funding === 'aid' && (!a.suggested || a.suggested === 'self' || !a.quick || !screenComplete(a.quick as Screen))) return bad('Please answer the 4 quick questions first.');
+  if (!a.name || !a.dob) return bad('Please fill in your details.');
+  if (a.funding !== 'self' && a.funding !== 'aid') return bad('Please choose whether you are applying for a scholarship or paying yourself.');
+  if (a.funding === 'aid' && !(a.agreements as Record<string, unknown> | null)?.refer_ack) return bad('Please tick that you understand scholarship recipients must refer 2 to 3 new learners to Jua.');
 
   const hours = pick(b.hours, HOURS);
   const essay = text(b.essay, 6000);
@@ -245,11 +285,11 @@ export async function POST(request: Request) {
   if (b.weekly_ok !== 'yes' && b.weekly_ok !== 'no') return bad('Please say whether you can attend one live class every week.');
   if (voicePath) {
     if (!voiceSeconds || voiceSeconds < VOICE_MIN_S || voiceSeconds > VOICE_MAX_S + 5) return bad('Your voice note must be between 1 and 3 minutes.');
-  } else if (words(essay) < ESSAY_MIN) return bad(`Your essay needs at least ${ESSAY_MIN} words (you have ${words(essay)}), or record a 2–3 minute voice note.`);
+  } else if (!words(essay)) return bad('Please write your essay, or record a voice note instead.');
   if (b.pledge !== true) return bad('Please tick the pledge.');
   const pledgeName = text(b.pledge_name, 120);
   const norm = (x: string) => x.toLowerCase().replace(/\s+/g, ' ').trim();
-  if (norm(pledgeName) !== norm(a.name)) return bad('Please type your full name as your signature, exactly as in step 1.');
+  if (norm(pledgeName) !== norm(a.name)) return bad('Please type your full name as your signature, exactly as you wrote it at the top.');
   if (AGREEMENTS.some((x) => agreements[x.key] !== true)) return bad('Please accept every agreement.');
 
   // Duplicates: the same phone, or the same name and date of birth, is flagged for staff (families share phones).

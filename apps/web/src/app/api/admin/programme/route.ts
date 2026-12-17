@@ -24,10 +24,11 @@ export async function POST(request: Request) {
     for (const q of SCREEN) points[q.key] = Object.fromEntries(q.a.map((a) => [a.v, b[`${q.key}.${a.v}`]]));
     const places = Object.fromEntries(TIERS.map((t) => [t.key, b[`places.${t.key}`]]));
     const current = await programmeSettings(admin);
-    const value = cleanProgrammeSettings({ cohort_guidance_group_link: { ...current.cohort_guidance_group_link, [COHORT.key]: text(b.guidance_link, 300) }, points, places, full80_min: b.full80_min, p80_min: b.p80_min, p50_min: b.p50_min, age_min: b.age_min, age_max: b.age_max, accept_days: b.accept_days, grace_days: b.grace_days, linkedin_url: text(b.linkedin_url, 300), community_channel_url: text(b.community_channel_url, 300) });
+    const value = cleanProgrammeSettings({ cohort_guidance_group_link: { ...current.cohort_guidance_group_link, [COHORT.key]: text(b.guidance_link, 300) }, points, places, full80_min: b.full80_min, p80_min: b.p80_min, p50_min: b.p50_min, age_min: b.age_min, age_max: b.age_max, accept_days: b.accept_days, grace_days: b.grace_days, linkedin_url: text(b.linkedin_url, 300), community_channel_url: text(b.community_channel_url, 300), hq_group_url: text(b.hq_group_url, 300) });
     if (text(b.guidance_link, 300) && !value.cohort_guidance_group_link[COHORT.key]) return bad('The guidance group link must be a WhatsApp link, like https://chat.whatsapp.com/…');
     if (text(b.linkedin_url, 300) && !value.linkedin_url) return bad('The LinkedIn link must be a LinkedIn address, like https://www.linkedin.com/company/…');
     if (text(b.community_channel_url, 300) && !value.community_channel_url) return bad('The community channel link must be a WhatsApp channel link, like https://whatsapp.com/channel/…');
+    if (text(b.hq_group_url, 300) && !value.hq_group_url) return bad('The headquarters group link must be a WhatsApp link, like https://chat.whatsapp.com/…');
     if (!(value.full80_min >= value.p80_min && value.p80_min >= value.p50_min)) return bad('Thresholds must go down: Full or 80% ≥ 80% ≥ 50%.');
     const { error } = await admin.from('app_integrations').upsert({ key: 'programme', value, updated_at: now });
     return error ? bad(error.message, 500) : NextResponse.json({ ok: true, message: 'Settings saved.' });

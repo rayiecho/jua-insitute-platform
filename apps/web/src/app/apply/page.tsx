@@ -6,22 +6,11 @@ import { Reveal } from '@/components/layout/Reveal';
 import { ButtonLink, Icon, Rays, SectionTitle } from '@/components/site/blocks';
 import { ProgrammeApply } from '@/components/programme/ProgrammeApply';
 import { Positioning } from '@/components/site/Positioning';
-import { COHORT, DATES, FEE, LEAVE, PHASES, SCREEN, TIERS, WEEKLY, guidanceLink, programmeOpen } from '@/content/programme';
+import { COHORT, DATES, FEE, LEAVE, PHASES, TIERS, WEEKLY, juaLinks, programmeOpen } from '@/content/programme';
+import { QrLinks } from '@/components/site/QrCode';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { programmeSettings } from '@/lib/programme';
 import { paystackReady } from '@/lib/paystack';
-import { orderCourses } from '@/content/courses';
-
-/** Each visitor sees the answers of the screening questions in their own order. */
-function shuffled<T>(list: readonly T[]): T[] {
-  const a = [...list];
-  const r = crypto.getRandomValues(new Uint32Array(a.length));
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = r[i] % (i + 1);
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
@@ -31,10 +20,9 @@ export const metadata = {
 };
 
 const STEPS = [
-  ['Your details', 'Type your email twice, then tell us about yourself.'],
-  ['Join the guidance group', 'Our Cohort 1 applications guidance group on WhatsApp, for updates, tips and answers while you apply.'],
-  ['Choose how you will fund it', "Self-sponsor, or apply for financial aid: answer 4 quick questions and we'll show you which funding option fits you best."],
-  ['Complete your application', 'Including a short essay (or voice note) about your mission and commitment.'],
+  ['Fill in the one-page form', 'Your details (email typed twice), then whether you are applying for a scholarship or paying yourself.'],
+  ['Tell us about your mission', 'An essay (as long as you need) or a voice note about the change you want to make and your commitment. Then press Send my application.'],
+  ['Join the guidance group', 'Once your application is sent, join our Cohort 1 Application Group on WhatsApp for updates, tips and answers while we review applications.'],
   ['Get your answer', "Self-sponsored: pay and receive your admission letter straight away. Financial aid: we'll email your decision once we've reviewed your application."],
   ['Get ready', `Orientation runs ${COHORT.orientationLabel}, and the programme starts ${COHORT.startsLabel}.`],
 ];
@@ -65,44 +53,14 @@ function ApplyNow({ className = '' }: { className?: string }) {
   );
 }
 
-/** Beside the form: the three places every applicant is advised to join or follow. */
-function JoinUs({ group, linkedin, channel }: { group: string; linkedin: string; channel: string }) {
-  const items = [
-    { href: group, name: `${COHORT.name} Application Group`, what: 'Our WhatsApp group for applicants: updates, tips and answers to your questions while you apply.', cta: 'Join the group', tone: 'bg-[#25D366] text-white' },
-    { href: linkedin, name: 'Jua Institute on LinkedIn', what: 'Follow our page for news, opportunities and stories from the Jua community.', cta: 'Follow on LinkedIn', tone: 'bg-[#0A66C2] text-white' },
-    { href: channel, name: 'Jua Institute General Community Channel', what: 'Our WhatsApp channel for announcements from Jua Institute.', cta: 'Follow the channel', tone: 'bg-ink text-white' },
-  ].filter((x) => x.href);
-  if (!items.length) return null;
-  return (
-    <div className="mt-6 rounded-[2rem] border border-border bg-white p-6">
-      <p className="font-semibold text-ink">Before you start, we advise you to:</p>
-      <ol className="mt-4 space-y-5">
-        {items.map((x, i) => (
-          <li key={x.name} className="flex gap-4">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold font-serif font-semibold text-ink">{i + 1}</span>
-            <div className="min-w-0">
-              <p className="font-semibold text-ink">{x.name}</p>
-              <p className="mt-0.5 text-sm leading-relaxed text-ink/70">{x.what}</p>
-              <a href={x.href} target="_blank" rel="noreferrer" className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold hover:opacity-90 ${x.tone}`}>
-                {x.cta} <span aria-hidden>↗</span>
-              </a>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
-
 /** The Jua Programme: what it is, how a cohort runs, fees and scholarships, and the application. */
 export default async function ProgrammePage({ searchParams }: { searchParams: Promise<{ role?: string }> }) {
   // Join-the-team links from before (/apply?role=…) now belong to /volunteer.
   const { role } = await searchParams;
   if (role) redirect(`/volunteer?role=${encodeURIComponent(role)}#form`);
   const admin = createAdminClient();
-  const [cfg, { data: live }] = await Promise.all([programmeSettings(admin), admin.from('courses').select('slug, title').eq('status', 'live')]);
-  const courses = orderCourses((live ?? []) as { slug: string; title: string }[]);
-  const questions = SCREEN.map((q) => ({ key: q.key, q: q.q, a: shuffled(q.a as readonly { v: string; l: string }[]) }));
+  const cfg = await programmeSettings(admin);
+  const links = juaLinks(cfg);
   const card = paystackReady();
   const open = programmeOpen();
   return (
@@ -144,16 +102,16 @@ export default async function ProgrammePage({ searchParams }: { searchParams: Pr
             <p className="w-fit rounded-full bg-gold px-4 py-1.5 text-sm font-bold uppercase tracking-wider text-ink">Application form</p>
             <h2 className="mt-4 font-serif text-3xl font-semibold text-ink sm:text-4xl">{open ? 'Apply here: start your application' : 'Applications are closed'}</h2>
             <p className="mt-3 max-w-3xl text-lg text-ink/75">
-              {open ? 'This is the form to apply to the Jua Programme. Fill it in step by step: your answers are saved after each step.' : ''} Want to read about the programme first? Everything is explained{' '}
+              {open ? 'This is the form to apply to the Jua Programme: one page, one button.' : ''} Want to read about the programme first? Everything is explained{' '}
               <a href="#about" className="font-semibold text-tan underline">
                 below the form
               </a>
               : what it is, how it runs, fees and financial aid, rules and dates.
             </p>
-            <div className="mt-8 grid gap-8 lg:grid-cols-[1.6fr_1fr]">
+            <div className="mt-8 max-w-4xl">
               <div className="rounded-[2rem] border-2 border-gold/60 bg-white p-6 sm:p-8">
                 {open ? (
-                  <ProgrammeApply questions={questions} courses={courses} places={cfg.places} group={guidanceLink(cfg)} />
+                  <ProgrammeApply links={links} />
                 ) : (
                   <p className="text-ink/75">
                     Applications for {COHORT.name} closed on {COHORT.closesLabel}. The next cohorts run June–August 2027 and October–December 2027. Write to{' '}
@@ -164,11 +122,17 @@ export default async function ProgrammePage({ searchParams }: { searchParams: Pr
                   </p>
                 )}
               </div>
-              {open && (
-                <div className="lg:sticky lg:top-24 lg:self-start">
-                  <JoinUs group={guidanceLink(cfg)} linkedin={cfg.linkedin_url} channel={cfg.community_channel_url} />
-                </div>
-              )}
+            </div>
+          </div>
+        </section>
+
+        {/* QR codes: scan to apply (share it with a friend) or to join the groups and channels. */}
+        <section id="scan" className="scroll-mt-16 border-b border-border bg-white">
+          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+            <SectionTitle eyebrow="Scan with your phone" title="Apply, share, and stay connected" />
+            <p className="mt-3 max-w-3xl text-lg text-ink/70">Point a phone camera at a code to open it. Share the first one with a friend who should apply.</p>
+            <div className="mt-8">
+              <QrLinks links={links} />
             </div>
           </div>
         </section>

@@ -9,6 +9,7 @@ import { NUMBERS, PROBLEMS, SITE } from '@/content/site';
 import { FounderName, FounderPhoto } from '@/components/site/Founder';
 import { HONESTY, Positioning } from '@/components/site/Positioning';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { ScanToJoin } from '@/components/site/ScanToJoin';
 import { siteSettings } from '@/lib/site-settings';
 import { programmeSettings } from '@/lib/programme';
 import { COHORT, DATES, FEE, LEAVE, PHASES, TIERS } from '@/content/programme';
@@ -270,6 +271,9 @@ export default async function Home() {
             </figure>
           </Reveal>
         </section>
+
+        {/* QR codes: apply, share, and join the groups and channels */}
+        <ScanToJoin tone="card" />
 
         <CtaBand
           title="Talent is everywhere in rural Africa. Jua makes sure opportunity reaches it too."

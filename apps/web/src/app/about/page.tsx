@@ -8,6 +8,7 @@ import { HONESTY, Positioning } from '@/components/site/Positioning';
 import { IntroVideo, type IntroVideoData } from '@/components/site/IntroVideo';
 import intro from '@/content/intro-video.json';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { ScanToJoin } from '@/components/site/ScanToJoin';
 import { siteSettings } from '@/lib/site-settings';
 import { OurTutors } from '@/components/site/OurTutors';
 
@@ -200,6 +201,9 @@ export default async function AboutPage() {
           </div>
         </section>
         )}
+
+        {/* QR codes: apply, share, and join the groups and channels */}
+        <ScanToJoin tone="white" />
 
         <CtaBand
           title="Want Jua in your school or community?"
