@@ -147,7 +147,7 @@ export async function POST(request: Request) {
   // AI tutor, learners join with the microphone locked (camera allowed) and speak only when the tutor gives
   // them the floor. Staff join as the host: they can always speak and can mute or remove participants.
   const { data: progCourse } = await admin.from('courses').select('slug').eq('id', joinable.course_id).maybeSingle();
-  const { data: progTutor } = progCourse?.slug ? await admin.from('programme_tutors').select('status').eq('programme_slug', progCourse.slug).maybeSingle() : { data: null };
+  const { data: progTutor } = progCourse?.slug ? await admin.from('programme_tutors').select('status, name').eq('programme_slug', progCourse.slug).maybeSingle() : { data: null };
   const floor = Boolean(progTutor && ['live', 'certified'].includes(progTutor.status));
   const host = isAdmin(learner.email) || Boolean((await staffAccess(learner.email))?.roles.some((r) => ['learning', 'facilitator', 'tutor_coach'].includes(r)));
   const token = new AccessToken(apiKey, apiSecret, { identity, name: learner.first_name, ttl: '15m', metadata: JSON.stringify({ host }) });
@@ -185,6 +185,8 @@ export async function POST(request: Request) {
     email: learner.email,
     floor,
     host,
+    // The programme's own AI tutor, when certified (the class screen shows their name and portrait).
+    tutor: floor ? ((progTutor?.name as string | undefined) ?? null) : null,
   });
 }
 
@@ -248,7 +250,17 @@ async function weeklyTutor(admin: Admin, learner: { id: string; first_name: stri
     lastName: learner.last_name,
     email: learner.email,
     secondsLeft: week.left,
+    tutor: await namedTutor(admin, course),
   });
+}
+
+/** The programme's AI tutor by name, when certified or live; otherwise null (Jua's general AI tutor teaches). */
+async function namedTutor(admin: Admin, courseId: string | undefined) {
+  if (!courseId) return null;
+  const { data: c } = await admin.from('courses').select('slug').eq('id', courseId).maybeSingle();
+  if (!c?.slug) return null;
+  const { data: t } = await admin.from('programme_tutors').select('name, status').eq('programme_slug', c.slug).maybeSingle();
+  return t && ['certified', 'live'].includes(t.status as string) ? (t.name as string) : null;
 }
 
 async function ensureSessionCurriculumContext(room: string, userId: string, courseId?: string) {

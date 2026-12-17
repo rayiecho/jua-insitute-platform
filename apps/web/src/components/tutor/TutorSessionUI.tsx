@@ -21,6 +21,7 @@ import { SessionGuidePanel } from './SessionGuidePanel';
 import { ChatPanel } from './ChatPanel';
 import { CallOnBanner, TeachingScreen, useCallOn, useTeachingScreen } from './TeachingScreen';
 import type { Learner } from '@/lib/learner';
+import { tutorAvatar } from '@/lib/tutors/catalog';
 
 const AGENT_STATE_LABEL: Record<string, string> = {
   disconnected: 'Your tutor will let you in shortly…',
@@ -41,7 +42,7 @@ const REACTIONS = ['👍', '🎉', '❓', '👏'];
 // placeholder button — raise hand, reactions, screen share, and a session
 // guide panel (standing in for prepared slides, built from the same lesson
 // content the tutor teaches from) round out the interaction layer.
-export function TutorSessionUI({ learner, floor = false }: { learner: Learner; floor?: boolean }) {
+export function TutorSessionUI({ learner, floor = false, tutor = null }: { learner: Learner; floor?: boolean; tutor?: string | null }) {
   const { state, audioTrack } = useVoiceAssistant();
   const { isMicrophoneEnabled, isCameraEnabled, isScreenShareEnabled, localParticipant } = useLocalParticipant();
   const [guideOpen, setGuideOpen] = useState(false);
@@ -158,7 +159,7 @@ export function TutorSessionUI({ learner, floor = false }: { learner: Learner; f
         <div className="flex items-center justify-between border-b border-border px-3 py-3 sm:px-6 sm:py-4">
           <div className="flex items-center gap-2 text-sm text-ink/60">
             <LogoMark className="h-5 w-5" />
-            <span>Live class</span>
+            <span>{tutor ? `Live class with ${tutor}` : 'Live class'}</span>
           </div>
           <span className="flex items-center gap-1.5 text-xs font-medium text-ink/60">
             <span className={`h-2 w-2 rounded-full ${isLive ? 'bg-gold' : 'bg-border'}`} />
@@ -181,7 +182,7 @@ export function TutorSessionUI({ learner, floor = false }: { learner: Learner; f
               <VideoTrack trackRef={avatarVideoTrack} className="h-full w-full object-cover" />
             </div>
           ) : (
-            <TutorTile state={state} audioTrack={audioTrack} label={stateLabel} />
+            <TutorTile state={state} audioTrack={audioTrack} label={stateLabel} tutor={tutor} />
           )}
 
           {/* Whenever something else (screen share, teaching screen, or the
@@ -190,7 +191,7 @@ export function TutorSessionUI({ learner, floor = false }: { learner: Learner; f
               learner's camera keeps a corner tile — otherwise there's
               nothing showing where the tutor "is" at all. */}
           {(screenShareTrack || teachingScreen || avatarVideoTrack) && (
-            <TutorPipTile state={state} label={stateLabel} />
+            <TutorPipTile state={state} label={stateLabel} tutor={tutor} />
           )}
 
           <LearnerTile learner={learner} cameraTrack={localCameraTrack} micOn={isMicrophoneEnabled} handRaised={handRaised} />
@@ -359,23 +360,32 @@ function TutorTile({
   state,
   audioTrack,
   label,
+  tutor,
 }: {
   state: string;
   audioTrack: Parameters<typeof BarVisualizer>[0]['track'];
   label: string;
+  tutor: string | null;
 }) {
+  // The programme's tutor (Baraka, Neema…): their portrait glows and grows a little while they speak.
+  const face = tutorAvatar(tutor);
   const ringClass =
     state === 'speaking' ? 'ring-gold' : state === 'listening' ? 'ring-gold/40' : 'ring-transparent';
 
   return (
     <div className="flex w-full max-w-xl flex-col items-center gap-6 rounded-2xl border border-border bg-card px-6 py-10 shadow-sm sm:px-10 sm:py-14">
       <div
-        className={`flex h-28 w-28 items-center justify-center rounded-full bg-background ring-4 transition-all ${ringClass}`}
+        className={`flex items-center justify-center overflow-hidden rounded-full bg-background ring-4 transition-all duration-300 ${face ? 'h-36 w-36 sm:h-44 sm:w-44' : 'h-28 w-28'} ${ringClass} ${state === 'speaking' ? 'scale-[1.03] shadow-[0_0_40px_rgba(232,169,60,0.45)]' : ''}`}
       >
-        <LogoMark className="h-14 w-14" />
+        {face ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={face} alt={`${tutor}, your AI tutor`} className="h-full w-full object-cover" />
+        ) : (
+          <LogoMark className="h-14 w-14" />
+        )}
       </div>
       <div className="text-center">
-        <p className="font-serif text-lg font-semibold text-ink">Your AI Tutor</p>
+        <p className="font-serif text-lg font-semibold text-ink">{tutor ?? 'Your AI Tutor'}</p>
         <p className="text-sm text-ink/60">{label}</p>
       </div>
       <div
@@ -388,20 +398,26 @@ function TutorTile({
   );
 }
 
-function TutorPipTile({ state, label }: { state: string; label: string }) {
+function TutorPipTile({ state, label, tutor }: { state: string; label: string; tutor: string | null }) {
   const isSpeaking = state === 'speaking';
+  const face = tutorAvatar(tutor);
   return (
     <div className="absolute bottom-3 left-3 flex h-20 w-28 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border border-border bg-card shadow-sm sm:bottom-8 sm:left-8 sm:h-32 sm:w-44">
       <div
-        className={`flex h-9 w-9 items-center justify-center rounded-full bg-background ring-2 transition-all sm:h-14 sm:w-14 ${
+        className={`flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-background ring-2 transition-all sm:h-14 sm:w-14 ${
           isSpeaking ? 'ring-gold' : state === 'listening' ? 'ring-gold/40' : 'ring-transparent'
         }`}
       >
-        <LogoMark className="h-5 w-5 sm:h-8 sm:w-8" />
+        {face ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={face} alt="" className="h-full w-full object-cover" />
+        ) : (
+          <LogoMark className="h-5 w-5 sm:h-8 sm:w-8" />
+        )}
       </div>
       <div className="absolute bottom-1.5 left-1.5 flex items-center gap-1.5 rounded-md bg-black/50 px-2 py-1">
         {isSpeaking && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gold" />}
-        <span className="text-xs font-medium text-white">Tutor</span>
+        <span className="text-xs font-medium text-white">{tutor ?? 'Tutor'}</span>
       </div>
     </div>
   );

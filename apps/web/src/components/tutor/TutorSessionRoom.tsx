@@ -17,6 +17,8 @@ interface ConnectionDetails {
   floor?: boolean;
   host?: boolean;
   room?: string;
+  /** The programme's AI tutor by name (Baraka, Neema…) when certified; null for Jua's general AI tutor. */
+  tutor?: string | null;
 }
 
 // `learner` is optional so /session/[room] (a lower-level direct-join route)
@@ -145,7 +147,7 @@ function Connector({ learner, courseId, onLeave, mode }: { learner: Learner; cou
       onError={(err) => setError(err.message)}
       className="min-h-screen"
     >
-      <TutorSessionUI learner={learner} floor={Boolean(details.floor) && !details.host} />
+      <TutorSessionUI learner={learner} floor={Boolean(details.floor) && !details.host} tutor={details.tutor ?? null} />
       {details.host && details.room?.startsWith('class-') && <HostPanel room={details.room} />}
       {/* Reverted the volume={1.6} boost (2026-08-19): setting a non-default
           volume switches livekit-client's playback onto a WebAudio
