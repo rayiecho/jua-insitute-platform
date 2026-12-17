@@ -24,6 +24,8 @@ const geistMono = localFont({
   variable: "--font-geist-mono",
   weight: "100 900",
   display: "swap",
+  // Only code lessons use it: not loaded ahead on every page (saves data on slow phones).
+  preload: false,
 });
 
 const fraunces = localFont({

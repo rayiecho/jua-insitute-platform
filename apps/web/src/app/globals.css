@@ -170,3 +170,12 @@ button:not(:disabled) {
 .lesson-prose :not(pre) > code:not(.not-prose *) { background: #f6efe2; border-radius: 0.4rem; padding: 0.15em 0.4em; font-size: 0.9em; }
 .lesson-prose pre:not(.not-prose *) { background: var(--color-ink); color: #f8f1e4; padding: 1.1em 1.3em; border-radius: 1rem; overflow-x: auto; font-size: 0.9em; line-height: 1.6; }
 .lesson-prose pre code:not(.not-prose *) { background: transparent; padding: 0; }
+
+/* Phones: form text at least 16 px, so tapping a box never makes the phone zoom in (and it reads better). */
+@media (max-width: 640px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
