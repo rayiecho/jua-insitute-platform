@@ -3,7 +3,7 @@
 How much one hour of live AI tutoring costs, what each part costs, and what the savings in Admin → Voice change. The measured section is rewritten by `node scripts/voice_cost_report.mjs`. Everything below it is written by hand and dated.
 
 <!-- measured:start -->
-## Measured (2026-12-13, 114 usage rows, 13 sessions, first 2026-08-17)
+## Measured (2026-12-17, 114 usage rows, 13 sessions, first 2026-08-17)
 
 Cost per hour of live tutoring (one tutor in one class), repriced at the list prices in `apps/web/src/lib/voiceCost.ts`.
 Most logged sessions had one learner, so this is also the cost per learner-hour; a class of n learners divides it by n.
