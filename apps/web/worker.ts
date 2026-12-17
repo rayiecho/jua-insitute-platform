@@ -35,7 +35,10 @@ export default {
     if (!cacheable(request, url)) return next.fetch(request, env, ctx);
 
     const cache = (caches as unknown as { default: Cache }).default;
-    const key = new Request(`${url.origin}${url.pathname}`, { method: 'GET' });
+    // Each deploy keeps its own copies: a page saved before a deploy points at style and script files
+    // the new deploy no longer has, so it must never be served after it.
+    const version = (env as { CF_VERSION_METADATA?: { id?: string } }).CF_VERSION_METADATA?.id ?? 'dev';
+    const key = new Request(`${url.origin}${url.pathname}?__v=${version}`, { method: 'GET' });
     const hit = await cache.match(key).catch(() => undefined);
     if (hit) {
       const res = new Response(hit.body, hit);
