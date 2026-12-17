@@ -30,6 +30,8 @@ export const TUTORS: TutorSeed[] = [
 ];
 
 export const tutorFor = (slug: string) => TUTORS.find((t) => t.slug === slug) ?? null;
+/** The tutor's portrait (public/tutors/<name>.webp, 384 px), or null for a name without one. */
+export const tutorAvatar = (name: string | null | undefined) => (name && TUTORS.some((t) => t.name === name) ? `/tutors/${name.toLowerCase()}.webp` : null);
 
 /** Rules every tutor follows, whatever its programme (brief sections 1, 3 and 11). */
 export const SHARED_RULES = {

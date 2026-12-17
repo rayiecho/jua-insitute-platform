@@ -13,6 +13,7 @@
 // With --apply, the older lessons in each week that hub lessons now fill are removed
 // (course.yml says which course; weeks with no hub lessons are left alone).
 import fs from 'node:fs';
+import { rest } from './lib/jua-db.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
@@ -212,28 +213,8 @@ function collect() {
 }
 
 // ---------------------------------------------------------------- database (service role)
-function env() {
-  const file = path.join(REPO, 'apps', 'web', '.env.local');
-  const vars = fs.existsSync(file)
-    ? Object.fromEntries(fs.readFileSync(file, 'utf8').split(/\r?\n/).filter((l) => l.includes('=')).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim().replace(/^"|"$/g, '')]))
-    : {};
-  const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL ?? vars.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? vars.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new Error('Supabase URL / service role key not found');
-  return { url, key };
-}
-
-async function db(method, pathAndQuery, body, prefer = 'return=representation') {
-  const { url, key } = env();
-  const res = await fetch(`${url}/rest/v1/${pathAndQuery}`, {
-    method,
-    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: prefer },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const text = await res.text();
-  if (!res.ok) throw new Error(`${method} ${pathAndQuery.split('?')[0]}: ${res.status} ${text}`);
-  return text ? JSON.parse(text) : null;
-}
+// Jua's database (Cloudflare D1) through the web app's internal API: same calls as Supabase's REST API.
+const db = (method, pathAndQuery, body, prefer = 'return=representation') => rest(method, pathAndQuery, body, prefer);
 
 // Pictures ship with the website (apps/web/public/lesson-media), cached by Cloudflare.
 function copyMedia(l, cfg) {

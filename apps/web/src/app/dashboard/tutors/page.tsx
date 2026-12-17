@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { LEARNER_LIVE_TABS, SectionTabs } from '@/components/portal/SectionTabs';
 import { VoiceSample } from '@/components/tutor/VoiceSample';
 import { one, portalLearner } from '@/lib/portal/core';
-import { TUTORS } from '@/lib/tutors/catalog';
+import Image from 'next/image';
+import { TUTORS, tutorAvatar } from '@/lib/tutors/catalog';
 
 export const dynamic = 'force-dynamic';
 
@@ -56,9 +57,13 @@ export default async function MyTutorsPage() {
           {cards.map(({ course, seed, name, ready, cls, office }) => (
             <article key={course.id} className="flex flex-col rounded-3xl border border-border bg-white p-5">
               <div className="flex items-start gap-4">
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-gold to-amber font-serif text-2xl font-semibold text-ink" aria-hidden>
-                  {(name ?? '?').slice(0, 1)}
-                </span>
+                {tutorAvatar(name) ? (
+                  <Image src={tutorAvatar(name)!} alt={`${name}, your AI tutor`} width={64} height={64} className="h-16 w-16 shrink-0 rounded-2xl object-cover" />
+                ) : (
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-gold to-amber font-serif text-2xl font-semibold text-ink" aria-hidden>
+                    {(name ?? '?').slice(0, 1)}
+                  </span>
+                )}
                 <div className="min-w-0 flex-1">
                   <p className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-tan">{course.title}</p>
                   <h2 className="font-serif text-2xl font-semibold text-ink">{name ?? 'Your AI tutor'}</h2>
