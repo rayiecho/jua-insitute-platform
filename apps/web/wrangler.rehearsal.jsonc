@@ -26,6 +26,8 @@
   "d1_databases": [{ "binding": "DB", "database_name": "jua-db-test", "database_id": "1c3fa9ae-519b-47c9-974b-a31b811660b6" }],
   // Cloudflare Workers AI: the Ad studio's free picture design (stays inside the free daily allowance; src/lib/adImages.ts).
   "ai": { "binding": "AI" },
+  // The running version's id: the page cache in worker.ts keeps separate copies per deploy.
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
   // Resizes pictures for each screen (next/image through OpenNext); without it phones get full-size originals.
   "images": { "binding": "IMAGES" },
   // Rate limits shared by every copy of the site (per visitor, per minute). Used by rateLimited() in
