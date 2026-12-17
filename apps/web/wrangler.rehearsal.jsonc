@@ -2,7 +2,7 @@
 // Deploy: npx wrangler deploy -c wrangler.rehearsal.jsonc   Remove: npx wrangler delete jua-rehearsal
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "main": ".open-next/worker.js",
+  "main": "worker.ts",
   "name": "jua-rehearsal",
   "workers_dev": true,
   "compatibility_date": "2026-08-01",
