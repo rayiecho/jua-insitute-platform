@@ -176,7 +176,7 @@ If you did not ask for this code, you can ignore this email.`),
     text: sign(
       `Hi ${a.name ? first(a.name) : 'there'}, you started an application to the Jua Programme, ${COHORT.name}, but haven't sent it yet. Your answers so far are saved.
 
-To continue, go to ${SITE_URL}/apply#apply, enter the same email address and the code we send you, and you'll carry on where you stopped. Applications close on ${COHORT.closesLabel}.
+To continue, open ${SITE_URL}/apply#apply on the same phone or computer you used: your answers are kept there. Finish the form and press Send my application. Applications close on ${COHORT.closesLabel}.
 
 If something got in your way, write to us at info@juainstitute.tech and we'll help.`,
     ),
@@ -195,6 +195,50 @@ export const CONDITION_TEXT: Record<string, string> = {
   hours: 'confirm you can give 5 hours a week',
 };
 export const conditionsText = (c: string[]) => c.map((k) => CONDITION_TEXT[k] ?? k).join(' and ');
+
+export type EmailTemplate = { key: string; group: string; label: string; subject: string; text: string; note?: string };
+
+/**
+ * Ready-made emails for one applicant (Admin → Programme applications → an applicant → Email). The decision
+ * emails are the same words Jua sends when staff decide, so the links (admission letter, accept and pay,
+ * sign-in) are the right ones. Staff edit them before sending; [square brackets] mark what to fill in.
+ */
+export function emailTemplates(a: ProgrammeApp, kes: { p80: string; p50: string; second: string }): EmailTemplate[] {
+  const hi = `Hi ${first(a.name)},`;
+  const offerNote = a.status === 'offered' ? undefined : 'Their accept-and-pay link and admission letter work once you award them in Decision.';
+  return [
+    { key: 'full', group: 'Decisions', label: 'Offer: Full scholarship', ...mail.full(a), note: offerNote },
+    { key: 'p80', group: 'Decisions', label: 'Offer: 80% scholarship', ...mail.partial(a, 'p80', kes.p80), note: offerNote },
+    { key: 'p50', group: 'Decisions', label: 'Offer: 50% scholarship', ...mail.partial(a, 'p50', kes.p50), note: offerNote },
+    { key: 'waitlist', group: 'Decisions', label: 'Waiting list', ...mail.waitlist(a, 'Jua Foundation Scholarships') },
+    { key: 'declined', group: 'Decisions', label: 'Not successful', ...mail.declined(a) },
+    { key: 'disqualified', group: 'Decisions', label: 'Disqualified', ...mail.disqualified(a, '[the reason]') },
+    { key: 'self_pay', group: 'Admission and payment', label: 'Paying: pay to confirm your place', ...mail.selfPay(a) },
+    { key: 'welcome', group: 'Admission and payment', label: 'Welcome and admission letter', ...mail.selfWelcome(a, a.pay_plan === 'two'), note: ['offered', 'admitted'].includes(a.status) && a.award ? undefined : 'The admission letter link works once they have been offered a place or admitted.' },
+    { key: 'conditional', group: 'Admission and payment', label: 'One more step (condition)', ...mail.conditional(a, conditionsText(a.conditions?.length ? a.conditions : ['guardian']), '[date]') },
+    { key: 'second', group: 'Admission and payment', label: 'Second instalment reminder', ...mail.reminder(a, kes.second) },
+    {
+      key: 'more_info', group: 'During review', label: 'Ask for more information',
+      subject: 'Your Jua application: a question for you',
+      text: sign(`${hi} thank you for applying to the Jua Programme, ${COHORT.name}. Before we decide, we need a little more information from you:
+
+[write what you need]
+
+Please reply to this email with your answer.`),
+    },
+    {
+      key: 'call', group: 'During review', label: 'Invite to a short call',
+      subject: 'Your Jua application: a short call',
+      text: sign(`${hi} thank you for applying to the Jua Programme, ${COHORT.name}. We would like to have a short call with you (about 10 minutes) to get to know you and talk about your essay.
+
+Please reply with two times that suit you in the next few days${a.phone ? `, and tell us if ${a.phone} is the best number to call` : ', and the best number to call'}.`),
+    },
+    { key: 'delay', group: 'During review', label: 'Decision delayed', ...mail.delay(a, '[date]') },
+    { key: 'blank', group: 'Other', label: 'Blank email', subject: 'Your Jua application', text: sign(`${hi}
+
+`) },
+  ];
+}
 
 export async function send(to: string, m: { subject: string; text: string }) {
   await tryEmail(to, m.subject, m.text);

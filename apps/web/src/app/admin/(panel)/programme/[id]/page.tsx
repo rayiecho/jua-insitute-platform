@@ -8,7 +8,8 @@ import { assertAdminPage } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { orderCourses } from '@/content/courses';
 import { AGREEMENTS, ATTEND, COHORT, HOURS, REFERRAL_ACK, SKILLS, ageOn, occupationLabel, tierOf } from '@/content/programme';
-import type { ProgrammeApp } from '@/lib/programme';
+import { emailTemplates, kesOf, type ProgrammeApp } from '@/lib/programme';
+import { EmailApplicant } from '@/components/admin/programme/EmailApplicant';
 import { leadByCode } from '@/lib/team';
 
 export const dynamic = 'force-dynamic';
@@ -44,11 +45,19 @@ export default async function ProgrammeApplicantPage({ params }: { params: Promi
   const { data } = await admin.from('programme_applications').select('*').eq('id', id).maybeSingle();
   if (!data) notFound();
   const a = data as ProgrammeApp;
-  const [{ data: live }, { data: payments }, lead] = await Promise.all([
+  const to = a.email.toLowerCase().replace(/[",()]/g, '');
+  const [{ data: live }, { data: payments }, lead, { data: mails }, p80, p50, second] = await Promise.all([
     admin.from('courses').select('slug, title').eq('status', 'live'),
     admin.from('programme_payments').select('id, amount, currency, amount_usd, method, reference, status, created_at').eq('application_id', a.id).order('created_at'),
     a.referral ? leadByCode(admin, a.referral) : Promise.resolve(null),
+    admin.from('inbox_emails').select('id, direction, subject, body, attachments, created_at, sent_by').or(`to_address.eq.${to},from_address.eq.${to}`).order('created_at', { ascending: false }).limit(30),
+    kesOf(admin, 10),
+    kesOf(admin, 25),
+    kesOf(admin, 25),
   ]);
+  const templates = emailTemplates(a, { p80, p50, second });
+  const startWith =
+    a.status === 'offered' && a.award ? a.award : a.status === 'awaiting_payment' ? 'self_pay' : a.status === 'admitted' ? 'welcome' : a.status === 'conditional' ? 'conditional' : ['waitlisted', 'declined', 'disqualified'].includes(a.status) ? (a.status === 'waitlisted' ? 'waitlist' : a.status) : 'blank';
   const courses = orderCourses((live ?? []).filter((c) => c.slug)) as { slug: string; title: string }[];
   const title = (slug: string) => courses.find((c) => c.slug === slug)?.title ?? slug;
   const sign = async (p: string | null) => (p ? ((await admin.storage.from('scholarship-voice').createSignedUrl(p, 3600)).data?.signedUrl ?? null) : null);
@@ -82,9 +91,7 @@ export default async function ProgrammeApplicantPage({ params }: { params: Promi
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <a href={`mailto:${a.email}?subject=${encodeURIComponent(`Your Jua Programme application`)}`} className="rounded-full border border-border bg-white px-4 py-2 text-sm font-semibold text-ink hover:border-gold">
-            Email
-          </a>
+          <EmailApplicant id={a.id} email={a.email} templates={templates} startWith={startWith} />
           {wa(a.phone) && (
             <a href={`https://wa.me/${wa(a.phone)}`} target="_blank" rel="noreferrer" className="rounded-full bg-[#25D366] px-4 py-2 text-sm font-semibold text-white">
               WhatsApp
@@ -170,6 +177,50 @@ export default async function ProgrammeApplicantPage({ params }: { params: Promi
             <Row q="How they heard about Jua">{a.heard}</Row>
             <Row q="Referral code">{a.referral ? `${a.referral}${lead ? ` · brought by ${lead.name}` : ''}` : null}</Row>
           </Section>
+
+          <section className="rounded-3xl border border-border bg-white p-5 sm:p-6">
+            <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-tan">Emails with them</h2>
+            {(mails ?? []).length ? (
+              <ul className="space-y-3">
+                {(mails ?? []).map((m) => {
+                  const files = (Array.isArray(m.attachments) ? m.attachments : []) as { name: string; path?: string | null }[];
+                  return (
+                    <li key={m.id} className="rounded-2xl bg-card px-4 py-3">
+                      <p className="text-sm">
+                        <b className={m.direction === 'out' ? 'text-ink' : 'text-emerald-700'}>{m.direction === 'out' ? 'Sent' : 'Reply'}</b> · <span className="font-semibold text-ink">{m.subject}</span>
+                        <span className="text-ink/50">
+                          {' '}
+                          · {when(m.created_at)}
+                          {m.direction === 'out' && m.sent_by ? ` · ${m.sent_by}` : ''}
+                        </span>
+                      </p>
+                      {m.body && (
+                        <details className="mt-1 text-sm">
+                          <summary className="cursor-pointer text-tan">Read</summary>
+                          <p className="mt-2 whitespace-pre-line text-ink/80">{m.body}</p>
+                        </details>
+                      )}
+                      {files.length > 0 && (
+                        <p className="mt-1 flex flex-wrap gap-2 text-sm">
+                          {files.map((f, i) =>
+                            f.path ? (
+                              <a key={i} href={`/api/admin/inbox/attachment?path=${encodeURIComponent(f.path)}`} target="_blank" className="text-tan underline">
+                                📎 {f.name}
+                              </a>
+                            ) : (
+                              <span key={i} className="text-ink/60">📎 {f.name}</span>
+                            ),
+                          )}
+                        </p>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="text-sm text-ink/55">No emails yet, apart from the automatic ones (received, decisions). Use Email above to write to them.</p>
+            )}
+          </section>
         </div>
 
         <aside className="space-y-5 lg:sticky lg:top-20 lg:self-start">
@@ -189,17 +240,17 @@ export default async function ProgrammeApplicantPage({ params }: { params: Promi
                   <ActionForm url="/api/admin/programme" action="decide" extra={{ id: a.id }} submit="Save" keep className="mt-3 space-y-3">
                     <select name="decision" defaultValue="note" aria-label="Decision" className={field}>
                       <option value="note">Keep as it is (note only)</option>
-                      {waiting && <option value="reviewing">Reviewing</option>}
-                      {waiting && <option value="shortlisted">Shortlisted</option>}
-                      {!['admitted', 'awaiting_payment', 'conditional', 'not_admitted'].includes(a.status) && (
+                      {a.status !== 'admitted' && (
                         <>
+                          <option value="reviewing">Reviewing</option>
+                          <option value="shortlisted">Shortlisted</option>
                           <option value="full">Award: Full scholarship</option>
                           <option value="p80">Award: 80% scholarship</option>
                           <option value="p50">Award: 50% scholarship</option>
-                          <option value="waitlisted">Waiting list</option>
-                          <option value="declined">Declined</option>
                         </>
                       )}
+                      <option value="waitlisted">Waiting list</option>
+                      <option value="declined">Declined</option>
                       <option value="disqualified">Disqualified</option>
                     </select>
                     <select name="reason" defaultValue="" aria-label="Reason (if disqualified)" className={field}>
@@ -216,6 +267,7 @@ export default async function ProgrammeApplicantPage({ params }: { params: Promi
                     </label>
                   </ActionForm>
                   {a.offer_expires_at && a.status === 'offered' && <p className="mt-3 text-sm text-ink/60">Offer open until {when(a.offer_expires_at)}.</p>}
+                  <p className="mt-3 text-xs text-ink/50">{a.status === 'admitted' ? 'Admitted: their award stays. Waiting list, Declined or Disqualified changes their status; their account stays open until you remove it in Enrolments.' : 'Any decision can be changed later, including awarding someone who was declined or disqualified.'}</p>
                 </div>
               )}
 

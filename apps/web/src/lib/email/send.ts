@@ -60,7 +60,45 @@ export type OutgoingEmail = {
   text: string;
   inReplyTo?: string | null;
   references?: string | null;
+  /** Files to attach (staff emails to applicants: letters, forms). Without any, the email is built exactly as before. */
+  attachments?: { name: string; type: string; data: Uint8Array }[];
 };
+
+/** Bytes to base64 (attachments can be several MB, so in chunks). */
+function bytesB64(bytes: Uint8Array) {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+const attachName = (n: string) => n.replace(/["\\\r\n]/g, '').slice(0, 150) || 'file';
+
+/**
+ * With attachments: the usual email (text + HTML) goes inside a multipart/mixed message, followed by each file.
+ * `raw` is the finished email without files; its first line after the headers is its Content-Type.
+ */
+function withAttachments(raw: string, files: NonNullable<OutgoingEmail['attachments']>) {
+  const mixed = `jua-mixed-${crypto.randomUUID()}`;
+  const at = raw.indexOf('\r\nContent-Type: multipart/alternative;');
+  const head = raw.slice(0, at);
+  const body = raw.slice(at + 2);
+  return [
+    head,
+    `Content-Type: multipart/mixed; boundary="${mixed}"`,
+    '',
+    `--${mixed}`,
+    body.replace(/\r\n$/, ''),
+    ...files.flatMap((f) => [
+      `--${mixed}`,
+      `Content-Type: ${f.type || 'application/octet-stream'}; name="${attachName(f.name)}"`,
+      `Content-Disposition: attachment; filename="${attachName(f.name)}"`,
+      'Content-Transfer-Encoding: base64',
+      '',
+      wrap76(bytesB64(f.data)),
+    ]),
+    `--${mixed}--`,
+    '',
+  ].join('\r\n');
+}
 
 /** Sends one email. Returns the Message-ID SES gives it (what replies will point back to) and the one we set. */
 export async function sendEmail(mail: OutgoingEmail): Promise<{ messageId: string; ownMessageId: string }> {
@@ -111,7 +149,7 @@ export async function sendEmail(mail: OutgoingEmail): Promise<{ messageId: strin
   const res = await aws.fetch(`https://email.${region()}.amazonaws.com/v2/email/outbound-emails`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ Content: { Raw: { Data: b64(raw) } } }),
+    body: JSON.stringify({ Content: { Raw: { Data: b64(mail.attachments?.length ? withAttachments(raw, mail.attachments) : raw) } } }),
     // A stuck connection must not hang the page that sends the email.
     signal: AbortSignal.timeout(20_000),
   });
@@ -128,6 +166,7 @@ async function dryRun(mail: OutgoingEmail) {
   const db = (env as unknown as { DB?: { prepare(s: string): { bind(...v: unknown[]): { run(): Promise<unknown> } } } }).DB;
   const id = `<${crypto.randomUUID()}@rehearsal.juainstitute.tech>`;
   await db?.prepare('CREATE TABLE IF NOT EXISTS test_outbox (id TEXT, to_address TEXT, subject TEXT, text TEXT, created_at TEXT)').bind().run();
-  await db?.prepare('INSERT INTO test_outbox VALUES (?, ?, ?, ?, ?)').bind(id, mail.to, mail.subject, mail.text, new Date().toISOString()).run();
+  await db?.prepare('INSERT INTO test_outbox VALUES (?, ?, ?, ?, ?)').bind(id, mail.to, mail.subject, mail.attachments?.length ? `${mail.text}
+[attached: ${mail.attachments.map((f) => `${f.name} (${f.data.length} bytes)`).join(', ')}]` : mail.text, new Date().toISOString()).run();
   return { messageId: id, ownMessageId: id };
 }

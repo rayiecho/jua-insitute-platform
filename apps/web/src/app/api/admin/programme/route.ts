@@ -8,7 +8,6 @@ const bad = (error: string, status = 400) => NextResponse.json({ error }, { stat
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const on = (v: unknown) => v === true || v === 'on' || v === 'true';
 const REASONS: Record<string, string> = { repeat: 'a repeated application', unverified: 'information that could not be verified' };
-const OPEN = ['received', 'reviewing', 'shortlisted', 'waitlisted', 'expired'];
 
 /** Staff actions on Jua Programme applications (Admin → Programme applications). */
 export async function POST(request: Request) {
@@ -100,19 +99,23 @@ export async function POST(request: Request) {
     const { error } = await admin.from('programme_applications').update(base).eq('id', app.id);
     return error ? bad(error.message, 500) : NextResponse.json({ ok: true, message: 'Note saved.' });
   }
+  // Staff can change any decision later (award someone declined or disqualified, or decline someone awarded).
+  // Only an admitted learner keeps their award: they have paid or accepted, and their account is open.
   if (decision === 'reviewing' || decision === 'shortlisted') {
-    if (!OPEN.includes(app.status)) return bad(`This application is ${app.status.replace('_', ' ')}.`);
+    if (app.status === 'admitted') return bad('This learner is already admitted.');
     const { error } = await admin.from('programme_applications').update({ ...base, status: decision }).eq('id', app.id);
     return error ? bad(error.message, 500) : NextResponse.json({ ok: true, message: 'Saved.' });
   }
 
   if (decision === 'full' || decision === 'p80' || decision === 'p50') {
-    if (!OPEN.includes(app.status)) return bad(`This application is ${app.status.replace('_', ' ')}: it cannot be awarded now.`);
+    if (app.status === 'admitted') return bad('This learner is already admitted: their award stays as it is.');
     if (!app.programmes?.length) return bad('Assign their programmes first (above the decision), then award.');
     if (decision === 'full' && !on(b.verify_call)) return bad('Tick "Verification call done" before awarding a Full Scholarship.');
     const cfg = await programmeSettings(admin);
     const used = await placesUsed(admin);
-    if (used[decision] >= cfg.places[decision]) return bad(`All ${cfg.places[decision]} ${tierOf(decision)!.short} places are taken. Choose another award or the waiting list.`);
+    // Their own current offer of this award does not count against the places.
+    const mine = app.status === 'offered' && app.award === decision ? 1 : 0;
+    if (used[decision] - mine >= cfg.places[decision]) return bad(`All ${cfg.places[decision]} ${tierOf(decision)!.short} places are taken. Choose another award or the waiting list.`);
     const expires = new Date(Date.now() + cfg.accept_days * 86_400_000).toISOString();
     const { error } = await admin.from('programme_applications').update({ ...base, status: 'offered', award: decision, offer_expires_at: expires, decided_at: now }).eq('id', app.id);
     if (error) return bad(error.message, 500);
@@ -123,7 +126,6 @@ export async function POST(request: Request) {
   }
 
   if (decision === 'waitlisted' || decision === 'declined' || decision === 'disqualified') {
-    if (app.status === 'admitted' && decision !== 'disqualified') return bad('This learner is already admitted.');
     const reason = REASONS[text(b.reason, 20)];
     if (decision === 'disqualified' && !reason) return bad('Choose the reason for disqualifying.');
     const { error } = await admin.from('programme_applications').update({ ...base, status: decision, award: null, offer_expires_at: null, decided_at: now }).eq('id', app.id);
@@ -132,7 +134,7 @@ export async function POST(request: Request) {
       const tierName = SUGGESTIONS[app.suggested as keyof typeof SUGGESTIONS]?.title ?? 'this option';
       await send(app.email, decision === 'waitlisted' ? mail.waitlist(app, tierName) : decision === 'declined' ? mail.declined(app) : mail.disqualified(app, reason!));
     }
-    return NextResponse.json({ ok: true, message: `Saved${email ? ' and emailed' : ''}.` });
+    return NextResponse.json({ ok: true, message: `Saved${email ? ' and emailed' : ''}.${app.status === 'admitted' ? ' Their account and programmes stay open until you remove them in Enrolments.' : ''}` });
   }
   return bad('Choose a decision.');
 }
