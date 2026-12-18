@@ -6,6 +6,7 @@ import { field } from '@/components/portal/styles';
 import { pageOf } from '@/lib/admin/paging';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { marketingLeads } from '@/lib/team';
 import { longDate } from '@/lib/portal/core';
 import { placesUsed, programmeSettings, type ProgrammeApp } from '@/lib/programme';
 import { ATTEND, COHORT, HOURS, SCREEN, SKILLS, SUGGESTIONS, TIERS, occupationLabel, screenLabel, tierOf } from '@/content/programme';
@@ -45,19 +46,22 @@ export default async function ProgrammeApplicationsPage({ searchParams }: { sear
   const sp = await searchParams;
   const show = sp.show ?? 'waiting';
   const route = sp.route ?? 'all';
+  const lead = (sp.lead ?? '').toUpperCase();
   const admin = createAdminClient();
-  const [{ data, error }, cfg, used, { data: pays }, { data: courses }] = await Promise.all([
+  const [{ data, error }, cfg, used, { data: pays }, { data: courses }, leads] = await Promise.all([
     admin.from('programme_applications').select('*').eq('cohort', COHORT.key).order('created_at', { ascending: true }).limit(3000),
     programmeSettings(admin),
     placesUsed(admin),
     admin.from('programme_payments').select('id, application_id, amount, currency, amount_usd, method, reference, status, created_at').eq('cohort', COHORT.key).eq('status', 'pending').order('created_at'),
     admin.from('courses').select('slug, title, status'),
+    marketingLeads(admin),
   ]);
   const all = (data ?? []) as ProgrammeApp[];
   const byId = new Map(all.map((a) => [a.id, a]));
   const title = (slug: string) => courses?.find((c) => c.slug === slug)?.title ?? slug;
   const match = (a: ProgrammeApp, f: string) => (f === 'all' ? a.status !== 'draft' : f === 'flagged' ? isFlagged(a) && a.status !== 'draft' : f === 'waiting' ? ['received', 'reviewing', 'shortlisted'].includes(a.status) : f === 'flagged' ? isFlagged(a) : a.status === f);
-  const routeOk = (a: ProgrammeApp) => route === 'all' || a.suggested === route;
+  const leadName = new Map(leads.map((l) => [l.code, l.name]));
+  const routeOk = (a: ProgrammeApp) => (route === 'all' || a.suggested === route) && (!lead || (a.referral ?? '').toUpperCase() === lead);
   const { items, pager } = pageOf(
     all.filter((a) => match(a, show) && routeOk(a)),
     sp,
@@ -75,7 +79,7 @@ export default async function ProgrammeApplicationsPage({ searchParams }: { sear
       }),
     ),
   );
-  const q = (k: string, v: string) => `/admin/programme?${new URLSearchParams({ show, route, [k]: v })}`;
+  const q = (k: string, v: string) => `/admin/programme?${new URLSearchParams({ show, route, ...(lead ? { lead } : {}), [k]: v })}`;
 
   return (
     <div className="w-full max-w-6xl">
@@ -159,6 +163,14 @@ export default async function ProgrammeApplicationsPage({ searchParams }: { sear
         </ActionForm>
       </div>
 
+      {lead && (
+        <p className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl bg-card px-4 py-2.5 text-sm text-ink">
+          Showing applications brought by <b>{leadName.get(lead) ?? lead}</b> ({lead}).
+          <Link href={`/admin/programme?${new URLSearchParams({ show, route })}`} className="font-semibold text-tan">
+            Show everyone
+          </Link>
+        </p>
+      )}
       <div className="space-y-4">
         {items.map((a) => {
           const hours = (now - new Date(a.created_at).getTime()) / 3_600_000;
@@ -274,7 +286,7 @@ export default async function ProgrammeApplicationsPage({ searchParams }: { sear
               )}
               <p className="mt-2 text-xs text-ink/50">
                 Signed “{a.pledge_name}” · heard via {a.heard ?? '—'}
-                {a.referral ? ` · referral ${a.referral}` : ''}
+                {a.referral ? (leadName.has(a.referral.toUpperCase()) ? ` · brought by ${leadName.get(a.referral.toUpperCase())} (${a.referral})` : ` · referral ${a.referral}`) : ''}
                 {a.offer_expires_at && a.status === 'offered' ? ` · offer open until ${longDate(a.offer_expires_at)}` : ''}
               </p>
 

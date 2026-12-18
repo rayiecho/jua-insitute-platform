@@ -77,6 +77,7 @@ const NAV_GROUPS: Group[] = [
       { href: '/admin/inbox', label: 'Inbox (info@)', icon: 'mail' },
       { href: '/admin/messages', label: 'Send to learners', icon: 'send' },
       { href: '/admin/inquiries', label: 'Website messages', icon: 'mail' },
+      { href: '/admin/marketing', label: 'Marketing team', icon: 'send' },
       { href: '/admin/site', label: 'Public site', icon: 'grid' },
       { href: '/admin/analytics', label: 'Visitors', icon: 'chart' },
     ],

@@ -12,6 +12,7 @@ type R = { ok: boolean; error?: string; message?: string; url?: string; path?: s
 
 /** Answers are kept on this device while the person types, so a dropped connection or a refresh loses nothing. */
 const KEY = 'jua-apply-form-v2';
+const REF_KEY = 'jua-ref';
 async function post(body: object): Promise<R> {
   try {
     const res = await fetch('/api/programme', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -78,13 +79,25 @@ export function ProgrammeApply({ links }: { links: JuaLink[] }) {
 
   // Pick up the answers typed earlier on this device.
   useEffect(() => {
+    // A team lead's link (/apply?ref=CODE): remember the code for 60 days, so someone who comes back later is still counted for them.
+    const fromLink = new URLSearchParams(window.location.search).get('ref')?.trim().toUpperCase().slice(0, 40) ?? '';
+    let ref = /^[A-Z0-9-]{3,40}$/.test(fromLink) ? fromLink : '';
+    try {
+      if (ref) localStorage.setItem(REF_KEY, JSON.stringify({ code: ref, at: Date.now() }));
+      const kept = JSON.parse(localStorage.getItem(REF_KEY) ?? 'null') as { code?: string; at?: number } | null;
+      if (!ref && kept?.code && Date.now() - (kept.at ?? 0) < 60 * 86_400_000) ref = kept.code;
+    } catch {
+      /* private browsing: the code from the link is still used below */
+    }
+    let restored: typeof EMPTY | null = null;
     try {
       const saved = localStorage.getItem(KEY);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring saved answers once, after the page has loaded
-      if (saved) setF({ ...EMPTY, ...(JSON.parse(saved) as Partial<typeof EMPTY>) });
+      if (saved) restored = { ...EMPTY, ...(JSON.parse(saved) as Partial<typeof EMPTY>) };
     } catch {
       /* nothing saved, or private browsing */
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring saved answers once, after the page has loaded
+    if (restored || ref) setF({ ...(restored ?? EMPTY), referral: restored?.referral || ref });
     loaded.current = true;
   }, []);
   useEffect(() => {

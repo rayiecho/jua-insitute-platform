@@ -7,7 +7,7 @@ export const ROLES = {
   admissions: {
     label: 'Admissions & aid',
     about: 'Programme and course applications, scholarships and fee help, the waitlist and team applications.',
-    pages: ['/admin/programme', '/admin/applications', '/admin/access', '/admin/waitlist', '/admin/team'],
+    pages: ['/admin/programme', '/admin/applications', '/admin/access', '/admin/waitlist', '/admin/team', '/admin/marketing'],
   },
   learning: {
     label: 'Learning & support',
@@ -26,8 +26,8 @@ export const ROLES = {
   },
   communications: {
     label: 'Communications',
-    about: 'The info@ inbox, messages to learners, website messages, the public site and visitor numbers.',
-    pages: ['/admin/inbox', '/admin/messages', '/admin/inquiries', '/admin/site', '/admin/analytics'],
+    about: 'The info@ inbox, messages to learners, website messages, the marketing team and its posters and videos, the public site and visitor numbers.',
+    pages: ['/admin/inbox', '/admin/messages', '/admin/inquiries', '/admin/marketing', '/admin/site', '/admin/analytics'],
   },
   facilitator: {
     label: 'Facilitator',
@@ -83,6 +83,7 @@ export const PAGE_LABEL: Record<string, string> = {
   '/admin/inbox': 'Inbox (info@)',
   '/admin/messages': 'Send to learners',
   '/admin/inquiries': 'Website messages',
+  '/admin/marketing': 'Marketing team',
   '/admin/site': 'Public site',
   '/admin/analytics': 'Visitors',
   '/facilitator': 'My teaching',
