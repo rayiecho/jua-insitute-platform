@@ -73,6 +73,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        {/* A page opened just as a new version goes live can point at script files that no longer exist, so
+            its buttons never start. Reload once (online, at most every 5 minutes) to get the new version. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `addEventListener('error',function(e){var t=e.target,s=t&&(t.src||t.href)||'';if(!/\\/_next\\/static\\//.test(s)||!navigator.onLine)return;try{var k='jua-reloaded',l=+sessionStorage.getItem(k)||0;if(Date.now()-l<3e5)return;sessionStorage.setItem(k,String(Date.now()))}catch(_){return}location.reload()},true);`,
+          }}
+        />
         <AuthErrorBanner />
         <AuthHashHandler />
         <PageTracker />
