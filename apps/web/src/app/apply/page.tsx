@@ -10,6 +10,7 @@ import { COHORT, DATES, FEE, LEAVE, PHASES, TIERS, WEEKLY, juaLinks, programmeOp
 import { QrLinks } from '@/components/site/QrCode';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { programmeSettings } from '@/lib/programme';
+import { orderCourses } from '@/content/courses';
 import { paystackReady } from '@/lib/paystack';
 
 export const dynamic = 'force-dynamic';
@@ -59,7 +60,8 @@ export default async function ProgrammePage({ searchParams }: { searchParams: Pr
   const { role } = await searchParams;
   if (role) redirect(`/volunteer?role=${encodeURIComponent(role)}#form`);
   const admin = createAdminClient();
-  const cfg = await programmeSettings(admin);
+  const [cfg, { data: live }] = await Promise.all([programmeSettings(admin), admin.from('courses').select('slug, title, tagline').eq('status', 'live')]);
+  const programmes = orderCourses((live ?? []).filter((c) => c.slug)).map((c) => ({ slug: c.slug as string, title: c.title as string, tagline: (c.tagline as string | null) ?? null }));
   const links = juaLinks(cfg);
   const card = paystackReady();
   const open = programmeOpen();
@@ -111,7 +113,7 @@ export default async function ProgrammePage({ searchParams }: { searchParams: Pr
             <div className="mt-8 max-w-4xl">
               <div className="rounded-[2rem] border-2 border-gold/60 bg-white p-6 sm:p-8">
                 {open ? (
-                  <ProgrammeApply links={links} />
+                  <ProgrammeApply links={links} programmes={programmes} />
                 ) : (
                   <p className="text-ink/75">
                     Applications for {COHORT.name} closed on {COHORT.closesLabel}. The next cohorts run June–August 2027 and October–December 2027. Write to{' '}

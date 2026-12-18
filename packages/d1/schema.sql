@@ -767,6 +767,7 @@ CREATE TABLE IF NOT EXISTS "programme_applications" (
   "education" TEXT,
   "computer_skills" TEXT,
   "programmes" TEXT DEFAULT '[]',
+  "interests" TEXT DEFAULT '[]',
   "hours" TEXT,
   "weekly_ok" INTEGER,
   "essay" TEXT,

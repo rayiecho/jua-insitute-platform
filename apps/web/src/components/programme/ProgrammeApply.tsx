@@ -59,6 +59,7 @@ const EMPTY = {
   email: '', email2: '', name: '', phone: '', phone2: '', dob: '', country: 'Kenya', district: '', village: '', occupation: '', occupation_other: '',
   education: '', computer_skills: '', attend: '', money: '', refer_ack: false, hours: '', weekly_ok: '', essay: '', pledge: false, pledge_name: '', heard: '', referral: '',
   agree: {} as Record<string, boolean>,
+  interests: [] as string[],
 };
 
 /**
@@ -66,7 +67,9 @@ const EMPTY = {
  * (a scholarship, or paying yourself), and your application (essay or voice note, pledge, agreements).
  * Once it is sent, the applicant is invited to join the guidance group and follow Jua's channels.
  */
-export function ProgrammeApply({ links }: { links: JuaLink[] }) {
+export type ProgrammeChoice = { slug: string; title: string; tagline: string | null };
+
+export function ProgrammeApply({ links, programmes = [] }: { links: JuaLink[]; programmes?: ProgrammeChoice[] }) {
   const [f, setF] = useState(EMPTY);
   const [voice, setVoice] = useState<{ state: 'none' | 'recording' | 'uploading' | 'saved'; path?: string; seconds?: number }>({ state: 'none' });
   const [busy, setBusy] = useState(false);
@@ -201,6 +204,7 @@ export function ProgrammeApply({ links }: { links: JuaLink[] }) {
             refer_ack: f.refer_ack,
             hours: f.hours, weekly_ok: f.weekly_ok, essay: f.essay, voice_path: voice.path, voice_seconds: voice.seconds,
             pledge: f.pledge, pledge_name: f.pledge_name, agreements: f.agree, heard: f.heard, referral: f.referral,
+            interests: (f.interests ?? []).filter((x) => programmes.some((c) => c.slug === x)),
           });
           setBusy(false);
           if (!r.ok) return fail(r.error ?? 'That did not work. Please try again.');
@@ -285,6 +289,31 @@ export function ProgrammeApply({ links }: { links: JuaLink[] }) {
             </div>
           </div>
         </Part>
+
+        {programmes.length > 0 && (
+          <Part t="Programmes you would like to study">
+            <p className="text-sm text-ink/70">Tick every programme that interests you: as many as you like, or none yet. It helps us plan classes and tutors, and it does not change your chances.</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {programmes.map((c) => {
+                const on = (f.interests ?? []).includes(c.slug);
+                return (
+                  <label key={c.slug} className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3 transition ${on ? 'border-gold bg-gold/10' : 'border-border bg-white hover:border-gold/60'}`}>
+                    <input
+                      type="checkbox"
+                      checked={on}
+                      onChange={(e) => setF({ ...f, interests: e.target.checked ? [...(f.interests ?? []), c.slug] : (f.interests ?? []).filter((x) => x !== c.slug) })}
+                      className="mt-1 accent-amber"
+                    />
+                    <span>
+                      <span className="block font-semibold text-ink">{c.title}</span>
+                      {c.tagline && <span className="block text-sm text-ink/65">{c.tagline}</span>}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </Part>
+        )}
 
         <Part t="Scholarship or paying yourself">
           <Choice name="money" value={f.money} options={MONEY} onChange={(v) => setF({ ...f, money: v })} cols={1} />

@@ -195,8 +195,13 @@ export async function POST(request: Request) {
     if (!funding) return bad('Please choose whether you are applying for a scholarship or paying yourself.');
     if (funding === 'aid' && b.refer_ack !== true) return bad('Please tick that you understand scholarship recipients must refer 2 to 3 new learners to Jua.');
     const self = funding === 'self';
+    // Programmes the applicant would like to study: any number of live programmes (staff still assign the final ones).
+    const asked = (Array.isArray(b.interests) ? b.interests : []).map((x) => text(x, 60)).filter(Boolean);
+    const { data: liveCourses } = asked.length ? await admin.from('courses').select('slug').eq('status', 'live') : { data: [] as { slug: string }[] };
+    const interests = [...new Set(asked)].filter((x) => (liveCourses ?? []).some((c) => c.slug === x));
     const row = {
       ...d.row,
+      interests,
       funding,
       pay_plan: self ? (b.pay_plan === 'two' ? 'two' : 'full') : null,
       agreements: self ? {} : { refer_ack: true },

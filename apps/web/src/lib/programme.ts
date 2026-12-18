@@ -35,6 +35,13 @@ export type ProgrammeApp = {
   education: string | null;
   computer_skills: string | null;
   programmes: string[];
+  /** Programmes the applicant said they would like to study (staff assign the final ones in `programmes`). */
+  interests?: string[] | null;
+  village?: string | null;
+  occupation?: string | null;
+  funding?: string | null;
+  submitted_at?: string | null;
+  agreements?: Record<string, unknown> | null;
   hours: string | null;
   weekly_ok: boolean | null;
   quick: Record<string, string>;
