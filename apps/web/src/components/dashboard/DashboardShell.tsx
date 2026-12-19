@@ -4,6 +4,7 @@ import { PushAlerts } from '@/components/app/PushAlerts';
 import { MaintenanceNotice } from '@/components/app/MaintenanceNotice';
 import { WelcomeSetup } from '@/components/app/WelcomeSetup';
 import { OfflineSaver } from '@/components/app/OfflineSaver';
+import { ErrorWatch } from '@/components/app/ErrorWatch';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -239,6 +240,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             </div>
           )}
           {children}
+          <ErrorWatch />
         </main>
       </div>
 

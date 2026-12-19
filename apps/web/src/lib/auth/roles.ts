@@ -11,8 +11,8 @@ export const ROLES = {
   },
   learning: {
     label: 'Learning & support',
-    about: 'Learners and enrolments, the timetable and groups, live learning and facilitators, submissions, mentors and coaches, complaints and community.',
-    pages: ['/admin/users', '/admin/enrollments', '/admin/timetable', '/admin/maintenance', '/admin/classes', '/admin/facilitators', '/admin/submissions', '/admin/mentors', '/admin/complaints'],
+    about: 'Learners and enrolments, the timetable and groups, live learning and facilitators, submissions, mentors and coaches, complaints and community, and the problems learners hit in the app.',
+    pages: ['/admin/users', '/admin/enrollments', '/admin/timetable', '/admin/maintenance', '/admin/classes', '/admin/facilitators', '/admin/submissions', '/admin/mentors', '/admin/complaints', '/admin/issues'],
   },
   content: {
     label: 'Content',
@@ -71,6 +71,7 @@ export const PAGE_LABEL: Record<string, string> = {
   '/admin/submissions': 'Submissions',
   '/admin/mentors': 'Mentors & coaches',
   '/admin/complaints': 'Complaints & community',
+  '/admin/issues': 'Learner issues',
   '/admin/studio': 'Content studio',
   '/admin/courses': 'Courses',
   '/admin/lessons': 'Lessons',

@@ -865,6 +865,83 @@
     ]
    ]
   },
+  "app_errors": {
+   "pk": [
+    "id"
+   ],
+   "columns": {
+    "id": {
+     "kind": "text",
+     "autoId": true
+    },
+    "user_id": {
+     "kind": "text"
+    },
+    "kind": {
+     "kind": "text"
+    },
+    "blocking": {
+     "kind": "bool"
+    },
+    "message": {
+     "kind": "text"
+    },
+    "page": {
+     "kind": "text"
+    },
+    "action": {
+     "kind": "text"
+    },
+    "status": {
+     "kind": "int"
+    },
+    "digest": {
+     "kind": "text"
+    },
+    "device": {
+     "kind": "text"
+    },
+    "fingerprint": {
+     "kind": "text"
+    },
+    "complaint_id": {
+     "kind": "text"
+    },
+    "alerted_at": {
+     "kind": "time"
+    },
+    "resolved_at": {
+     "kind": "time"
+    },
+    "created_at": {
+     "kind": "time",
+     "autoNow": true
+    }
+   },
+   "fks": {
+    "user_id": {
+     "table": "platform_users",
+     "column": "id"
+    },
+    "complaint_id": {
+     "table": "complaints",
+     "column": "id"
+    }
+   },
+   "uniques": [],
+   "indexes": [
+    [
+     "created_at"
+    ],
+    [
+     "fingerprint",
+     "created_at"
+    ],
+    [
+     "alerted_at"
+    ]
+   ]
+  },
   "complaints": {
    "pk": [
     "id"

@@ -3,7 +3,8 @@
  *  - once a day at 07:00 Kenya time (04:00 UTC): access jobs and the AI tutors' daily check (/api/cron/access);
  *  - every hour: booking reminders, a day and an hour before (/api/cron/hourly);
  *  - every night at 01:00 UTC (04:00 Kenya time): a backup of the database (/api/cron/backup);
- *  - every 10 minutes: are the website, learning app, staff site, database and media answering?
+ *  - every 10 minutes: are the website, learning app, staff site, database and media answering? And problems
+ *    learners hit in the learning app are emailed, grouped (/api/cron/issues);
  *
  * Problems are emailed to the staff Gmail by the email worker (service binding MAILER), so alerts
  * still go out when the website itself is down. A page must fail twice in a row before an alert (a failed job alerts at once);
@@ -133,7 +134,7 @@ export default {
       if (event.cron === NIGHTLY) results.push(await job(env, '/api/cron/backup'));
       else if (event.cron === HOURLY) results.push(await job(env, '/api/cron/hourly'));
       else if (event.cron === DAILY) results.push(await job(env, '/api/cron/access'));
-      else results.push(...(await Promise.all(checks(env))));
+      else results.push(...(await Promise.all([...checks(env), job(env, '/api/cron/issues')])));
       await record(env, results);
     };
     ctx.waitUntil(work());

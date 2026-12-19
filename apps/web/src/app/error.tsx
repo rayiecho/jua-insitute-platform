@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { useHealth } from '@/components/app/MaintenanceNotice';
+import { ReportBox, capture } from '@/components/app/ErrorWatch';
 
 /** Something failed while showing a page: say so calmly; if Jua is updating, say that and try again by itself. */
 export default function PageError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
@@ -10,6 +11,8 @@ export default function PageError({ error, reset }: { error: Error & { digest?: 
   const updating = !!h && (!h.db || !!h.notice?.now);
   useEffect(() => {
     console.error('page error', error.digest ?? '', error.message);
+    // Kept for staff (Admin → Learner issues). The server's own record of the same error has this digest.
+    capture({ kind: 'crash', message: error.message, digest: error.digest });
   }, [error]);
   useEffect(() => {
     if (!updating) return;
@@ -33,6 +36,14 @@ export default function PageError({ error, reset }: { error: Error & { digest?: 
           {updating ? 'My programmes' : 'Home'}
         </Link>
       </div>
+      {!updating && (
+        <div className="mt-10 w-full max-w-md rounded-3xl border border-border bg-white p-5 text-left">
+          <p className="text-sm font-semibold text-ink">Still not working? Tell us and our team will help you.</p>
+          <div className="mt-3">
+            <ReportBox error={{ kind: 'crash', message: error.message, digest: error.digest }} compact />
+          </div>
+        </div>
+      )}
       {error.digest && <p className="mt-6 text-xs text-ink/40">Reference: {error.digest}</p>}
     </main>
   );

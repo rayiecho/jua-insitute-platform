@@ -6,6 +6,7 @@ import { pageOf } from '@/lib/admin/paging';
 import { assertAdminPage } from '@/lib/auth/guards';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { fullName, longDate, one } from '@/lib/portal/core';
+import { kenyaTime } from '@/lib/learnerErrors';
 
 export const dynamic = 'force-dynamic';
 type Who = { id: string; first_name: string; last_name: string; email: string };
@@ -22,6 +23,10 @@ export default async function ComplaintsPage({ searchParams }: { searchParams: P
   const order: Record<string, number> = { open: 0, in_progress: 1, resolved: 2 };
   const { items, pager } = pageOf([...(data ?? [])].sort((a, b) => order[a.status] - order[b.status]), sp, '', 10);
   const c = pageOf(posts ?? [], sp, 'p', 10);
+  // Reports sent from the learning app's pop-up carry what went wrong (lib/learnerErrors.ts).
+  const ids = items.map((x) => x.id as string);
+  const { data: tech } = ids.length ? await admin.from('app_errors').select('complaint_id, page, action, status, message, device, created_at').in('complaint_id', ids) : { data: [] };
+  const techOf = new Map((tech ?? []).map((t) => [t.complaint_id as string, t as { page: string | null; action: string | null; status: number | null; message: string | null; device: string | null; created_at: string }]));
   return (
     <div className="w-full max-w-5xl">
       <PageHeader title="Complaints and community" description="Answers go to the learner's Support page and their notifications." />
@@ -32,6 +37,15 @@ export default async function ComplaintsPage({ searchParams }: { searchParams: P
             <Panel key={x.id} title={x.subject} action={<span className="text-xs text-ink/50">{`${x.category} · ${longDate(x.created_at)}`}</span>}>
               <p className="text-sm text-ink/60">{l ? `${fullName(l)} · ${l.email}` : ''}</p>
               <p className="mt-2 whitespace-pre-line text-ink/85">{x.body}</p>
+              {techOf.has(x.id) && (
+                <p className="mt-2 break-words rounded-xl bg-card px-3 py-2 font-mono text-xs text-ink/70">
+                  {(() => {
+                    const t = techOf.get(x.id)!;
+                    return [t.page, t.action && `${t.action}${t.status ? ` (HTTP ${t.status})` : ''}`, t.message, t.device, `${kenyaTime(t.created_at)} Kenya time`].filter(Boolean).join(' · ');
+                  })()}{' '}
+                  <a href="/admin/issues" className="font-sans font-semibold text-tan">All learner issues →</a>
+                </p>
+              )}
               <div className="mt-4 border-t border-border pt-4">
                 <ActionForm url="/api/admin/portal" action="complaint" extra={{ id: x.id }} submit="Send answer" keep>
                   <textarea name="response" rows={3} aria-label="Answer" defaultValue={x.response ?? ''} placeholder="Your answer to the learner" className={field} />

@@ -1,7 +1,14 @@
 'use client';
 
+import { useEffect } from 'react';
+
 /** Last line of defence: if even the page frame fails, show a plain, friendly page (it brings its own <html>). */
-export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useEffect(() => {
+    // Kept for staff (Admin → Learner issues; lib/learnerErrors.ts).
+    const page = location.pathname;
+    void fetch('/api/errors', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ errors: [{ kind: 'crash', blocking: true, message: error.message, digest: error.digest, page }] }), keepalive: true }).catch(() => {});
+  }, [error]);
   return (
     <html lang="en">
       <body style={{ margin: 0, fontFamily: 'Arial, sans-serif', background: '#fbf6ec', color: '#17140F' }}>

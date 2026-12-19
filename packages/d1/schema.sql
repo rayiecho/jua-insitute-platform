@@ -204,6 +204,24 @@ CREATE TABLE IF NOT EXISTS "community_replies" (
   "created_at" TEXT,
   PRIMARY KEY ("id")
 );
+CREATE TABLE IF NOT EXISTS "app_errors" (
+  "id" TEXT,
+  "user_id" TEXT,
+  "kind" TEXT NOT NULL,
+  "blocking" INTEGER DEFAULT 0,
+  "message" TEXT,
+  "page" TEXT,
+  "action" TEXT,
+  "status" INTEGER,
+  "digest" TEXT,
+  "device" TEXT,
+  "fingerprint" TEXT NOT NULL,
+  "complaint_id" TEXT,
+  "alerted_at" TEXT,
+  "resolved_at" TEXT,
+  "created_at" TEXT,
+  PRIMARY KEY ("id")
+);
 CREATE TABLE IF NOT EXISTS "complaints" (
   "id" TEXT,
   "user_id" TEXT NOT NULL,
@@ -1308,3 +1326,6 @@ CREATE INDEX IF NOT EXISTS "tutor_knowledge_search" ON "tutor_knowledge" ("searc
 CREATE INDEX IF NOT EXISTS "tutor_flags_open" ON "tutor_flags" ("status", "priority", "created_at");
 CREATE INDEX IF NOT EXISTS "bookings_facilitator_attendance" ON "bookings" ("facilitator_id", "attendance") where facilitator_id is not null;
 CREATE INDEX IF NOT EXISTS "class_sessions_kind" ON "class_sessions" ("course_id", "session_kind", "scheduled_start");
+CREATE INDEX IF NOT EXISTS "idx_app_errors_created" ON "app_errors" ("created_at");
+CREATE INDEX IF NOT EXISTS "idx_app_errors_fingerprint" ON "app_errors" ("fingerprint", "created_at");
+CREATE INDEX IF NOT EXISTS "idx_app_errors_alerted" ON "app_errors" ("alerted_at");

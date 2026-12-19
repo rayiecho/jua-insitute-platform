@@ -53,6 +53,7 @@ const NAV_GROUPS: Group[] = [
       { href: '/admin/submissions', label: 'Submissions', icon: 'check' },
       { href: '/admin/mentors', label: 'Mentors & coaches', icon: 'users' },
       { href: '/admin/complaints', label: 'Complaints & community', icon: 'mail' },
+      { href: '/admin/issues', label: 'Learner issues', icon: 'alert' },
       { href: '/facilitator', label: 'Facilitator view', icon: 'users', viewer: true, also: ['/facilitator/'] },
     ],
   },
@@ -121,6 +122,7 @@ function NavIcon({ name }: { name: string }) {
         <path d="m10 9 5 3-5 3z" {...p} />
       </>
     ),
+    alert: <path d="M12 4 2.5 20h19zM12 10v4M12 17.5v.01" {...p} />,
     chart: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" {...p} />,
     trash: <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" {...p} />,
     gear: (
