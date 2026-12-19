@@ -31,7 +31,7 @@ export const CONFIRM = {
 
 export const SITE = {
   name: 'Jua Institute',
-  founder: { name: 'Regan Ayiecho', role: 'Founder & CEO', url: 'https://rayiecho.github.io/', photo: '/team/regan-ayiecho.jpg' },
+  founder: { name: 'Regan Ayiecho', role: 'Founder & CEO', url: 'https://rayiecho.github.io/', photo: '/team/regan-ayiecho.jpg', email: 'regan@juainstitute.tech' },
   cofounder: { name: 'Reagan Ouma', role: 'Co-founder & Head of Admissions', url: 'https://www.linkedin.com/in/reagan-ouma-9a8513433', photo: '/team/reagan-ouma.jpg' },
   tagline: 'Learning that reaches every village.',
   description:

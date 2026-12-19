@@ -1,4 +1,5 @@
-import { ADMIN_EMAIL, assertAdminPage } from '@/lib/auth/guards';
+import { assertAdminPage } from '@/lib/auth/guards';
+import { ADMIN_EMAILS, isAdminEmail } from '@/lib/auth/admin-email';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { EmptyState, PageHeader } from '@/components/admin/ui';
 import { ActionButton, ActionForm, Field } from '@/components/portal/ui';
@@ -39,7 +40,7 @@ export default async function StaffPage() {
     const p = people.get(f.email) ?? { email: f.email, name: f.name, roles: [], active: true };
     people.set(f.email, { ...p, name: p.name ?? f.name, roles: [...p.roles, 'facilitator'], active: true });
   }
-  const all = [...people.values()].filter((p) => p.email !== ADMIN_EMAIL);
+  const all = [...people.values()].filter((p) => !isAdminEmail(p.email));
   const active = all.filter((s) => s.active && s.roles.length);
   const past = all.filter((s) => !s.active || !s.roles.length);
   return (
@@ -50,7 +51,7 @@ export default async function StaffPage() {
       <div className="mb-6 flex items-center gap-4 rounded-2xl bg-ink p-4 text-white">
         <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gold font-bold text-ink">★</span>
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">{ADMIN_EMAIL}</p>
+          <p className="font-semibold">{ADMIN_EMAILS.join(' · ')}</p>
           <p className="text-sm text-white/65">Super admin: every part of the staff area, plus staff, roles and signatures.</p>
         </div>
       </div>

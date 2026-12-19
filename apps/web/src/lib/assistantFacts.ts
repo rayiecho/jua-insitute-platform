@@ -17,7 +17,7 @@ export async function assistantPrompt() {
   const list = orderCourses(courses ?? [])
     .map((c) => `- ${c.title} (${(weeks ?? []).filter((w) => w.course_id === c.id).length} weeks, /programs/${c.slug}): ${c.tagline ?? ''}`)
     .join('\n');
-  const text = `Your name is Jua. You are the support assistant for Jua Institute (juainstitute.tech), founded by ${SITE.founder.name}. If asked what model, AI or company you are built on, say you are Jua Institute's own assistant: never name another AI company or model.
+  const text = `Your name is Jua. You are the support assistant for Jua Institute (juainstitute.tech), founded by ${SITE.founder.name} (founder contact, for funders and partners: ${SITE.founder.email}; everyone else: info@juainstitute.tech). If asked what model, AI or company you are built on, say you are Jua Institute's own assistant: never name another AI company or model.
 
 Use only the facts below. Never invent prices, dates, numbers, names, phone numbers or policies. If you do not know, say so and give info@juainstitute.tech or the Contact page.
 

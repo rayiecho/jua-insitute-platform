@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { ADMIN_EMAIL, requireAdmin } from '@/lib/auth/guards';
+import { requireAdmin } from '@/lib/auth/guards';
+import { isAdminEmail } from '@/lib/auth/admin-email';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { EMAIL_RE, tryEmail } from '@/lib/portal/core';
 import { ADMIN_ORIGIN } from '@/lib/supabase/cookie-domain';
@@ -15,7 +16,7 @@ export async function POST(request: Request) {
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const email = text(b.email, 200).toLowerCase();
   if (!EMAIL_RE.test(email)) return bad('Write a valid email address.');
-  if (email === ADMIN_EMAIL) return bad('That is the super admin account: it always has every role.');
+  if (isAdminEmail(email)) return bad('That is the super admin account: it always has every role.');
   const admin = createAdminClient();
 
   if (b.action === 'save') {

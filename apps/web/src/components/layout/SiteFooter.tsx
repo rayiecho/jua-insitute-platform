@@ -51,7 +51,11 @@ export function SiteFooter() {
             <a href={SITE.founder.url} target="_blank" rel="noreferrer" className="underline decoration-white/30 underline-offset-2 hover:text-white">
               {SITE.founder.name}
             </a>{' '}
-            · Ogwedhi, Kisumu County, Kenya · © {new Date().getFullYear()} · Powered By Jua Foundation Scholarship
+            (
+            <a href={`mailto:${SITE.founder.email}`} className="underline decoration-white/30 underline-offset-2 hover:text-white">
+              {SITE.founder.email}
+            </a>
+            ) · Ogwedhi, Kisumu County, Kenya · © {new Date().getFullYear()} · Powered By Jua Foundation Scholarship
           </span>
           <span className="flex gap-5">
             <Link href="/terms" className="hover:text-white">
